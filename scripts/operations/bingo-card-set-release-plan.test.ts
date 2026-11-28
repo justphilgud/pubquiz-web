@@ -8,7 +8,8 @@ import {migrationFiles} from './production-preflight';
 import {verifyFeaturePlan} from './feature-release-plan';
 test('card set release admits only reviewed additive bytes and exact baseline, never generic SQL',()=>{
  const base='8dd64266678841c0702d476ae8270f5450dc551a',candidate='b'.repeat(40),before=migrationFiles(base),schema=execFileSync('git',['show',`${base}:prisma/schema.prisma`],{encoding:'utf8'});
- const afterSchema=readFileSync('prisma/schema.prisma','utf8').replaceAll('\r\n','\n'),sql=readFileSync(`prisma/migrations/${CARD_SET_MIGRATION}/migration.sql`,'utf8').replaceAll('\r\n','\n');assert.equal(sql,CARD_SET_SQL);
+ // This is a historical release contract. Later schema migrations must not change its fixture.
+ const afterSchema=execFileSync('git',['show','9ae07c1279d8cee541336c74e32e376e221b6c91:prisma/schema.prisma'],{encoding:'utf8'}),sql=readFileSync(`prisma/migrations/${CARD_SET_MIGRATION}/migration.sql`,'utf8').replaceAll('\r\n','\n');assert.equal(sql,CARD_SET_SQL);
  const plan=cardSetPlanFor(base,before,schema),after=[...before,{name:CARD_SET_MIGRATION,checksum:createHash('sha256').update(sql).digest('hex')}];
  assert.equal(verifyFeaturePlan(plan,base,candidate,before,after,schema,afterSchema).kind,'BINGO_CARD_SET');
  for(const value of [{...plan,kind:'NO_DELTA'},{...plan,unknown:true},{...plan,baselineSha:candidate}])assert.throws(()=>verifyFeaturePlan(value,base,candidate,before,after,schema,afterSchema));

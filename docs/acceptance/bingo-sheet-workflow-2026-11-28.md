@@ -111,3 +111,13 @@ Datei, 48 eindeutige numerische Codes im SRA3-Satz beziehungsweise 16 im A4-Satz
 Wildcards mit RR=00, unverändertes Endformat und gemeinsame Schnittkanten geprüft.
 
 ![A4-Rückseite mit neuen Codes](assets/bingo-sheet-workflow/a4-2.png)
+
+### Historische Regressionen
+
+Die historische Vor-Bingo-Backupfixture klassifiziert die beiden neuen Modelle
+jetzt ausdrücklich in ihrer Ausschlussliste; die Assertion gegen unklassifizierte
+Bingo-Modelle bleibt bestehen. Der historische PR-#198-Releaseplantest liest sein
+Nachher-Schema aus dem unveränderlichen veröffentlichten Commit `9ae07c12` statt
+aus dem heute weiterentwickelten Arbeitsbaum. Die historischen Hashgrenzen und
+Manipulationsprüfungen bleiben unverändert. Der neue Releaseplan prüft weiterhin
+das aktuelle Kandidatenschema separat. Keine Assertion wurde übersprungen.
