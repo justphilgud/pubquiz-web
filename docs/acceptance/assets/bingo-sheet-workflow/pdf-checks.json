@@ -1,0 +1,41 @@
+{
+  "status": "PASS",
+  "documents": [
+    {
+      "format": "SRA3",
+      "pages": 8,
+      "cards": 48,
+      "wildcards": 12,
+      "capacity": 12,
+      "sheetMm": [
+        320,
+        450
+      ],
+      "cardMm": [
+        92.5,
+        92.5
+      ],
+      "uniqueNumericCodes": 48,
+      "sharedInnerCuts": true,
+      "outerBleedMm": 3
+    },
+    {
+      "format": "A4",
+      "pages": 8,
+      "cards": 16,
+      "wildcards": 4,
+      "capacity": 4,
+      "sheetMm": [
+        210,
+        297
+      ],
+      "cardMm": [
+        92.5,
+        92.5
+      ],
+      "uniqueNumericCodes": 16,
+      "sharedInnerCuts": true,
+      "outerBleedMm": 3
+    }
+  ]
+}

@@ -18,7 +18,7 @@ export async function exerciseBingoBell(db:Client,api:typeof Prep&{proof:typeof 
   const config={version:1,name:'Buchstaben',publication:'DIRECT',entries:Array.from({length:75},(_,i)=>({number:i+1,text:`Wort ${i+1}`}))};
   const template=await api.content.saveRoundTemplate(1,{seriesId:10,name:'Spezialrunde',target:30,config});
   await assert.rejects(api.content.saveRoundTemplate(2,{seriesId:10,name:'Verboten',target:30,config:null}));
-  const game=await api.creation.createBingoEvent(1,{seriesId:10,title:'Bingoglöckchen isolierte Abnahme',date:'',time:'',roundCount:1,requestId:randomUUID()});
+  const game=await api.creation.createBingoEvent(1,{seriesId:10,title:'Bingoglöckchen isolierte Abnahme',date:'2028-01-15',time:'',roundCount:1,requestId:randomUUID()});
   const prep=()=>api.readPreparation(1,game.id);
   await api.writePreparation(1,{operation:'createRound',gameId:game.id,expectedSeriesId:10,revision:(await prep()).revision,templateId:template.id});
   const copy=(await prep()).rounds[1];assert.equal(copy.terms?.version,1);
@@ -52,7 +52,7 @@ export async function exerciseBingoBell(db:Client,api:typeof Prep&{proof:typeof 
   const mediaTemplate=await api.content.publishRoundTemplate(1,mediaRound.game_id,mediaRound.id,mediaPrep.revision);
   const editor=await api.content.readContentMatching(1,mediaTemplate.id),original=JSON.stringify(editor.current);
   assert.equal(editor.current?.version,2);
-  const mediaCopyGame=await api.creation.createBingoEvent(1,{seriesId:10,title:'Unabhängige Musikvorlagenkopie',date:'',time:'',roundCount:1,requestId:randomUUID()});
+  const mediaCopyGame=await api.creation.createBingoEvent(1,{seriesId:10,title:'Unabhängige Musikvorlagenkopie',date:'2028-01-15',time:'',roundCount:1,requestId:randomUUID()});
   let mediaCopy=await api.readPreparation(1,mediaCopyGame.id);
   await api.writePreparation(1,{operation:'createRound',gameId:mediaCopyGame.id,expectedSeriesId:10,revision:mediaCopy.revision,templateId:mediaTemplate.id});
   mediaCopy=await api.readPreparation(1,mediaCopyGame.id);const copiedMapping=JSON.stringify(mediaCopy.rounds[1].terms);

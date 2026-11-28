@@ -482,7 +482,9 @@ export const ModelName = {
   bingo_evening_card_sets: 'bingo_evening_card_sets',
   bingo_wildcard_series: 'bingo_wildcard_series',
   bingo_print_jobs: 'bingo_print_jobs',
-  bingo_print_job_items: 'bingo_print_job_items'
+  bingo_print_job_items: 'bingo_print_job_items',
+  bingo_code_evenings: 'bingo_code_evenings',
+  bingo_code_rounds: 'bingo_code_rounds'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -498,7 +500,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "antworten" | "antworttyp" | "fragen" | "public_question_submissions" | "public_question_rate_limits" | "external_question_import_batches" | "external_question_import_items" | "fragen_relationen" | "fragen_kategorien" | "fragenkategorie" | "medien" | "medien_generator_laefe" | "medien_generator_lauf_medien" | "medientyp" | "quiz" | "meme_archive_sources" | "meme_archive_entries" | "eventreihen" | "presentation_templates" | "story_elemente" | "story_element_revisionen" | "live_polls" | "live_poll_revisions" | "frage_story_elemente" | "quiz_fragen" | "quiz_teams" | "teams" | "quiz_abschnitte" | "quiz_ablauf_elemente" | "quiz_team_sessions" | "quiz_block_freigaben" | "team_antworten" | "quiz_interaction_runs" | "team_answer_submissions" | "live_poll_responses" | "frage_antwortfelder" | "team_antwortfelder" | "frage_antwortfeld_loesungen" | "frage_vorlagen" | "frage_vorlage_antwortfelder" | "quiz_praesentation_status" | "team_antwort_auswahlen" | "meme_moderation_selections" | "meme_moderation_candidates" | "meme_presentations" | "meme_result_entries" | "meme_votes" | "live_text_response_publications" | "public_text_replacement_rules" | "users" | "benutzer_rollenzuweisungen" | "eventreihe_benutzerrollen" | "fragen_eventreihen" | "eventarten" | "eventreihe_eventarten" | "benutzer_eventartrollen" | "eventreihe_verwaltung" | "benutzer_reihenrollen" | "game_drafts" | "game_ceremonies" | "bingo_preparations" | "bingo_matching_assets" | "bingo_rounds" | "bingo_card_series" | "bingo_series_labels" | "bingo_print_versions" | "bingo_cards" | "bingo_round_series" | "bingo_issuance_changes" | "game_team_assignments" | "bingo_live_runs" | "bingo_live_cards" | "bingo_live_events" | "bingo_event_creation_requests" | "bingo_event_runs" | "bingo_event_round_plan" | "bingo_event_rounds" | "bingo_event_round_cards" | "bingo_term_sets" | "excel_question_import_receipts" | "bingo_round_templates" | "bingo_card_set_settings" | "bingo_evening_card_sets" | "bingo_wildcard_series" | "bingo_print_jobs" | "bingo_print_job_items"
+    modelProps: "antworten" | "antworttyp" | "fragen" | "public_question_submissions" | "public_question_rate_limits" | "external_question_import_batches" | "external_question_import_items" | "fragen_relationen" | "fragen_kategorien" | "fragenkategorie" | "medien" | "medien_generator_laefe" | "medien_generator_lauf_medien" | "medientyp" | "quiz" | "meme_archive_sources" | "meme_archive_entries" | "eventreihen" | "presentation_templates" | "story_elemente" | "story_element_revisionen" | "live_polls" | "live_poll_revisions" | "frage_story_elemente" | "quiz_fragen" | "quiz_teams" | "teams" | "quiz_abschnitte" | "quiz_ablauf_elemente" | "quiz_team_sessions" | "quiz_block_freigaben" | "team_antworten" | "quiz_interaction_runs" | "team_answer_submissions" | "live_poll_responses" | "frage_antwortfelder" | "team_antwortfelder" | "frage_antwortfeld_loesungen" | "frage_vorlagen" | "frage_vorlage_antwortfelder" | "quiz_praesentation_status" | "team_antwort_auswahlen" | "meme_moderation_selections" | "meme_moderation_candidates" | "meme_presentations" | "meme_result_entries" | "meme_votes" | "live_text_response_publications" | "public_text_replacement_rules" | "users" | "benutzer_rollenzuweisungen" | "eventreihe_benutzerrollen" | "fragen_eventreihen" | "eventarten" | "eventreihe_eventarten" | "benutzer_eventartrollen" | "eventreihe_verwaltung" | "benutzer_reihenrollen" | "game_drafts" | "game_ceremonies" | "bingo_preparations" | "bingo_matching_assets" | "bingo_rounds" | "bingo_card_series" | "bingo_series_labels" | "bingo_print_versions" | "bingo_cards" | "bingo_round_series" | "bingo_issuance_changes" | "game_team_assignments" | "bingo_live_runs" | "bingo_live_cards" | "bingo_live_events" | "bingo_event_creation_requests" | "bingo_event_runs" | "bingo_event_round_plan" | "bingo_event_rounds" | "bingo_event_round_cards" | "bingo_term_sets" | "excel_question_import_receipts" | "bingo_round_templates" | "bingo_card_set_settings" | "bingo_evening_card_sets" | "bingo_wildcard_series" | "bingo_print_jobs" | "bingo_print_job_items" | "bingo_code_evenings" | "bingo_code_rounds"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -6866,6 +6868,154 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    bingo_code_evenings: {
+      payload: Prisma.$bingo_code_eveningsPayload<ExtArgs>
+      fields: Prisma.bingo_code_eveningsFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.bingo_code_eveningsFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$bingo_code_eveningsPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.bingo_code_eveningsFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$bingo_code_eveningsPayload>
+        }
+        findFirst: {
+          args: Prisma.bingo_code_eveningsFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$bingo_code_eveningsPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.bingo_code_eveningsFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$bingo_code_eveningsPayload>
+        }
+        findMany: {
+          args: Prisma.bingo_code_eveningsFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$bingo_code_eveningsPayload>[]
+        }
+        create: {
+          args: Prisma.bingo_code_eveningsCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$bingo_code_eveningsPayload>
+        }
+        createMany: {
+          args: Prisma.bingo_code_eveningsCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.bingo_code_eveningsCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$bingo_code_eveningsPayload>[]
+        }
+        delete: {
+          args: Prisma.bingo_code_eveningsDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$bingo_code_eveningsPayload>
+        }
+        update: {
+          args: Prisma.bingo_code_eveningsUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$bingo_code_eveningsPayload>
+        }
+        deleteMany: {
+          args: Prisma.bingo_code_eveningsDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.bingo_code_eveningsUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.bingo_code_eveningsUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$bingo_code_eveningsPayload>[]
+        }
+        upsert: {
+          args: Prisma.bingo_code_eveningsUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$bingo_code_eveningsPayload>
+        }
+        aggregate: {
+          args: Prisma.Bingo_code_eveningsAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateBingo_code_evenings>
+        }
+        groupBy: {
+          args: Prisma.bingo_code_eveningsGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.Bingo_code_eveningsGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.bingo_code_eveningsCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.Bingo_code_eveningsCountAggregateOutputType> | number
+        }
+      }
+    }
+    bingo_code_rounds: {
+      payload: Prisma.$bingo_code_roundsPayload<ExtArgs>
+      fields: Prisma.bingo_code_roundsFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.bingo_code_roundsFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$bingo_code_roundsPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.bingo_code_roundsFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$bingo_code_roundsPayload>
+        }
+        findFirst: {
+          args: Prisma.bingo_code_roundsFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$bingo_code_roundsPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.bingo_code_roundsFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$bingo_code_roundsPayload>
+        }
+        findMany: {
+          args: Prisma.bingo_code_roundsFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$bingo_code_roundsPayload>[]
+        }
+        create: {
+          args: Prisma.bingo_code_roundsCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$bingo_code_roundsPayload>
+        }
+        createMany: {
+          args: Prisma.bingo_code_roundsCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.bingo_code_roundsCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$bingo_code_roundsPayload>[]
+        }
+        delete: {
+          args: Prisma.bingo_code_roundsDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$bingo_code_roundsPayload>
+        }
+        update: {
+          args: Prisma.bingo_code_roundsUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$bingo_code_roundsPayload>
+        }
+        deleteMany: {
+          args: Prisma.bingo_code_roundsDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.bingo_code_roundsUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.bingo_code_roundsUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$bingo_code_roundsPayload>[]
+        }
+        upsert: {
+          args: Prisma.bingo_code_roundsUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$bingo_code_roundsPayload>
+        }
+        aggregate: {
+          args: Prisma.Bingo_code_roundsAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateBingo_code_rounds>
+        }
+        groupBy: {
+          args: Prisma.bingo_code_roundsGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.Bingo_code_roundsGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.bingo_code_roundsCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.Bingo_code_roundsCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -7993,6 +8143,7 @@ export const Bingo_cardsScalarFieldEnum = {
   series_id: 'series_id',
   ordinal: 'ordinal',
   printed_code: 'printed_code',
+  public_code: 'public_code',
   cells: 'cells',
   layout_hash: 'layout_hash'
 } as const
@@ -8216,6 +8367,25 @@ export const Bingo_print_job_itemsScalarFieldEnum = {
 } as const
 
 export type Bingo_print_job_itemsScalarFieldEnum = (typeof Bingo_print_job_itemsScalarFieldEnum)[keyof typeof Bingo_print_job_itemsScalarFieldEnum]
+
+
+export const Bingo_code_eveningsScalarFieldEnum = {
+  game_id: 'game_id',
+  year: 'year',
+  month: 'month',
+  evening: 'evening'
+} as const
+
+export type Bingo_code_eveningsScalarFieldEnum = (typeof Bingo_code_eveningsScalarFieldEnum)[keyof typeof Bingo_code_eveningsScalarFieldEnum]
+
+
+export const Bingo_code_roundsScalarFieldEnum = {
+  game_id: 'game_id',
+  round_id: 'round_id',
+  round_number: 'round_number'
+} as const
+
+export type Bingo_code_roundsScalarFieldEnum = (typeof Bingo_code_roundsScalarFieldEnum)[keyof typeof Bingo_code_roundsScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -9005,6 +9175,8 @@ export type GlobalOmitConfig = {
   bingo_wildcard_series?: Prisma.bingo_wildcard_seriesOmit
   bingo_print_jobs?: Prisma.bingo_print_jobsOmit
   bingo_print_job_items?: Prisma.bingo_print_job_itemsOmit
+  bingo_code_evenings?: Prisma.bingo_code_eveningsOmit
+  bingo_code_rounds?: Prisma.bingo_code_roundsOmit
 }
 
 /* Types for Logging */

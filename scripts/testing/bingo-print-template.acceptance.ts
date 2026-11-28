@@ -16,7 +16,7 @@ export async function exercisePrintTemplates(db:Client,api:Api){
  // Populated migration keeps every existing print/config/identity byte intact.
  const rows=async()=> (await db.query(`SELECT jsonb_build_object('cards',(SELECT jsonb_agg(to_jsonb(c) ORDER BY id) FROM pubquiz.bingo_cards c),'series',(SELECT jsonb_agg(to_jsonb(s) ORDER BY id) FROM pubquiz.bingo_card_series s),'versions',(SELECT jsonb_agg(to_jsonb(v) ORDER BY series_id,version) FROM pubquiz.bingo_print_versions v),'games',(SELECT jsonb_agg(to_jsonb(g) ORDER BY id) FROM pubquiz.game_drafts g),'rounds',(SELECT jsonb_agg(to_jsonb(r) ORDER BY id) FROM pubquiz.bingo_rounds r)) data`)).rows[0].data;
  const before=await rows();await db.query(migration.replace(/COMMIT;\s*$/,'ROLLBACK;'));assert.deepEqual(await rows(),before);await db.query(migration);assert.deepEqual(await rows(),before);
- const game=await api.creation.createBingoEvent(1,{seriesId:10,title:'V4 isolated acceptance',date:'',time:'',roundCount:1,requestId:randomUUID()}),target={kind:'BINGO',id:game.id};
+ const game=await api.creation.createBingoEvent(1,{seriesId:10,title:'V4 isolated acceptance',date:'2028-08-15',time:'',roundCount:1,requestId:randomUUID()}),target={kind:'BINGO',id:game.id};
  let data=await api.print.readPrintDesign(1,target);
  for(const id of ['bingo-print-phil-gud','bingo-print-lovd-phil-gud'])assert.ok(data.templates.some(t=>t.id===id));
  for(const id of ['phil-gud','missing-print',randomUUID()])await assert.rejects(api.print.savePrintDesign(1,{target,expectedStateHash:data.stateHash,config:{version:2,templateId:id,format:'A4_FOUR'}}));
@@ -41,7 +41,7 @@ export async function exercisePrintTemplates(db:Client,api:Api){
  // SRA3 is an explicit generation choice, independent of an inherited 89-mm profile.
  const inheritedBefore=(await db.query('SELECT bingo_print_config FROM pubquiz.eventreihen WHERE eventreihe_id=10')).rows[0].bingo_print_config;
  await db.query('UPDATE pubquiz.eventreihen SET bingo_print_config=$1 WHERE eventreihe_id=10',[JSON.stringify(selection)]);
- const sraGame=await api.creation.createBingoEvent(1,{seriesId:10,title:'SRA3 13-card acceptance',date:'',time:'',roundCount:1,requestId:randomUUID()});
+ const sraGame=await api.creation.createBingoEvent(1,{seriesId:10,title:'SRA3 13-card acceptance',date:'2028-08-15',time:'',roundCount:1,requestId:randomUUID()});
  const sraTarget={kind:'BINGO',id:sraGame.id};
  let sraPrep=await api.readPreparation(1,sraGame.id);
  assert.deepEqual(JSON.parse(JSON.stringify(sraPrep.printLayout)),{format:'A4_SIX'});
@@ -75,7 +75,7 @@ export async function exercisePrintTemplates(db:Client,api:Api){
  // New LOVD defaults are resolved through real series inheritance without promoting V3 typography.
  const lovdSeriesBefore=(await db.query('SELECT shared_design_template_id,bingo_print_config FROM pubquiz.eventreihen WHERE eventreihe_id=10')).rows[0];
  await db.query("UPDATE pubquiz.eventreihen SET shared_design_template_id='lovd-ungegoogelt',bingo_print_config=NULL WHERE eventreihe_id=10");
- const lovdGame=await api.creation.createBingoEvent(1,{seriesId:10,title:'LOVD inherited partner correction',date:'',time:'',roundCount:1,requestId:randomUUID()});
+ const lovdGame=await api.creation.createBingoEvent(1,{seriesId:10,title:'LOVD inherited partner correction',date:'2028-08-15',time:'',roundCount:1,requestId:randomUUID()});
  const lovdPrep=await api.readPreparation(1,lovdGame.id);
  const lovdGenerated=await api.writePreparation(1,{gameId:lovdGame.id,expectedSeriesId:10,revision:lovdPrep.revision,operation:'generate',roundId:lovdPrep.rounds[0].id,count:13,requestId:randomUUID(),printLayout:{format:'SRA3_TWELVE',cardProfile:'A4_FOUR'}});
  const lovdExport=await api.readExport(1,lovdGame.id,lovdGenerated.seriesId!,1,13);

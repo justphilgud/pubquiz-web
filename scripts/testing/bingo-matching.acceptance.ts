@@ -36,7 +36,7 @@ export async function exerciseMatching(db:Client,api:Api,queries:string[],prisma
   const bit=wav();for(let i=44;i<bit.length;i+=2)bit.writeInt16LE(Math.sign(bit.readInt16LE(i))*900,i);writeFileSync(join(directory,'bitcrush.wav'),bit);
   const mediaBase=relative.slice(0,relative.lastIndexOf('/')+1);
   await db.query("INSERT INTO pubquiz.medien(medien_id,fragen_id,medientyp_id,datei,slot_key)VALUES(910000,910000,910000,$1,'music_original_audio'),(910001,910000,910000,$2,'music_reverse_audio'),(910002,910000,910000,$3,'music_bitcrush_audio')",[relative,mediaBase+'reverse.wav',mediaBase+'bitcrush.wav']);
-  const game=await api.creation.createBingoEvent(1,{seriesId:10,title:'Matching isolated acceptance',date:'',time:'',roundCount:2,requestId:randomUUID()});
+  const game=await api.creation.createBingoEvent(1,{seriesId:10,title:'Matching isolated acceptance',date:'2028-06-15',time:'',roundCount:2,requestId:randomUUID()});
   let prep=await api.readPreparation(1,game.id);const round=prep.rounds[0];
   const search=await api.sources.searchMatchingSources(910003,game.id,{search:'Synthetische Musikquelle',template:'',kind:'',page:1}),summary=search.items[0];assert.ok(summary);assert.deepEqual(Object.keys(summary).sort(),['id','template','title']);const source=await resolveSource(910003,summary.id);assert.equal(source.media.length,3);assert.deepEqual(source.answers.map(a=>a.label),['Titel','Interpret','Interpret + Titel']);assert.ok(source.answers.every(a=>!a.text.includes('Nicht akzeptiert')));
   const tts=await api.sources.searchMatchingSources(910003,game.id,{search:'Browser-Sprachausgabe',template:'',kind:'',page:1});const speech=await resolveSource(910003,tts.items[0].id);assert.equal(speech.browserSpeechOnly,true);assert.equal(speech.media.length,0);

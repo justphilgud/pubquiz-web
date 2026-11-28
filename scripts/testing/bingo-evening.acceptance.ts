@@ -106,9 +106,9 @@ export async function exerciseBingoEvening(db:Client,api:typeof Prep&{creation:t
  framing=await api.ceremony.writeCeremony(1,full.id,framing.revision,{kind:'show',slide:'raffle'});
  assert.equal(framing.raffleNumber,6);assert.equal(framing.revealCount,3,'winner reveal survives other outro slides');
  assert.ok(!JSON.stringify(audience).includes('probability'),'moderator statistics never reach audience');
- const ten=await api.creation.createBingoEvent(1,{seriesId:10,title:'Zehn Farben',date:'',time:'',roundCount:10,requestId:randomUUID()});
+ const ten=await api.creation.createBingoEvent(1,{seriesId:10,title:'Zehn Farben',date:'2028-03-15',time:'',roundCount:10,requestId:randomUUID()});
  let tenPrep=await api.readPreparation(1,ten.id);await assert.rejects(api.writePreparation(1,{operation:'createRound',gameId:ten.id,expectedSeriesId:10,revision:tenPrep.revision}),/zehn/);
- await assert.rejects(api.creation.createBingoEvent(1,{seriesId:10,title:'Elf',date:'',time:'',roundCount:11,requestId:randomUUID()}));
+ await assert.rejects(api.creation.createBingoEvent(1,{seriesId:10,title:'Elf',date:'2028-03-15',time:'',roundCount:11,requestId:randomUUID()}));
  const sample=await PDFDocument.create();
  for(const round of tenPrep.rounds){
   const result=await api.writePreparation(1,{operation:'generate',gameId:ten.id,roundId:round.id,expectedSeriesId:10,revision:tenPrep.revision,count:12,printLayout:{format:'SRA3_TWELVE',cardProfile:'A4_FOUR'},requestId:randomUUID()});

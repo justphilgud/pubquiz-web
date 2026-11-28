@@ -10,7 +10,7 @@ import type * as Route from "../../app/api/bingo/live/[gameId]/route";
 
 type Api=typeof Preparation & {live:typeof Live;creation:typeof Creation;eventRun:typeof Events;polling:typeof Polling;pollRoute:typeof Route};
 export async function exerciseBingoPolling(db:Client,api:Api,queries:string[]){
- const game=await api.creation.createBingoEvent(1,{seriesId:10,title:"Large-asset polling regression",date:"",time:"",roundCount:1,requestId:randomUUID()});
+ const game=await api.creation.createBingoEvent(1,{seriesId:10,title:"Large-asset polling regression",date:"2028-07-15",time:"",roundCount:1,requestId:randomUUID()});
  let prep=await api.readPreparation(1,game.id);
  await api.writePreparation(1,{gameId:game.id,expectedSeriesId:10,revision:prep.revision,operation:"generate",roundId:prep.rounds[0].id,count:3,requestId:randomUUID()});prep=await api.readPreparation(1,game.id);
  let runId="";for(let i=0;i<4;i++){
@@ -35,7 +35,7 @@ export async function exerciseBingoPolling(db:Client,api:Api,queries:string[]){
  }
  for(const target of [{mode:"audience",key},{mode:"game",gameId:game.id}] as const){queries.length=0;assert.ok((await api.polling.readPollVersion(1,target)).etag);assert.ok(queries.every(q=>!/(visual_assets|print_snapshot|round_snapshot|design_snapshot|bingo_cards|bingo_live_events)/i.test(q)));}
  await db.query("INSERT INTO pubquiz.eventreihen(eventreihe_id,name,slug)VALUES(702,'Polling product QA','polling-product-qa');INSERT INTO pubquiz.eventreihe_eventarten(eventreihe_id,eventart,ist_freigeschaltet)VALUES(702,'BINGO',true)");
- const gated=await api.creation.createBingoEvent(1,{seriesId:702,title:"Product revoke QA",date:"",time:"",roundCount:1,requestId:randomUUID()});
+ const gated=await api.creation.createBingoEvent(1,{seriesId:702,title:"Product revoke QA",date:"2028-07-15",time:"",roundCount:1,requestId:randomUUID()});
  await api.polling.readPollVersion(1,{mode:"game",gameId:gated.id});await db.query("UPDATE pubquiz.eventreihe_eventarten SET ist_freigeschaltet=false WHERE eventreihe_id=702 AND eventart='BINGO'");await assert.rejects(api.polling.readPollVersion(1,{mode:"game",gameId:gated.id}));
  await assert.rejects(api.polling.readPollVersion(1,{mode:"moderation",gameId:game.id,runId:randomUUID()}));
  console.info("Bingo SQL polling regression: four runs with >1MB real assets each, minimal initial refresh, unchanged 304 without frozen details, revision invalidation and fresh authorization PASS");

@@ -13,6 +13,7 @@ test('wildcard namespace never reinterprets the existing ordinary WC prefix',()=
 });
 test('counts inherit independently, selection has no generation semantics and wildcards stay separate',()=>{
  const config=parseCardSetConfig({version:1,defaultCount:100,rounds:[{id:id(1),selected:true,count:null},{id:id(2),selected:true,count:120},{id:id(3),selected:false,count:null}],wildcards:100});
+ assert.equal(config.version,1);if(config.version!==1)throw Error('legacy');
  assert.deepEqual(cardSetSummary(config),{sections:[{id:id(1),count:100},{id:id(2),count:120}],cards:320,pages:56});
  assert.equal(cardSetSummary({...config,defaultCount:50}).sections[1].count,120);
  for(const bad of [{...config,wildcards:-1},{...config,defaultCount:0},{...config,rounds:[config.rounds[0],config.rounds[0]]},{...config,unexpected:true}])assert.throws(()=>parseCardSetConfig(bad));

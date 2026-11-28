@@ -162,3 +162,12 @@ Die neue gezielte Erweiterung ist in [bingo-matching.md](./bingo-matching.md) be
 Der [ergänzende Bedienvertrag](bingo-bell-operation.md) dokumentiert die neue
 Zahlenanzeige, gespeicherte Kartenprüfungen, Content-Kopien und den Gesamtabenddruck.
 Historische AP1/AP3-Daten und bestehende Druckstände bleiben erhalten.
+
+## Numerische Kartencodes und Wildcard-Prüfung
+
+[Druckbögen und numerische Codes](bingo-sheet-workflow.md) ergänzt die Prüfung:
+neue Karten verwenden JJ-MM-A-RR-NNN; historische Kennungen bleiben lesbar.
+Eine Wildcard darf außerhalb ihres ursprünglichen Decks nur bei exakt passendem
+vollständigem eingefrorenem Rundeninhalt geprüft werden. Die Zuordnung zur aktuellen
+Runde erfolgt ausschließlich im bisherigen Prüfjournal, nicht durch Mutation der
+Karte oder des eingefrorenen Decks. Normale Fremdrundenkarten bleiben gesperrt.

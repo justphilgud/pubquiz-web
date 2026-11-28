@@ -8,7 +8,7 @@ import type { LiveCommand } from "../../app/bingo/live/live";
 
 /** Called inside the real AP2 PostgreSQL fixture, retaining frozen fonts/logo versions. */
 export async function exerciseBingoLive(db: Client, live: typeof Live, preparation: typeof Preparation, games: typeof Games) {
-  const game = await games.writeGameDraft(1, "BINGO", { seriesId: 10, title: "AP3 isolated lifecycle", date: "", time: "" });
+  const game = await games.writeGameDraft(1, "BINGO", { seriesId: 10, title: "AP3 isolated lifecycle", date: "2028-05-15", time: "" });
   await preparation.writePreparation(1, { gameId: game.id, expectedSeriesId: 10, revision: 0, operation: "createRound" });
   let prep = await preparation.readPreparation(1, game.id);
   const roundId = prep.rounds[0].id;

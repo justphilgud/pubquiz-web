@@ -1,3 +1,4 @@
+import {sheetCapacity} from './cardSetGeometry';
 import {parseManifest,type CardSetManifest} from './cardSetManifest';
 import 'server-only';
 import type {Prisma} from '@/app/generated/prisma/client';
@@ -6,11 +7,10 @@ import {preparationContext} from './access.server';
 import {generateRound,generationSnapshot} from './repository.server';
 import {canonical,parsePrintSnapshot,sha256} from './printSnapshot';
 import {BingoPreparationError,denied} from './policy';
-import {parseCardSetConfig,cardQuantity,cardSetSummary,type CardSetConfig} from './cardSet';
+import {parseCardSetConfig,cardQuantity,cardSetSummary,type PrintPlan,wildcardCount,planFormat} from './cardSet';
 import {assertUuid} from '../live/live';
-
 import {roundsFor,stock,normalized} from './cardSetRead.server';
-type WriteInput={gameId:string;expectedSeriesId:number;revision:number;requestId:string;operation:'save'|'prepare'|'extra';config:CardSetConfig;roundId?:string;wildcard?:boolean;count?:number};
+type WriteInput={gameId:string;expectedSeriesId:number;revision:number;requestId:string;operation:'save'|'prepare'|'extra';config:PrintPlan;roundId?:string;wildcard?:boolean;count?:number};
 function parseWrite(input:unknown):WriteInput{
  if(!input||typeof input!=='object'||Array.isArray(input))throw denied();
  const c=input as WriteInput;
@@ -21,7 +21,8 @@ function parseWrite(input:unknown):WriteInput{
 }
 /** All writes share the existing game lock/CAS and generator. Downloads never call this. */
 export async function writeCardSet(userId:number,input:unknown){
- const c=parseWrite(input),hash=sha256(canonical(c));
+ const c=parseWrite(input);if(c.operation==='extra'&&c.config.version===2&&c.count!%sheetCapacity(c.config.format)!==0)throw new BingoPreparationError('Zusatzkarten bitte als ganze Druckbögen anfordern.');
+ const hash=sha256(canonical(c));
  return prisma.$transaction(async tx=>{
   const {game,series}=await preparationContext(tx,userId,c.gameId,true);
   if(game.eventreihe_id!==c.expectedSeriesId)throw denied();
@@ -33,10 +34,12 @@ export async function writeCardSet(userId:number,input:unknown){
    const old=await tx.bingo_card_series.findUnique({where:{game_id_request_id:{game_id:game.id,request_id:c.requestId}}});
    if(old){if(old.request_hash!==hash)throw new BingoPreparationError('Diese Anfrage wurde bereits mit anderen Angaben verwendet.');return {};}
   }
+  if(c.config.version!==2)throw new BingoPreparationError('Bitte die Kartenplanung neu öffnen und ganze Druckbögen wählen. Alte gespeicherte Drucksätze bleiben unverändert herunterladbar.');
   const prep=await tx.bingo_preparations.upsert({where:{game_id:game.id},create:{game_id:game.id},update:{}});
   if(prep.revision!==c.revision)throw new BingoPreparationError('Vorbereitung wurde geändert. Bitte neu laden; deine Eingaben bleiben erhalten.');
   const rounds=await roundsFor(tx,game.id),config=normalized(c.config,rounds),last=rounds.at(-1);
-  if(config.wildcards&&!last)throw new BingoPreparationError('Wildcards benötigen eine letzte Runde. Bitte zuerst eine Runde anlegen.');
+  const wildcards=wildcardCount(config);
+  if(wildcards&&!last)throw new BingoPreparationError('Wildcards benötigen eine letzte Runde. Bitte zuerst eine Runde anlegen.');
   const live=await tx.bingo_live_runs.count({where:{game_id:game.id,status:{in:['RUNNING','PAUSED']}}});
   const generate=async (round:typeof rounds[number],count:number,wildcard:boolean,requestId:string)=>{
    if(live)throw new BingoPreparationError('Während eines laufenden Abends keine neuen Karten. Gespeicherte Sätze bleiben druckbar.');
@@ -59,8 +62,8 @@ export async function writeCardSet(userId:number,input:unknown){
   let setId:string|undefined;
   if(c.operation==='prepare'){
    const summary=cardSetSummary(config);if(!summary.cards)throw new BingoPreparationError('Bitte mindestens eine Runde oder Wildcards auswählen.');
-   const manifest:CardSetManifest={version:1,title:game.titel,sections:[]};
-   const sections=[...summary.sections.map(s=>({...s,wildcard:false})),...(config.wildcards?[{id:last!.id,count:config.wildcards,wildcard:true}]:[])];
+   const manifest:CardSetManifest=config.version===2?{version:2,format:planFormat(config),title:game.titel,sections:[]}:{version:1,title:game.titel,sections:[]};
+   const sections=[...summary.sections.map(s=>({...s,wildcard:false})),...(wildcards?[{id:last!.id,count:wildcards,wildcard:true}]:[])];
    // Validate every section before saving any result; the transaction rolls back on any failure.
    for(const [index,section] of sections.entries()){
     const round=rounds.find(r=>r.id===section.id)!;

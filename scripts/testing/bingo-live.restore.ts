@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { Client } from "pg";
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdtempSync, writeFileSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, openSync, closeSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { collectSnapshot, compareSnapshots, type Snapshot } from "../operations/snapshot";
@@ -17,11 +17,12 @@ export async function verifyBingoRestore(source: URL, expected: Snapshot) {
   const temp = mkdtempSync(join(tmpdir(), "bingo-ap3-restore-")), dump = join(temp, "isolated.dump");
   const container = process.env.BINGO_PG_CONTAINER;
   if (container) assert.match(container, /^[a-f0-9]{12,64}$/);
-  const tool = (name: string, args: string[], database: string, input?: Buffer) => {
+  const tool = (name: string, args: string[], database: string, input?: number, output?: number) => {
     const env = { ...process.env, PGHOST: source.hostname, PGPORT: source.port || "5432", PGUSER: decodeURIComponent(source.username), PGPASSWORD: decodeURIComponent(source.password), PGDATABASE: database, PGSSLMODE: source.hostname.includes("neon.tech") ? "require" : "disable" };
-    if (container) return execFileSync("docker", ["exec", "-i", "-e", "PGPASSWORD", container, name, "-h", "127.0.0.1", "-U", env.PGUSER, "-d", database, ...args], { env, input, maxBuffer: 100 * 1024 * 1024 });
+    const stdio: [number | "pipe", number | "pipe", "pipe"] = [input ?? "pipe", output ?? "pipe", "pipe"];
+    if (container) return execFileSync("docker", ["exec", "-i", "-e", "PGPASSWORD", container, name, "-h", "127.0.0.1", "-U", env.PGUSER, "-d", database, ...args], { env, stdio, maxBuffer: 1024 * 1024 });
     const windows = `C:/Program Files/PostgreSQL/18/bin/${name}.exe`;
-    return execFileSync(existsSync(windows) ? windows : name, name === "pg_restore" ? ["-d", database, ...args] : args, { env, input, maxBuffer: 100 * 1024 * 1024 });
+    return execFileSync(existsSync(windows) ? windows : name, name === "pg_restore" ? ["-d", database, ...args] : args, { env, stdio, maxBuffer: 1024 * 1024 });
   };
   let created = false;
   try {
@@ -33,8 +34,13 @@ export async function verifyBingoRestore(source: URL, expected: Snapshot) {
       const count = (await target.query("SELECT count(*)::int n FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname IN ('public','pubquiz')")).rows[0].n;
       assert.equal(count, 0, "fresh restore target must be empty");
       await target.query("DROP SCHEMA public");
-      writeFileSync(dump, tool("pg_dump", ["--format=custom", "--no-owner", "--no-acl", "--no-comments", "--schema=public", "--schema=pubquiz"], source.pathname.slice(1)));
-      tool("pg_restore", ["--no-owner", "--no-acl", "--exit-on-error", "--single-transaction"], targetName, readFileSync(dump));
+      // File descriptors stream large synthetic assets without buffering the dump in Node.
+      const output = openSync(dump, "wx");
+      try { tool("pg_dump", ["--format=custom", "--no-owner", "--no-acl", "--no-comments", "--schema=public", "--schema=pubquiz"], source.pathname.slice(1), undefined, output); }
+      finally { closeSync(output); }
+      const input = openSync(dump, "r");
+      try { tool("pg_restore", ["--no-owner", "--no-acl", "--exit-on-error", "--single-transaction"], targetName, input); }
+      finally { closeSync(input); }
       await target.query("BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY; SET LOCAL search_path=pg_catalog");
       const restored = await collectSnapshot({ json: async (sql: string) => Object.values((await target.query(sql)).rows[0])[0] } as unknown as PgSession);
       await target.query("ROLLBACK");

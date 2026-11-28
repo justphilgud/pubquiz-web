@@ -9,7 +9,7 @@ import {eventSeriesSettingsRevision} from "../../app/eventreihen/settingsRevisio
 import type * as Settings from "../../app/eventreihen/settingsRepository.server";
 import type {EventCommand} from "../../app/bingo/live/eventRun";
 export async function exerciseBingoEvent(db:Client,api:typeof EventApi,creation:typeof Creation,prep:typeof Prep,settings:typeof Settings){
- const input={seriesId:10,title:"V3.1 three plus one",date:"",time:"",roundCount:3,requestId:randomUUID()};
+ const input={seriesId:10,title:"V3.1 three plus one",date:"2028-04-15",time:"",roundCount:3,requestId:randomUUID()};
  const creates=await Promise.all([creation.createBingoEvent(1,input),creation.createBingoEvent(1,input)]);assert.equal(creates[0].id,creates[1].id);const game=creates[0];
  await assert.rejects(creation.createBingoEvent(1,{...input,title:"changed"}),/anderen Angaben/);
  for(const userId of [2,4,5,6])await assert.rejects(creation.createBingoEvent(userId,{...input,requestId:randomUUID()}));

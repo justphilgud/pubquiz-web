@@ -9,7 +9,7 @@ import {BingoPreparationError,denied,type StoredCard} from './policy';
 import {assertUuid} from '../live/live';
 import {createModernCardsPdf} from './pdfModern.server';
 import {createReferenceCardsPdf} from './pdfReference.server';
-import {CARD_SET_SHEET as g,cardSetSlot,cardSetCutMarks,mmToPt as pt} from './cardSetGeometry';
+import {sheetGeometry,sheetCapacity,type CardSetFormat,cardSetSlot,cardSetCutMarks,mmToPt as pt} from './cardSetGeometry';
 import {canonical} from './printSnapshot';
 import {roundTheme} from '../roundColors';
 
@@ -27,17 +27,18 @@ export async function readCardSetPrint(userId:number,gameId:string,setId:string)
    const rows=await tx.bingo_cards.findMany({where:{id:{in:section.cardIds},series:{game_id:gameId}},include:{series:{include:{short_label:true,wildcard:true}}}});
    if(rows.length!==section.cardIds.length)throw new BingoPreparationError('Gespeicherter Kartensatz ist unvollständig.');
    const byId=new Map(rows.map(c=>[c.id,c]));
-   const cards=section.cardIds.map(id=>{const c=byId.get(id)!;if(!c.series.short_label||Boolean(c.series.wildcard)!==section.wildcard||section.wildcard&&c.series.wildcard?.round_id!==section.roundId)throw denied();return {...storedCard(c),shortCode:shortCardCode(c.series.short_label.prefix,c.ordinal,section.wildcard)};});
+   const cards=section.cardIds.map(id=>{const c=byId.get(id)!;if(!c.series.short_label||Boolean(c.series.wildcard)!==section.wildcard||section.wildcard&&c.series.wildcard?.round_id!==section.roundId)throw denied();return {...storedCard(c),shortCode:shortCardCode(c.series.short_label.prefix,c.ordinal,section.wildcard,c.public_code)};});
    sections.push({section,cards});
   }
   return {manifest,sections};
  },{isolationLevel:'RepeatableRead'});
 }
 /** Shared inner cuts; outer block bleed is supplied by the full-sheet background. */
-export async function imposeCardSet(sections:CardSetPrintSection[],title:string){
+export async function imposeCardSet(sections:CardSetPrintSection[],title:string,format:CardSetFormat='SRA3'){
+ const g=sheetGeometry(format),capacity=sheetCapacity(format);
  const out=await PDFDocument.create();out.setTitle(`${title} · Abendkartensatz`);
- out.setSubject('SRA3 320 x 450 mm; Endformat 92,5 mm; gemeinsame Innenkanten; Aussenanschnitt 3 mm; 100 %; Duplex lange Kante');
- const geometry={unit:'mm',sheet:[g.width,g.height],trim:[g.side,g.side],bleed:g.bleed,bleedScope:'outer-block-only',sharedInnerCuts:true,gap:g.gap,duplex:'long-edge',front:Array.from({length:12},(_,i)=>cardSetSlot(i)),back:Array.from({length:12},(_,i)=>cardSetSlot(i,true)),cutMarks:cardSetCutMarks()};
+ out.setSubject(`${format} ${g.width} x ${g.height} mm; Endformat 92,5 mm; gemeinsame Innenkanten; Aussenanschnitt 3 mm; 100 %; Duplex lange Kante`);
+ const geometry={unit:'mm',sheet:[g.width,g.height],trim:[g.side,g.side],bleed:g.bleed,bleedScope:'outer-block-only',sharedInnerCuts:true,gap:g.gap,duplex:'long-edge',front:Array.from({length:capacity},(_,i)=>cardSetSlot(i,false,format)),back:Array.from({length:capacity},(_,i)=>cardSetSlot(i,true,format)),cutMarks:cardSetCutMarks(format)};
  await out.attach(Buffer.from(canonical(geometry)), 'ausschiessung.json',{mimeType:'application/json',description:'Endformat und Anschnitt jeder Karte; alle Seitenboxen beziehen sich auf den ganzen Bogen.'});
  for(const {section,cards} of sections){
   const snap=section.snapshot;if(snap.version!==3&&snap.version!==4)throw denied();
@@ -46,23 +47,23 @@ export async function imposeCardSet(sections:CardSetPrintSection[],title:string)
    const batch=cards.slice(offset,offset+192);
    const bytes=await (snap.version===4?createReferenceCardsPdf:createModernCardsPdf)(snap,batch,'duplex',true);
    const source=await PDFDocument.load(bytes),embedded=await out.embedPages(source.getPages());
-   for(let start=0;start<batch.length;start+=12)for(const back of [false,true]){
+   for(let start=0;start<batch.length;start+=capacity)for(const back of [false,true]){
     const page=out.addPage([pt(g.width),pt(g.height)]);
     const background=back?snap.settings.colors.back:snap.settings.colors.background;
     page.drawRectangle({x:0,y:0,width:pt(g.width),height:pt(g.height),color:ink(background)});
     const marks=ink(roundTheme(background).foreground);
     // A sheet can have only one set of page boxes, not twelve independent TrimBoxes.
     page.setCropBox(0,0,pt(g.width),pt(g.height));page.setTrimBox(0,0,pt(g.width),pt(g.height));page.setBleedBox(0,0,pt(g.width),pt(g.height));
-    for(let slot=0;slot<12&&start+slot<batch.length;slot++){
-     const {trim:[x,y,w,h]}=cardSetSlot(slot,back);
+    for(let slot=0;slot<capacity&&start+slot<batch.length;slot++){
+     const {trim:[x,y,w,h]}=cardSetSlot(slot,back,format);
      const card=embedded[(start+slot)*2+(back?1:0)];
      if(Math.abs(card.width-pt(w))>.01||Math.abs(card.height-pt(h))>.01)throw new BingoPreparationError('Karten-Endformat stimmt nicht mit 92,5 mm überein. Keine Skalierung vorgenommen.');
      page.drawPage(card,{x:pt(x),y:pt(y)});
     }
-    for(const mark of cardSetCutMarks())page.drawLine({start:{x:pt(mark.start[0]),y:pt(mark.start[1])},end:{x:pt(mark.end[0]),y:pt(mark.end[1])},thickness:.3,color:marks,dashArray:[pt(1),pt(.75)]});
+    for(const mark of cardSetCutMarks(format))page.drawLine({start:{x:pt(mark.start[0]),y:pt(mark.start[1])},end:{x:pt(mark.end[0]),y:pt(mark.end[1])},thickness:.3,color:marks,dashArray:[pt(1),pt(.75)]});
    }
   }
  }
  const bytes=await out.save();if(bytes.length>20*1024*1024)throw new BingoPreparationError('Der Kartensatz überschreitet 20 MB. Bitte weniger Karten auswählen. Keine unvollständige Datei ausgeliefert.');return bytes;
 }
-export async function createCardSetPdf(userId:number,gameId:string,setId:string){const data=await readCardSetPrint(userId,gameId,setId);return imposeCardSet(data.sections,data.manifest.title);}
+export async function createCardSetPdf(userId:number,gameId:string,setId:string){const data=await readCardSetPrint(userId,gameId,setId);return imposeCardSet(data.sections,data.manifest.title,data.manifest.version===2?data.manifest.format:'SRA3');}

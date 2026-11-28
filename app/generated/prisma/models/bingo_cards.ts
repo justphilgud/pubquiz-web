@@ -39,6 +39,7 @@ export type Bingo_cardsMinAggregateOutputType = {
   series_id: string | null
   ordinal: number | null
   printed_code: string | null
+  public_code: string | null
   layout_hash: string | null
 }
 
@@ -47,6 +48,7 @@ export type Bingo_cardsMaxAggregateOutputType = {
   series_id: string | null
   ordinal: number | null
   printed_code: string | null
+  public_code: string | null
   layout_hash: string | null
 }
 
@@ -55,6 +57,7 @@ export type Bingo_cardsCountAggregateOutputType = {
   series_id: number
   ordinal: number
   printed_code: number
+  public_code: number
   cells: number
   layout_hash: number
   _all: number
@@ -74,6 +77,7 @@ export type Bingo_cardsMinAggregateInputType = {
   series_id?: true
   ordinal?: true
   printed_code?: true
+  public_code?: true
   layout_hash?: true
 }
 
@@ -82,6 +86,7 @@ export type Bingo_cardsMaxAggregateInputType = {
   series_id?: true
   ordinal?: true
   printed_code?: true
+  public_code?: true
   layout_hash?: true
 }
 
@@ -90,6 +95,7 @@ export type Bingo_cardsCountAggregateInputType = {
   series_id?: true
   ordinal?: true
   printed_code?: true
+  public_code?: true
   cells?: true
   layout_hash?: true
   _all?: true
@@ -186,6 +192,7 @@ export type Bingo_cardsGroupByOutputType = {
   series_id: string
   ordinal: number
   printed_code: string
+  public_code: string | null
   cells: runtime.JsonValue
   layout_hash: string
   _count: Bingo_cardsCountAggregateOutputType | null
@@ -218,6 +225,7 @@ export type bingo_cardsWhereInput = {
   series_id?: Prisma.UuidFilter<"bingo_cards"> | string
   ordinal?: Prisma.IntFilter<"bingo_cards"> | number
   printed_code?: Prisma.StringFilter<"bingo_cards"> | string
+  public_code?: Prisma.StringNullableFilter<"bingo_cards"> | string | null
   cells?: Prisma.JsonFilter<"bingo_cards">
   layout_hash?: Prisma.StringFilter<"bingo_cards"> | string
   event_round_cards?: Prisma.Bingo_event_round_cardsListRelationFilter
@@ -230,6 +238,7 @@ export type bingo_cardsOrderByWithRelationInput = {
   series_id?: Prisma.SortOrder
   ordinal?: Prisma.SortOrder
   printed_code?: Prisma.SortOrder
+  public_code?: Prisma.SortOrderInput | Prisma.SortOrder
   cells?: Prisma.SortOrder
   layout_hash?: Prisma.SortOrder
   event_round_cards?: Prisma.bingo_event_round_cardsOrderByRelationAggregateInput
@@ -240,6 +249,7 @@ export type bingo_cardsOrderByWithRelationInput = {
 export type bingo_cardsWhereUniqueInput = Prisma.AtLeast<{
   id?: string
   printed_code?: string
+  public_code?: string
   series_id_ordinal?: Prisma.bingo_cardsSeries_idOrdinalCompoundUniqueInput
   series_id_layout_hash?: Prisma.bingo_cardsSeries_idLayout_hashCompoundUniqueInput
   id_series_id?: Prisma.bingo_cardsIdSeries_idCompoundUniqueInput
@@ -253,13 +263,14 @@ export type bingo_cardsWhereUniqueInput = Prisma.AtLeast<{
   event_round_cards?: Prisma.Bingo_event_round_cardsListRelationFilter
   live_runs?: Prisma.Bingo_live_cardsListRelationFilter
   series?: Prisma.XOR<Prisma.Bingo_card_seriesScalarRelationFilter, Prisma.bingo_card_seriesWhereInput>
-}, "id" | "printed_code" | "series_id_ordinal" | "series_id_layout_hash" | "id_series_id">
+}, "id" | "printed_code" | "public_code" | "series_id_ordinal" | "series_id_layout_hash" | "id_series_id">
 
 export type bingo_cardsOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   series_id?: Prisma.SortOrder
   ordinal?: Prisma.SortOrder
   printed_code?: Prisma.SortOrder
+  public_code?: Prisma.SortOrderInput | Prisma.SortOrder
   cells?: Prisma.SortOrder
   layout_hash?: Prisma.SortOrder
   _count?: Prisma.bingo_cardsCountOrderByAggregateInput
@@ -277,6 +288,7 @@ export type bingo_cardsScalarWhereWithAggregatesInput = {
   series_id?: Prisma.UuidWithAggregatesFilter<"bingo_cards"> | string
   ordinal?: Prisma.IntWithAggregatesFilter<"bingo_cards"> | number
   printed_code?: Prisma.StringWithAggregatesFilter<"bingo_cards"> | string
+  public_code?: Prisma.StringNullableWithAggregatesFilter<"bingo_cards"> | string | null
   cells?: Prisma.JsonWithAggregatesFilter<"bingo_cards">
   layout_hash?: Prisma.StringWithAggregatesFilter<"bingo_cards"> | string
 }
@@ -285,6 +297,7 @@ export type bingo_cardsCreateInput = {
   id?: string
   ordinal: number
   printed_code: string
+  public_code?: string | null
   cells: Prisma.JsonNullValueInput | runtime.InputJsonValue
   layout_hash: string
   event_round_cards?: Prisma.bingo_event_round_cardsCreateNestedManyWithoutCardInput
@@ -297,6 +310,7 @@ export type bingo_cardsUncheckedCreateInput = {
   series_id: string
   ordinal: number
   printed_code: string
+  public_code?: string | null
   cells: Prisma.JsonNullValueInput | runtime.InputJsonValue
   layout_hash: string
   event_round_cards?: Prisma.bingo_event_round_cardsUncheckedCreateNestedManyWithoutCardInput
@@ -307,6 +321,7 @@ export type bingo_cardsUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   ordinal?: Prisma.IntFieldUpdateOperationsInput | number
   printed_code?: Prisma.StringFieldUpdateOperationsInput | string
+  public_code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cells?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   layout_hash?: Prisma.StringFieldUpdateOperationsInput | string
   event_round_cards?: Prisma.bingo_event_round_cardsUpdateManyWithoutCardNestedInput
@@ -319,6 +334,7 @@ export type bingo_cardsUncheckedUpdateInput = {
   series_id?: Prisma.StringFieldUpdateOperationsInput | string
   ordinal?: Prisma.IntFieldUpdateOperationsInput | number
   printed_code?: Prisma.StringFieldUpdateOperationsInput | string
+  public_code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cells?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   layout_hash?: Prisma.StringFieldUpdateOperationsInput | string
   event_round_cards?: Prisma.bingo_event_round_cardsUncheckedUpdateManyWithoutCardNestedInput
@@ -330,6 +346,7 @@ export type bingo_cardsCreateManyInput = {
   series_id: string
   ordinal: number
   printed_code: string
+  public_code?: string | null
   cells: Prisma.JsonNullValueInput | runtime.InputJsonValue
   layout_hash: string
 }
@@ -338,6 +355,7 @@ export type bingo_cardsUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   ordinal?: Prisma.IntFieldUpdateOperationsInput | number
   printed_code?: Prisma.StringFieldUpdateOperationsInput | string
+  public_code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cells?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   layout_hash?: Prisma.StringFieldUpdateOperationsInput | string
 }
@@ -347,6 +365,7 @@ export type bingo_cardsUncheckedUpdateManyInput = {
   series_id?: Prisma.StringFieldUpdateOperationsInput | string
   ordinal?: Prisma.IntFieldUpdateOperationsInput | number
   printed_code?: Prisma.StringFieldUpdateOperationsInput | string
+  public_code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cells?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   layout_hash?: Prisma.StringFieldUpdateOperationsInput | string
 }
@@ -381,6 +400,7 @@ export type bingo_cardsCountOrderByAggregateInput = {
   series_id?: Prisma.SortOrder
   ordinal?: Prisma.SortOrder
   printed_code?: Prisma.SortOrder
+  public_code?: Prisma.SortOrder
   cells?: Prisma.SortOrder
   layout_hash?: Prisma.SortOrder
 }
@@ -394,6 +414,7 @@ export type bingo_cardsMaxOrderByAggregateInput = {
   series_id?: Prisma.SortOrder
   ordinal?: Prisma.SortOrder
   printed_code?: Prisma.SortOrder
+  public_code?: Prisma.SortOrder
   layout_hash?: Prisma.SortOrder
 }
 
@@ -402,6 +423,7 @@ export type bingo_cardsMinOrderByAggregateInput = {
   series_id?: Prisma.SortOrder
   ordinal?: Prisma.SortOrder
   printed_code?: Prisma.SortOrder
+  public_code?: Prisma.SortOrder
   layout_hash?: Prisma.SortOrder
 }
 
@@ -488,6 +510,7 @@ export type bingo_cardsCreateWithoutSeriesInput = {
   id?: string
   ordinal: number
   printed_code: string
+  public_code?: string | null
   cells: Prisma.JsonNullValueInput | runtime.InputJsonValue
   layout_hash: string
   event_round_cards?: Prisma.bingo_event_round_cardsCreateNestedManyWithoutCardInput
@@ -498,6 +521,7 @@ export type bingo_cardsUncheckedCreateWithoutSeriesInput = {
   id?: string
   ordinal: number
   printed_code: string
+  public_code?: string | null
   cells: Prisma.JsonNullValueInput | runtime.InputJsonValue
   layout_hash: string
   event_round_cards?: Prisma.bingo_event_round_cardsUncheckedCreateNestedManyWithoutCardInput
@@ -538,6 +562,7 @@ export type bingo_cardsScalarWhereInput = {
   series_id?: Prisma.UuidFilter<"bingo_cards"> | string
   ordinal?: Prisma.IntFilter<"bingo_cards"> | number
   printed_code?: Prisma.StringFilter<"bingo_cards"> | string
+  public_code?: Prisma.StringNullableFilter<"bingo_cards"> | string | null
   cells?: Prisma.JsonFilter<"bingo_cards">
   layout_hash?: Prisma.StringFilter<"bingo_cards"> | string
 }
@@ -546,6 +571,7 @@ export type bingo_cardsCreateWithoutLive_runsInput = {
   id?: string
   ordinal: number
   printed_code: string
+  public_code?: string | null
   cells: Prisma.JsonNullValueInput | runtime.InputJsonValue
   layout_hash: string
   event_round_cards?: Prisma.bingo_event_round_cardsCreateNestedManyWithoutCardInput
@@ -557,6 +583,7 @@ export type bingo_cardsUncheckedCreateWithoutLive_runsInput = {
   series_id: string
   ordinal: number
   printed_code: string
+  public_code?: string | null
   cells: Prisma.JsonNullValueInput | runtime.InputJsonValue
   layout_hash: string
   event_round_cards?: Prisma.bingo_event_round_cardsUncheckedCreateNestedManyWithoutCardInput
@@ -582,6 +609,7 @@ export type bingo_cardsUpdateWithoutLive_runsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   ordinal?: Prisma.IntFieldUpdateOperationsInput | number
   printed_code?: Prisma.StringFieldUpdateOperationsInput | string
+  public_code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cells?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   layout_hash?: Prisma.StringFieldUpdateOperationsInput | string
   event_round_cards?: Prisma.bingo_event_round_cardsUpdateManyWithoutCardNestedInput
@@ -593,6 +621,7 @@ export type bingo_cardsUncheckedUpdateWithoutLive_runsInput = {
   series_id?: Prisma.StringFieldUpdateOperationsInput | string
   ordinal?: Prisma.IntFieldUpdateOperationsInput | number
   printed_code?: Prisma.StringFieldUpdateOperationsInput | string
+  public_code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cells?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   layout_hash?: Prisma.StringFieldUpdateOperationsInput | string
   event_round_cards?: Prisma.bingo_event_round_cardsUncheckedUpdateManyWithoutCardNestedInput
@@ -602,6 +631,7 @@ export type bingo_cardsCreateWithoutEvent_round_cardsInput = {
   id?: string
   ordinal: number
   printed_code: string
+  public_code?: string | null
   cells: Prisma.JsonNullValueInput | runtime.InputJsonValue
   layout_hash: string
   live_runs?: Prisma.bingo_live_cardsCreateNestedManyWithoutCardInput
@@ -613,6 +643,7 @@ export type bingo_cardsUncheckedCreateWithoutEvent_round_cardsInput = {
   series_id: string
   ordinal: number
   printed_code: string
+  public_code?: string | null
   cells: Prisma.JsonNullValueInput | runtime.InputJsonValue
   layout_hash: string
   live_runs?: Prisma.bingo_live_cardsUncheckedCreateNestedManyWithoutCardInput
@@ -638,6 +669,7 @@ export type bingo_cardsUpdateWithoutEvent_round_cardsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   ordinal?: Prisma.IntFieldUpdateOperationsInput | number
   printed_code?: Prisma.StringFieldUpdateOperationsInput | string
+  public_code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cells?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   layout_hash?: Prisma.StringFieldUpdateOperationsInput | string
   live_runs?: Prisma.bingo_live_cardsUpdateManyWithoutCardNestedInput
@@ -649,6 +681,7 @@ export type bingo_cardsUncheckedUpdateWithoutEvent_round_cardsInput = {
   series_id?: Prisma.StringFieldUpdateOperationsInput | string
   ordinal?: Prisma.IntFieldUpdateOperationsInput | number
   printed_code?: Prisma.StringFieldUpdateOperationsInput | string
+  public_code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cells?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   layout_hash?: Prisma.StringFieldUpdateOperationsInput | string
   live_runs?: Prisma.bingo_live_cardsUncheckedUpdateManyWithoutCardNestedInput
@@ -658,6 +691,7 @@ export type bingo_cardsCreateManySeriesInput = {
   id?: string
   ordinal: number
   printed_code: string
+  public_code?: string | null
   cells: Prisma.JsonNullValueInput | runtime.InputJsonValue
   layout_hash: string
 }
@@ -666,6 +700,7 @@ export type bingo_cardsUpdateWithoutSeriesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   ordinal?: Prisma.IntFieldUpdateOperationsInput | number
   printed_code?: Prisma.StringFieldUpdateOperationsInput | string
+  public_code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cells?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   layout_hash?: Prisma.StringFieldUpdateOperationsInput | string
   event_round_cards?: Prisma.bingo_event_round_cardsUpdateManyWithoutCardNestedInput
@@ -676,6 +711,7 @@ export type bingo_cardsUncheckedUpdateWithoutSeriesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   ordinal?: Prisma.IntFieldUpdateOperationsInput | number
   printed_code?: Prisma.StringFieldUpdateOperationsInput | string
+  public_code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cells?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   layout_hash?: Prisma.StringFieldUpdateOperationsInput | string
   event_round_cards?: Prisma.bingo_event_round_cardsUncheckedUpdateManyWithoutCardNestedInput
@@ -686,6 +722,7 @@ export type bingo_cardsUncheckedUpdateManyWithoutSeriesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   ordinal?: Prisma.IntFieldUpdateOperationsInput | number
   printed_code?: Prisma.StringFieldUpdateOperationsInput | string
+  public_code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   cells?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   layout_hash?: Prisma.StringFieldUpdateOperationsInput | string
 }
@@ -735,6 +772,7 @@ export type bingo_cardsSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   series_id?: boolean
   ordinal?: boolean
   printed_code?: boolean
+  public_code?: boolean
   cells?: boolean
   layout_hash?: boolean
   event_round_cards?: boolean | Prisma.bingo_cards$event_round_cardsArgs<ExtArgs>
@@ -748,6 +786,7 @@ export type bingo_cardsSelectCreateManyAndReturn<ExtArgs extends runtime.Types.E
   series_id?: boolean
   ordinal?: boolean
   printed_code?: boolean
+  public_code?: boolean
   cells?: boolean
   layout_hash?: boolean
   series?: boolean | Prisma.bingo_card_seriesDefaultArgs<ExtArgs>
@@ -758,6 +797,7 @@ export type bingo_cardsSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.E
   series_id?: boolean
   ordinal?: boolean
   printed_code?: boolean
+  public_code?: boolean
   cells?: boolean
   layout_hash?: boolean
   series?: boolean | Prisma.bingo_card_seriesDefaultArgs<ExtArgs>
@@ -768,11 +808,12 @@ export type bingo_cardsSelectScalar = {
   series_id?: boolean
   ordinal?: boolean
   printed_code?: boolean
+  public_code?: boolean
   cells?: boolean
   layout_hash?: boolean
 }
 
-export type bingo_cardsOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "series_id" | "ordinal" | "printed_code" | "cells" | "layout_hash", ExtArgs["result"]["bingo_cards"]>
+export type bingo_cardsOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "series_id" | "ordinal" | "printed_code" | "public_code" | "cells" | "layout_hash", ExtArgs["result"]["bingo_cards"]>
 export type bingo_cardsInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   event_round_cards?: boolean | Prisma.bingo_cards$event_round_cardsArgs<ExtArgs>
   live_runs?: boolean | Prisma.bingo_cards$live_runsArgs<ExtArgs>
@@ -798,6 +839,7 @@ export type $bingo_cardsPayload<ExtArgs extends runtime.Types.Extensions.Interna
     series_id: string
     ordinal: number
     printed_code: string
+    public_code: string | null
     cells: runtime.JsonValue
     layout_hash: string
   }, ExtArgs["result"]["bingo_cards"]>
@@ -1230,6 +1272,7 @@ export interface bingo_cardsFieldRefs {
   readonly series_id: Prisma.FieldRef<"bingo_cards", 'String'>
   readonly ordinal: Prisma.FieldRef<"bingo_cards", 'Int'>
   readonly printed_code: Prisma.FieldRef<"bingo_cards", 'String'>
+  readonly public_code: Prisma.FieldRef<"bingo_cards", 'String'>
   readonly cells: Prisma.FieldRef<"bingo_cards", 'Json'>
   readonly layout_hash: Prisma.FieldRef<"bingo_cards", 'String'>
 }

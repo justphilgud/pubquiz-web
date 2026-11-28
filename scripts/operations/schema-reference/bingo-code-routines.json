@@ -1,0 +1,85 @@
+{
+  "tables": [
+    "bingo_code_evenings",
+    "bingo_code_rounds"
+  ],
+  "migrations": [
+    {
+      "name": "20261128190000_bingo_numeric_card_codes",
+      "sha256": "c17c9142ba42c221c1d9b8e0e3c01ade65906f6eef19bebd98c284962f5477e3"
+    }
+  ],
+  "routines": [
+    {
+      "schema": "pubquiz",
+      "name": "bingo_public_card_identity",
+      "argumentTypes": [],
+      "argumentNames": null,
+      "result": "trigger",
+      "language": "plpgsql",
+      "kind": "f",
+      "securityDefiner": false,
+      "leakproof": false,
+      "strict": false,
+      "volatility": "v",
+      "parallel": "u",
+      "configuration": null,
+      "cost": 100,
+      "rows": 0,
+      "argumentModes": null,
+      "allArgumentTypes": null,
+      "defaultArguments": 0,
+      "variadic": false,
+      "support": false,
+      "binary": null,
+      "sourceSha256": "a7ac9d0876edec38bfa2ff68db79ae03d8318f7bdb72ff837b5d5602df614c11"
+    }
+  ],
+  "triggers": [
+    {
+      "schema": "pubquiz",
+      "name": "bingo_code_evenings_immutable",
+      "table": "bingo_code_evenings",
+      "functionSchema": "pubquiz",
+      "functionName": "bingo_immutable_record",
+      "type": 27,
+      "enabled": "O",
+      "deferrable": false,
+      "deferred": false,
+      "constraint": false,
+      "columns": "",
+      "arguments": "",
+      "condition": null
+    },
+    {
+      "schema": "pubquiz",
+      "name": "bingo_code_rounds_immutable",
+      "table": "bingo_code_rounds",
+      "functionSchema": "pubquiz",
+      "functionName": "bingo_immutable_record",
+      "type": 27,
+      "enabled": "O",
+      "deferrable": false,
+      "deferred": false,
+      "constraint": false,
+      "columns": "",
+      "arguments": "",
+      "condition": null
+    },
+    {
+      "schema": "pubquiz",
+      "name": "bingo_public_card_identity",
+      "table": "bingo_cards",
+      "functionSchema": "pubquiz",
+      "functionName": "bingo_public_card_identity",
+      "type": 7,
+      "enabled": "O",
+      "deferrable": false,
+      "deferred": false,
+      "constraint": false,
+      "columns": "",
+      "arguments": "",
+      "condition": null
+    }
+  ]
+}
