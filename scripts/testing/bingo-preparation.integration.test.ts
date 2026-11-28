@@ -77,6 +77,7 @@ test("AP2 additive empty/populated migration and actual PostgreSQL policies, con
   await db.query(bellMigration);
   await db.query(readFileSync('prisma/migrations/20261127220000_bingo_round_color/migration.sql','utf8'));
   await db.query(readFileSync('prisma/migrations/20261128150000_bingo_evening_card_set/migration.sql','utf8'));
+  await db.query(readFileSync('prisma/migrations/20261128190000_bingo_numeric_card_codes/migration.sql','utf8'));
   const legacyV2=await seedLegacyPrintFixture(db);
   await db.query(v3Migration);
   assert.deepEqual(await legacyV2.read(),legacyV2.before,"V3 migration preserves genuine pre-existing card IDs, cells, print snapshot, round and prefix");
@@ -96,9 +97,9 @@ test("AP2 additive empty/populated migration and actual PostgreSQL policies, con
   new Function('module','exports','require','globalThis',bundle.outputFiles[0].text)(runtime,runtime.exports,createRequire(import.meta.url),fixtureGlobal);
   const api = runtime.exports as typeof import("@/app/bingo/preparation/repository.server") & { live: typeof import("@/app/bingo/live/repository.server"); print: typeof import("@/app/bingo/preparation/printDesignRepository.server"); games: typeof import("@/app/games/gameDraftRepository.server");eventRun:typeof import("@/app/bingo/live/eventRepository.server");creation:typeof import("@/app/bingo/eventCreation.server");settings:typeof import("@/app/eventreihen/settingsRepository.server");terms:typeof import("@/app/bingo/preparation/termRepository.server") };
   assert.equal((await api.readExport(1,legacyV2.gameId,legacyV2.seriesId,1,1)).snapshot.version,2);
-  const game = await api.games.writeGameDraft(3, "BINGO", { seriesId: 10, title: "Bingo preparation QA", date: "", time: "" });
-  const other = await api.games.writeGameDraft(5, "BINGO", { seriesId: 20, title: "Foreign Bingo", date: "", time: "" });
-  const karaoke = await api.games.writeGameDraft(3, "POWERPOINT_KARAOKE", { seriesId: 10, title: "Karaoke", date: "", time: "" });
+  const game = await api.games.writeGameDraft(3, "BINGO", { seriesId: 10, title: "Bingo preparation QA", date: "2028-09-15", time: "" });
+  const other = await api.games.writeGameDraft(5, "BINGO", { seriesId: 20, title: "Foreign Bingo", date: "2028-09-15", time: "" });
+  const karaoke = await api.games.writeGameDraft(3, "POWERPOINT_KARAOKE", { seriesId: 10, title: "Karaoke", date: "2028-09-15", time: "" });
   const current = () => api.readPreparation(3, game.id);
   const command = async (extra: Record<string, unknown>, user = 3) => api.writePreparation(user, { gameId: game.id, expectedSeriesId: 10, revision: (await current()).revision, ...extra });
   for (const user of [2, 4, 5, 6]) {
@@ -142,7 +143,7 @@ test("AP2 additive empty/populated migration and actual PostgreSQL policies, con
   const empty = view.rounds[2].id; await command({ operation: "removeRound", roundId: empty });
   const stale = view.revision;
   await assert.rejects(api.writePreparation(3, { gameId: game.id, expectedSeriesId: 10, revision: stale, operation: "createRound" }), /inzwischen/);
-  await assert.rejects(api.games.writeGameDraft(1, "BINGO", { id: game.id, seriesId: 20, title: game.title, date: "", time: "", updatedAt: game.updatedAt }), /Kartenserien/);
+  await assert.rejects(api.games.writeGameDraft(1, "BINGO", { id: game.id, seriesId: 20, title: game.title, date: "2028-09-15", time: "", updatedAt: game.updatedAt }), /Kartenserien/);
   await assert.rejects(db.query("UPDATE pubquiz.game_drafts SET eventreihe_id=20 WHERE id=$1", [game.id]), { code: "23514" });
   await assert.rejects(db.query("UPDATE pubquiz.bingo_cards SET ordinal=2 WHERE id=$1", [cards.cards[0].id]), { code: "23514" });
   await assert.rejects(db.query("DELETE FROM pubquiz.bingo_cards WHERE id=$1", [cards.cards[0].id]), { code: "23514" });
@@ -198,7 +199,7 @@ test("AP2 additive empty/populated migration and actual PostgreSQL policies, con
   const historical=await api.readExport(3,game.id,sid,1,8,1),newPrint=await api.readExport(3,game.id,sid,1,8,2);
   assert.notEqual(historical.snapshot.body.sha256,'');assert.deepEqual(newPrint.cards,historical.cards);
   assert.equal(newPrint.snapshot.version,3);assert.notDeepEqual(newPrint.snapshot,historical.snapshot);
-  assert.equal(newPrint.cards[0].shortCode,'A-001');assert.equal((await api.readCards(3,game.id,sid,1,'A-001')).count,1);
+  assert.match(newPrint.cards[0].shortCode!,/^28-09-[1-9]-01-001$/);assert.equal((await api.readCards(3,game.id,sid,1,'A-001')).count,1);
   // AP2 deliberately searches substrings in both codes. B-001 also matches
   // full codes for ordinals 10..19 when the random series prefix ends in B.
   const shortOnly = await api.readCards(3,game.id,large.seriesId!,1,'B-500');
@@ -230,7 +231,7 @@ test("AP2 additive empty/populated migration and actual PostgreSQL policies, con
   await assert.rejects(api.writePreparation(3, generation)); await assert.rejects(api.readCards(3, game.id, sid));
   await assert.rejects(print.readPrintDesign(3,printTarget));await assert.rejects(print.redesignSeries(3,versionCommand));
   const columns = (await db.query(COLUMN_SQL)).rows[0].coalesce as Column[]; auditColumns(columns);
-  assert.equal(new Set(columns.filter(c => c.table.startsWith("bingo_")).map(c => c.table)).size, 15);
+  assert.equal(new Set(columns.filter(c => c.table.startsWith("bingo_")).map(c => c.table)).size, 17);
   const catalog = (await db.query(CATALOG_SQL)).rows[0].json_build_object as { constraints: { table: string }[] };
   assert.ok(catalog.constraints.filter(c => c.table.startsWith("bingo_")).length > 20);
   for (const table of ["bingo_round_templates", "bingo_print_jobs", "bingo_print_job_items", "bingo_term_sets", "bingo_preparations", "bingo_rounds", "bingo_card_series", "bingo_cards", "bingo_round_series", "bingo_issuance_changes", "bingo_print_versions", "bingo_series_labels"]) {
@@ -302,19 +303,20 @@ test("AP2 additive empty/populated migration and actual PostgreSQL policies, con
   await db.query(eventMigration);assert.deepEqual((await db.query("SELECT to_jsonb(r) data FROM pubquiz.bingo_live_runs r ORDER BY id")).rows,beforeEvent);
   await exerciseBingoEvent(db,api.eventRun,api.creation,api,api.settings);
   await exerciseBingoPolling(db,runtime.exports as Parameters<typeof exerciseBingoPolling>[1],pollingQueries);
-  const textGame=await api.creation.createBingoEvent(1,{seriesId:10,title:'V3 1,000 text cards',date:'',time:'',roundCount:1,requestId:randomUUID()});
+  const textGame=await api.creation.createBingoEvent(1,{seriesId:10,title:'V3 999 text cards',date:'2028-09-15',time:'',roundCount:1,requestId:randomUUID()});
   let textPrep=await api.readPreparation(1,textGame.id);const textRound=textPrep.rounds[0].id;
   const terms={version:1,name:'Music QA',publication:'HIDDEN',entries:Array.from({length:75},(_,i)=>({number:i+1,text:`Artist ${i+1}`}))};
   const termInput={gameId:textGame.id,roundId:textRound,revision:textPrep.revision,config:terms};
   for(const user of [2,4,5,6])await assert.rejects(api.terms.writeRoundTerms(user,termInput));
   await api.terms.writeRoundTerms(1,termInput);textPrep=await api.readPreparation(1,textGame.id);
-  const request={gameId:textGame.id,expectedSeriesId:10,revision:textPrep.revision,operation:'generate',roundId:textRound,count:1000,requestId:randomUUID()};
+  const request={gameId:textGame.id,expectedSeriesId:10,revision:textPrep.revision,operation:'generate',roundId:textRound,count:999,requestId:randomUUID()};
+  await assert.rejects(api.writePreparation(1,{...request,count:1000,requestId:randomUUID()}),/999/);
   const generated=await api.writePreparation(1,request);await api.writePreparation(1,request);
-  textPrep=await api.readPreparation(1,textGame.id);assert.equal(textPrep.rounds[0].cardCount,1000);assert.equal(textPrep.rounds[0].series.length,2);
-  const allText=(await db.query('SELECT c.layout_hash,c.cells,c.id FROM pubquiz.bingo_cards c JOIN pubquiz.bingo_card_series s ON s.id=c.series_id WHERE s.game_id=$1',[textGame.id])).rows;assert.equal(allText.length,1000);assert.equal(new Set(allText.map(c=>c.layout_hash)).size,1000);
+  textPrep=await api.readPreparation(1,textGame.id);assert.equal(textPrep.rounds[0].cardCount,999);assert.equal(textPrep.rounds[0].series.length,2);
+  const allText=(await db.query('SELECT c.layout_hash,c.cells,c.id FROM pubquiz.bingo_cards c JOIN pubquiz.bingo_card_series s ON s.id=c.series_id WHERE s.game_id=$1',[textGame.id])).rows;assert.equal(allText.length,999);assert.equal(new Set(allText.map(c=>c.layout_hash)).size,999);
   const textExport=await api.readExport(1,textGame.id,generated.seriesId!,1,200);assert.equal(textExport.snapshot.version,3);if(textExport.snapshot.version!==3)throw Error('snapshot');assert.deepEqual(JSON.parse(JSON.stringify(textExport.snapshot.terms)),terms);
   await assert.rejects(api.terms.writeRoundTerms(1,{...termInput,revision:textPrep.revision}),/bereits Karten/);
-  console.info('V3: 1,000 unique text cards in two atomic immutable series, retry, frozen terms and role checks PASS');
+  console.info('V3: 999 unique text cards in two atomic immutable series, retry, frozen terms and role checks PASS');
   const withEvents=await snapshot();assert.equal(withEvents.archiveSchema?.bingoEventMigrations?.length,1);
   for(const table of ["bingo_event_creation_requests","bingo_event_runs","bingo_event_round_plan","bingo_event_rounds","bingo_event_round_cards"])assert.ok(withEvents.tables.find(t=>t.table===table)!.rows>0);
   await verifyBingoRestore(target,withEvents);

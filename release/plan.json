@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "kind": "BINGO_CARD_SET",
-  "baselineSha": "8dd64266678841c0702d476ae8270f5450dc551a",
-  "migrationCount": 83,
-  "lastMigration": "20261128150000_bingo_evening_card_set",
-  "manifestSha256": "501d920e9312d5b5071c2df9d9cde44a0c6a66bfad8902299cc361147bf1ac96",
-  "schemaSha256": "eb063fd9826140c93e5e583608b5c568ca3c2c2f6c99bfa2df0795bc9725d2c1"
+  "kind": "BINGO_SHEET_CODES",
+  "baselineSha": "9ae07c1279d8cee541336c74e32e376e221b6c91",
+  "migrationCount": 84,
+  "lastMigration": "20261128190000_bingo_numeric_card_codes",
+  "manifestSha256": "844691e22f31e2d4e5f8b2237b156b107a697b4859fbac6bb41ebf3789c22c4e",
+  "schemaSha256": "68546024439d58a7cffad336890c0dc46a4b385ba48b5612e61bc3f25a8f7f48"
 }

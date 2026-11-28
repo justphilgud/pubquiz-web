@@ -4,6 +4,7 @@ import { startLive, commandLive } from "./repository.server";
 import type { LiveCommand } from "./live";
 
 const messages: Record<string, string> = {
+  WILDCARD_CONTENT_CONFLICT: "Diese Wildcard passt nicht zum Inhalt dieser Runde. Zahlen- und Themenkarten benötigen dieselbe eingefrorene Zuordnung.",
   WRONG_ROUND: "Diese Karte gehört zu einer anderen Bingorunde. Bitte Rundennummer und Kartenkennung prüfen.",
   ROUND_LIMIT: "Höchstens zehn Runden pro Bingoabend.",
   ALREADY_CONFIRMED: "Diese Gewinnstufe wurde für diese Karte bereits bestätigt. Es werden keine doppelten Lose vergeben.",

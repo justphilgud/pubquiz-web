@@ -1,3 +1,4 @@
+import {allocateCardCodes} from './numericCardCode.server';
 import {MAX_BINGO_ROUNDS,roundColor} from "../roundColors";
 import {WILDCARD_COLOR} from './cardSet';
 import {instantiateRoundTemplate} from '../content/repository.server';
@@ -142,6 +143,7 @@ export async function writePreparation(userId: number, input: unknown) {
 export async function generateRound(tx:Prisma.TransactionClient,userId:number,game:Prisma.game_draftsGetPayload<object>,series:Prisma.eventreihenGetPayload<object>,round:Prisma.bingo_roundsGetPayload<{include:{series:{include:{series:{select:{id:true;code:true;card_count:true;origin_round_id:true}}}}}}>,command:Extract<import('./policy').BingoCommand,{operation:'generate'}>,requestHash:string,wildcard=false) {
         if (round.strategy !== "NEW") throw new BingoPreparationError("Diese Runde verwendet vorhandene Karten. Bitte eine Serie ausdrücklich zuordnen.");
         const snapshot=await generationSnapshot(tx,game,series,round,command.printLayout,wildcard);
+        const publicCodes=await allocateCardCodes(tx,game,round,command.count,wildcard);
         // Game lock serializes generation. Include existing game layouts, not just this request.
         const hashes=new Set((await tx.bingo_cards.findMany({where:{series:{game_id:game.id}},select:{layout_hash:true}})).map(card=>card.layout_hash));
         let firstSeriesId:string|undefined;
@@ -151,7 +153,7 @@ export async function generateRound(tx:Prisma.TransactionClient,userId:number,ga
           for(let attempt=0;cards.length<count&&attempt<count*20;attempt++){
             const card=generateCard(randomUUID(),()=>randomInt(0x100000000)/0x100000000),hash=sha256(canonical(card.cells));
             if(hashes.has(hash))continue;hashes.add(hash);const ordinal=cards.length+1;
-            cards.push({id:card.id,series_id:seriesId,ordinal,printed_code:`${code}-${String(ordinal).padStart(4,'0')}`,cells:card.cells as Prisma.InputJsonValue,layout_hash:hash});
+            cards.push({id:card.id,series_id:seriesId,ordinal,public_code:publicCodes[offset+ordinal-1],printed_code:`${code}-${String(ordinal).padStart(4,'0')}`,cells:card.cells as Prisma.InputJsonValue,layout_hash:hash});
           }
           if(cards.length!==count)throw new BingoPreparationError('Es konnten nicht genug unterschiedliche Karten erzeugt werden. Es wurde keine Teilserie gespeichert.');
           // Root request is sufficient for atomic idempotence; derived IDs never escape this transaction.

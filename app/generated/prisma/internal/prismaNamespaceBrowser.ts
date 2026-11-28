@@ -136,7 +136,9 @@ export const ModelName = {
   bingo_evening_card_sets: 'bingo_evening_card_sets',
   bingo_wildcard_series: 'bingo_wildcard_series',
   bingo_print_jobs: 'bingo_print_jobs',
-  bingo_print_job_items: 'bingo_print_job_items'
+  bingo_print_job_items: 'bingo_print_job_items',
+  bingo_code_evenings: 'bingo_code_evenings',
+  bingo_code_rounds: 'bingo_code_rounds'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -1243,6 +1245,7 @@ export const Bingo_cardsScalarFieldEnum = {
   series_id: 'series_id',
   ordinal: 'ordinal',
   printed_code: 'printed_code',
+  public_code: 'public_code',
   cells: 'cells',
   layout_hash: 'layout_hash'
 } as const
@@ -1466,6 +1469,25 @@ export const Bingo_print_job_itemsScalarFieldEnum = {
 } as const
 
 export type Bingo_print_job_itemsScalarFieldEnum = (typeof Bingo_print_job_itemsScalarFieldEnum)[keyof typeof Bingo_print_job_itemsScalarFieldEnum]
+
+
+export const Bingo_code_eveningsScalarFieldEnum = {
+  game_id: 'game_id',
+  year: 'year',
+  month: 'month',
+  evening: 'evening'
+} as const
+
+export type Bingo_code_eveningsScalarFieldEnum = (typeof Bingo_code_eveningsScalarFieldEnum)[keyof typeof Bingo_code_eveningsScalarFieldEnum]
+
+
+export const Bingo_code_roundsScalarFieldEnum = {
+  game_id: 'game_id',
+  round_id: 'round_id',
+  round_number: 'round_number'
+} as const
+
+export type Bingo_code_roundsScalarFieldEnum = (typeof Bingo_code_roundsScalarFieldEnum)[keyof typeof Bingo_code_roundsScalarFieldEnum]
 
 
 export const SortOrder = {

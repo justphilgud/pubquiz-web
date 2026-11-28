@@ -1,3 +1,4 @@
+import {testSheetCodeDelta} from './bingo-sheet-code-release-delta';
 import {testCardSetDelta} from './bingo-card-set-release-delta';
 import {testBingoColorDelta} from './bingo-color-release-delta';
 import {featureReleaseProof} from './feature-release-plan';
@@ -46,7 +47,7 @@ async function main(){
  const reference=JSON.parse(readFileSync('scripts/operations/schema-reference/provenance.json','utf8'));
  const bingo=approvedBingoPlan(sha,candidate);
  if(bingo){const schema=(rev:string)=>execFileSync('git',['show',`${rev}:prisma/schema.prisma`],{encoding:'utf8'});assertBingoManifest(sha,candidate,migrationFiles(sha),migrationFiles(candidate),schema(sha),schema(candidate));}
- const approved=(feature?.kind==='BINGO_CARD_SET'?{baselineSha:sha,candidateSha:candidate,delta:'',checksum:'',kind:'bingo-card-set'}:undefined)??(feature?.kind==='BINGO_ROUND_COLOR'?{baselineSha:sha,candidateSha:candidate,delta:'',checksum:'',kind:'bingo-round-color'}:undefined)??approvedPreflightPlan(sha,process.env.RELEASE_CANDIDATE_SHA??reference.candidateSha)??(bingo?{baselineSha:sha,candidateSha:candidate,delta:'',checksum:'',kind:approvedBingoEveningPlan(sha,candidate)?'bingo-evening':approvedBingoBellPlan(sha,candidate)?'bingo-bell':approvedBingoMatchingPlan(sha,candidate)?'bingo-matching':approvedBingoPrintV4Plan(sha,candidate)?'bingo-print-v4':approvedBingoEventPlan(sha,candidate)?'bingo-event':approvedBingoLivePlan(sha,candidate)?'bingo-ap3':'bingo-ap2'}:undefined);
+ const approved=(feature?.kind==='BINGO_SHEET_CODES'?{baselineSha:sha,candidateSha:candidate,delta:'',checksum:'',kind:'bingo-sheet-codes'}:undefined)??(feature?.kind==='BINGO_CARD_SET'?{baselineSha:sha,candidateSha:candidate,delta:'',checksum:'',kind:'bingo-card-set'}:undefined)??(feature?.kind==='BINGO_ROUND_COLOR'?{baselineSha:sha,candidateSha:candidate,delta:'',checksum:'',kind:'bingo-round-color'}:undefined)??approvedPreflightPlan(sha,process.env.RELEASE_CANDIDATE_SHA??reference.candidateSha)??(bingo?{baselineSha:sha,candidateSha:candidate,delta:'',checksum:'',kind:approvedBingoEveningPlan(sha,candidate)?'bingo-evening':approvedBingoBellPlan(sha,candidate)?'bingo-bell':approvedBingoMatchingPlan(sha,candidate)?'bingo-matching':approvedBingoPrintV4Plan(sha,candidate)?'bingo-print-v4':approvedBingoEventPlan(sha,candidate)?'bingo-event':approvedBingoLivePlan(sha,candidate)?'bingo-ap3':'bingo-ap2'}:undefined);
  if(!approved)throw new Error('RELEASE_PLAN_UNAPPROVED');
  const plan={...reference,...approved};
  const bootstrap=readFileSync('scripts/operations/schema-reference/prehistory.sql');
@@ -67,9 +68,9 @@ async function main(){
   phase='CATALOG_CAPTURE';
   const columns=query(DIAGNOSTIC_COLUMNS_SQL),catalog=query(DIAGNOSTIC_CATALOG_SQL),objects=query(SCHEMA_OBJECTS_SQL);
   phase='DELTA_TEST';
-  if(feature?.kind==='BINGO_ROUND_COLOR'||feature?.kind==='BINGO_CARD_SET'){
+  if(feature?.kind==='BINGO_SHEET_CODES'||feature?.kind==='BINGO_ROUND_COLOR'||feature?.kind==='BINGO_CARD_SET'){
     const expected={baselineSha:sha,manifest:manifest.map(({name,checksum})=>({name,checksum})),major:17,columns,catalog,objects};
-    const deltaTest=(feature.kind==='BINGO_CARD_SET'?testCardSetDelta:testBingoColorDelta)(sql,query,expected);
+    const deltaTest=(feature.kind==='BINGO_SHEET_CODES'?testSheetCodeDelta:feature.kind==='BINGO_CARD_SET'?testCardSetDelta:testBingoColorDelta)(sql,query,expected);
     const newInstallReplay={status:'NOT_RUN',code:'HISTORICAL_BOOTSTRAP_LIMITATION_UNCHANGED'};
     writeFileSync('expected-schema.json',JSON.stringify({...expected,featureProof:feature,deltaTest,newInstallReplay},null,2),{flag:'wx'});
     writeFileSync('delta-test.json',JSON.stringify(deltaTest,null,2),{flag:'wx'});

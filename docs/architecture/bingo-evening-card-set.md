@@ -211,3 +211,13 @@ PDFs, Messwerte und Screenshots. Ein physischer Duplex-Test am konkreten Drucker
 bleibt erforderlich: Papiertransport/Registrierungsabweichungen des Geräts können
 Softwaretests nicht nachweisen. Kein Merge oder Production-Deployment aus der
 technischen lokalen Abnahme ableiten.
+
+## Ausbau: Druckbögen und numerische Codes
+
+Der aktuelle Ausbau ist in [Druckbögen und numerische Kartencodes](bingo-sheet-workflow.md)
+verbindlich spezifiziert. Er ersetzt für neue Planungen die obigen freien
+Kartenmengen durch ganze Druckbögen, ergänzt A4 und vergibt neue numerische Codes.
+Die obigen V1-Mengen und WC-Buchstabencodes beschreiben weiterhin unveränderte
+historische Daten. Der neue Vertrag erweitert die Wildcard-Prüfung auf andere
+Runden ausschließlich bei identischem eingefrorenem Inhalt; Erzeugung und
+Bestandsbindung an die letzte Runde bleiben erhalten.

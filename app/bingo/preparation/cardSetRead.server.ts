@@ -2,7 +2,8 @@ import 'server-only';
 import type {Prisma} from '@/app/generated/prisma/client';
 import {prisma} from '@/app/lib/prisma';
 import {preparationContext} from './access.server';
-import {parseCardSetConfig,type CardSetConfig} from './cardSet';
+import {parseCardSetConfig,type PrintPlan} from './cardSet';
+import {sheetCapacity} from './cardSetGeometry';
 import {BingoPreparationError} from './policy';
 import {parseManifest} from './cardSetManifest';
 type Tx=Prisma.TransactionClient;
@@ -14,13 +15,14 @@ export async function stock(tx:Tx,gameId:string,roundId:string,wildcard:boolean)
 export async function stockCount(tx:Tx,gameId:string,roundId:string,wildcard:boolean){
  return tx.bingo_cards.count({where:{series:{game_id:gameId,rounds:{some:{round_id:roundId}},wildcard:wildcard?{is:{round_id:roundId}}:{is:null}}}});
 }
-export function normalized(config:CardSetConfig,rounds:Awaited<ReturnType<typeof roundsFor>>){
+export function normalized(config:PrintPlan,rounds:Awaited<ReturnType<typeof roundsFor>>):PrintPlan{
  if(config.rounds.length!==rounds.length||rounds.some(r=>!config.rounds.some(c=>c.id===r.id)))throw new BingoPreparationError('Runden wurden geändert. Bitte neu laden.');
- return {...config,rounds:rounds.map(r=>config.rounds.find(c=>c.id===r.id)!)};
+ return config;
 }
 async function configFor(tx:Tx,gameId:string,rounds:Awaited<ReturnType<typeof roundsFor>>){
  const saved=await tx.bingo_card_set_settings.findUnique({where:{game_id:gameId}});
  const old=saved?parseCardSetConfig(saved.config):null;
+ if(old?.version===2)return {...old,rounds:rounds.map(r=>old.rounds.find(c=>c.id===r.id)??{id:r.id,selected:true,sheets:null})};
  return {version:1 as const,defaultCount:old?.defaultCount??100,wildcards:old?.wildcards??0,rounds:rounds.map(r=>old?.rounds.find(c=>c.id===r.id)??{id:r.id,selected:true,count:null})};
 }
 export async function readCardSet(userId:number,gameId:string){
@@ -33,6 +35,6 @@ export async function readCardSet(userId:number,gameId:string){
   return {gameId,seriesId:game.eventreihe_id,revision:prep?.revision??0,archived:series.ist_archiviert,config,
    rounds:await Promise.all(rounds.map(async r=>({id:r.id,label:r.label,position:r.position,special:r.term_snapshot!==null,stock:await stockCount(tx,gameId,r.id,false)}))),
    wildcardStock:rounds.length?await stockCount(tx,gameId,rounds.at(-1)!.id,true):0,
-   sets:sets.map(s=>{const m=parseManifest(s.manifest);return {id:s.id,at:s.created_at.toISOString(),cards:m.sections.reduce((n,x)=>n+x.cardIds.length,0),pages:m.sections.reduce((n,x)=>n+2*Math.ceil(x.cardIds.length/12),0)};})};
+   sets:sets.map(s=>{const m=parseManifest(s.manifest);return {id:s.id,at:s.created_at.toISOString(),format:m.version===2?m.format:'SRA3' as const,cards:m.sections.reduce((n,x)=>n+x.cardIds.length,0),pages:m.sections.reduce((n,x)=>n+2*Math.ceil(x.cardIds.length/sheetCapacity(m.version===2?m.format:'SRA3')),0)};})};
  },{isolationLevel:'RepeatableRead'});
 }

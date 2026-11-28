@@ -22,9 +22,16 @@ import {readPreparation} from "../preparation/readPreparation.server";
 import {frozenMatching,readMatchingEntry,audienceMatching} from '../matching/repository.server';
 type Tx=Prisma.TransactionClient;
 type Row={id:string;game_id:string;round_id:string;eventreihe_id:number;status:string;revision:number;started_at:Date;round_snapshot:unknown;design_snapshot:SharedDesign;audience_key:string;start_request_hash:string};
-type CardRow={round_id:string;id:string;series_id:string;cells:unknown;layout_hash:string;printed_code:string;ordinal:number;prefix:number;wildcard:boolean};
+type CardRow={round_id:string;id:string;series_id:string;cells:unknown;layout_hash:string;printed_code:string;public_code:string|null;ordinal:number;prefix:number;wildcard:boolean};
 import {parseEventEnvelope,type Envelope} from "./eventEnvelope";
 const integer=(v:unknown)=>{if(!Number.isSafeInteger(v)||Number(v)<0)throw Error("INVALID_REVISION");};
+async function compatibleWildcard(tx:Tx,gameId:string,seriesId:string,round:FrozenRound){
+ const [source]=await tx.$queryRaw<{terms:unknown}[]>`SELECT s.print_snapshot->'terms' AS terms FROM pubquiz.bingo_card_series s JOIN pubquiz.bingo_wildcard_series w ON w.series_id=s.id WHERE s.id=${seriesId}::uuid AND s.game_id=${gameId}::uuid`;
+ if(!source)return false;
+ let target:unknown=round.terms??null;
+ if(round.matching){const [entry]=await tx.$queryRaw<{config:unknown}[]>`SELECT config FROM pubquiz.bingo_term_sets WHERE id=${round.matching.id}::uuid AND game_id=${gameId}::uuid AND config_hash=${round.matching.hash}`;if(!entry)return false;target=entry.config;}
+ return canonical(source.terms??null)===canonical(target);
+}
 async function clock(tx:Tx){return (await tx.$queryRaw<{at:Date}[]>`SELECT clock_timestamp()::timestamptz(3) AS at`)[0].at.getTime();}
 export async function eventStorageAvailable(){return Boolean((await prisma.$queryRaw<{present:string|null}[]>`SELECT to_regclass('pubquiz.bingo_event_runs')::text present`)[0].present);}
 export async function selectedRun(gameId:string,runId?:string){
@@ -35,17 +42,17 @@ async function load(tx:Tx,row:Row){
  const first=parseRoundSnapshot(row.round_snapshot,row.round_id);
  if(!parseSharedDesign(row.design_snapshot))throw Error("INVALID_PERSISTED_RUN");
  const frozenRows=await tx.$queryRaw<{round_id:string;round_snapshot:unknown;opened_at:Date}[]>`SELECT f.round_id,f.round_snapshot,f.opened_at FROM pubquiz.bingo_event_rounds f JOIN pubquiz.bingo_event_round_plan p ON p.run_id=f.run_id AND p.round_id=f.round_id WHERE f.run_id=${row.id}::uuid ORDER BY p.position`;
- const all=await tx.$queryRaw<CardRow[]>`SELECT rc.round_id,c.id,c.series_id,c.cells,c.layout_hash,c.printed_code,c.ordinal,l.prefix,EXISTS(SELECT 1 FROM pubquiz.bingo_wildcard_series w WHERE w.series_id=c.series_id) AS wildcard FROM pubquiz.bingo_event_round_cards rc JOIN pubquiz.bingo_cards c ON c.id=rc.card_id JOIN pubquiz.bingo_series_labels l ON l.series_id=c.series_id WHERE rc.run_id=${row.id}::uuid AND rc.game_id=${row.game_id}::uuid ORDER BY rc.round_id,c.id`;
+ const all=await tx.$queryRaw<CardRow[]>`SELECT rc.round_id,c.id,c.series_id,c.cells,c.layout_hash,c.printed_code,c.public_code,c.ordinal,l.prefix,EXISTS(SELECT 1 FROM pubquiz.bingo_wildcard_series w WHERE w.series_id=c.series_id) AS wildcard FROM pubquiz.bingo_event_round_cards rc JOIN pubquiz.bingo_cards c ON c.id=rc.card_id JOIN pubquiz.bingo_series_labels l ON l.series_id=c.series_id WHERE rc.run_id=${row.id}::uuid AND rc.game_id=${row.game_id}::uuid ORDER BY rc.round_id,c.id`;
  const cardsByRound=new Map(frozenRows.map(f=>{
   const snapshot=parseRoundSnapshot(f.round_snapshot,f.round_id),rows=all.filter(c=>c.round_id===f.round_id);
   if(!rows.length||(snapshot.issued!==null&&snapshot.issued>rows.length)||canonical([...new Set(rows.map(c=>c.series_id))].sort())!==canonical(snapshot.seriesIds))throw Error("INVALID_FROZEN_CARDS");
-  return [f.round_id,rows.map(c=>({...storedCard(c),shortCode:shortCardCode(c.prefix,c.ordinal,c.wildcard)}))] as const;
+  return [f.round_id,rows.map(c=>({...storedCard(c),shortCode:shortCardCode(c.prefix,c.ordinal,c.wildcard,c.public_code)}))] as const;
  }));
  if(!frozenRows.length||frozenRows[0].opened_at.getTime()!==row.started_at.getTime()||canonical(frozenRows[0].round_snapshot)!==canonical(first))throw Error("INVALID_FROZEN_ROUND");
  const events=await tx.$queryRaw<{request_id:string;request_hash:string;revision:number;actor_id:number;occurred_at:Date;command:unknown;event_round_id:string}[]>`SELECT request_id,request_hash,revision,actor_id,occurred_at,command,event_round_id FROM pubquiz.bingo_live_events WHERE run_id=${row.id}::uuid ORDER BY revision`;
  const checkedIds=[...new Set(events.flatMap(e=>{const c=parseEventEnvelope(e.command).input.command;return c.kind==='check'?[c.cardId]:[];}))];
- const checkRows=checkedIds.length?await tx.$queryRaw<CardRow[]>`SELECT c.id,c.series_id,c.cells,c.layout_hash,c.printed_code,c.ordinal,l.prefix,EXISTS(SELECT 1 FROM pubquiz.bingo_wildcard_series w WHERE w.series_id=c.series_id) AS wildcard FROM pubquiz.bingo_cards c JOIN pubquiz.bingo_series_labels l ON l.series_id=c.series_id WHERE l.game_id=${row.game_id}::uuid AND c.id=ANY(${checkedIds}::uuid[])`:[];
- const checkCards=checkRows.map(c=>({...storedCard(c),shortCode:shortCardCode(c.prefix,c.ordinal,c.wildcard)}));
+ const checkRows=checkedIds.length?await tx.$queryRaw<CardRow[]>`SELECT c.id,c.series_id,c.cells,c.layout_hash,c.printed_code,c.public_code,c.ordinal,l.prefix,EXISTS(SELECT 1 FROM pubquiz.bingo_wildcard_series w WHERE w.series_id=c.series_id) AS wildcard FROM pubquiz.bingo_cards c JOIN pubquiz.bingo_series_labels l ON l.series_id=c.series_id WHERE l.game_id=${row.game_id}::uuid AND c.id=ANY(${checkedIds}::uuid[])`:[];
+ const checkCards=checkRows.map(c=>({...storedCard(c),shortCode:shortCardCode(c.prefix,c.ordinal,c.wildcard,c.public_code)}));
  if(checkCards.length!==checkedIds.length)throw Error('INVALID_FROZEN_CARDS');
  if(events.length!==row.revision)throw Error("INVALID_EVENT_HISTORY");
  let state=initialEventRun(row.id,row.game_id,first,row.started_at.getTime()),previousAt=row.started_at.getTime();
@@ -147,10 +154,18 @@ export async function commandEventRun(userId:number,input:{gameId:string;runId:s
     if(!next||next.round_id!==command.roundId)throw Error("INVALID_NEXT_ROUND");opened=await freeze(tx,game.id,row.id,command.roundId,at);
    }
   }
-  const checkRows=command.kind==='check'?await tx.$queryRaw<CardRow[]>`SELECT c.id,c.series_id,c.cells,c.layout_hash,c.printed_code,c.ordinal,l.prefix,EXISTS(SELECT 1 FROM pubquiz.bingo_wildcard_series w WHERE w.series_id=c.series_id) AS wildcard FROM pubquiz.bingo_cards c JOIN pubquiz.bingo_series_labels l ON l.series_id=c.series_id WHERE l.game_id=${game.id}::uuid AND c.id=${command.cardId}::uuid`:[];
+  const checkRows=command.kind==='check'?await tx.$queryRaw<CardRow[]>`SELECT c.id,c.series_id,c.cells,c.layout_hash,c.printed_code,c.public_code,c.ordinal,l.prefix,EXISTS(SELECT 1 FROM pubquiz.bingo_wildcard_series w WHERE w.series_id=c.series_id) AS wildcard FROM pubquiz.bingo_cards c JOIN pubquiz.bingo_series_labels l ON l.series_id=c.series_id WHERE l.game_id=${game.id}::uuid AND c.id=${command.cardId}::uuid`:[];
   if(command.kind==='check'&&!checkRows.length)throw Error('CARD_OR_CALL_NOT_FOUND');
-  if(command.kind==='check'&&!loaded.cardsByRound.get(round.id)?.some(card=>card.id===command.cardId))throw Error('WRONG_ROUND');
-  if(command.kind==='decideCheck'&&command.action==='CONFIRM'&&!loaded.cardsByRound.get(round.id)?.some(card=>card.id===state.checks?.find(check=>check.id===command.checkId)?.cardId))throw Error('WRONG_ROUND');
+  if(command.kind==='check'&&!loaded.cardsByRound.get(round.id)?.some(card=>card.id===command.cardId)){
+   if(!checkRows[0].wildcard)throw Error('WRONG_ROUND');
+   if(!await compatibleWildcard(tx,game.id,checkRows[0].series_id,state.frozen.find(f=>f.id===round.id)!))throw Error('WILDCARD_CONTENT_CONFLICT');
+  }
+  if(command.kind==='decideCheck'&&command.action==='CONFIRM'){
+   const checked=state.checks?.find(check=>check.id===command.checkId&&check.roundId===round.id);
+   if(!checked)throw Error('WRONG_ROUND');
+   const card=loaded.checkCards.find(c=>c.id===checked.cardId);
+   if(!loaded.cardsByRound.get(round.id)?.some(c=>c.id===checked.cardId)&&!isWildcardCode(card?.shortCode??''))throw Error('WRONG_ROUND');
+  }
   const next=applyEventRunEvent(state,{id:input.requestId,at,actorId:userId,command,...(opened?{frozen:opened}:{})},["check","decideCheck","correct"].includes(command.kind)?[...new Map([...(loaded.cardsByRound.get(round.id)??[]),...loaded.checkCards,...checkRows.map(storedCard)].map(card=>[card.id,card])).values()]:loaded.cardsByRound.get(round.id)??[]);
   if(['navigateRound','startRound','closeRound','end'].includes(command.kind)&&(await tx.$queryRaw<{present:string|null}[]>`SELECT to_regclass('pubquiz.game_ceremonies')::text present`)[0].present){
    const ceremony=await readCeremony(tx,game.id),config=outroConfig(ceremony.config);
@@ -180,7 +195,7 @@ export async function readEventModeration(userId:number,gameId:string,runId?:str
   const at=Math.max(await clock(tx),loaded?.previousAt??0);
   const plan=row?await tx.$queryRaw<{round_id:string;position:number}[]>`SELECT round_id,position FROM pubquiz.bingo_event_round_plan WHERE run_id=${row.id}::uuid ORDER BY position`:[];
   const rounds=await tx.bingo_rounds.findMany({where:{game_id:gameId},orderBy:{position:"asc"},select:{id:true,position:true,label:true,series:{select:{series_id:true,series:{select:{code:true,card_count:true,wildcard:{select:{series_id:true}}}}}}}});
-  const frozenDecks=row?await tx.$queryRaw<{roundId:string;id:string;code:string;count:number;firstOrdinal?:number;lastOrdinal?:number;prefix?:number;wildcard?:boolean}[]>`SELECT rc.round_id AS "roundId",s.id,s.code,count(*)::int AS count,min(c.ordinal)::int AS "firstOrdinal",max(c.ordinal)::int AS "lastOrdinal",l.prefix,EXISTS(SELECT 1 FROM pubquiz.bingo_wildcard_series w WHERE w.series_id=s.id) AS wildcard FROM pubquiz.bingo_event_round_cards rc JOIN pubquiz.bingo_card_series s ON s.id=rc.series_id JOIN pubquiz.bingo_cards c ON c.id=rc.card_id JOIN pubquiz.bingo_series_labels l ON l.series_id=s.id WHERE rc.run_id=${row.id}::uuid AND rc.game_id=${gameId}::uuid GROUP BY rc.round_id,s.id,s.code,l.prefix ORDER BY rc.round_id,s.code`:[];
+  const frozenDecks=row?await tx.$queryRaw<{roundId:string;id:string;code:string;count:number;firstOrdinal?:number;lastOrdinal?:number;prefix?:number;wildcard?:boolean;publicFirst?:string|null;publicLast?:string|null}[]>`SELECT rc.round_id AS "roundId",s.id,s.code,count(*)::int AS count,min(c.ordinal)::int AS "firstOrdinal",max(c.ordinal)::int AS "lastOrdinal",l.prefix,min(c.public_code) AS "publicFirst",max(c.public_code) AS "publicLast",EXISTS(SELECT 1 FROM pubquiz.bingo_wildcard_series w WHERE w.series_id=s.id) AS wildcard FROM pubquiz.bingo_event_round_cards rc JOIN pubquiz.bingo_card_series s ON s.id=rc.series_id JOIN pubquiz.bingo_cards c ON c.id=rc.card_id JOIN pubquiz.bingo_series_labels l ON l.series_id=s.id WHERE rc.run_id=${row.id}::uuid AND rc.game_id=${gameId}::uuid GROUP BY rc.round_id,s.id,s.code,l.prefix ORDER BY rc.round_id,s.code`:[];
   const next=plan.find(p=>!loaded?.state.frozen.some(r=>r.id===p.round_id));
   const matching=round&&loaded?.state.frozen.find(f=>f.id===round.id)?.matching,last=round?.draws.at(-1);
   const matchingEntry=matching&&last?await readMatchingEntry(tx,gameId,matching,last.number):null;
@@ -188,12 +203,13 @@ export async function readEventModeration(userId:number,gameId:string,runId?:str
   const ceremony=await readCeremony(tx,gameId);
   const raffle=loaded?raffleEntries(loaded.state.tickets??[],loaded.state.run.rounds,[...loaded.cardsByRound.values()].flat(),loaded.state.checks?.map(c=>c.id)??[]):[];
   const raffleCards=[...loaded?.cardsByRound.values()??[]].flat();
+  const codeScopes=await tx.$queryRaw<{year:number;month:number;evening:number;round_id:string;round_number:number}[]>`SELECT e.year,e.month,e.evening,r.round_id,r.round_number FROM pubquiz.bingo_code_evenings e JOIN pubquiz.bingo_code_rounds r USING(game_id) WHERE e.game_id=${game.id}::uuid`;
   return {ceremony,protocol:2 as const,prepareNew,gameId,title:game.titel,seriesId:game.eventreihe_id,archived:series.ist_archiviert,
    preparationRevision:(await tx.bingo_preparations.findUnique({where:{game_id:gameId}}))?.revision??0,
    rounds,plan,frozenDecks,runs:rows.map(r=>({id:r.id,status:r.status,startedAt:r.started_at.toISOString()})),
    preparationPage:pageRound?Math.floor((pageRound.position-1)/25)+1:1,
    live:row&&loaded&&round?{events:loaded.events.map(e=>({id:e.request_id,at:e.occurred_at.getTime(),actorId:e.actor_id,command:parseEventEnvelope(e.command).input.command})),id:row.id,revision:row.revision,startedAt:row.started_at.getTime(),round:loaded.state.frozen.find(f=>f.id===round.id)!,state:loaded.state,
-    raffle:{...raffleSummary(raffle),entries:raffle.map(e=>({...e,cardCode:raffleCards.find(c=>c.id===e.cardId)?.shortCode??e.cardId,roundLabel:loaded.state.frozen.find(r=>r.id===e.roundId)?.label??e.roundId}))},matchingEntry,checkCards:loaded.checkCards,cards:loaded.cardsByRound.get(round.id)??[],design:row.design_snapshot,audienceKey:row.audience_key,serverAt:at,elapsedMs:activeElapsedMs(loaded.state.run,at),
+    codeContext:codeScopes.find(s=>s.round_id===round.id&&s.round_number>0)??(codeScopes[0]?{...codeScopes[0],round_number:rounds.findIndex(r=>r.id===round.id)+1}:null),raffle:{...raffleSummary(raffle),entries:raffle.map(e=>({...e,cardCode:raffleCards.find(c=>c.id===e.cardId)?.shortCode??e.cardId,roundLabel:loaded.state.frozen.find(r=>r.id===e.roundId)?.label??e.roundId}))},matchingEntry,checkCards:loaded.checkCards,cards:loaded.cardsByRound.get(round.id)??[],design:row.design_snapshot,audienceKey:row.audience_key,serverAt:at,elapsedMs:activeElapsedMs(loaded.state.run,at),
     roundElapsedMs:(loaded.durations.get(round.id)??0)+(round.status==="OPEN"?activeElapsedMs(loaded.state.run,at)-(loaded.starts.get(round.id)??0):0),
     blocked:blockingCalls(loaded.state),callContext:sha256(canonical(callContextData(loaded.state))),between:round.status==="CLOSED"&&loaded.state.run.status!=="ENDED",
     summary:loaded.state.run.rounds.map(r=>({id:r.id,label:loaded.state.frozen.find(f=>f.id===r.id)!.label,draws:r.draws.length,confirmed:r.claims.filter(c=>c.decisions.at(-1)?.action==="CONFIRM").length,activeMs:(loaded.durations.get(r.id)??0)+(r.id===round.id&&r.status==="OPEN"?activeElapsedMs(loaded.state.run,at)-(loaded.starts.get(r.id)??0):0)}))}:null};
@@ -230,8 +246,8 @@ export async function resolveEveningCard(userId:number,gameId:string,code:string
  return prisma.$transaction(async tx=>{
   await tx.$executeRaw`SET TRANSACTION READ ONLY`;
   const {game}=await preparationContext(tx,userId,gameId);
-  const rows=await tx.$queryRaw<{id:string;game_id:string;ordinal:number;prefix:number;wildcard:boolean;printed_code:string}[]>`SELECT c.id,l.game_id,c.ordinal,l.prefix,c.printed_code,EXISTS(SELECT 1 FROM pubquiz.bingo_wildcard_series w WHERE w.series_id=c.series_id) AS wildcard FROM pubquiz.bingo_cards c JOIN pubquiz.bingo_series_labels l ON l.series_id=c.series_id JOIN pubquiz.game_drafts g ON g.id=l.game_id WHERE g.eventreihe_id=${game.eventreihe_id} AND (upper(c.printed_code)=${normalized} OR c.id::text=${normalized.toLowerCase()} OR (l.prefix=${/^([A-Z]+)-/.test(short)?shortPrefix(short.split('-')[0]):0} AND c.ordinal=${/^[A-Z]+-\d{1,3}$/.test(short)?Number(short.split('-')[1]):0}))`;
-  const matches=rows.filter(c=>[c.id,c.printed_code,shortCardCode(c.prefix,c.ordinal,c.wildcard)].some(v=>v.toUpperCase()===normalized));
+  const rows=await tx.$queryRaw<{id:string;game_id:string;ordinal:number;prefix:number;wildcard:boolean;printed_code:string;public_code:string|null}[]>`SELECT c.id,l.game_id,c.ordinal,l.prefix,c.printed_code,c.public_code,EXISTS(SELECT 1 FROM pubquiz.bingo_wildcard_series w WHERE w.series_id=c.series_id) AS wildcard FROM pubquiz.bingo_cards c JOIN pubquiz.bingo_series_labels l ON l.series_id=c.series_id JOIN pubquiz.game_drafts g ON g.id=l.game_id WHERE g.eventreihe_id=${game.eventreihe_id} AND (c.public_code=${normalized} OR upper(c.printed_code)=${normalized} OR c.id::text=${normalized.toLowerCase()} OR (l.prefix=${/^([A-Z]+)-/.test(short)?shortPrefix(short.split('-')[0]):0} AND c.ordinal=${/^[A-Z]+-\d{1,3}$/.test(short)?Number(short.split('-')[1]):0}))`;
+  const matches=rows.filter(c=>[c.id,c.printed_code,shortCardCode(c.prefix,c.ordinal,c.wildcard,c.public_code)].some(v=>v.toUpperCase()===normalized));
   const current=matches.filter(c=>c.game_id===gameId);
   if(current.length>1)throw Error('AMBIGUOUS_CARD');
   if(!current.length)throw Error(matches.length?'OLD_CARD':'CARD_NOT_FOUND');

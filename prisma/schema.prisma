@@ -1742,6 +1742,7 @@ model bingo_cards {
   series_id String @db.Uuid
   ordinal Int
   printed_code String @unique @db.VarChar(24)
+  public_code String? @unique @db.VarChar(16)
   cells Json
   layout_hash String @db.Char(64)
   series bingo_card_series @relation(fields:[series_id],references:[id],onDelete:Restrict)
@@ -1994,5 +1995,20 @@ model bingo_print_job_items {
   round bingo_rounds @relation(fields:[round_id,game_id],references:[id,game_id],onDelete:Restrict)
   series bingo_card_series @relation(fields:[series_id,game_id],references:[id,game_id],onDelete:Restrict)
   @@id([job_id,series_id])
+  @@schema("pubquiz")
+}
+model bingo_code_evenings {
+  game_id String @id @db.Uuid
+  year Int
+  month Int
+  evening Int
+  @@unique([year,month,evening])
+  @@schema("pubquiz")
+}
+model bingo_code_rounds {
+  game_id String @db.Uuid
+  round_id String @db.Uuid
+  round_number Int
+  @@id([game_id,round_number])
   @@schema("pubquiz")
 }

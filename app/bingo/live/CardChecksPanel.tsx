@@ -1,5 +1,6 @@
 'use client';
 import Link from 'next/link';
+import CardCodeFields,{numericCheckCode,type NumericCodeContext} from './CardCodeFields';
 import { useEffect, useRef, useState } from 'react';
 import { resolveCardCode } from './actions';
 import { checkEvaluation, checkResult, groupChecks, type CardCheck } from './cardChecks';
@@ -9,16 +10,21 @@ import type { Claim } from '../core/round';
 import type { Draw } from '../core/round';
 import styles from './EventModerationPanel.module.css';
 
-export default function CardChecksPanel({gameId,runId,checks,cards,draws,claims,tickets,disabled,onCheck,onDecision}:{gameId:string;runId:string;checks:readonly CardCheck[];cards:readonly StoredCard[];draws:readonly Draw[];claims:readonly Claim[];tickets?:readonly {number:number;cardId:string;valid:boolean}[];onDecision:(command:Extract<EventCommand,{kind:"decideCheck"}>)=>void;disabled:boolean;onCheck:(cardId:string)=>Promise<boolean|undefined>}) {
+export default function CardChecksPanel({gameId,runId,checks,cards,draws,claims,tickets,disabled,onCheck,onDecision,codeContext}:{codeContext?:NumericCodeContext|null;gameId:string;runId:string;checks:readonly CardCheck[];cards:readonly StoredCard[];draws:readonly Draw[];claims:readonly Claim[];tickets?:readonly {number:number;cardId:string;valid:boolean}[];onDecision:(command:Extract<EventCommand,{kind:"decideCheck"}>)=>void;disabled:boolean;onCheck:(cardId:string)=>Promise<boolean|undefined>}) {
   const [code,setCode]=useState(''),[message,setMessage]=useState(''),[pending,setPending]=useState(false),[selected,setSelected]=useState<string|null>(null);
-  const [decisionId,setDecisionId]=useState('');
+  const [decisionId,setDecisionId]=useState(''),[wildcard,setWildcard]=useState(false),[fullCode,setFullCode]=useState(false);
+  const numeric=Boolean(codeContext)&&!fullCode;
+  const submittedCode=numeric?numericCheckCode(codeContext!,code,wildcard):code;
   const input=useRef<HTMLInputElement>(null),inflight=useRef(false),focusNext=useRef(false);
   useEffect(()=>{if(focusNext.current&&!pending&&!disabled){input.current?.focus();focusNext.current=false;}},[pending,disabled]);
   const groups=groupChecks(checks);
   return <section id="card-checks" className={styles.panel} aria-label="Automatische Kartenprüfung"><h2>Karte prüfen</h2>
-    <form className={styles.checkForm} onSubmit={async e=>{e.preventDefault();if(inflight.current||disabled)return;inflight.current=true;setPending(true);setMessage('');try{const result=await resolveCardCode(gameId,code);if(!result.success){setMessage(result.message);return;}if(await onCheck(result.cardId)){setCode('');focusNext.current=true;}}catch{setMessage('Prüfung fehlgeschlagen. Eingabe bleibt erhalten.');}finally{inflight.current=false;setPending(false);}}}>
-      <label><span className={styles.visuallyHidden}>Kartenkennung</span><input ref={input} placeholder="Karte prüfen" required maxLength={64} value={code} onChange={e=>setCode(e.target.value)} disabled={pending||disabled} autoComplete="off"/></label><button className={styles.call} disabled={pending||disabled||!code.trim()}>{pending?'Wird geprüft …':'Check'}</button>
-    </form>{message&&<p role="alert">{message}</p>}
+    <form className={styles.checkForm} onSubmit={async e=>{e.preventDefault();if(inflight.current||disabled)return;inflight.current=true;setPending(true);setMessage('');try{const result=await resolveCardCode(gameId,submittedCode);if(!result.success){setMessage(result.message);return;}if(await onCheck(result.cardId)){setCode('');focusNext.current=true;}}catch{setMessage('Prüfung fehlgeschlagen. Eingabe bleibt erhalten.');}finally{inflight.current=false;setPending(false);}}}>
+      <div>{numeric&&<CardCodeFields context={codeContext!} wildcard={wildcard} disabled={pending||disabled}/>}<label><span>{numeric?'Kartennummer (3 Ziffern)':'Vollständige Kartenkennung'}</span><input ref={input} inputMode={numeric?'numeric':'text'} pattern={numeric?'[0-9]{3}':undefined} placeholder={numeric?'001':'Karte prüfen'} required maxLength={numeric?3:64} value={code} onChange={e=>setCode(numeric?e.target.value.replace(/\D/g,''):e.target.value)} disabled={pending||disabled} autoComplete="off"/></label></div><button className={styles.call} disabled={pending||disabled||!code.trim()}>{pending?'Wird geprüft …':'Check'}</button>
+    </form>
+    {codeContext&&<div className="flex flex-wrap gap-3"><button type="button" disabled={pending||disabled} aria-pressed={wildcard} onClick={()=>{setWildcard(!wildcard);setCode('');setFullCode(false);}}>{wildcard?'Rundenkarte prüfen':'Wildcard prüfen'}</button><button type="button" disabled={pending||disabled} onClick={()=>{setFullCode(!fullCode);setCode('');}}>{fullCode?'Nur Kartennummer eingeben':'Alte / vollständige Kennung eingeben'}</button></div>}
+    {wildcard&&numeric&&<p className={styles.hint}>Runde 00: Die Wildcard wird für die aktuelle Runde geprüft. Ihr Inhalt muss genau passen.</p>}
+    {message&&<p role="alert">{message}</p>}
     <p className={styles.hint}>Prüfung ermittelt Linien, bestätigt keinen Gewinn. Erneute Prüfung ergänzt die Historie derselben Karte.</p>
     <p className={styles.legend}><span data-result="0">✕ Kein Bingo</span><span data-result="1">✓ Bingo</span><span data-result="2">✓✓ Doppel</span><span data-result="3">★ Triple</span></p>
     <div className={styles.checkScroll} tabIndex={0} aria-label="Gespeicherte Kartenprüfungen"><ol className={styles.checkGrid}>{groups.map(history=>{

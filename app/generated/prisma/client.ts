@@ -480,3 +480,13 @@ export type bingo_print_jobs = Prisma.bingo_print_jobsModel
  *
  */
 export type bingo_print_job_items = Prisma.bingo_print_job_itemsModel
+/**
+ * Model bingo_code_evenings
+ *
+ */
+export type bingo_code_evenings = Prisma.bingo_code_eveningsModel
+/**
+ * Model bingo_code_rounds
+ *
+ */
+export type bingo_code_rounds = Prisma.bingo_code_roundsModel

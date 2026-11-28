@@ -1,3 +1,4 @@
+import {sheetCodeDeltaEvidence,SHEET_CODE_MIGRATION} from './bingo-sheet-code-release-plan';
 import {cardSetDeltaEvidence,CARD_SET_MIGRATION} from './bingo-card-set-release-plan';
 import {colorDeltaEvidence,COLOR_MIGRATION} from './bingo-color-release-plan';
 import {featureReleaseProof,completeFeatureHistory} from './feature-release-plan';
@@ -29,8 +30,8 @@ async function main() {
     }
     try { execFileSync("git", ["merge-base", "--is-ancestor", baseline, candidate]); }
     catch { result = { gate: gate("BLOCKED", "RELEASE_ANCESTRY_UNVERIFIED") }; }
-    if(!result&&(feature?.kind==='BINGO_ROUND_COLOR'||feature?.kind==='BINGO_CARD_SET')){
-      const cardSet=feature.kind==='BINGO_CARD_SET',validEvidence=cardSet?cardSetDeltaEvidence:colorDeltaEvidence,migration=cardSet?CARD_SET_MIGRATION:COLOR_MIGRATION,beforeCount=feature.migrationCount-1;
+    if(!result&&(feature?.kind==='BINGO_SHEET_CODES'||feature?.kind==='BINGO_ROUND_COLOR'||feature?.kind==='BINGO_CARD_SET')){
+      const cardSet=feature.kind==='BINGO_CARD_SET',validEvidence=feature.kind==='BINGO_SHEET_CODES'?sheetCodeDeltaEvidence:cardSet?cardSetDeltaEvidence:colorDeltaEvidence,migration=feature.kind==='BINGO_SHEET_CODES'?SHEET_CODE_MIGRATION:cardSet?CARD_SET_MIGRATION:COLOR_MIGRATION,beforeCount=feature.migrationCount-1;
       const expected=JSON.parse(readFileSync('expected-schema.json','utf8'));
       if(JSON.stringify(expected.featureProof)!==JSON.stringify(feature)||!validEvidence(expected.deltaTest))throw Error('EXACT_DELTA_ARTIFACT_MISMATCH');
       const history=await readProductionMigrations(process.env.PRODUCTION_BACKUP_DATABASE_URL??'',migrationFiles(candidate),migrationFiles(baseline),{candidate:initRepositoryEvidence(candidate),baseline:initRepositoryEvidence(baseline),inventory:inventoryFromGit(baseline),expectedSchema:expected});
