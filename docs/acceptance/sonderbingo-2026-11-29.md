@@ -43,3 +43,7 @@ Nicht passend lesbare Begriffe werden vor Kartenerzeugung ausdrücklich gemeldet
 Lokaler Next/Turbopack-Build blieb ohne Fehlermeldung in compile stehen und wurde
 nach Prüfung seiner Prozessidentität beendet; keine CI oder Deployments abgebrochen.
 Der exakte CI-Build wird als maßgeblicher Buildnachweis separat dokumentiert.
+
+Zusätzlicher Bediennachweis: unvollständige Sonderbingo-Zuordnungen lassen sich als
+Entwurf speichern; vor erster Kartenproduktion wird die fehlende Kugel verständlich
+gemeldet und es entstehen weder Teilkarten noch vorzeitig gesperrte Zuordnungen.

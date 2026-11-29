@@ -18,10 +18,10 @@ koordiniert lokale Timer und Medienende; Audio spielt der vorhandene Quizbaustei
 
 | Rätsel | Vorhandener Slot | Kartenbegriff / Hinweis |
 | --- | --- | --- |
-| Musik vorwärts (`music`) | `music_original_audio` | Künstler/Band |
-| Musik rückwärts (`music_reverse`) | `music_reverse_audio` | Künstler/Band |
-| 8-Bit-Musik | `music_bitcrush_audio` | Songtitel |
-| Übersetzt vorgelesen | `lyrics_tts_audio` | Songtitel |
+| Musik vorwärts (`musik`) | `music_original_audio` | Künstler/Band |
+| Musik rückwärts (`musik_rueckwaerts`) | `music_reverse_audio` | Künstler/Band |
+| 8-Bit-Musik (`eight_bit`, vorhandene Varianten) | `music_bitcrush_audio` | Songtitel |
+| Übersetzt vorgelesen (`uebersetzt_vorgelesen`) | `lyrics_tts_audio` | Songtitel |
 | Pixelbilder | `pixel_stage_3_image` / `_2_` / `_1_`, Legacy `pixel_result_image` bzw. ausdrücklich gewähltes `question_image` | Person/Figur |
 | Filmbeschreibung | vorhandene Aufnahme `question_audio`; bei Vorleseaufnahme ausdrücklich Antworttyp Film wählen | Filmtitel |
 
@@ -50,7 +50,7 @@ V1/V2-Fassungen ohne special behalten ihre exakten Inhalte und ihr Verhalten.
 
 Bereits verwendete Karten/Runden sind weiterhin gesperrt. Änderung des Mottos oder
 der Zeiten gehört vor die Kartenproduktion; bestehende Karten werden nicht still
-auf eine neue Fassung umgestellt. Vor Rundenstart stimmen Matching- und Karten-
+auf eine neue Fassung umgestellt. Unvollständige Zuordnungen sind als Entwurf speicherbar; vor Kartenerzeugung werden alle 75 Rätsel verlangt. Erst eine vollständige Fassung darf Karten unveränderlich binden. Vor Rundenstart stimmen Matching- und Karten-
 Snapshot vollständig überein. Für Sonderbingo werden alle Kugeln 1–75 und ihre
 Medien-IDs, Dateilänge und tatsächlichen SHA-256-Werte geprüft. Keine Medienbytes
 oder vollständigen Tabellen im Polling; aktuelle Berechtigungen bleiben nötig.

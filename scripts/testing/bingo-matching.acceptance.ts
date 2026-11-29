@@ -134,6 +134,10 @@ export async function exerciseMatching(db:Client,api:Api,queries:string[],prisma
    entries[i]={number:i+1,keepNumber:false,sameText:false,text:`Begriff ${i+1}`,answerKey:'custom',presentation:{kind:'MEDIA',source:{questionId:question,revision:view.revision,mediaId:media.id,variant,kind:media.kind}}};
   }
   const specialConfig:MatchingSet={version:2,name:'Weihnachten',publication:'HIDDEN',special:{motto:'Weihnachten',delaySeconds:3,imageSeconds:20},entries};
+  await api.matching.writeMatching(1,{gameId:specialGame.id,roundId:specialRound.id,revision:specialPrep.revision,config:{...specialConfig,entries:initialMatchingEntries()}});
+  specialPrep=await api.readPreparation(1,specialGame.id);
+  await assert.rejects(api.writePreparation(1,{gameId:specialGame.id,expectedSeriesId:10,revision:specialPrep.revision,operation:'generate',roundId:specialRound.id,count:12,requestId:randomUUID()}),/Kugel 1/);
+  assert.equal((await api.readPreparation(1,specialGame.id)).rounds[0].cardCount,0,'incomplete special draft must not freeze any cards');
   await api.matching.writeMatching(1,{gameId:specialGame.id,roundId:specialRound.id,revision:specialPrep.revision,config:specialConfig});
   const savedSpecial=(await api.matching.readMatchingEditor(1,specialGame.id,specialRound.id)).current as MatchingSet;
   assert.deepEqual(savedSpecial.special,specialConfig.special);

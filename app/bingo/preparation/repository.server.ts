@@ -1,3 +1,4 @@
+import {specialEntryError} from './specialBingo';
 import {allocateCardCodes} from './numericCardCode.server';
 import {MAX_BINGO_ROUNDS,roundColor} from "../roundColors";
 import {WILDCARD_COLOR} from './cardSet';
@@ -168,6 +169,11 @@ export async function generateRound(tx:Prisma.TransactionClient,userId:number,ga
 }
 
 export async function generationSnapshot(tx:Prisma.TransactionClient,game:Prisma.game_draftsGetPayload<object>,series:Prisma.eventreihenGetPayload<object>,round:Prisma.bingo_roundsGetPayload<object>,printLayout?:import('./printFormats').PrintLayout,wildcard=false) {
+        const terms=round.term_snapshot!==null?parseTermSet(round.term_snapshot):null;
+        if(terms?.version===2&&terms.special)for(const entry of terms.entries.filter(e=>e.number<=75)){
+          const error=specialEntryError(entry);
+          if(error||entry.presentation.kind!=='MEDIA'||!entry.presentation.source?.assetId)throw new BingoPreparationError(`Kugel ${entry.number}: ${error??'Gespeichertes Rätselmedium fehlt.'} Bitte zuerst die Matching-Tabelle vervollständigen.`);
+        }
         const design = (await resolveSharedDesign(tx, game.shared_design_template_id, series)).design;
         const settings=await resolveSelectedPrint(tx,design,series.bingo_print_config,game.bingo_print_config);
         if(printLayout)settings.layout={version:settings.layout?.version??3,textFont:settings.layout?.textFont??'ARIMO',...printLayout};
@@ -176,7 +182,7 @@ export async function generationSnapshot(tx:Prisma.TransactionClient,game:Prisma
         settings.colors={...settings.colors,back:theme.background};
         settings.backLogos=['/branding/bingo-print/lovd-small-creme.png','/branding/bingo-print/phil-gud.png'];
         let snapshot = await captureNewPrintSnapshot(design, game.titel, round.label,settings,await selectedPrintSource(tx,game.bingo_print_config??series.bingo_print_config),roundNumber,theme.background);
-        if(round.term_snapshot!==null){if(snapshot.version!==3&&snapshot.version!==4)throw new BingoPreparationError('Für Textkarten bitte ein neues V3-Druckformat auswählen.');snapshot=parsePrintSnapshot({...snapshot,terms:parseTermSet(round.term_snapshot)});}
+        if(terms){if(snapshot.version!==3&&snapshot.version!==4)throw new BingoPreparationError('Für Textkarten bitte ein neues V3-Druckformat auswählen.');snapshot=parsePrintSnapshot({...snapshot,terms});}
         validateModernTerms(snapshot);validateReferenceTerms(snapshot);
         return snapshot;
 }

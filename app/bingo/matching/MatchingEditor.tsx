@@ -28,7 +28,8 @@ export default function MatchingEditor({data}:{data:Data}){
   finally{loadingAnswers.current.delete(entry.number);}
  }
  const validRange=/^\d+$/.test(from)&&/^\d+$/.test(to)&&Number(from)>=1&&Number(to)<=90&&Number(from)<=Number(to),visible=validRange?draft.entries.filter(e=>e.number>=Number(from)&&e.number<=Number(to)):[];
- if(draft.special)for(const entry of draft.entries.filter(e=>e.number<=75)){const error=specialEntryError(entry);if(error)errors.set(entry.number,error);}
+ const readiness=new Map<number,string>();
+ if(draft.special)for(const entry of draft.entries.filter(e=>e.number<=75)){const error=specialEntryError(entry);if(error)readiness.set(entry.number,error);}
  const changedCount=draft.entries.filter(e=>e.number<=75&&!e.keepNumber).length;
  return <div className={styles.editor}>
   <form onSubmit={e=>{e.preventDefault();start(async()=>{const result=await saveMatching({gameId:data.gameId,roundId:data.roundId,revision:data.revision,config:{version:2,...draft,...(!draft.special?{special:undefined}:{})},...(data.templateId?{templateId:data.templateId}:{})});if(!result.success){setMessage(result.message);return;}markSaved();setBaseline(JSON.stringify(draft));setMessage('Neue Zuordnungsfassung gespeichert.');router.refresh();});}}>
@@ -72,12 +73,13 @@ export default function MatchingEditor({data}:{data:Data}){
         {entry.answerKey==='custom'&&<Input aria-label={`Eigener Kartentext Kugel ${n}`} placeholder="Text auf der Karte" maxLength={120} value={entry.presentation.kind==='TEXT'&&entry.sameText?entry.presentation.text:entry.text} onChange={e=>update(n,{text:e.target.value})}/>}</fieldset>
         {entry.presentation.kind==='TEXT'&&<label className={styles.sameText}><input type="checkbox" aria-label={`Kugel ${n}: Gleicher Text`} disabled={blocked} checked={entry.sameText} onChange={e=>update(n,{sameText:e.target.checked})}/>Gleicher Text wie in der Präsentation</label>}
         {draft.special&&<label>Gesuchter Antworttyp<Select aria-label={`Gesuchter Antworttyp Kugel ${n}`} value={entry.answerType??(specialPrompt(entry).includes('Künstler')?'ARTIST':specialPrompt(entry).includes('Songtitel')?'SONG':specialPrompt(entry).includes('Person')?'PERSON':'FILM')} onChange={e=>update(n,{answerType:e.target.value as MatchingEntry['answerType']})}><option value="ARTIST">Künstler/Band</option><option value="SONG">Songtitel</option><option value="PERSON">Person/Figur</option><option value="FILM">Filmtitel</option></Select></label>}
-        <p className={styles.printed}>Gedruckt: <strong>{printedMatchingText(entry)||'Beschriftung fehlt'}</strong></p>{errors.has(n)&&<p role="alert" className={styles.error}>{errors.get(n)}</p>}
+        <p className={styles.printed}>Gedruckt: <strong>{printedMatchingText(entry)||'Beschriftung fehlt'}</strong></p>{errors.has(n)&&<p role="alert" className={styles.error}>{errors.get(n)}</p>}{readiness.has(n)&&!errors.has(n)&&<p className={styles.error}>Vor dem Kartendruck: {readiness.get(n)}</p>}
        </td>
       </tr>;
      })}</tbody>
     </table>
     <p className={styles.footnote}>Kugelnummern bleiben die Spielgrundlage. 76–90 werden gespeichert, im 75er-Bingo aber weder gezogen noch gedruckt.</p>
+    {draft.special&&readiness.size>0&&<p role="status">Entwurf kann gespeichert werden. Vor Kartendruck und Rundenstart noch {readiness.size} Rätselzuordnungen vervollständigen.</p>}
    </section>
    {data.locked&&<p className={styles.notice}>Bereits verwendete Karten und Durchläufe bleiben unverändert. Zum Ändern eine neue Runde anlegen.</p>}
    <div className={styles.saveBar}>
