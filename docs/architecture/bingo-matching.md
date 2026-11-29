@@ -252,3 +252,11 @@ Serveraktionen und der weiterhin offenen gehosteten Abnahme auszuweisen.
 Der [ergänzende Bedienvertrag](bingo-bell-operation.md) dokumentiert die neue
 Zahlenanzeige, gespeicherte Kartenprüfungen, Content-Kopien und den Gesamtabenddruck.
 Historische AP1/AP3-Daten und bestehende Druckstände bleiben erhalten.
+
+## Sonderbingo (29.11.2026, ausdrücklich aktivierbare Erweiterung)
+
+Der [Sonderbingo-Vertrag](sonderbingo.md) ergänzt neue Matching-Fassungen um Motto,
+Zeitvorgaben und gesuchten Antworttyp. Nur dieser Modus ersetzt das bisherige
+numerische Board/Medienbedienen bewusst durch lösungsfreie Rätsel, automatische
+Wiedergabe, neutrale Zwischenansicht und gemeinsamen Replay-Button. Alte Fassungen,
+Karten, Print-Snapshots und normale Matching-Veröffentlichungsregeln bleiben bestehen.

@@ -1,0 +1,41 @@
+# Sonderbingo-Abnahme – 29.11.2026
+
+## Stand und Umfang
+
+Feature-Branch codex/sonderbingo wird auf PR #201 aufgebaut; der Hydrierungsfix bleibt dort separat reviewbar.
+Noch kein Merge oder Production-Deployment. Keine echten Quizdaten oder Bewertungen
+verändert. Kein neues Backup. Keine neue Migration, keine neue Abhängigkeit.
+
+Implementierung und verbindliche Verträge: [Sonderbingo](../architecture/sonderbingo.md).
+
+## Nachweise
+
+| Prüfung | Ergebnis |
+| --- | --- |
+| Sechs Medienvarianten, sichere Hinweise, Einstellungen, Cue-/Replay-/Korrekturregeln | erfolgreich |
+| Begriffe und Gewinnlinien im echten React-Kartendetailrenderer | erfolgreich |
+| Chromium: Standardverzögerung 3 s, Bilddauer, Audioende, Neutral, Wiederholung, Polling, Verbindung/Runde, Medienfehler | erfolgreich |
+| PostgreSQL: Quellen → unveränderliche Zuordnung → zwölf Karten/duplex PDF → automatische Cues → Replay → numerisches Bingo | erfolgreich |
+| Gesamter PostgreSQL-Bingo-Integrationslauf inklusive unveränderter Policies und isoliertem Dump/Restore | erfolgreich, 166 s |
+| Bingo-Suite seriell, identische Assertions | 67 Tests erfolgreich |
+| Vollständige Druck-/Vorbereitungssuite seriell | 56 Tests erfolgreich |
+| Typecheck und geänderte-Dateien-ESLint | erfolgreich (Endprüfung vor PR) |
+| PR-CI und gehostete Preview mit tatsächlicher Runtime-SHA | folgt |
+
+![Synthetische Bildrätselansicht im echten Boardrenderer](assets/sonderbingo/presentation-image.png)
+
+Der Screenshot zeigt ausdrücklich eine synthetische Testgrafik, keine neu erstellten
+redaktionellen Rätselinhalte. Motto, Fortschritt und Original-Projektlogos bleiben
+sichtbar; keine Kugelnummer, Zahlenliste, Ziehungshistorie oder Lösung.
+
+## Bekannte Grenzen
+
+Unter Windows sperrten parallel gestartete Chrome-Prozesse beim ersten breiten Lauf
+mehrere frisch erzeugte temporäre Profilverzeichnisse (EPERM beim Aufräumen).
+Derselbe vollständige Bingo-Lauf bestand seriell ohne abgeschwächte Assertions.
+Drucksuite und CI werden unabhängig nachgewiesen; keine erfolgreiche Prüfung wird
+aus einem fehlgeschlagenen Lauf abgeleitet.
+
+Keine physische Duplex-/Schneide-/Beamer-/Audioabnahme. Vorhandene Inhalte bleiben
+unverändert. 150 neue Rätsel, Übersetzung und Sprachsynthese sind ausgeschlossen.
+Nicht passend lesbare Begriffe werden vor Kartenerzeugung ausdrücklich gemeldet.
