@@ -10,10 +10,11 @@ import type {readMatchingEditor} from './repository.server';
 import {getMatchingSource,saveMatching} from './actions';
 import SourcePicker,{MatchingPreview} from './SourcePicker';
 import styles from './MatchingEditor.module.css';
+import {type SpecialBingo,specialEntryError} from '../preparation/specialBingo';
 type Data=Awaited<ReturnType<typeof readMatchingEditor>>&{templateId?:string};
 
 export default function MatchingEditor({data}:{data:Data}){
- const router=useRouter(),initial={name:data.current?.name??'Zuordnung 1',publication:data.current?.publication??'DIRECT',entries:initialMatchingEntries(data.current)};
+ const router=useRouter(),initial={special:data.current?.version===2?data.current.special:undefined as SpecialBingo|undefined,name:data.current?.name??'Zuordnung 1',publication:data.current?.publication??'DIRECT',entries:initialMatchingEntries(data.current)};
  const [draft,setDraftState]=useState(initial),[baseline,setBaseline]=useState(JSON.stringify(initial)),[from,setFrom]=useState('1'),[to,setTo]=useState('75'),[selected,setSelected]=useState<Set<number>>(new Set()),[sourceNumber,setSourceNumber]=useState<number|null>(null),[answers,setAnswers]=useState<Record<number,SourceAnswer[]>>({}),[message,setMessage]=useState(''),[pending,start]=useTransition();
  const loadingAnswers=useRef(new Set<number>());
  const dirty=JSON.stringify(draft)!==baseline,markSaved=useContentNavigationGuard(dirty),errors=matchingErrors(draft.entries),blocked=data.locked||pending;
@@ -27,17 +28,19 @@ export default function MatchingEditor({data}:{data:Data}){
   finally{loadingAnswers.current.delete(entry.number);}
  }
  const validRange=/^\d+$/.test(from)&&/^\d+$/.test(to)&&Number(from)>=1&&Number(to)<=90&&Number(from)<=Number(to),visible=validRange?draft.entries.filter(e=>e.number>=Number(from)&&e.number<=Number(to)):[];
+ if(draft.special)for(const entry of draft.entries.filter(e=>e.number<=75)){const error=specialEntryError(entry);if(error)errors.set(entry.number,error);}
  const changedCount=draft.entries.filter(e=>e.number<=75&&!e.keepNumber).length;
  return <div className={styles.editor}>
-  <form onSubmit={e=>{e.preventDefault();start(async()=>{const result=await saveMatching({gameId:data.gameId,roundId:data.roundId,revision:data.revision,config:{version:2,...draft},...(data.templateId?{templateId:data.templateId}:{})});if(!result.success){setMessage(result.message);return;}markSaved();setBaseline(JSON.stringify(draft));setMessage('Neue Zuordnungsfassung gespeichert.');router.refresh();});}}>
+  <form onSubmit={e=>{e.preventDefault();start(async()=>{const result=await saveMatching({gameId:data.gameId,roundId:data.roundId,revision:data.revision,config:{version:2,...draft,...(!draft.special?{special:undefined}:{})},...(data.templateId?{templateId:data.templateId}:{})});if(!result.success){setMessage(result.message);return;}markSaved();setBaseline(JSON.stringify(draft));setMessage('Neue Zuordnungsfassung gespeichert.');router.refresh();});}}>
    {data.locked&&<p className={styles.notice}>Diese Runde ist schreibgeschützt: Bereits verwendete Karten und Durchläufe bleiben unverändert. Zum Ändern eine neue Runde anlegen.</p>}
    <section className={styles.settings} aria-labelledby="matching-settings-title">
     <div className={styles.sectionTitle}><h2 id="matching-settings-title">Deine Zuordnung</h2><span>{data.label} · 75er-Bingo</span></div>
     <fieldset disabled={blocked} className={styles.settingsGrid}>
      <label>Zuordnungssatz<Input required maxLength={80} value={draft.name} onChange={e=>setDraft({...draft,name:e.target.value})}/></label>
-     <label>Gespeicherte Fassung übernehmen<Select defaultValue="" onChange={e=>{const set=data.sets.find(s=>s.id===e.target.value);if(set)setDraft({name:set.config.name,publication:set.config.publication,entries:initialMatchingEntries(set.config)});}}><option value="">Fassung auswählen …</option>{data.sets.map(s=><option key={s.id} value={s.id}>{s.config.name} · {new Date(s.createdAt).toLocaleString('de-DE')}</option>)}</Select></label>
+     <label>Gespeicherte Fassung übernehmen<Select defaultValue="" onChange={e=>{const set=data.sets.find(s=>s.id===e.target.value);if(set)setDraft({name:set.config.name,publication:set.config.publication,entries:initialMatchingEntries(set.config),special:set.config.version===2?set.config.special:undefined});}}><option value="">Fassung auswählen …</option>{data.sets.map(s=><option key={s.id} value={s.id}>{s.config.name} · {new Date(s.createdAt).toLocaleString('de-DE')}</option>)}</Select></label>
      <label>Veröffentlichung<Select value={draft.publication} onChange={e=>setDraft({...draft,publication:e.target.value as typeof draft.publication})}><option value="DIRECT">Direkt veröffentlichen</option><option value="APPROVAL">Nach Moderationsfreigabe</option><option value="HIDDEN">Antwort erst bei Auflösung</option></Select></label>
-    </fieldset>
+     <label><input type="checkbox" checked={Boolean(draft.special)} onChange={e=>setDraft({...draft,special:e.target.checked?{motto:draft.name,delaySeconds:3,imageSeconds:20}:undefined})}/>Sonderbingo · Rätsel automatisch zeigen</label>
+     {draft.special&&<><label>Motto<Input required maxLength={80} value={draft.special.motto} onChange={e=>setDraft({...draft,special:{...draft.special!,motto:e.target.value}})}/></label><label>Startverzögerung in Sekunden<Input type="number" min={0} max={30} required value={draft.special.delaySeconds} onChange={e=>setDraft({...draft,special:{...draft.special!,delaySeconds:Number(e.target.value)}})}/></label><label>Bilddauer in Sekunden<Input type="number" min={1} max={300} required value={draft.special.imageSeconds} onChange={e=>setDraft({...draft,special:{...draft.special!,imageSeconds:Number(e.target.value)}})}/></label><p>Alle Kugeln 1–75 benötigen Audio oder Bild und einen passenden Kartenbegriff. Künstler/Band für Musik vorwärts/rückwärts, Songtitel für 8-Bit und übersetzte Texte, Person/Figur für Pixelbilder, Filmtitel für Filmbeschreibungen. Publikum und reguläre Moderation zeigen keine Lösungen. Vor der Kartenproduktion vollständig vorbereiten.</p></>}    </fieldset>
    </section>
    <section className={styles.workspace} aria-labelledby="matching-table-title">
     <div className={styles.workspaceHeader}>

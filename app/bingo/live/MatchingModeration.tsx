@@ -5,10 +5,11 @@ import {IconButton} from '@/components/ui';
 import {matchingVariantLabel,printedMatchingText,type MatchingEntry} from '../preparation/matching';
 import {MatchingPreview} from '../matching/SourcePicker';
 import type {EventCommand} from './eventRun';
-export default function MatchingModeration({gameId,runId,number,entry,drawId,publication,revealed,disabled,onCommand}:{gameId:string;runId:string;number:number|null;entry:MatchingEntry|null;drawId?:string;publication:string;revealed:boolean;disabled:boolean;onCommand:(command:EventCommand)=>void}){
+export default function MatchingModeration({gameId,runId,number,entry,drawId,publication,revealed,disabled,onCommand,special=false}:{special?:boolean;gameId:string;runId:string;number:number|null;entry:MatchingEntry|null;drawId?:string;publication:string;revealed:boolean;disabled:boolean;onCommand:(command:EventCommand)=>void}){
  const [preview,setPreview]=useState<{number:number;entry:MatchingEntry}|null>(null);
  useEffect(()=>{if(number===null)return;const controller=new AbortController(),timer=setTimeout(()=>{void fetch(`/api/bingo/matching/${gameId}/content?run=${runId}&number=${number}`,{signal:controller.signal}).then(async r=>{if(r.ok){const value:MatchingEntry=await r.json();if(!controller.signal.aborted)setPreview({number,entry:value});}}).catch(()=>{});},250);return()=>{clearTimeout(timer);controller.abort();};},[gameId,runId,number]);
  const selected=number!==null?preview?.number===number?preview.entry:null:entry;
+ if(special)return <section aria-label="Sonderbingo-Steuerung"><p>Rätsellösungen bleiben in der Vorbereitung und auf den Karten.</p><button type="button" disabled={disabled||!drawId||!entry||entry.keepNumber||entry.presentation.kind!=='MEDIA'||!entry.presentation.source} onClick={()=>{if(drawId)onCommand({kind:'playback',drawId,action:'REPLAY'});}}>Rätsel erneut zeigen/abspielen</button></section>;
  if(!selected)return <p>Zuordnung wird bei Bedarf geladen.</p>;
  const source=selected.presentation.kind==='MEDIA'?selected.presentation.source:null;
  return <section aria-label="Matching-Inhalt" className="space-y-2"><p>Kugel {selected.number} · Kartenbeschriftung: <strong>{printedMatchingText(selected)}</strong></p><p>Präsentation: {selected.keepNumber?selected.number:selected.presentation.kind==='TEXT'?selected.presentation.text:source?matchingVariantLabel(source.variant):'Medium fehlt'}</p>

@@ -1,0 +1,5 @@
+.stage{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;min-width:0;min-height:0;height:100%;text-align:center}
+.stage h2,.neutral{font-size:clamp(24px,4vw,64px);line-height:1.2;margin:0;max-width:100%;overflow-wrap:anywhere}
+.stage img{display:block;min-height:0;max-height:calc(100% - 110px);max-width:100%;object-fit:contain;flex:1}
+.stage button{font:inherit;color:inherit;background:transparent;border:2px solid currentColor;border-radius:8px;padding:12px 20px;min-height:44px;cursor:pointer}
+.stage button:focus-visible{outline:3px solid currentColor;outline-offset:4px}

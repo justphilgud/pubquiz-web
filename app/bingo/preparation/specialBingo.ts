@@ -1,0 +1,27 @@
+import type {MatchingEntry} from './matching';
+
+export type SpecialBingo = {motto:string;delaySeconds:number;imageSeconds:number};
+export function parseSpecialBingo(value:unknown):SpecialBingo {
+  if(!value||typeof value!=='object'||Array.isArray(value))throw Error('Sonderbingo-Einstellungen fehlen.');
+  const v=value as Record<string,unknown>;
+  if(Object.keys(v).sort().join()!=='delaySeconds,imageSeconds,motto'||typeof v.motto!=='string'||!v.motto.trim()||v.motto.length>80||/[\u0000-\u001f]/.test(v.motto)||!Number.isInteger(v.delaySeconds)||Number(v.delaySeconds)<0||Number(v.delaySeconds)>30||!Number.isInteger(v.imageSeconds)||Number(v.imageSeconds)<1||Number(v.imageSeconds)>300)throw Error('Sonderbingo: Motto, Startverzögerung (0–30 s) und Bilddauer (1–300 s) prüfen.');
+  return {motto:v.motto.trim(),delaySeconds:Number(v.delaySeconds),imageSeconds:Number(v.imageSeconds)};
+}
+/** Answers remain on the frozen card; only a safe answer-type prompt is public. */
+export function specialPrompt(entry:MatchingEntry):string {
+  if(entry.presentation.kind!=='MEDIA')return 'Gesucht: passender Begriff auf eurer Karte';
+  const variant=entry.presentation.source?.variant;
+  if(variant==='music_original_audio'||variant==='music_reverse_audio')return 'Gesucht: Künstler oder Band';
+  if(variant==='music_bitcrush_audio'||variant==='lyrics_tts_audio')return 'Gesucht: Songtitel';
+  if(entry.presentation.source?.kind==='IMAGE')return 'Gesucht: Person oder Figur';
+  return 'Gesucht: Filmtitel';
+}
+export function specialEntryError(entry:MatchingEntry):string|null {
+  if(entry.keepNumber||entry.presentation.kind!=='MEDIA'||!entry.presentation.source)return 'Ein Rätselmedium und ein Kartenbegriff sind erforderlich.';
+  if(entry.presentation.source.kind==='VIDEO')return 'Sonderbingo verwendet Audioaufnahmen oder Bilder.';
+  const variant=entry.presentation.source.variant,kind=entry.presentation.source.kind;
+  if(['music_original_audio','music_reverse_audio','music_bitcrush_audio','lyrics_tts_audio','question_audio'].includes(variant)&&kind!=='AUDIO')return 'Diese Rätselvariante benötigt eine Audioaufnahme.';
+  if(['pixel_original_image','pixel_result_image','question_image'].includes(variant)&&kind!=='IMAGE')return 'Diese Rätselvariante benötigt ein Bild.';
+  if(!['music_original_audio','music_reverse_audio','music_bitcrush_audio','lyrics_tts_audio','question_audio','pixel_original_image','pixel_result_image','question_image'].includes(variant))return 'Diese Medienvariante ist für Sonderbingo nicht vorgesehen.';
+  return null;
+}

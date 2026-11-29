@@ -146,6 +146,8 @@ export function applyEventRunEvent(state:EventRunState,event:EventRunEvent,cards
  let tickets=next.tickets;
  if((event.command.kind==="decideCheck"||event.command.kind==="decide")&&event.command.action==="CONFIRM"){const id=event.command.kind==="decideCheck"?event.command.checkId:event.command.callId;const round=currentEventRound(next),claim=round.claims.find(c=>c.id===id),card=cards.find(c=>c.id===claim?.cardId);if(card)tickets=registerTickets(tickets??[],round,id,card);}
  const clear=['draw','closeRound','startRound','navigateRound','end'].includes(event.command.kind)||event.command.kind==='correct'&&currentEventRound(state).draws.at(-1)?.id===event.command.drawId;
+  const special=next.frozen.find(f=>f.id===currentEventRound(next).id)?.matching?.special;
+ const automatic=special&&event.command.kind==='draw'?{playback:{id:event.id,drawId:event.id,action:'PLAY' as const,at:event.at,sequence:(state.playback?.sequence??0)+1,restartId:event.id,position:0}}:{};
  const paused=event.command.kind==='pause'&&state.playback?{playback:{...state.playback,id:event.id,action:'PAUSE' as const,at:event.at,sequence:state.playback.sequence+1,position:state.playback.position+(state.playback.action==='PAUSE'?0:Math.max(0,event.at-state.playback.at)/1000)}}:{};
- return {...next,...(tickets?{tickets}:{}),...(clear?{playback:undefined}:paused),contextRevision:["call","check","decideCheck","identify","decide","reveal","playback"].includes(event.command.kind)?state.contextRevision:state.contextRevision+1};
+ return {...next,...(tickets?{tickets}:{}),...(clear?{playback:undefined}:paused),...automatic,contextRevision:["call","check","decideCheck","identify","decide","reveal","playback"].includes(event.command.kind)?state.contextRevision:state.contextRevision+1};
 }
