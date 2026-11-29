@@ -53,3 +53,9 @@ Der abschließende PostgreSQL-Gesamtlauf einschließlich Sonderbingo bestand in
 geschriebene DevToolsActivePort-Datei. Er verwendet jetzt den vorhandenen
 `waitForChromeEndpoint`-Helfer; Test und drei Startdatei-Regressionen bestehen lokal.
 Anwendungslogik und CI-Schutzprüfungen wurden dafür nicht verändert.
+
+Zusätzliche Druckregression: „Zurück in die Zukunft“ bleibt im A4-Vierfachformat
+mit Arimo vollständig bei 11,5 pt erhalten. Der Sonderbingo-V4-Fitter misst dafür
+die tatsächlich gezeichneten Glyphen statt der übergroßen Gesamtschrifthöhe.
+Alle bestehenden PDF-Format-/Markenprüfungen bestehen; unpassende längere Titel
+werden weiterhin ausdrücklich abgewiesen, niemals gekürzt oder unter 10 pt gesetzt.

@@ -91,7 +91,7 @@ Intern bleiben Belegung, Identität, Rundenzuordnung und Gewinnrechnung numerisc
 Die bereits eingefrorenen Kartenbegriffe werden in allen vorhandenen Exportwegen
 verwendet: Einzel-PDF, bestehende Papierformate und SRA3-/A4-Abendkartensatz.
 Für neue Sonderfassungen nutzt V4 denselben glyphenbasierten Umbruch-/Größenfitter
-wie V3; der alte numerische und normale V4-Zweig bleibt unverändert. Keine Kürzung,
+wie V3 mit tatsächlichen Glyphenhöhen und V4-Zeilenabstand; der alte numerische und normale V4-Zweig bleibt unverändert. Keine Kürzung,
 keine Ellipse, mindestens 10 pt. Nicht physisch passend darstellbare Begriffe
 werden mit Kugelnummer vor atomarer Produktion gemeldet; keine Teilkarten.
 

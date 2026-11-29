@@ -15,7 +15,7 @@ const ink=(hex:string)=>rgb(...[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255)
 /** V4 only: full words, up to three lines, actual glyph metrics, never below 10 pt. */
 export function fitReferenceTerm(value:string,face:Face,width:number,height:number,extended=false){
  if(extended){
-  const fit=fitTerm(value,face,width,height);
+  const fit=fitTerm(value,face,width,height,14,10,true);
   const ascent=Math.max(0,...fit.lines.flatMap(l=>face.layout(l).glyphs.map(g=>g.bbox.maxY)))*fit.size/face.unitsPerEm;
   const descent=Math.min(0,...fit.lines.flatMap(l=>face.layout(l).glyphs.map(g=>g.bbox.minY)))*fit.size/face.unitsPerEm;
   return {...fit,ascent,descent};
