@@ -5,7 +5,8 @@ import PrintFormatFields from "./PrintFormatFields";
 const phil=localFont({src:'../../../public/branding/phil-gud/phil-gud.woff',weight:'400'});
 const montserrat=localFont({src:'../../../assets/fonts/bingo/montserrat.ttf',weight:'400'});
 const arimo=localFont({src:'../../../assets/fonts/arimo/Arimo.ttf',weight:'400'});
-const faces={PHIL_GUD:phil.className,MONTSERRAT:montserrat.className,ARIMO:arimo.className};
+const oswald=localFont({src:'../../../assets/fonts/bingo/oswald.ttf',weight:'400'});
+const faces={PHIL_GUD:phil.className,MONTSERRAT:montserrat.className,ARIMO:arimo.className,OSWALD:oswald.className};
 const labels={background:'Kartenhintergrund',header:'BINGO-Kopfbereich',grid:'Rasterlinien',heading:'BINGO-Schriftfarbe',numbers:'Zahlenfarbe',back:'Rückseitenhintergrund'};
 export default function PrintFields({value,onChange,disabled=false,templateLogo,showFormat=true}:{value:BingoPrint;onChange:(v:BingoPrint)=>void;disabled?:boolean;templateLogo?:string|null;showFormat?:boolean}){
   const modern=value.layout?.version===4||value.partnerBack===1;

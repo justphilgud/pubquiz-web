@@ -1,0 +1,756 @@
+{
+  "Weihnachten": [
+    {
+      "number": 1,
+      "solution": "Chris Rea",
+      "printed": "Chris Rea"
+    },
+    {
+      "number": 2,
+      "solution": "Melanie Thornton",
+      "printed": "Melanie Thornton"
+    },
+    {
+      "number": 3,
+      "solution": "Sarah Connor",
+      "printed": "Sarah Connor"
+    },
+    {
+      "number": 4,
+      "solution": "Queen",
+      "printed": "Queen"
+    },
+    {
+      "number": 5,
+      "solution": "Coldplay",
+      "printed": "Coldplay"
+    },
+    {
+      "number": 6,
+      "solution": "Ariana Grande",
+      "printed": "Ariana Grande"
+    },
+    {
+      "number": 7,
+      "solution": "Sido",
+      "printed": "Sido"
+    },
+    {
+      "number": 8,
+      "solution": "The Darkness",
+      "printed": "The Darkness"
+    },
+    {
+      "number": 9,
+      "solution": "Die Roten Rosen",
+      "printed": "Die Roten Rosen"
+    },
+    {
+      "number": 10,
+      "solution": "Robbie Williams",
+      "printed": "Robbie Williams"
+    },
+    {
+      "number": 11,
+      "solution": "Rolf Zuckowski",
+      "printed": "Rolf Zuckowski"
+    },
+    {
+      "number": 12,
+      "solution": "José Feliciano",
+      "printed": "José Feliciano"
+    },
+    {
+      "number": 13,
+      "solution": "Shakin’ Stevens",
+      "printed": "Shakin’ Stevens"
+    },
+    {
+      "number": 14,
+      "solution": "Paul McCartney",
+      "printed": "Paul McCartney"
+    },
+    {
+      "number": 15,
+      "solution": "Boney M.",
+      "printed": "Boney M."
+    },
+    {
+      "number": 16,
+      "solution": "Bobby Helms",
+      "printed": "Bobby Helms"
+    },
+    {
+      "number": 17,
+      "solution": "Elvis Presley",
+      "printed": "Elvis Presley"
+    },
+    {
+      "number": 18,
+      "solution": "Britney Spears",
+      "printed": "Britney Spears"
+    },
+    {
+      "number": 19,
+      "solution": "Bryan Adams",
+      "printed": "Bryan Adams"
+    },
+    {
+      "number": 20,
+      "solution": "The Pogues",
+      "printed": "The Pogues"
+    },
+    {
+      "number": 21,
+      "solution": "Last Christmas",
+      "printed": "Last Christmas"
+    },
+    {
+      "number": 22,
+      "solution": "All I Want for Christmas Is You",
+      "printed": "All I Want for Christmas"
+    },
+    {
+      "number": 23,
+      "solution": "Let It Snow",
+      "printed": "Let It Snow"
+    },
+    {
+      "number": 24,
+      "solution": "Rockin’ Around the Christmas Tree",
+      "printed": "Rockin’ Around"
+    },
+    {
+      "number": 25,
+      "solution": "White Christmas",
+      "printed": "White Christmas"
+    },
+    {
+      "number": 26,
+      "solution": "Jingle Bells",
+      "printed": "Jingle Bells"
+    },
+    {
+      "number": 27,
+      "solution": "Do They Know It's Christmas?",
+      "printed": "Do They Know It's Christmas?"
+    },
+    {
+      "number": 28,
+      "solution": "Happy Xmas (War Is Over)",
+      "printed": "Happy Xmas (War Is Over)"
+    },
+    {
+      "number": 29,
+      "solution": "Santa Claus Is Coming to Town",
+      "printed": "Santa Claus Is Coming to Town"
+    },
+    {
+      "number": 30,
+      "solution": "Winter Wonderland",
+      "printed": "Winter Wonderland"
+    },
+    {
+      "number": 31,
+      "solution": "Santa Baby",
+      "printed": "Santa Baby"
+    },
+    {
+      "number": 32,
+      "solution": "Snowman",
+      "printed": "Snowman"
+    },
+    {
+      "number": 33,
+      "solution": "Mistletoe",
+      "printed": "Mistletoe"
+    },
+    {
+      "number": 34,
+      "solution": "Underneath the Tree",
+      "printed": "Underneath the Tree"
+    },
+    {
+      "number": 35,
+      "solution": "Christmas Tree Farm",
+      "printed": "Christmas Tree Farm"
+    },
+    {
+      "number": 36,
+      "solution": "The Power of Love",
+      "printed": "The Power of Love"
+    },
+    {
+      "number": 37,
+      "solution": "Step into Christmas",
+      "printed": "Step into Christmas"
+    },
+    {
+      "number": 38,
+      "solution": "Lonely This Christmas",
+      "printed": "Lonely This Christmas"
+    },
+    {
+      "number": 39,
+      "solution": "Shake Up Christmas",
+      "printed": "Shake Up Christmas"
+    },
+    {
+      "number": 40,
+      "solution": "It's Beginning to Look a Lot Like Christmas",
+      "printed": "Beginning to Look Like Xmas"
+    },
+    {
+      "number": 41,
+      "solution": "I Wish It Could Be Christmas Everyday",
+      "printed": "Christmas Everyday"
+    },
+    {
+      "number": 42,
+      "solution": "It's the Most Wonderful Time of the Year",
+      "printed": "Most Wonderful Time"
+    },
+    {
+      "number": 43,
+      "solution": "I Saw Mommy Kissing Santa Claus",
+      "printed": "Mommy Kissing Santa Claus"
+    },
+    {
+      "number": 44,
+      "solution": "Little Drummer Boy",
+      "printed": "Little Drummer Boy"
+    },
+    {
+      "number": 45,
+      "solution": "Happy New Year",
+      "printed": "Happy New Year"
+    },
+    {
+      "number": 46,
+      "solution": "Kevin McCallister",
+      "printed": "Kevin McCallister"
+    },
+    {
+      "number": 47,
+      "solution": "Grinch",
+      "printed": "Grinch"
+    },
+    {
+      "number": 48,
+      "solution": "Rudolph",
+      "printed": "Rudolph"
+    },
+    {
+      "number": 49,
+      "solution": "Nikolaus",
+      "printed": "Nikolaus"
+    },
+    {
+      "number": 50,
+      "solution": "Christkind",
+      "printed": "Christkind"
+    },
+    {
+      "number": 51,
+      "solution": "Krampus",
+      "printed": "Krampus"
+    },
+    {
+      "number": 52,
+      "solution": "Ebenezer Scrooge",
+      "printed": "Ebenezer Scrooge"
+    },
+    {
+      "number": 53,
+      "solution": "Buddy der Weihnachtself",
+      "printed": "Buddy der Weihnachtself"
+    },
+    {
+      "number": 54,
+      "solution": "Olaf",
+      "printed": "Olaf"
+    },
+    {
+      "number": 55,
+      "solution": "Clark Griswold",
+      "printed": "Clark Griswold"
+    },
+    {
+      "number": 56,
+      "solution": "Jack Skellington",
+      "printed": "Jack Skellington"
+    },
+    {
+      "number": 57,
+      "solution": "Der kleine Lord",
+      "printed": "Der kleine Lord"
+    },
+    {
+      "number": 58,
+      "solution": "Aschenbrödel",
+      "printed": "Aschenbrödel"
+    },
+    {
+      "number": 59,
+      "solution": "Lebkuchenmann",
+      "printed": "Lebkuchenmann"
+    },
+    {
+      "number": 60,
+      "solution": "Nussknacker",
+      "printed": "Nussknacker"
+    },
+    {
+      "number": 61,
+      "solution": "Stirb langsam",
+      "printed": "Stirb langsam"
+    },
+    {
+      "number": 62,
+      "solution": "Tatsächlich… Liebe",
+      "printed": "Tatsächlich… Liebe"
+    },
+    {
+      "number": 63,
+      "solution": "Der Polarexpress",
+      "printed": "Der Polarexpress"
+    },
+    {
+      "number": 64,
+      "solution": "Liebe braucht keine Ferien",
+      "printed": "Liebe braucht keine Ferien"
+    },
+    {
+      "number": 65,
+      "solution": "Santa Clause – Eine schöne Bescherung",
+      "printed": "Santa Clause – Bescherung"
+    },
+    {
+      "number": 66,
+      "solution": "Versprochen ist versprochen",
+      "printed": "Versprochen ist verspr."
+    },
+    {
+      "number": 67,
+      "solution": "Gremlins – Kleine Monster",
+      "printed": "Gremlins – Kleine Monster"
+    },
+    {
+      "number": 68,
+      "solution": "Die Glücksritter",
+      "printed": "Die Glücksritter"
+    },
+    {
+      "number": 69,
+      "solution": "Bad Santa",
+      "printed": "Bad Santa"
+    },
+    {
+      "number": 70,
+      "solution": "Klaus",
+      "printed": "Klaus"
+    },
+    {
+      "number": 71,
+      "solution": "Edward mit den Scherenhänden",
+      "printed": "Edward Scissorhands"
+    },
+    {
+      "number": 72,
+      "solution": "Das Wunder von Manhattan",
+      "printed": "Das Wunder von Manhattan"
+    },
+    {
+      "number": 73,
+      "solution": "Die Feuerzangenbowle",
+      "printed": "Die Feuerzangenbowle"
+    },
+    {
+      "number": 74,
+      "solution": "Ist das Leben nicht schön?",
+      "printed": "Ist das Leben nicht schön?"
+    },
+    {
+      "number": 75,
+      "solution": "The Christmas Chronicles",
+      "printed": "The Christmas Chronicles"
+    }
+  ],
+  "Film und Musik": [
+    {
+      "number": 1,
+      "solution": "Earth, Wind & Fire",
+      "printed": "Earth, Wind & Fire"
+    },
+    {
+      "number": 2,
+      "solution": "Lou Bega",
+      "printed": "Lou Bega"
+    },
+    {
+      "number": 3,
+      "solution": "Outkast",
+      "printed": "Outkast"
+    },
+    {
+      "number": 4,
+      "solution": "Backstreet Boys",
+      "printed": "Backstreet Boys"
+    },
+    {
+      "number": 5,
+      "solution": "Gala",
+      "printed": "Gala"
+    },
+    {
+      "number": 6,
+      "solution": "Shakira",
+      "printed": "Shakira"
+    },
+    {
+      "number": 7,
+      "solution": "The Killers",
+      "printed": "The Killers"
+    },
+    {
+      "number": 8,
+      "solution": "Bloodhound Gang",
+      "printed": "Bloodhound Gang"
+    },
+    {
+      "number": 9,
+      "solution": "Peter Schilling",
+      "printed": "Peter Schilling"
+    },
+    {
+      "number": 10,
+      "solution": "Chumbawamba",
+      "printed": "Chumbawamba"
+    },
+    {
+      "number": 11,
+      "solution": "ABBA",
+      "printed": "ABBA"
+    },
+    {
+      "number": 12,
+      "solution": "Queen",
+      "printed": "Queen"
+    },
+    {
+      "number": 13,
+      "solution": "Spice Girls",
+      "printed": "Spice Girls"
+    },
+    {
+      "number": 14,
+      "solution": "Aqua",
+      "printed": "Aqua"
+    },
+    {
+      "number": 15,
+      "solution": "The Proclaimers",
+      "printed": "The Proclaimers"
+    },
+    {
+      "number": 16,
+      "solution": "Britney Spears",
+      "printed": "Britney Spears"
+    },
+    {
+      "number": 17,
+      "solution": "Michael Jackson",
+      "printed": "Michael Jackson"
+    },
+    {
+      "number": 18,
+      "solution": "Eiffel 65",
+      "printed": "Eiffel 65"
+    },
+    {
+      "number": 19,
+      "solution": "Los del Río",
+      "printed": "Los del Río"
+    },
+    {
+      "number": 20,
+      "solution": "Village People",
+      "printed": "Village People"
+    },
+    {
+      "number": 21,
+      "solution": "Never Gonna Give You Up",
+      "printed": "Never Gonna Give You Up"
+    },
+    {
+      "number": 22,
+      "solution": "Take on Me",
+      "printed": "Take on Me"
+    },
+    {
+      "number": 23,
+      "solution": "Smells Like Teen Spirit",
+      "printed": "Smells Like Teen Spirit"
+    },
+    {
+      "number": 24,
+      "solution": "All the Small Things",
+      "printed": "All the Small Things"
+    },
+    {
+      "number": 25,
+      "solution": "Ice Ice Baby",
+      "printed": "Ice Ice Baby"
+    },
+    {
+      "number": 26,
+      "solution": "Back in Black",
+      "printed": "Back in Black"
+    },
+    {
+      "number": 27,
+      "solution": "Wake Me Up",
+      "printed": "Wake Me Up"
+    },
+    {
+      "number": 28,
+      "solution": "The Nights",
+      "printed": "The Nights"
+    },
+    {
+      "number": 29,
+      "solution": "Africa",
+      "printed": "Africa"
+    },
+    {
+      "number": 30,
+      "solution": "Break My Stride",
+      "printed": "Break My Stride"
+    },
+    {
+      "number": 31,
+      "solution": "It's Raining Men",
+      "printed": "It's Raining Men"
+    },
+    {
+      "number": 32,
+      "solution": "Eye of the Tiger",
+      "printed": "Eye of the Tiger"
+    },
+    {
+      "number": 33,
+      "solution": "Livin' on a Prayer",
+      "printed": "Livin' on a Prayer"
+    },
+    {
+      "number": 34,
+      "solution": "Girls Just Want to Have Fun",
+      "printed": "Girls Just Want to Have Fun"
+    },
+    {
+      "number": 35,
+      "solution": "I Will Survive",
+      "printed": "I Will Survive"
+    },
+    {
+      "number": 36,
+      "solution": "Wonderwall",
+      "printed": "Wonderwall"
+    },
+    {
+      "number": 37,
+      "solution": "Angels",
+      "printed": "Angels"
+    },
+    {
+      "number": 38,
+      "solution": "I Wanna Dance with Somebody (Who Loves Me)",
+      "printed": "I Wanna Dance with Somebody"
+    },
+    {
+      "number": 39,
+      "solution": "The Best",
+      "printed": "The Best"
+    },
+    {
+      "number": 40,
+      "solution": "American Pie",
+      "printed": "American Pie"
+    },
+    {
+      "number": 41,
+      "solution": "Californication",
+      "printed": "Californication"
+    },
+    {
+      "number": 42,
+      "solution": "Video Killed the Radio Star",
+      "printed": "Video Killed the Radio Star"
+    },
+    {
+      "number": 43,
+      "solution": "Common People",
+      "printed": "Common People"
+    },
+    {
+      "number": 44,
+      "solution": "Who Let the Dogs Out",
+      "printed": "Who Let the Dogs Out"
+    },
+    {
+      "number": 45,
+      "solution": "Come On Eileen",
+      "printed": "Come On Eileen"
+    },
+    {
+      "number": 46,
+      "solution": "Quentin Tarantino",
+      "printed": "Quentin Tarantino"
+    },
+    {
+      "number": 47,
+      "solution": "George Lucas",
+      "printed": "George Lucas"
+    },
+    {
+      "number": 48,
+      "solution": "Steven Spielberg",
+      "printed": "Steven Spielberg"
+    },
+    {
+      "number": 49,
+      "solution": "Alfred Hitchcock",
+      "printed": "Alfred Hitchcock"
+    },
+    {
+      "number": 50,
+      "solution": "Charlie Chaplin",
+      "printed": "Charlie Chaplin"
+    },
+    {
+      "number": 51,
+      "solution": "Marilyn Monroe",
+      "printed": "Marilyn Monroe"
+    },
+    {
+      "number": 52,
+      "solution": "Arnold Schwarzenegger",
+      "printed": "Arnold Schwarzenegger"
+    },
+    {
+      "number": 53,
+      "solution": "Whoopi Goldberg",
+      "printed": "Whoopi Goldberg"
+    },
+    {
+      "number": 54,
+      "solution": "Dolly Parton",
+      "printed": "Dolly Parton"
+    },
+    {
+      "number": 55,
+      "solution": "Freddie Mercury",
+      "printed": "Freddie Mercury"
+    },
+    {
+      "number": 56,
+      "solution": "Elton John",
+      "printed": "Elton John"
+    },
+    {
+      "number": 57,
+      "solution": "Lady Gaga",
+      "printed": "Lady Gaga"
+    },
+    {
+      "number": 58,
+      "solution": "David Bowie",
+      "printed": "David Bowie"
+    },
+    {
+      "number": 59,
+      "solution": "Kiss",
+      "printed": "Kiss"
+    },
+    {
+      "number": 60,
+      "solution": "Snoop Dogg",
+      "printed": "Snoop Dogg"
+    },
+    {
+      "number": 61,
+      "solution": "Zurück in die Zukunft",
+      "printed": "Zurück in die Zukunft"
+    },
+    {
+      "number": 62,
+      "solution": "Forrest Gump",
+      "printed": "Forrest Gump"
+    },
+    {
+      "number": 63,
+      "solution": "Pulp Fiction",
+      "printed": "Pulp Fiction"
+    },
+    {
+      "number": 64,
+      "solution": "Titanic",
+      "printed": "Titanic"
+    },
+    {
+      "number": 65,
+      "solution": "Jurassic Park",
+      "printed": "Jurassic Park"
+    },
+    {
+      "number": 66,
+      "solution": "Matrix",
+      "printed": "Matrix"
+    },
+    {
+      "number": 67,
+      "solution": "Dirty Dancing",
+      "printed": "Dirty Dancing"
+    },
+    {
+      "number": 68,
+      "solution": "Der Pate",
+      "printed": "Der Pate"
+    },
+    {
+      "number": 69,
+      "solution": "The Big Lebowski",
+      "printed": "The Big Lebowski"
+    },
+    {
+      "number": 70,
+      "solution": "Inception",
+      "printed": "Inception"
+    },
+    {
+      "number": 71,
+      "solution": "Gladiator",
+      "printed": "Gladiator"
+    },
+    {
+      "number": 72,
+      "solution": "The Truman Show",
+      "printed": "The Truman Show"
+    },
+    {
+      "number": 73,
+      "solution": "Findet Nemo",
+      "printed": "Findet Nemo"
+    },
+    {
+      "number": 74,
+      "solution": "Der Teufel trägt Prada",
+      "printed": "Der Teufel trägt Prada"
+    },
+    {
+      "number": 75,
+      "solution": "Bohemian Rhapsody",
+      "printed": "Bohemian Rhapsody"
+    }
+  ]
+}

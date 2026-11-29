@@ -14,6 +14,7 @@ export const printFonts = [
   { id: "PHIL_GUD", name: "Phil Gud Display Regular", family: '"Phil Gud Display", sans-serif' },
   { id: "MONTSERRAT", name: "Montserrat Regular", family: "var(--font-montserrat), sans-serif" },
   { id: "ARIMO", name: "Arimo Regular (Arial-kompatibel)", family: "Arial, Helvetica, sans-serif" },
+  { id: "OSWALD", name: "Oswald Regular (schmal)", family: "var(--font-oswald), sans-serif" },
 ] as const;
 export type PrintFont = typeof printFonts[number]["id"];
 import { parsePrintLayout, type PrintLayout } from "./printFormats";
@@ -30,7 +31,7 @@ export type BingoPrint = {
 const object = (v:unknown):v is Record<string,unknown> => !!v && typeof v==='object' && !Array.isArray(v);
 const exact=(v:Record<string,unknown>,keys:string)=>Object.keys(v).sort().join(',')===keys.split(',').sort().join(',');
 export function parseBingoPrint(value:unknown):BingoPrint|null {
-  if(!object(value)||!exact(value, (Object.hasOwn(value,'layout')?'version,frontLogo,backLogos,headerFont,numberFont,colors,layout':'version,frontLogo,backLogos,headerFont,numberFont,colors')+(Object.hasOwn(value,'partnerBack')?',partnerBack':''))||value.version!==1||typeof value.frontLogo!=='string'||!isSafeTemplateAssetReference(value.frontLogo)||!Array.isArray(value.backLogos)||value.backLogos.length<1||value.backLogos.length>2||!value.backLogos.every(x=>typeof x==='string'&&isSafeTemplateAssetReference(x))||new Set(value.backLogos).size!==value.backLogos.length||!printFonts.some(f=>f.id===value.headerFont)||!(value.layout?printFonts.map(f=>f.id):['ARIMO','MONTSERRAT']).includes(String(value.numberFont))||!object(value.colors)||!exact(value.colors,'background,header,grid,heading,numbers,back')||!Object.values(value.colors).every(c=>typeof c==='string'&&/^#[0-9a-fA-F]{6}$/.test(c)))return null;
+  if(!object(value)||!exact(value, (Object.hasOwn(value,'layout')?'version,frontLogo,backLogos,headerFont,numberFont,colors,layout':'version,frontLogo,backLogos,headerFont,numberFont,colors')+(Object.hasOwn(value,'partnerBack')?',partnerBack':''))||value.version!==1||typeof value.frontLogo!=='string'||!isSafeTemplateAssetReference(value.frontLogo)||!Array.isArray(value.backLogos)||value.backLogos.length<1||value.backLogos.length>2||!value.backLogos.every(x=>typeof x==='string'&&isSafeTemplateAssetReference(x))||new Set(value.backLogos).size!==value.backLogos.length||!printFonts.some(f=>f.id===value.headerFont)||!(value.layout?printFonts.map(f=>f.id):['ARIMO','MONTSERRAT','OSWALD']).includes(String(value.numberFont))||!object(value.colors)||!exact(value.colors,'background,header,grid,heading,numbers,back')||!Object.values(value.colors).every(c=>typeof c==='string'&&/^#[0-9a-fA-F]{6}$/.test(c)))return null;
   if (Object.hasOwn(value,'partnerBack')&&(value.partnerBack!==1||!value.layout))return null;
   if (value.layout !== undefined) {
     const layout=value.layout;
