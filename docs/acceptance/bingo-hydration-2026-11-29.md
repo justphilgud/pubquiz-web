@@ -33,3 +33,5 @@ der bestehende Schutztest gegen allgemeines db:deploy bleibt erhalten. Der
 gehostete Browsercheck liest Runtime-SHA und eine bestehende synthetische
 Moderation in America/Los_Angeles. Er schreibt keine Bingo-Befehle oder Bewertungen.
 Branch-, Herkunfts-, CI-, Datenbank- und Medienprüfungen bleiben obligatorisch.
+
+Gehostete Fixture-Grenze: Die lesende Preview-Abnahme bevorzugt vorhandene V2-Durchläufe und protokolliert andernfalls ausdrücklich den älteren Protokollstand. Sie erzeugt keine neuen Läufe. Der eigentliche V2-SSR-/Zeitzonen-Regressionsnachweis bleibt der separate reale Chromium-Test; ein Legacy-Smoke-Test ersetzt ihn nicht.
