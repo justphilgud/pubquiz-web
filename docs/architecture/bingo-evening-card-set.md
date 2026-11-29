@@ -221,3 +221,11 @@ Die obigen V1-Mengen und WC-Buchstabencodes beschreiben weiterhin unveränderte
 historische Daten. Der neue Vertrag erweitert die Wildcard-Prüfung auf andere
 Runden ausschließlich bei identischem eingefrorenem Inhalt; Erzeugung und
 Bestandsbindung an die letzte Runde bleiben erhalten.
+
+## Medien nach dem Kartendruck
+
+Bei Themenkarten wird die Kompatibilität über die effektiven Kartenbegriffe der
+Kugeln 1–75 geprüft. Medien dürfen vor dem Spielstart ergänzt werden. Vorhandene
+Manifestdateien und Druck-Snapshots bleiben exakt erhalten. Geänderte Begriffe,
+Kugelzuordnungen oder Zahlenkarten statt Themenkarten bleiben inkompatibel.
+Siehe [Sonderbingo](sonderbingo.md#ergänzung-drucken-vor-der-medienvorbereitung-29112026).

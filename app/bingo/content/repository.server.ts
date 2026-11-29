@@ -97,6 +97,6 @@ export async function readContentMatching(userId:number,templateId:string) {
   if(!template?.source_game_id)throw Error('Für diese Vorlage fehlt der Medien-/Quellenkontext.');
   await contentAccess(tx,userId,template.eventreihe_id);
   const {series}=await preparationContext(tx,userId,template.source_game_id);
-  return {gameId:template.source_game_id,templateId,title:template.name,roundId:template.id,label:'Unabhängige Content-Vorlage',revision:template.revision,current:template.config===null?null:parseTermSet(template.config),locked:series.ist_archiviert,sets:[]};
+  return {gameId:template.source_game_id,templateId,title:template.name,roundId:template.id,label:'Unabhängige Content-Vorlage',revision:template.revision,current:template.config===null?null:parseTermSet(template.config),printed:false,locked:series.ist_archiviert,sets:[]};
  });
 }

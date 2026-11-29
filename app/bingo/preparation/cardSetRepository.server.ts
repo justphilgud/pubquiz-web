@@ -1,3 +1,4 @@
+import {samePrintedCardTerms} from './cardTerms';
 import {sheetCapacity} from './cardSetGeometry';
 import {parseManifest,type CardSetManifest} from './cardSetManifest';
 import 'server-only';
@@ -77,7 +78,7 @@ export async function writeCardSet(userId:number,input:unknown){
     if(existing.length<section.count)throw new BingoPreparationError(`${section.wildcard?'Wildcards':round.label}: ${existing.length} vorhanden, ${section.count} geplant. Bitte ausdrücklich „Zusatzkarten erzeugen“ verwenden.`);
     const chosen=existing.slice(0,section.count),seriesIds=[...new Set(chosen.map(x=>x.series_id))];
     const originals=await tx.bingo_card_series.findMany({where:{id:{in:seriesIds},game_id:game.id},select:{print_snapshot:true}});
-    for(const original of originals){const p=parsePrintSnapshot(original.print_snapshot);if(canonical((p.version===3||p.version===4)?p.terms:null)!==canonical(round.term_snapshot))throw new BingoPreparationError(`${round.label}: Gespeicherte Karten und heutiger Rundeninhalt unterscheiden sich. Keine Umdeutung vorhandener Karten.`);}
+    for(const original of originals){const p=parsePrintSnapshot(original.print_snapshot);if(!samePrintedCardTerms((p.version===3||p.version===4)?p.terms:null,round.term_snapshot))throw new BingoPreparationError(`${round.label}: Gespeicherte Karten und heutiger Rundeninhalt unterscheiden sich. Keine Umdeutung vorhandener Karten.`);}
     manifest.sections.push({roundId:round.id,label:section.wildcard?`Wildcards · letzte Runde ${rounds.length}`:`Runde ${rounds.findIndex(r=>r.id===round.id)+1}: ${round.label}`,wildcard:section.wildcard,cardIds:chosen.map(x=>x.id),snapshot});
    }
    await tx.bingo_evening_card_sets.create({data:{id:c.requestId,game_id:game.id,request_hash:hash,manifest:parseManifest(manifest) as unknown as Prisma.InputJsonValue,created_by:userId}});setId=c.requestId;

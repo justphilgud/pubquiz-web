@@ -1,4 +1,4 @@
-import {specialEntryError} from './specialBingo';
+import {samePrintedCardTerms} from './cardTerms';
 import {allocateCardCodes} from './numericCardCode.server';
 import {MAX_BINGO_ROUNDS,roundColor} from "../roundColors";
 import {WILDCARD_COLOR} from './cardSet';
@@ -122,7 +122,7 @@ export async function writePreparation(userId: number, input: unknown) {
         if (!selected) throw denied();
         if (command.operation === "attach") {
           const selectedPrint=parsePrintSnapshot(selected.print_snapshot);
-          if(canonical(round!.term_snapshot)!==canonical((selectedPrint.version===3||selectedPrint.version===4)?selectedPrint.terms:null))throw new BingoPreparationError('Karten und Runde müssen dieselbe eingefrorene Begriffszuordnung verwenden.');
+          if(!samePrintedCardTerms(round!.term_snapshot,(selectedPrint.version===3||selectedPrint.version===4)?selectedPrint.terms:null))throw new BingoPreparationError('Karten und Runde müssen dieselbe eingefrorene Begriffszuordnung verwenden.');
           if (round!.strategy === "NEW" && selected.origin_round_id !== round!.id) throw new BingoPreparationError("Bitte zuerst „Vorhandene Karten verwenden“ auswählen.");
           await tx.bingo_round_series.upsert({ where: { round_id_series_id: { round_id: round!.id, series_id: selected.id } }, create: { round_id: round!.id, series_id: selected.id, game_id: game.id }, update: {} });
         } else {
@@ -170,10 +170,7 @@ export async function generateRound(tx:Prisma.TransactionClient,userId:number,ga
 
 export async function generationSnapshot(tx:Prisma.TransactionClient,game:Prisma.game_draftsGetPayload<object>,series:Prisma.eventreihenGetPayload<object>,round:Prisma.bingo_roundsGetPayload<object>,printLayout?:import('./printFormats').PrintLayout,wildcard=false) {
         const terms=round.term_snapshot!==null?parseTermSet(round.term_snapshot):null;
-        if(terms?.version===2&&terms.special)for(const entry of terms.entries.filter(e=>e.number<=75)){
-          const error=specialEntryError(entry);
-          if(error||entry.presentation.kind!=='MEDIA'||!entry.presentation.source?.assetId)throw new BingoPreparationError(`Kugel ${entry.number}: ${error??'Gespeichertes Rätselmedium fehlt.'} Bitte zuerst die Matching-Tabelle vervollständigen.`);
-        }
+        if(terms?.version===2&&terms.special){const missing=terms.entries.find(e=>e.number<=75&&e.keepNumber);if(missing)throw new BingoPreparationError(`Kugel ${missing.number}: Kartenbegriff fehlt. Alle 75 Kartenbegriffe vor dem Druck festlegen; Medien können später ergänzt werden.`);}
         const design = (await resolveSharedDesign(tx, game.shared_design_template_id, series)).design;
         const settings=await resolveSelectedPrint(tx,design,series.bingo_print_config,game.bingo_print_config);
         if(printLayout)settings.layout={version:settings.layout?.version??3,textFont:settings.layout?.textFont??'ARIMO',...printLayout};
