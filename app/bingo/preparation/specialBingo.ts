@@ -1,4 +1,4 @@
-import type {MatchingEntry} from './matching';
+import type {MatchingEntry,SourceAnswer} from './matching';
 
 export type SpecialBingo = {motto:string;delaySeconds:number;imageSeconds:number};
 export function parseSpecialBingo(value:unknown):SpecialBingo {
@@ -23,5 +23,15 @@ export function specialEntryError(entry:MatchingEntry):string|null {
   if(['music_original_audio','music_reverse_audio','music_bitcrush_audio','lyrics_tts_audio','question_audio'].includes(variant)&&kind!=='AUDIO')return 'Diese Rätselvariante benötigt eine Audioaufnahme.';
   if(['pixel_original_image','pixel_result_image','question_image'].includes(variant)&&kind!=='IMAGE')return 'Diese Rätselvariante benötigt ein Bild.';
   if(!['music_original_audio','music_reverse_audio','music_bitcrush_audio','lyrics_tts_audio','question_audio','pixel_original_image','pixel_result_image','question_image'].includes(variant))return 'Diese Medienvariante ist für Sonderbingo nicht vorgesehen.';
+  return null;
+}
+export function specialAnswerError(entry:MatchingEntry,answers:readonly SourceAnswer[]):string|null {
+  if(entry.answerKey==='custom')return null; // Explicit editorial choice, never guessed.
+  const answer=answers.find(a=>a.key===entry.answerKey);if(!answer)return 'Kartenantwort fehlt in der Quellfassung.';
+  const label=answer.label.toLocaleLowerCase('de-DE');
+  const prompt=specialPrompt(entry);
+  if(prompt.includes('Künstler')&&!/interpret|künstler|artist|band/.test(label)&&/titel|title/.test(label))return 'Für diese Musikvariante wird Künstler/Band gesucht, nicht der Songtitel.';
+  if(prompt.includes('Songtitel')&&!/titel|title/.test(label)&&/interpret|künstler|artist|band/.test(label))return 'Für diese Musikvariante wird der Songtitel gesucht, nicht Künstler/Band.';
+  if(answer.key.startsWith('combine:'))return 'Bitte den einzelnen gesuchten Antworttyp auswählen, keine Kombination.';
   return null;
 }

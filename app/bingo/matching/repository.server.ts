@@ -1,4 +1,4 @@
-import {specialEntryError} from '../preparation/specialBingo';
+import {specialEntryError,specialAnswerError} from '../preparation/specialBingo';
 import 'server-only';
 import {randomUUID} from 'node:crypto';
 import type {Prisma} from '@/app/generated/prisma/client';
@@ -28,10 +28,10 @@ export async function writeMatching(userId:number,input:{gameId:string;roundId:s
  const pending=new Map<string,Awaited<ReturnType<typeof captureMatchingMedia>>>();
  const sources=await prisma.$transaction(async tx=>{const {game}=await preparationContext(tx,userId,input.gameId);const result=[];
   for(const e of draft.entries){if(e.presentation.kind!=='MEDIA'||!e.presentation.source)continue;const s=e.presentation.source;
-   if(s.assetId){const old=await tx.$queryRaw<{id:string;answers:SourceAnswer[]}[]>`SELECT id,answers FROM pubquiz.bingo_matching_assets WHERE id=${s.assetId}::uuid AND game_id=${game.id}::uuid AND source_question_id=${s.questionId} AND source_media_id=${s.mediaId} AND source_revision=${s.revision} AND kind=${s.kind} AND variant=${s.variant}`;if(!old.length)throw new MatchingError(`Kugel ${e.number}: gespeichertes Medium nicht berechtigt.`);if(e.answerKey!=='custom'&&!old[0].answers.some(a=>a.key===e.answerKey&&a.text===e.text))throw new MatchingError(`Kugel ${e.number}: Kartenantwort passt nicht zur gespeicherten Quellfassung.`);continue;}
+   if(s.assetId){const old=await tx.$queryRaw<{id:string;answers:SourceAnswer[]}[]>`SELECT id,answers FROM pubquiz.bingo_matching_assets WHERE id=${s.assetId}::uuid AND game_id=${game.id}::uuid AND source_question_id=${s.questionId} AND source_media_id=${s.mediaId} AND source_revision=${s.revision} AND kind=${s.kind} AND variant=${s.variant}`;if(!old.length)throw new MatchingError(`Kugel ${e.number}: gespeichertes Medium nicht berechtigt.`);if(draft.special){const mismatch=specialAnswerError(e,old[0].answers);if(mismatch)throw new MatchingError(`Kugel ${e.number}: ${mismatch}`);}if(e.answerKey!=='custom'&&!old[0].answers.some(a=>a.key===e.answerKey&&a.text===e.text))throw new MatchingError(`Kugel ${e.number}: Kartenantwort passt nicht zur gespeicherten Quellfassung.`);continue;}
    const source=await authorizedSource(tx,userId,game.eventreihe_id,s.questionId),m=source.view.media.find(m=>m.id===s.mediaId&&m.variant===s.variant&&m.kind===s.kind);
    if(source.view.revision!==s.revision||!m)throw new MatchingError(`Kugel ${e.number}: Quelle geändert oder Medium fehlt. Bitte erneut auswählen.`);
-   if(e.answerKey!=='custom'&&!source.view.answers.some(a=>a.key===e.answerKey&&a.text===e.text))throw new MatchingError(`Kugel ${e.number}: Kartenantwort passt nicht mehr zur Quelle. Bitte erneut auswählen.`);
+   if(draft.special){const mismatch=specialAnswerError(e,source.view.answers);if(mismatch)throw new MatchingError(`Kugel ${e.number}: ${mismatch}`);}if(e.answerKey!=='custom'&&!source.view.answers.some(a=>a.key===e.answerKey&&a.text===e.text))throw new MatchingError(`Kugel ${e.number}: Kartenantwort passt nicht mehr zur Quelle. Bitte erneut auswählen.`);
    result.push({key:`${s.mediaId}:${s.revision}`,url:matchingMediaRows(source.row).find(m=>m.medien_id===s.mediaId)!.datei,kind:s.kind});
   }return result;});
  let total=0;for(const source of sources){if(pending.has(source.key))continue;const media=await captureMatchingMedia(source.url,source.kind);total+=media.bytes.length;if(total>200*1024*1024)throw new MatchingError('Die Auswahl überschreitet das technische Speicherbudget von 200 MB pro Speichervorgang. Bitte weniger große Aufnahmen verwenden.');pending.set(source.key,media);}
