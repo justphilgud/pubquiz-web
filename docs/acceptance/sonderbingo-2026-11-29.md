@@ -73,14 +73,27 @@ mit eigenem EVENT_MANAGER-Testkonto, sechs Medienvarianten, zwölf Begriffskarte
 und einem Durchlauf angelegt. Das Konto hat keine globale Administratorrolle.
 Vorhandene Konten, Passwörter und Spiele wurden nicht verändert.
 
-Die reale gehostete Prüfung fand zusätzlich eine alte Begriffsanzeige in der
-regulären Moderation. `ModerationTermHints` erhält diese Anzeige für gewöhnliches
-Begriffsbingo und unterdrückt sie vollständig im Sondermodus. Der echte
-React-Rendertest prüft beide Fälle; Zahleneingabe, Journal und Befehle verbleiben
-im bestehenden Moderationspanel. Typecheck und geänderte-Dateien-ESLint bestehen.
+Die sichtbare gehostete Moderation zeigt bereits keine Kartenlösungen. Eine
+zwischenzeitliche Prüfung mit body.textContent erfasste auch unsichtbare Next.js-
+Scriptdaten; sie ist kein Nachweis eines sichtbaren Lösungslecks. Die dafür
+probeweise eingeführte UI-Auslagerung wurde zurückgenommen. Ein echter
+React-Rendertest der bestehenden MatchingModeration prüft Sondermodus ohne
+Lösung/Medienvorschau sowie gewöhnliches Matching mit unveränderter Anzeige.
+Gehostete Sichtbarkeitsprüfungen verwenden body.innerText.
 
 Die Browserprüfung bestätigt die Audioaktivierung erst nach einer tatsächlichen
 React-Zustandsänderung, damit ein vor Hydrierung angeklickter SSR-Button nicht als
 Aktivierung gilt. Medienereignisse werden im Browser aufgezeichnet; kurze Dateien
 werden dadurch nicht durch spätere Netzwerk-Lesezeiten verpasst. Finale URLs,
 Commitbindungen und Screenshots werden im Ergebnisnachtrag von PR #202 ergänzt.
+
+
+### Gehostete Screenshots der synthetischen Fixture
+
+![Gehostetes Bildrätsel mit Motto, Fortschritt und beiden Logos](assets/sonderbingo/hosted-image.png)
+
+![Gehostete Moderation ohne sichtbare Kartenlösung](assets/sonderbingo/hosted-moderation.png)
+
+Die Testgrafik und die Begriffe sind ausdrücklich synthetisch. Der maßgebliche
+fachliche Nachweis sind die sichtbare Oberfläche und die gefilterten Publikumsdaten,
+nicht der gesamte textContent einschließlich unsichtbarer Next.js-Scripte.

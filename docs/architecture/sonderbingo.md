@@ -119,4 +119,4 @@ Physische Drucker-/Beamer-/Lautsprecherabnahme und redaktionelle Qualität konkr
 Rätsel sind nicht durch Softwaretests belegt. Sehr lange Begriffe bleiben durch
 Kartenfläche und Lesbarkeit begrenzt. Historische Bootstrapgrenzen bleiben offen.
 
-Moderationsschutz: Auch die ältere Zuordnung-/Aktueller-Begriff-Anzeige wird durch ModerationTermHints im Sondermodus unterdrückt. Gewöhnliches Begriffsbingo behält seine bisherige Anzeige und Auflösung. Ein echter React-Rendertest prüft beide Fälle; die gehostete Abnahme prüft nach einer Ziehung den sichtbaren Moderationstext.
+Moderationsschutz: Ein echter React-Rendertest der bestehenden MatchingModeration prüft, dass der Sondermodus keine Kartenlösung, Medienvorschau oder Auflösung rendert. Das gewöhnliche Matching behält seine bisherige Anzeige. Gehostete Sichtbarkeitsprüfungen lesen sichtbaren Text statt eingebetteter Scriptdaten.

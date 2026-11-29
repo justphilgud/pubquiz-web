@@ -5,14 +5,18 @@ import {renderToStaticMarkup} from 'react-dom/server';
 import CardCheckView from './CardCheckView';
 import {generateCard,evaluateCard} from '../core/cards';
 import {initialMatchingEntries,parseMatchingSet} from '../preparation/matching';
-import ModerationTermHints from './ModerationTermHints';
+import {build} from 'esbuild';
+import {createRequire} from 'node:module';
 
-test('ordinary term hints remain available but special moderation hides both entered and current answers',()=>{
- const terms=parseMatchingSet({version:2,name:'Film',publication:'HIDDEN',entries:initialMatchingEntries().map(e=>({...e,keepNumber:false,sameText:false,text:`Geheime Lösung ${e.number}`,presentation:{kind:'TEXT',text:'Rätsel'}}))});
- const props={terms,number:2,last:{id:'draw',number:1},revealed:false,disabled:false,onReveal:()=>{}};
- assert.equal(renderToStaticMarkup(<ModerationTermHints {...props} special={true}/>),'');
- const ordinary=renderToStaticMarkup(<ModerationTermHints {...props} special={false}/>);
- assert.match(ordinary,/Geheime Lösung 1/);assert.match(ordinary,/Geheime Lösung 2/);assert.match(ordinary,/Begriff auflösen/);
+test('actual special moderation hides current card answers while ordinary matching retains them',async()=>{
+ const bundle=await build({stdin:{contents:"export {default} from './app/bingo/live/MatchingModeration';",resolveDir:process.cwd()},bundle:true,write:false,platform:'node',format:'cjs',packages:'external',plugins:[{name:'unused-preview',setup(b){b.onResolve({filter:/matching\/SourcePicker$/},()=>({path:'preview',namespace:'fixture'}));b.onLoad({filter:/.*/,namespace:'fixture'},()=>({contents:'export const MatchingPreview=()=>null;'}));}}]});
+ const runtime={exports:{}};new Function('require','module','exports',bundle.outputFiles[0].text)(createRequire(import.meta.url),runtime,runtime.exports);
+ const Component=(runtime.exports as {default:typeof import('./MatchingModeration').default}).default;
+ const entry={...initialMatchingEntries()[0],keepNumber:false,text:'Geheime Kartenlösung',presentation:{kind:'MEDIA' as const,source:{questionId:1,revision:'a'.repeat(64),mediaId:1,variant:'music_original_audio',kind:'AUDIO' as const,assetId:'11111111-1111-4111-8111-111111111111'}}};
+ const props={gameId:'game',runId:'run',number:null,entry,drawId:'draw',publication:'HIDDEN',revealed:false,disabled:false,onCommand:()=>{}};
+ const special=renderToStaticMarkup(<Component {...props} special={true}/>);
+ assert.match(special,/Rätsel erneut zeigen\/abspielen/);assert.doesNotMatch(special,/Geheime Kartenlösung|Begriff auflösen|Medium in der Moderation prüfen/);
+ assert.match(renderToStaticMarkup(<Component {...props} special={false}/>),/Geheime Kartenlösung/);
 });
 
 test('special proof shows full frozen terms, drawn markers, winning rows and unchanged numerical evaluation',()=>{
