@@ -47,3 +47,9 @@ Der exakte CI-Build wird als maßgeblicher Buildnachweis separat dokumentiert.
 Zusätzlicher Bediennachweis: unvollständige Sonderbingo-Zuordnungen lassen sich als
 Entwurf speichern; vor erster Kartenproduktion wird die fehlende Kugel verständlich
 gemeldet und es entstehen weder Teilkarten noch vorzeitig gesperrte Zuordnungen.
+
+Der abschließende PostgreSQL-Gesamtlauf einschließlich Sonderbingo bestand in
+178 Sekunden. Ein vorhandener Design-Browsertest las in CI eine noch unvollständig
+geschriebene DevToolsActivePort-Datei. Er verwendet jetzt den vorhandenen
+`waitForChromeEndpoint`-Helfer; Test und drei Startdatei-Regressionen bestehen lokal.
+Anwendungslogik und CI-Schutzprüfungen wurden dafür nicht verändert.
