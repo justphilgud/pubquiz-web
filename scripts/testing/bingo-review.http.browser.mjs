@@ -43,7 +43,7 @@ try{
  await call('Emulation.setTimezoneOverride',{timezoneId:'America/Los_Angeles'},s);
  await call('Page.addScriptToEvaluateOnNewDocument',{source:"window.__bingoHydrationErrors=[];window.addEventListener('error',e=>{if(/#418|hydration/i.test(e.message||''))window.__bingoHydrationErrors.push('hydration');});"},s);
  await goto(s,'/bingo');await until(()=>evaluate(s,"!!document.querySelector('a[href^=\"/bingo/\"]')"),'Bingo list');
- game=await evaluate(s,"[...document.querySelectorAll('a[href]')].map(a=>a.getAttribute('href').match(/^\\/bingo\\/([a-f0-9-]{36})(?:[/?#]|$)/)?.[1]).find(Boolean)");assert.ok(game,'existing synthetic Bingo fixture required');
+ game=await evaluate(s,"(async()=>{const ids=[...new Set([...document.querySelectorAll('a[href]')].filter(a=>a.getClientRects().length).map(a=>a.getAttribute('href').match(/^\\/bingo\\/([a-f0-9-]{36})\\/moderation(?:[?#]|$)/)?.[1]).filter(Boolean))];for(const id of ids.slice(0,10)){const response=await fetch('/api/bingo/live/'+id,{cache:'no-store'});if(!response.ok)continue;const view=await response.json();if(view.protocol===2&&view.live&&view.runs?.length)return id;}return null;})()");assert.ok(game,'existing synthetic V2 moderation with historical run required');
  await goto(s,`/bingo/${game}/moderation`);await until(()=>evaluate(s,"!!document.querySelector('h1')&&document.body.textContent.includes('Gespeicherte Durchläufe')"),'Bingo moderation SSR and hydration');await delay(2000);
  const errors=await evaluate(s,'window.__bingoHydrationErrors');assert.deepEqual(errors,[],'no React 418 in foreign timezone');
  const view=await state(s);report.gameId=game;report.historicalRuns=view.runs.length;report.checks.push('actual authenticated Bingo moderation in America/Los_Angeles, no React 418');
