@@ -27,6 +27,8 @@ test('six real media slots have safe prompts, no number, answer, filename or sou
  }
  assert.ok(specialEntryError({...specialEntry('question_audio'),keepNumber:true}));
  assert.ok(specialEntryError(specialEntry('music_reverse_audio','IMAGE')));
+ for(const variant of ['pixel_stage_3_image','pixel_stage_2_image','pixel_stage_1_image'])assert.equal(specialEntryError(specialEntry(variant,'IMAGE')),null);
+ assert.ok(specialEntryError(specialEntry('pixel_original_image','IMAGE')));
 });
 
 test('automatic cue and replay preserve numeric draws, checks, context and round boundaries',()=>{

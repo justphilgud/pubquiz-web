@@ -22,11 +22,11 @@ koordiniert lokale Timer und Medienende; Audio spielt der vorhandene Quizbaustei
 | Musik rückwärts (`music_reverse`) | `music_reverse_audio` | Künstler/Band |
 | 8-Bit-Musik | `music_bitcrush_audio` | Songtitel |
 | Übersetzt vorgelesen | `lyrics_tts_audio` | Songtitel |
-| Pixelbilder | `pixel_result_image` / vorhandene Pixel-Bildslots bzw. ausdrücklich gewähltes `question_image` | Person/Figur |
+| Pixelbilder | `pixel_stage_3_image` / `_2_` / `_1_`, Legacy `pixel_result_image` bzw. ausdrücklich gewähltes `question_image` | Person/Figur |
 | Filmbeschreibung | vorhandene Aufnahme `question_audio`; bei Vorleseaufnahme ausdrücklich Antworttyp Film wählen | Filmtitel |
 
 Die Registry enthält keine eigene Film-Beschreibungsengine. Vorhandene Standard-
-oder dynamische Quellen mit Aufnahme werden verwendet. Browser-TTS ohne Datei ist
+oder dynamische Quellen mit Aufnahme werden verwendet. Pixel-Originalbilder sind im Sondermodus ausdrücklich gesperrt; es gibt keinen Original-Fallback. Browser-TTS ohne Datei ist
 kein Medium. Eine vorhandene `lyrics_tts_audio`-Aufnahme kann mit ausdrücklich
 gewähltem Film-Antworttyp eine Filmbeschreibung enthalten. Der Quelltyp wird nicht
 umgeschrieben, es werden keine Texte übersetzt oder Audiodateien erzeugt.

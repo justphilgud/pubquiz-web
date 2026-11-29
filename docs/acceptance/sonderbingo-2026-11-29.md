@@ -17,9 +17,9 @@ Implementierung und verbindliche Verträge: [Sonderbingo](../architecture/sonder
 | Chromium: Standardverzögerung 3 s, Bilddauer, Audioende, Neutral, Wiederholung, Polling, Verbindung/Runde, Medienfehler | erfolgreich |
 | PostgreSQL: Quellen → unveränderliche Zuordnung → zwölf Karten/duplex PDF → automatische Cues → Replay → numerisches Bingo | erfolgreich |
 | Gesamter PostgreSQL-Bingo-Integrationslauf inklusive unveränderter Policies und isoliertem Dump/Restore | erfolgreich, 166 s |
-| Bingo-Suite seriell, identische Assertions | 67 Tests erfolgreich |
+| Bingo-Suite seriell, identische Assertions | 70 Tests erfolgreich einschließlich Hydrierungsfix |
 | Vollständige Druck-/Vorbereitungssuite seriell | 56 Tests erfolgreich |
-| Typecheck und geänderte-Dateien-ESLint | erfolgreich (Endprüfung vor PR) |
+| Typecheck und geänderte-Dateien-ESLint | erfolgreich |
 | PR-CI und gehostete Preview mit tatsächlicher Runtime-SHA | folgt |
 
 ![Synthetische Bildrätselansicht im echten Boardrenderer](assets/sonderbingo/presentation-image.png)
@@ -39,3 +39,7 @@ aus einem fehlgeschlagenen Lauf abgeleitet.
 Keine physische Duplex-/Schneide-/Beamer-/Audioabnahme. Vorhandene Inhalte bleiben
 unverändert. 150 neue Rätsel, Übersetzung und Sprachsynthese sind ausgeschlossen.
 Nicht passend lesbare Begriffe werden vor Kartenerzeugung ausdrücklich gemeldet.
+
+Lokaler Next/Turbopack-Build blieb ohne Fehlermeldung in compile stehen und wurde
+nach Prüfung seiner Prozessidentität beendet; keine CI oder Deployments abgebrochen.
+Der exakte CI-Build wird als maßgeblicher Buildnachweis separat dokumentiert.

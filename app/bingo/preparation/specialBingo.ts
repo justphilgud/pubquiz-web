@@ -28,8 +28,8 @@ export function specialEntryError(entry:MatchingEntry):string|null {
     if(variant==='lyrics_tts_audio'&&!['SONG','FILM'].includes(entry.answerType))return 'Vorleseaufnahme: Songtitel oder Filmtitel wählen.';
   }
   if(['music_original_audio','music_reverse_audio','music_bitcrush_audio','lyrics_tts_audio','question_audio'].includes(variant)&&kind!=='AUDIO')return 'Diese Rätselvariante benötigt eine Audioaufnahme.';
-  if(['pixel_original_image','pixel_result_image','question_image'].includes(variant)&&kind!=='IMAGE')return 'Diese Rätselvariante benötigt ein Bild.';
-  if(!['music_original_audio','music_reverse_audio','music_bitcrush_audio','lyrics_tts_audio','question_audio','pixel_original_image','pixel_result_image','question_image'].includes(variant))return 'Diese Medienvariante ist für Sonderbingo nicht vorgesehen.';
+  if(['pixel_result_image','pixel_stage_3_image','pixel_stage_2_image','pixel_stage_1_image','question_image'].includes(variant)&&kind!=='IMAGE')return 'Diese Rätselvariante benötigt ein Bild.';
+  if(!['music_original_audio','music_reverse_audio','music_bitcrush_audio','lyrics_tts_audio','question_audio','pixel_result_image','pixel_stage_3_image','pixel_stage_2_image','pixel_stage_1_image','question_image'].includes(variant))return 'Bitte eine fertige Rätseldatei wählen; Pixel-Originale sind keine Publikumsrätsel.';
   return null;
 }
 export function specialAnswerError(entry:MatchingEntry,answers:readonly SourceAnswer[]):string|null {
