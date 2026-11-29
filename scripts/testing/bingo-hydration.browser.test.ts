@@ -39,10 +39,16 @@ test('UTC SSR hydrates Bingo histories in foreign browser timezone without recov
  const call=(method:string,params:Record<string,unknown>,sessionId?:string)=>new Promise<Reply>((resolve,reject)=>{const n=++id;pending.set(n,{resolve,reject});socket!.send(JSON.stringify({id:n,method,params,sessionId}));});
  const {targetId}=await call('Target.createTarget',{url:'about:blank'}),{sessionId}=await call('Target.attachToTarget',{targetId,flatten:true});
  await call('Emulation.setTimezoneOverride',{timezoneId:'America/Los_Angeles'},sessionId);
+ await call('Page.enable',{},sessionId);
+ await call('Page.addScriptToEvaluateOnNewDocument',{source:"window.__documentErrors=[];addEventListener('error',e=>window.__documentErrors.push(e.message));"},sessionId);
  await call('Page.navigate',{url:`http://127.0.0.1:${address.port}`},sessionId);
  let result='PENDING';const deadline=Date.now()+15000;
  while(Date.now()<deadline){const reply=await call('Runtime.evaluate',{expression:"document.getElementById('result')?.textContent||'PENDING'",returnByValue:true},sessionId);result=reply.result?.value??'PENDING';if(result!=='PENDING')break;await new Promise(r=>setTimeout(r,50));}
  assert.equal(result,'PASS');
+ const instrumentation=await call('Runtime.evaluate',{expression:"JSON.stringify(window.__documentErrors)",returnByValue:true},sessionId);
+ assert.equal(instrumentation.result?.value,'[]','pre-navigation error listener must exist and observe hydration');
+ const probe=await call('Runtime.evaluate',{expression:"dispatchEvent(new ErrorEvent('error',{message:'instrumentation probe'}));JSON.stringify(window.__documentErrors)",returnByValue:true},sessionId);
+ assert.equal(probe.result?.value,'["instrumentation probe"]');
  } finally {
  socket?.close();browser.kill();if(browser.exitCode===null)await new Promise(r=>browser.once('exit',r));await new Promise<void>(r=>server.close(()=>r()));
  // Only a freshly generated test-owned profile under tmpdir.
