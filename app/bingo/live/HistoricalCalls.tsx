@@ -1,3 +1,4 @@
+import {journalDateTime} from './journalTime';
 import type {EventRunState} from './eventRun';
 import type {BingoRound} from '../core/round';
 import type {StoredCard} from '../preparation/policy';
@@ -5,7 +6,7 @@ import type {StoredCard} from '../preparation/policy';
 export default function HistoricalCalls({state,round,cards,events}:{state:EventRunState;round:BingoRound;cards:readonly StoredCard[];events:readonly {id:string;actorId:number;at:number}[]}) {
   const calls=state.calls.filter(c=>c.roundId===round.id&&!state.checks?.some(check=>check.id===c.id));
   if(!calls.length)return null;
-  const audit=(id:string)=>{const event=events.find(e=>e.id===id);return event?`Person #${event.actorId} · ${new Date(event.at).toLocaleString('de-DE')}`:'Journalnachweis nicht geladen';};
+  const audit=(id:string)=>{const event=events.find(e=>e.id===id);return event?`Person #${event.actorId} · ${journalDateTime(event.at)}`:'Journalnachweis nicht geladen';};
   return <details><summary>Historische manuelle Rufe (nur Lesen) · {calls.length}</summary>
     <p>Diese Alt-Rufe sperren weder Kartenprüfung noch Runden- oder Eventabschluss.</p>
     <ol>{calls.map(call=>{const claim=round.claims.find(c=>c.id===call.id),card=cards.find(c=>c.id===call.cardId);
