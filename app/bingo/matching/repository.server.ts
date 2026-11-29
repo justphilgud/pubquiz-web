@@ -1,3 +1,4 @@
+import {samePrintedCardTerms} from '../preparation/cardTerms';
 import {specialEntryError,specialAnswerError} from '../preparation/specialBingo';
 import 'server-only';
 import {randomUUID} from 'node:crypto';
@@ -18,7 +19,7 @@ export async function readMatchingEditor(userId:number,gameId:string,roundId:str
   const round=await tx.bingo_rounds.findFirst({where:{id:roundId,game_id:gameId},select:{id:true,label:true,term_snapshot:true,series:{select:{series_id:true}}}});
   if(!round)throw new MatchingError('Runde nicht gefunden oder kein Zugriff.');
   const used=round.series.length>0||await tx.bingo_card_series.count({where:{origin_round_id:round.id}})>0;
-  return {gameId,title:game.titel,roundId,label:round.label,revision:(await tx.bingo_preparations.findUnique({where:{game_id:gameId},select:{revision:true}}))?.revision??0,current:round.term_snapshot?parseTermSet(round.term_snapshot):null,locked:used||series.ist_archiviert,sets:(await tx.bingo_term_sets.findMany({where:{game_id:gameId},select:{id:true,config:true,created_at:true},orderBy:{created_at:'desc'}})).map(s=>({id:s.id,config:parseTermSet(s.config),createdAt:s.created_at.toISOString()}))};
+  return {gameId,title:game.titel,roundId,label:round.label,revision:(await tx.bingo_preparations.findUnique({where:{game_id:gameId},select:{revision:true}}))?.revision??0,current:round.term_snapshot?parseTermSet(round.term_snapshot):null,printed:used,locked:series.ist_archiviert||(await tx.$queryRaw<{id:string}[]>`SELECT f.round_id id FROM pubquiz.bingo_event_rounds f JOIN pubquiz.bingo_live_runs r ON r.id=f.run_id WHERE f.round_id=${roundId}::uuid AND r.status IN ('RUNNING','PAUSED') LIMIT 1`).length>0,sets:(await tx.bingo_term_sets.findMany({where:{game_id:gameId},select:{id:true,config:true,created_at:true},orderBy:{created_at:'desc'}})).map(s=>({id:s.id,config:parseTermSet(s.config),createdAt:s.created_at.toISOString()}))};
  },{isolationLevel:'RepeatableRead'});
 }
 export async function writeMatching(userId:number,input:{gameId:string;roundId:string;revision:number;config:unknown;templateId?:string}){
@@ -44,7 +45,9 @@ export async function writeMatching(userId:number,input:{gameId:string;roundId:s
   if(!prep||prep.revision!==input.revision)throw new MatchingError('Die Vorbereitung wurde inzwischen geändert. Bitte neu laden; deine Eingaben bleiben erhalten.');
   round=await tx.bingo_rounds.findFirst({where:{id:input.roundId,game_id:game.id},select:{id:true,series:{select:{series_id:true}}}});
   if(!round)throw new MatchingError('Runde nicht gefunden oder kein Zugriff.');
-  if(round.series.length||await tx.bingo_card_series.count({where:{origin_round_id:round.id}})||(await tx.$queryRaw<{id:string}[]>`SELECT f.round_id id FROM pubquiz.bingo_event_rounds f JOIN pubquiz.bingo_live_runs r ON r.id=f.run_id WHERE f.round_id=${round.id}::uuid AND r.status IN ('RUNNING','PAUSED') LIMIT 1`).length)throw new MatchingError('Die Runde hat bereits Karten oder wurde gestartet. Ihre Zuordnung bleibt unverändert; bitte eine neue Runde anlegen.');
+  if((await tx.$queryRaw<{id:string}[]>`SELECT f.round_id id FROM pubquiz.bingo_event_rounds f JOIN pubquiz.bingo_live_runs r ON r.id=f.run_id WHERE f.round_id=${round.id}::uuid AND r.status IN ('RUNNING','PAUSED') LIMIT 1`).length)throw new MatchingError('Die Runde wurde gestartet. Ihre Zuordnung bleibt unverändert.');
+  const printed=await tx.$queryRaw<{terms:unknown}[]>`SELECT DISTINCT s.print_snapshot->'terms' AS terms FROM pubquiz.bingo_card_series s WHERE s.game_id=${game.id}::uuid AND (s.origin_round_id=${round.id}::uuid OR EXISTS(SELECT 1 FROM pubquiz.bingo_round_series rs WHERE rs.round_id=${round.id}::uuid AND rs.series_id=s.id))`;
+  if(printed.some(card=>!samePrintedCardTerms(card.terms,draft)))throw new MatchingError('Gedruckte Karten bleiben unverändert: Nummern und Kartenbegriffe dürfen nicht geändert werden. Medien können vor dem Start ergänzt werden.');
   }
   for(const e of draft.entries){if(e.presentation.kind!=='MEDIA'||!e.presentation.source)continue;const s=e.presentation.source;
    if(s.assetId){const old=await tx.$queryRaw<{id:string}[]>`SELECT id FROM pubquiz.bingo_matching_assets WHERE id=${s.assetId}::uuid AND game_id=${game.id}::uuid AND source_question_id=${s.questionId} AND source_media_id=${s.mediaId} AND source_revision=${s.revision} AND kind=${s.kind} AND variant=${s.variant}`;if(!old.length)throw new MatchingError('Gespeicherte Medienreferenz ist ungültig.');continue;}

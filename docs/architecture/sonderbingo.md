@@ -48,7 +48,7 @@ Der vorhandene kleine FrozenMatching-Verweis friert diese Einstellungen mit ein.
 Keine neuen Tabellen, Schemaänderungen, Migrationen oder Backfills. Bestehende
 V1/V2-Fassungen ohne special behalten ihre exakten Inhalte und ihr Verhalten.
 
-Bereits verwendete Karten/Runden sind weiterhin gesperrt. Änderung des Mottos oder
+Gedruckte Karten behalten Nummern, Begriffe, Belegung und Codes. Vor dem Rundenstart dürfen Medien ergänzt werden, sofern alle 75 gedruckten Begriffe je Nummer exakt erhalten bleiben. Laufende/pausierte Runden sind vollständig gesperrt; historische Durchläufe verwenden weiterhin ihre eingefrorene Matching-Fassung. Änderung des Mottos oder
 der Zeiten gehört vor die Kartenproduktion; bestehende Karten werden nicht still
 auf eine neue Fassung umgestellt. Unvollständige Zuordnungen sind als Entwurf speicherbar; vor Kartenerzeugung werden alle 75 Rätsel verlangt. Erst eine vollständige Fassung darf Karten unveränderlich binden. Vor Rundenstart stimmen Matching- und Karten-
 Snapshot vollständig überein. Für Sonderbingo werden alle Kugeln 1–75 und ihre
@@ -120,3 +120,26 @@ Rätsel sind nicht durch Softwaretests belegt. Sehr lange Begriffe bleiben durch
 Kartenfläche und Lesbarkeit begrenzt. Historische Bootstrapgrenzen bleiben offen.
 
 Moderationsschutz: Ein echter React-Rendertest der bestehenden MatchingModeration prüft, dass der Sondermodus keine Kartenlösung, Medienvorschau oder Auflösung rendert. Das gewöhnliche Matching behält seine bisherige Anzeige. Gehostete Sichtbarkeitsprüfungen lesen sichtbaren Text statt eingebetteter Scriptdaten.
+
+## Ergänzung: Drucken vor der Medienvorbereitung (29.11.2026)
+
+Die Druckreife und die Spielreife sind getrennt. Ein Sonderbingo mit 75 eindeutigen
+Kartenbegriffen darf vor fertigen Medien gedruckt werden. Das bestehende SRA3-Layout,
+die Druckprüfung, die kryptografisch erzeugten numerischen Karten und ihre Codes
+bleiben unverändert. Die Druckfassung wird niemals aktualisiert.
+
+`cardTerms.ts` projiziert ausschließlich die effektiven Beschriftungen 1–75.
+Kartenkompatibilität verwendet diese Projektion statt Medien-ID, Quellenrevision,
+Motto oder Veröffentlichungsregel. Eine andere oder vertauschte Beschriftung wird
+vor dem Speichern abgewiesen. Alle zugeordneten und aus der Runde erzeugten Serien
+werden unter dem bestehenden Spiel-Lock geprüft. Medienrechte, Asset-Aufnahme,
+Revision/CAS und unveränderliche Matching-Fassungen bleiben erhalten.
+
+Der Matching-Editor zeigt nach dem Druck feste Kartenfelder und bearbeitbare
+Präsentationsmedien. Die Quellenauswahl darf keine neue Kartenlösung übernehmen.
+Unvollständige Medien verhindern weiterhin den Spielstart in `frozenMatching`.
+Bereits eingefrorene Durchläufe werden weder neu gebunden noch verändert.
+
+Regressionen: `cardTerms.test.ts` sowie der PostgreSQL-Abnahmetest
+`bingo-matching.acceptance.ts`: Begriffe ohne Medien speichern → Karten drucken →
+Start abweisen → Medien ergänzen → identische Karten/Codes/Druckfassung → Start.

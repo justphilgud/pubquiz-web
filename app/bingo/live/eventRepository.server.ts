@@ -1,3 +1,4 @@
+import {samePrintedCardTerms} from '../preparation/cardTerms';
 import {specialAudience} from './specialAudience';
 import {outroConfig,CEREMONY_SLIDES,ceremonyAt} from '@/app/rendering/ceremony/ceremony';
 import {readCeremony} from "../ceremonyRepository.server";
@@ -31,7 +32,7 @@ async function compatibleWildcard(tx:Tx,gameId:string,seriesId:string,round:Froz
  if(!source)return false;
  let target:unknown=round.terms??null;
  if(round.matching){const [entry]=await tx.$queryRaw<{config:unknown}[]>`SELECT config FROM pubquiz.bingo_term_sets WHERE id=${round.matching.id}::uuid AND game_id=${gameId}::uuid AND config_hash=${round.matching.hash}`;if(!entry)return false;target=entry.config;}
- return canonical(source.terms??null)===canonical(target);
+ return samePrintedCardTerms(source.terms??null,target);
 }
 async function clock(tx:Tx){return (await tx.$queryRaw<{at:Date}[]>`SELECT clock_timestamp()::timestamptz(3) AS at`)[0].at.getTime();}
 export async function eventStorageAvailable(){return Boolean((await prisma.$queryRaw<{present:string|null}[]>`SELECT to_regclass('pubquiz.bingo_event_runs')::text present`)[0].present);}
@@ -89,9 +90,10 @@ async function freeze(tx:Tx,gameId:string,runId:string,roundId:string,at:number)
 }
 async function roundContent(tx:Tx,gameId:string,roundId:string,value:unknown){
  if(!value)return {};const config=parseTermSet(value);if(config.version===1)return {terms:config};
- // Compare inside PostgreSQL. Embedded fonts and full print snapshots never cross the boundary.
- const [mismatch]=await tx.$queryRaw<{n:number}[]>`SELECT count(*)::int n FROM pubquiz.bingo_round_series rs JOIN pubquiz.bingo_card_series s ON s.id=rs.series_id WHERE rs.game_id=${gameId}::uuid AND rs.round_id=${roundId}::uuid AND (s.print_snapshot->'terms') IS DISTINCT FROM ${JSON.stringify(config)}::jsonb`;
- if(mismatch.n)throw Error('MATCHING_CARDS_CONFLICT');return frozenMatching(tx,gameId,config);
+ // Only term JSON crosses this boundary; embedded fonts/assets remain in the database.
+ const cards=await tx.$queryRaw<{terms:unknown}[]>`SELECT DISTINCT s.print_snapshot->'terms' AS terms FROM pubquiz.bingo_round_series rs JOIN pubquiz.bingo_card_series s ON s.id=rs.series_id WHERE rs.game_id=${gameId}::uuid AND rs.round_id=${roundId}::uuid`;
+ if(cards.some(card=>!samePrintedCardTerms(card.terms,config)))throw Error('MATCHING_CARDS_CONFLICT');
+ return frozenMatching(tx,gameId,config);
 }
 export async function startEventRun(userId:number,input:{gameId:string;requestId:string;expectedSeriesId:number;preparationRevision:number}){
  assertUuid(input.gameId);assertUuid(input.requestId);integer(input.expectedSeriesId);integer(input.preparationRevision);const hash=sha256(canonical({...input,protocol:2}));
