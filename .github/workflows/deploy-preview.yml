@@ -74,6 +74,8 @@ jobs:
       github.ref != 'refs/heads/codex/bingo-matching-ux-polish' &&
       github.ref != 'refs/heads/codex/bingo-evening-dramaturgy' &&
       github.ref != 'refs/heads/codex/bingo-presentation-colors' &&
+      github.ref != 'refs/heads/codex/bingo-moderation-hydration' &&
+      github.ref != 'refs/heads/codex/sonderbingo' &&
       !inputs.isolated_bingo_evening && !inputs.configure_bingo_database &&
       !inputs.editorial_dry_run_only && !inputs.editorial_repair_test_questions &&
       (github.ref != 'refs/heads/codex/shared-game-design' || inputs.isolated_shared_design) &&
@@ -318,7 +320,7 @@ jobs:
       inputs.isolated_bingo_evening &&
       github.event_name == 'workflow_dispatch' &&
       github.repository == 'justphilgud/pubquiz-web' &&
-      (github.ref == 'refs/heads/codex/bingo-evening-dramaturgy' || github.ref == 'refs/heads/codex/bingo-presentation-colors')
+      (github.ref == 'refs/heads/codex/bingo-evening-dramaturgy' || github.ref == 'refs/heads/codex/bingo-presentation-colors' || github.ref == 'refs/heads/codex/bingo-moderation-hydration' || github.ref == 'refs/heads/codex/sonderbingo')
     runs-on: ubuntu-latest
     timeout-minutes: 30
     environment: preview
@@ -369,6 +371,9 @@ jobs:
       - name: Apply committed migration only to the approved synthetic Bingo color Preview
         if: github.ref == 'refs/heads/codex/bingo-presentation-colors'
         run: node --import tsx scripts/operations/apply-bingo-color-preview.ts
+      - name: Apply committed migrations only to the approved synthetic Bingo review database
+        if: github.ref == 'refs/heads/codex/bingo-moderation-hydration' || github.ref == 'refs/heads/codex/sonderbingo'
+        run: npm run db:deploy
       - name: Administrative exact branch database configuration
         if: inputs.configure_bingo_database
         run: node --import tsx scripts/operations/configure-bingo-evening-preview.ts
@@ -378,6 +383,7 @@ jobs:
         id: deploy
         run: node --import tsx scripts/deploy-vercel-git-preview.ts
       - name: Hosted HTTP browser acceptance
+        if: github.ref != 'refs/heads/codex/bingo-moderation-hydration' && github.ref != 'refs/heads/codex/sonderbingo'
         env:
           BINGO_EVENING_PREVIEW_URL: ${{ steps.deploy.outputs.url }}
           BINGO_EVENING_ACCOUNTS: ${{ secrets.BINGO_EVENING_ACCOUNTS }}
