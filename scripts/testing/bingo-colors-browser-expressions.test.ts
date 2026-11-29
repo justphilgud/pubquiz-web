@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import ts from 'typescript';
 
-test('hosted Bingo browser expressions are valid JavaScript before remote execution',()=>{
- const source=ts.createSourceFile('browser.mjs',readFileSync('scripts/testing/bingo-colors.http.browser.mjs','utf8'),ts.ScriptTarget.Latest,true,ts.ScriptKind.JS);
+for(const file of ['bingo-colors.http.browser.mjs','bingo-review.http.browser.mjs'])test(file+' expressions are valid JavaScript before remote execution',()=>{
+ const source=ts.createSourceFile('browser.mjs',readFileSync('scripts/testing/'+file,'utf8'),ts.ScriptTarget.Latest,true,ts.ScriptKind.JS);
  let checked=0;
  function visit(node:ts.Node){
   if(ts.isCallExpression(node)&&node.expression.getText(source)==='evaluate'){
@@ -15,5 +15,5 @@ test('hosted Bingo browser expressions are valid JavaScript before remote execut
   }
   ts.forEachChild(node,visit);
  }
- visit(source);assert.ok(checked>=15);
+ visit(source);assert.ok(checked>=(file.startsWith("bingo-colors")?15:8));
 });

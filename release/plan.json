@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "kind": "BINGO_SHEET_CODES",
-  "baselineSha": "9ae07c1279d8cee541336c74e32e376e221b6c91",
+  "kind": "NO_DELTA",
+  "baselineSha": "585498249c4d6e241e2c75fcb2226b0743819abd",
   "migrationCount": 84,
   "lastMigration": "20261128190000_bingo_numeric_card_codes",
   "manifestSha256": "844691e22f31e2d4e5f8b2237b156b107a697b4859fbac6bb41ebf3789c22c4e",

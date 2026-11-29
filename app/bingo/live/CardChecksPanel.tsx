@@ -1,4 +1,5 @@
 'use client';
+import {journalDateTime,journalTime} from './journalTime';
 import Link from 'next/link';
 import CardCodeFields,{numericCheckCode,type NumericCodeContext} from './CardCodeFields';
 import { useEffect, useRef, useState } from 'react';
@@ -39,8 +40,8 @@ export default function CardChecksPanel({gameId,runId,checks,cards,draws,claims,
       const result=checkResult(checkEvaluation(check,card,draws));
       const changed=check.original.lines.join()!==checkEvaluation(check,card,draws).lines.join();
       return <section className={styles.claim} aria-label="Ausgewählte Kartenprüfung"><h3>{card.shortCode??card.code} · {result.label}</h3><button onClick={()=>setSelected(null)}>Details schließen</button>{changed&&<p>Nach Korrektur geändert. Ursprüngliche Nachweise bleiben erhalten.</p>}
-        <label>Prüfung für Entscheidung<select value={check.id} onChange={e=>setDecisionId(e.target.value)}>{history.map(c=><option key={c.id} value={c.id}>Ziehung {c.throughPosition} · {new Date(c.at).toLocaleTimeString('de-DE')} · {claims.find(claim=>claim.id===c.id)?.decisions.at(-1)?.action??'Noch keine Entscheidung'}</option>)}</select></label>
-        <h3>Prüfhistorie</h3>{history.map(c=><p key={c.id}><Link target="_blank" rel="noopener" href={`/bingo/${gameId}/pruefungen/${c.id}?run=${runId}`}>{new Date(c.at).toLocaleString('de-DE')} · Ziehung {c.throughPosition} · {checkResult(c.original).label}</Link></p>)}
+        <label>Prüfung für Entscheidung<select value={check.id} onChange={e=>setDecisionId(e.target.value)}>{history.map(c=><option key={c.id} value={c.id}>Ziehung {c.throughPosition} · {journalTime(c.at)} · {claims.find(claim=>claim.id===c.id)?.decisions.at(-1)?.action??'Noch keine Entscheidung'}</option>)}</select></label>
+        <h3>Prüfhistorie</h3>{history.map(c=><p key={c.id}><Link target="_blank" rel="noopener" href={`/bingo/${gameId}/pruefungen/${c.id}?run=${runId}`}>{journalDateTime(c.at)} · Ziehung {c.throughPosition} · {checkResult(c.original).label}</Link></p>)}
         {!disabled&&<form onSubmit={e=>{e.preventDefault();const values=new FormData(e.currentTarget),action=String(values.get('action')) as 'CONFIRM'|'REJECT'|'REVOKE';onDecision({kind:'decideCheck',checkId:check.id,action,reason:String(values.get('reason'))});}}><label>Begründung<input name="reason" required maxLength={1000}/></label><label>Aktion<select name="action" defaultValue={result.level?'CONFIRM':'REJECT'}><option value="CONFIRM" disabled={result.level===0}>Gewinn bestätigen</option><option value="REJECT">Prüfung ablehnen</option><option value="REVOKE">Bestätigung widerrufen</option></select></label><button>Entscheidung prüfen</button></form>}
       </section>;
     })()}

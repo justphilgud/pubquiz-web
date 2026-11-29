@@ -171,3 +171,13 @@ Eine Wildcard darf außerhalb ihres ursprünglichen Decks nur bei exakt passende
 vollständigem eingefrorenem Rundeninhalt geprüft werden. Die Zuordnung zur aktuellen
 Runde erfolgt ausschließlich im bisherigen Prüfjournal, nicht durch Mutation der
 Karte oder des eingefrorenen Decks. Normale Fremdrundenkarten bleiben gesperrt.
+
+## Deterministische Journalzeit (29.11.2026)
+
+Alle Bingo-Moderationshistorien (auch geschlossene details), gespeicherte Läufe
+und Kartenprüfungen formatieren Zeitstempel über journalTime.ts explizit in
+Europe/Berlin. Server- und Browserzeitzonen dürfen die erste Textausgabe nicht
+ändern. Autoritative Zeit, Laufzeitinterpolation, Journal und Schreibbefehle
+bleiben unverändert. Keine Unterdrückung von Hydrierungswarnungen.
+Regression: journalTime.test.ts sowie bingo-hydration.browser.test.ts (echtes
+UTC-SSR, Los-Angeles-Browser, geschlossene historische Rufe, pausierte Uhr).
