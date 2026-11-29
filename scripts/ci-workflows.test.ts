@@ -289,7 +289,7 @@ test('Matching UX Preview cannot run the shared migration job and retains all ex
 
  test('Bingo colors uses only its approved isolated migration and exact branch', () => {
   const job = preview.slice(preview.indexOf('  isolated-preview:'));
-  assert.ok(job.includes("(github.ref == 'refs/heads/codex/bingo-evening-dramaturgy' || github.ref == 'refs/heads/codex/bingo-presentation-colors')"));
+  assert.ok(job.includes("(github.ref == 'refs/heads/codex/bingo-evening-dramaturgy' || github.ref == 'refs/heads/codex/bingo-presentation-colors' || github.ref == 'refs/heads/codex/bingo-moderation-hydration' || github.ref == 'refs/heads/codex/sonderbingo')"));
   assert.ok(preview.includes("github.ref != 'refs/heads/codex/bingo-presentation-colors' &&"));
   assert.ok(job.indexOf('scripts/verify-preview-ci.ts') < job.indexOf('scripts/operations/apply-bingo-color-preview.ts'));
   assert.ok(job.includes("if: github.ref == 'refs/heads/codex/bingo-presentation-colors'"));

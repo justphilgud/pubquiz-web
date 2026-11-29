@@ -23,3 +23,13 @@ Prüfhistorien. Fachzeit, Polling, Befehle, Karten und Bewertungen bleiben unver
 Keine Interaktionen oder Testdaten in Production. Kein Merge oder Deployment.
 Dies behebt den reproduzierten Zeitstempelpfad, nicht pauschal jede denkbare
 Ursache einer React-418-Meldung. Sonderbingo ist ein getrenntes Arbeitspaket.
+
+## Freigegebener Preview-Pfad
+
+Die beiden exakten Branches codex/bingo-moderation-hydration und
+codex/sonderbingo nutzen den bestehenden isolierten Bingo-Preview-Pfad und die
+synthetische bingo_evening_review-Datenbank. Keine Migration im Deploymentjob;
+der bestehende Schutztest gegen allgemeines db:deploy bleibt erhalten. Der
+gehostete Browsercheck liest Runtime-SHA und eine bestehende synthetische
+Moderation in America/Los_Angeles. Er schreibt keine Bingo-Befehle oder Bewertungen.
+Branch-, Herkunfts-, CI-, Datenbank- und Medienprüfungen bleiben obligatorisch.
