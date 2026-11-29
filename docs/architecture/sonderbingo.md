@@ -118,3 +118,5 @@ Bestehende Links öffnen im eigenen Tab; Fremdrundenkarten bleiben gesperrt.
 Physische Drucker-/Beamer-/Lautsprecherabnahme und redaktionelle Qualität konkreter
 Rätsel sind nicht durch Softwaretests belegt. Sehr lange Begriffe bleiben durch
 Kartenfläche und Lesbarkeit begrenzt. Historische Bootstrapgrenzen bleiben offen.
+
+Moderationsschutz: Auch die ältere Zuordnung-/Aktueller-Begriff-Anzeige wird durch ModerationTermHints im Sondermodus unterdrückt. Gewöhnliches Begriffsbingo behält seine bisherige Anzeige und Auflösung. Ein echter React-Rendertest prüft beide Fälle; die gehostete Abnahme prüft nach einer Ziehung den sichtbaren Moderationstext.

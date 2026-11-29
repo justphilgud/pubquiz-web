@@ -59,3 +59,28 @@ mit Arimo vollständig bei 11,5 pt erhalten. Der Sonderbingo-V4-Fitter misst daf
 die tatsächlich gezeichneten Glyphen statt der übergroßen Gesamtschrifthöhe.
 Alle bestehenden PDF-Format-/Markenprüfungen bestehen; unpassende längere Titel
 werden weiterhin ausdrücklich abgewiesen, niemals gekürzt oder unter 10 pt gesetzt.
+
+## Ergänzung: gehostete Review-Abnahme
+
+Die vorhandene Review-Datenbank benötigte zuerst die zwei bereits auf main
+vorhandenen additiven Abendkartensatz-/Kartencode-Migrationen. Die konkrete Ursache
+war die fehlende Spalte `bingo_cards.public_code`, nicht fehlende historische Läufe.
+Die Schemaergänzung blieb auf `bingo_evening_review` beschränkt; Bestandskarten,
+Spiele, Durchläufe und Ereignisse blieben per Prüfsummenvergleich unverändert.
+
+Nach ausdrücklicher Freigabe wurde eine neue klar markierte synthetische Testreihe
+mit eigenem EVENT_MANAGER-Testkonto, sechs Medienvarianten, zwölf Begriffskarten
+und einem Durchlauf angelegt. Das Konto hat keine globale Administratorrolle.
+Vorhandene Konten, Passwörter und Spiele wurden nicht verändert.
+
+Die reale gehostete Prüfung fand zusätzlich eine alte Begriffsanzeige in der
+regulären Moderation. `ModerationTermHints` erhält diese Anzeige für gewöhnliches
+Begriffsbingo und unterdrückt sie vollständig im Sondermodus. Der echte
+React-Rendertest prüft beide Fälle; Zahleneingabe, Journal und Befehle verbleiben
+im bestehenden Moderationspanel. Typecheck und geänderte-Dateien-ESLint bestehen.
+
+Die Browserprüfung bestätigt die Audioaktivierung erst nach einer tatsächlichen
+React-Zustandsänderung, damit ein vor Hydrierung angeklickter SSR-Button nicht als
+Aktivierung gilt. Medienereignisse werden im Browser aufgezeichnet; kurze Dateien
+werden dadurch nicht durch spätere Netzwerk-Lesezeiten verpasst. Finale URLs,
+Commitbindungen und Screenshots werden im Ergebnisnachtrag von PR #202 ergänzt.
