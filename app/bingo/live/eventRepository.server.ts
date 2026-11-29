@@ -1,3 +1,4 @@
+import {specialAudience} from './specialAudience';
 import {outroConfig,CEREMONY_SLIDES,ceremonyAt} from '@/app/rendering/ceremony/ceremony';
 import {readCeremony} from "../ceremonyRepository.server";
 import {raffleEntries,raffleSummary} from "./raffle";
@@ -132,7 +133,7 @@ export async function commandEventRun(userId:number,input:{gameId:string;runId:s
   if(command.kind==='playback'){
    const ref=state.frozen.find(f=>f.id===round.id)?.matching,last=round.draws.at(-1);
    if(!ref||!last||last.id!==command.drawId)throw Error('MEDIA_CONTEXT_CHANGED');
-   const entry=await readMatchingEntry(tx,game.id,ref,last.number);if(entry.keepNumber||entry.presentation.kind!=='MEDIA'||entry.presentation.source?.kind==='IMAGE')throw Error('MEDIA_NOT_PLAYABLE');
+   const entry=await readMatchingEntry(tx,game.id,ref,last.number);if(entry.keepNumber||entry.presentation.kind!=='MEDIA'||entry.presentation.source?.kind==='IMAGE'&&!ref.special)throw Error('MEDIA_NOT_PLAYABLE');
   }
   if(command.kind==="appendRound"||command.kind==="startRound"||command.kind==="navigateRound"){
    if((await tx.bingo_preparations.findUnique({where:{game_id:game.id}}))?.revision!==command.preparationRevision)throw Error("PREPARATION_CHANGED");
@@ -229,10 +230,12 @@ export async function readEventAudience(userId:number,key:string){
   const ticket=ceremony.runId===row.id&&ceremony.revealCount>=2?raffleEntries(state.tickets??[],state.run.rounds,[...loaded.cardsByRound.values()].flat(),state.checks?.map(c=>c.id)??[]).find(t=>t.number===ceremony.raffleNumber&&t.valid):undefined;
   const winner=ticket?{number:ticket.number,cardCode:[...loaded.cardsByRound.values()].flat().find(c=>c.id===ticket.cardId)?.shortCode??ticket.cardId,roundLabel:state.frozen.find(r=>r.id===ticket.roundId)?.label??ticket.roundId}:null;
   const frozen=state.frozen.find(f=>f.id===round.id)!,last=round.draws.at(-1),matching=frozen.matching;
-  const content=matching&&last?audienceMatching(await readMatchingEntry(tx,row.game_id,matching,last.number),state.revealed?.includes(last.id)??false,matching.publication,row.game_id):undefined;
+  const entry=matching&&last?await readMatchingEntry(tx,row.game_id,matching,last.number):null;
+  const special=matching?.special?specialAudience(matching.special,round.draws.length,entry,row.game_id,state.playback):undefined;
+  const content=!special&&entry?audienceMatching(entry,state.revealed?.includes(last!.id)??false,matching!.publication,row.game_id):undefined;
   return {eventTitle,ceremony:{...ceremonyAt(ceremony),raffleNumber:ceremony.revealCount>=2?ceremony.raffleNumber:null},winner,roundColor:frozen.color,id:row.id,revision:row.revision,startedAt:row.started_at.getTime(),status:state.run.status,roundNumber:await plannedRoundNumber(tx,row.id,round.id),label:state.frozen.find(f=>f.id===round.id)!.label,
-   termMode:Boolean(state.frozen.find(f=>f.id===round.id)?.terms),labels:Object.fromEntries(round.draws.map(draw=>{const terms=state.frozen.find(f=>f.id===round.id)?.terms;return [draw.number,terms?publishedTerm(terms,draw.number,true,state.revealed?.includes(draw.id)??false):null];}).filter(([,text])=>text!==null)),
-   ...(content?{content}:{}),serverAt:Math.max(await clock(tx),state.playback?.at??0),playback:state.playback,target:round.plannedDraws,draws:round.draws,design:row.design_snapshot,assetBase:`/api/bingo/presentation/${key}/assets`,
+   ...(special?{special}:{}),termMode:Boolean(state.frozen.find(f=>f.id===round.id)?.terms),labels:Object.fromEntries(round.draws.map(draw=>{const terms=state.frozen.find(f=>f.id===round.id)?.terms;return [draw.number,terms?publishedTerm(terms,draw.number,true,state.revealed?.includes(draw.id)??false):null];}).filter(([,text])=>text!==null)),
+   ...(content?{content}:{}),serverAt:Math.max(await clock(tx),state.playback?.at??0),playback:special?undefined:state.playback,target:round.plannedDraws,draws:special?[]:round.draws,design:row.design_snapshot,assetBase:`/api/bingo/presentation/${key}/assets`,
    phase:round.status==="CLOSED"&&state.run.status!=="ENDED"?"BETWEEN" as const:undefined,
    claims:round.claims.filter(c=>state.checks?.some(check=>check.id===c.id)).map(c=>({id:c.id,stage:c.stage,action:c.decisions.at(-1)?.action??null,needsReview:c.needsReview}))};
  },{isolationLevel:"RepeatableRead"});

@@ -43,6 +43,13 @@ test('V4 actual PDFs: both brands, numbers/text, all formats, immutable IDs, emb
   assert.deepEqual(numeric.templateSource,{id:template.id,name:template.name});
   const g=geometry(format),face=api.regularFace(Buffer.from(numeric.text.bytes,'base64'));
   for(const entry of terms.entries){const fit=api.fitReferenceTerm(entry.text,face,(g.side-28)/5-4,(g.side-70)/5-4);assert.ok(fit.size>=10);assert.ok(fit.lines.length<=3);assert.equal(fit.lines.join(' '),entry.text);}
+  if(format==='A4_FOUR'){
+   const title='Zurück in die Zukunft',titleWidth=(g.side-28)/5-4,titleHeight=(g.side-70)/5-4;
+   const titleFace=api.regularFace(readFileSync('assets/fonts/arimo/Arimo.ttf'));
+   const specialFit=api.fitReferenceTerm(title,titleFace,titleWidth,titleHeight,true);
+   assert.equal(specialFit.lines.join(' '),title);assert.ok(specialFit.size>=10);
+   assert.ok(specialFit.ascent-specialFit.descent+(specialFit.lines.length-1)*specialFit.lineHeight<=titleHeight);
+  }
   assert.throws(()=>api.fitReferenceTerm('W'.repeat(40),face,40,30),/mindestens 10 pt/);
   for(const kind of ['numbers','terms']){
    const snapshot=kind==='numbers'?numeric:parsePrintSnapshot({...numeric,terms});

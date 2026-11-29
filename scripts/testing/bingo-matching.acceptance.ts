@@ -121,6 +121,50 @@ export async function exerciseMatching(db:Client,api:Api,queries:string[],prisma
   live=(await view()).live!;const callId=randomUUID();await api.eventRun.commandEventRun(910003,{gameId:game.id,runId,requestId:callId,revision:live.revision,command:{kind:'check',cardId:card.id,context:live.callContext}});await send({kind:'decideCheck',checkId:callId,action:'CONFIRM',reason:'Synthetische vollständige Linie'});
   const currentRound=(await view()).live!.state.run.rounds[1],changed=currentRound.draws.find(d=>d.number===card.cells[0][0])!,replacement=Array.from({length:75},(_,i)=>i+1).find(n=>!currentRound.draws.some(d=>d.number===n))!;await send({kind:'correct',drawId:changed.id,number:replacement,reason:'Historische Prüfung'});assert.equal((await view()).live!.blocked,true);await send({kind:'decideCheck',checkId:callId,action:'REVOKE',reason:'Nachprüfung bestätigt Korrektur'});
   await send({kind:'closeRound'});await send({kind:'end'});assert.equal((await view()).live!.state.run.status,'ENDED');
+  // New opt-in Sonderbingo uses the same real snapshots, cards and journal.
+  await db.query("INSERT INTO pubquiz.medien(medien_id,fragen_id,medientyp_id,datei,slot_key) VALUES(919001,910012,910000,$1,'question_audio'),(919002,910010,910001,$2,'pixel_result_image')",[relative,mediaBase+'flag.png']);
+  await db.query("INSERT INTO pubquiz.fragen(fragen_id,frage,freigegeben,review_status,geltungsbereich,updated_at) VALUES(919000,'Sonderbingo synthetic music',true,'APPROVED','GLOBAL',now())");
+  await db.query("INSERT INTO pubquiz.medien(medien_id,fragen_id,medientyp_id,datei,slot_key) VALUES(919010,919000,910000,$1,'music_original_audio'),(919011,919000,910000,$2,'music_reverse_audio'),(919012,919000,910000,$3,'music_bitcrush_audio')",[relative,mediaBase+'reverse.wav',mediaBase+'bitcrush.wav']);
+  const specialGame=await api.creation.createBingoEvent(1,{seriesId:10,title:'Sonderbingo six variants synthetic',date:'2028-07-15',time:'',roundCount:1,requestId:randomUUID()});
+  let specialPrep=await api.readPreparation(1,specialGame.id);const specialRound=specialPrep.rounds[0];
+  const variants=[['music_original_audio',919000],['music_reverse_audio',919000],['music_bitcrush_audio',919000],['lyrics_tts_audio',910012],['pixel_result_image',910010],['question_audio',910012]] as const;
+  const entries=initialMatchingEntries();
+  for(let i=0;i<75;i++){
+   const [variant,question]=variants[i%6],view=await resolveSource(1,question),media=view.media.find(m=>m.variant===variant);assert.ok(media,variant);
+   entries[i]={number:i+1,keepNumber:false,sameText:false,text:`Begriff ${i+1}`,answerKey:'custom',presentation:{kind:'MEDIA',source:{questionId:question,revision:view.revision,mediaId:media.id,variant,kind:media.kind}}};
+  }
+  const specialConfig:MatchingSet={version:2,name:'Weihnachten',publication:'HIDDEN',special:{motto:'Weihnachten',delaySeconds:3,imageSeconds:20},entries};
+  await api.matching.writeMatching(1,{gameId:specialGame.id,roundId:specialRound.id,revision:specialPrep.revision,config:{...specialConfig,entries:initialMatchingEntries()}});
+  specialPrep=await api.readPreparation(1,specialGame.id);
+  await assert.rejects(api.writePreparation(1,{gameId:specialGame.id,expectedSeriesId:10,revision:specialPrep.revision,operation:'generate',roundId:specialRound.id,count:12,requestId:randomUUID()}),/Kugel 1/);
+  assert.equal((await api.readPreparation(1,specialGame.id)).rounds[0].cardCount,0,'incomplete special draft must not freeze any cards');
+  await api.matching.writeMatching(1,{gameId:specialGame.id,roundId:specialRound.id,revision:specialPrep.revision,config:specialConfig});
+  const savedSpecial=(await api.matching.readMatchingEditor(1,specialGame.id,specialRound.id)).current as MatchingSet;
+  assert.deepEqual(savedSpecial.special,specialConfig.special);
+  await assert.rejects(prisma.$transaction(tx=>api.matching.frozenMatching(tx,specialGame.id,{...savedSpecial,entries:savedSpecial.entries.map(e=>e.number===75?{...e,keepNumber:true}:e)})),/Kugel 75/);
+  specialPrep=await api.readPreparation(1,specialGame.id);
+  const specialCards=await api.writePreparation(1,{gameId:specialGame.id,expectedSeriesId:10,revision:specialPrep.revision,operation:'generate',roundId:specialRound.id,count:12,requestId:randomUUID()});
+  specialPrep=await api.readPreparation(1,specialGame.id);
+  const specialPrint=await api.readExport(1,specialGame.id,specialCards.seriesId!,1,12);
+  assert.deepEqual(JSON.parse(JSON.stringify('terms' in specialPrint.snapshot?specialPrint.snapshot.terms:null)),JSON.parse(JSON.stringify(savedSpecial)));
+  const specialPdf=await pdfApi.createCardsPdf(specialPrint.snapshot,specialPrint.cards,'duplex');assert.ok(specialPdf.length>1000);
+  const specialRun=(await api.eventRun.startEventRun(1,{gameId:specialGame.id,expectedSeriesId:10,preparationRevision:specialPrep.revision,requestId:randomUUID()})).runId;
+  const specialView=()=>api.eventRun.readEventModeration(1,specialGame.id,specialRun);
+  const specialSend=async(command:Parameters<Api['eventRun']['commandEventRun']>[1]['command'])=>{const v=await specialView();return api.eventRun.commandEventRun(1,{gameId:specialGame.id,runId:specialRun,requestId:randomUUID(),revision:v.live!.revision,command});};
+  for(let number=1;number<=6;number++){
+   await specialSend({kind:'draw',number});const v=(await specialView()).live!,audience=await api.eventRun.readEventAudience(1,v.audienceKey);
+   assert.equal(audience.special?.media?.kind,number===5?'IMAGE':'AUDIO');assert.equal(audience.special?.count,number);assert.deepEqual(audience.draws,[]);assert.deepEqual(audience.labels,{});assert.equal(audience.content,undefined);
+   assert.doesNotMatch(JSON.stringify(audience),/Begriff|questionId|answerKey|Bob Dylan|Blowin/);
+   const before=JSON.stringify(v.state.run.rounds[0].draws),draw=v.state.run.rounds[0].draws.at(-1)!;
+   await specialSend({kind:'playback',drawId:draw.id,action:'REPLAY'});assert.equal(JSON.stringify((await specialView()).live!.state.run.rounds[0].draws),before);
+  }
+  const specialCard=(await specialView()).live!.cards[0];
+  for(const number of specialCard.cells[0])if(!(await specialView()).live!.state.run.rounds[0].draws.some(d=>d.number===number))await specialSend({kind:'draw',number:number!});
+  const sv=(await specialView()).live!;await specialSend({kind:'check',cardId:specialCard.id,context:sv.callContext});const checked=(await specialView()).live!.state.checks!.at(-1)!;assert.ok(checked.original.lines.length>=1);
+  assert.equal(termFor(savedSpecial,specialCard.cells[0][0]!),`Begriff ${specialCard.cells[0][0]}`);
+  await specialSend({kind:'closeRound'});await specialSend({kind:'end'});
+  console.info('Sonderbingo: six slots -> retained mapping -> numeric cards/duplex PDF -> automatic cue -> replay -> unchanged numeric proof, no audience solutions PASS');
+
   const p=await api.readPreparation(1,game.id);await assert.rejects(api.matching.readMatchingEditor(5,game.id,p.rounds[0].id));await assert.rejects(api.matching.readMatchingEditor(910003,game.id,randomUUID()));
   await db.query('DELETE FROM pubquiz.benutzer_reihenrollen WHERE benutzer_id=910003 AND eventreihe_id=10');await assert.rejects(api.matching.readMatchingEditor(910003,game.id,round.id));await assert.rejects(api.matching.writeMatching(910003,{gameId:game.id,roundId:round.id,revision:p.revision,config}));await db.query("INSERT INTO pubquiz.benutzer_reihenrollen(benutzer_id,eventreihe_id,rolle)VALUES(910003,10,'EVENT_MANAGER');UPDATE pubquiz.eventreihe_eventarten SET ist_freigeschaltet=false WHERE eventreihe_id=10 AND eventart='BINGO'");await assert.rejects(api.matching.readMatchingEditor(910003,game.id,round.id));await db.query("UPDATE pubquiz.eventreihe_eventarten SET ist_freigeschaltet=true WHERE eventreihe_id=10 AND eventart='BINGO'");
   console.info('Matching: six independent music combinations, actual media retention, source lifecycle, ranges/90, concurrency, PDF, immutable cards, lean polling, playback/correction/pause/end and authorization PASS');

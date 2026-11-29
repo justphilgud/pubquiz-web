@@ -15,7 +15,7 @@ type Face=ReturnType<typeof fontkit.create>;
 type Font={face:Face;font:PDFFont};
 const ink=(hex:string)=>rgb(...[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255) as [number,number,number]);
 /** Both line breaking and drawing use the actual frozen face, including original outline offsets. */
-export function fitTerm(value:string,face:Face,width:number,height:number,initial=14,minimum=10){
+export function fitTerm(value:string,face:Face,width:number,height:number,initial=14,minimum=10,compact=false){
   if([...value].length>120)throw new BingoPreparationError('Der Begriff überschreitet 120 Zeichen.');
   if([...value].some(c=>!face.hasGlyphForCodePoint(c.codePointAt(0)!)))throw new BingoPreparationError(`Die Textschrift unterstützt nicht alle Zeichen in „${value}“.`);
   for(const breakLongWords of [false,true]){sizeCandidate:for(let size=initial;size>=minimum;size-=.5){
@@ -32,9 +32,11 @@ export function fitTerm(value:string,face:Face,width:number,height:number,initia
       }
       if(line){lines.push(line);line='';}
     }
-    const lineHeight=size*1.2;
-    // Full face ascent/descent protects accents and descenders, not just an estimated line count.
-    const inkHeight=(face.ascent-face.descent)/face.unitsPerEm*size;
+    const lineHeight=size*(compact?1.12:1.2);
+    // Legacy V3 keeps full face metrics; compact V4 Sonderbingo measures every rendered glyph.
+    const inkHeight=compact
+      ? (Math.max(0,...lines.flatMap(l=>face.layout(l).glyphs.map(g=>g.bbox.maxY)))-Math.min(0,...lines.flatMap(l=>face.layout(l).glyphs.map(g=>g.bbox.minY))))/face.unitsPerEm*size
+      : (face.ascent-face.descent)/face.unitsPerEm*size;
     if(lines.length&&lines.every(line=>glyphGeometry(face,line,size).width<=width)&&inkHeight+(lines.length-1)*lineHeight<=height)return {lines,size,lineHeight,inkHeight};
   }}
   throw new BingoPreparationError(`„${value}“ passt bei mindestens ${minimum} pt nicht in das gewählte Kartenformat. Bitte Begriff kürzen, Schrift oder Format ändern.`);
@@ -43,7 +45,7 @@ export function validateModernTerms(input:PrintSnapshot){
  const snap=parsePrintSnapshot(input);if(snap.version!==3||!snap.settings.layout||!snap.terms)return;
  const g=geometry(snap.settings.layout.format,snap.settings.layout.cardProfile),face=regularFace(Buffer.from(snap.text.bytes,'base64')),cell=(g.side-36)/5;
  const limit=cardProfile(snap.settings.layout.format,snap.settings.layout.cardProfile)==='A4_SIX'?36:40;
- for(const entry of snap.terms.entries.filter(e=>e.number<=75)){if(!usesCardText(snap.terms,entry.number))continue;const text=termFor(snap.terms,entry.number);if([...text].length>limit)throw new BingoPreparationError(`Kugel ${entry.number}: höchstens ${limit} Zeichen für ${snap.settings.layout.format}. Bitte Begriff kürzen oder Format ändern.`);fitTerm(text,face,cell-6,cell-6);}
+ for(const entry of snap.terms.entries.filter(e=>e.number<=75)){if(!usesCardText(snap.terms,entry.number))continue;const text=termFor(snap.terms,entry.number);if([...text].length>limit&&!(snap.terms.version===2&&snap.terms.special))throw new BingoPreparationError(`Kugel ${entry.number}: höchstens ${limit} Zeichen für ${snap.settings.layout.format}. Bitte Begriff kürzen oder Format ändern.`);fitTerm(text,face,cell-6,cell-6);}
 }
 export async function createModernCardsPdf(input:PrintSnapshot,cards:readonly StoredCard[],mode:PrintMode='front',singleCard=false){
   const snap=parsePrintSnapshot(input);if(snap.version!==3||!snap.settings.layout)throw new BingoPreparationError('Ungültiger V3-Druckstand.');
