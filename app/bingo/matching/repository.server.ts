@@ -63,12 +63,15 @@ export async function writeMatching(userId:number,input:{gameId:string;roundId:s
 /** Freeze only an immutable small reference; no full mapping/assets in runtime polling. */
 export async function frozenMatching(tx:Tx,gameId:string,config:MatchingSet):Promise<{matching:FrozenMatching}>{
  if(config.special){
+  const assets=new Map<string,number>();
   for(const entry of config.entries.filter(e=>e.number<=75)){
    const error=specialEntryError(entry);if(error)throw new MatchingError(`Kugel ${entry.number}: ${error}`);
    const source=entry.presentation.kind==='MEDIA'?entry.presentation.source:null;
-   const asset=source?.assetId?(await tx.$queryRaw<{ok:boolean}[]>`SELECT (octet_length(content)>0 AND encode(sha256(content),'hex')=sha256) AS ok FROM pubquiz.bingo_matching_assets WHERE id=${source.assetId}::uuid AND game_id=${gameId}::uuid`)[0]:null;
-   if(!asset?.ok)throw new MatchingError(`Kugel ${entry.number}: gespeichertes Rätselmedium fehlt oder ist beschädigt.`);
+   if(!source?.assetId)throw new MatchingError(`Kugel ${entry.number}: gespeichertes Rätselmedium fehlt.`);
+   assets.set(source.assetId,entry.number);
   }
+  const verified=await tx.$queryRaw<{id:string;ok:boolean}[]>`SELECT id,(octet_length(content)>0 AND encode(sha256(content),'hex')=sha256) AS ok FROM pubquiz.bingo_matching_assets WHERE game_id=${gameId}::uuid AND id IN (SELECT jsonb_array_elements_text(${JSON.stringify([...assets.keys()])}::jsonb)::uuid)`;
+  for(const [id,number] of assets)if(!verified.some(a=>a.id===id&&a.ok))throw new MatchingError(`Kugel ${number}: gespeichertes Rätselmedium fehlt oder ist beschädigt.`);
  }
  const hash=sha256(canonical(config));
  const [set]=await tx.$queryRaw<{id:string}[]>`SELECT id FROM pubquiz.bingo_term_sets WHERE game_id=${gameId}::uuid AND config_hash=${hash} AND config=${JSON.stringify(config)}::jsonb ORDER BY created_at DESC LIMIT 1`;

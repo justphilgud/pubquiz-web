@@ -9,6 +9,7 @@ export function parseSpecialBingo(value:unknown):SpecialBingo {
 }
 /** Answers remain on the frozen card; only a safe answer-type prompt is public. */
 export function specialPrompt(entry:MatchingEntry):string {
+  if(entry.answerType)return {ARTIST:'Gesucht: Künstler oder Band',SONG:'Gesucht: Songtitel',PERSON:'Gesucht: Person oder Figur',FILM:'Gesucht: Filmtitel'}[entry.answerType];
   if(entry.presentation.kind!=='MEDIA')return 'Gesucht: passender Begriff auf eurer Karte';
   const variant=entry.presentation.source?.variant;
   if(variant==='music_original_audio'||variant==='music_reverse_audio')return 'Gesucht: Künstler oder Band';
@@ -20,6 +21,12 @@ export function specialEntryError(entry:MatchingEntry):string|null {
   if(entry.keepNumber||entry.presentation.kind!=='MEDIA'||!entry.presentation.source)return 'Ein Rätselmedium und ein Kartenbegriff sind erforderlich.';
   if(entry.presentation.source.kind==='VIDEO')return 'Sonderbingo verwendet Audioaufnahmen oder Bilder.';
   const variant=entry.presentation.source.variant,kind=entry.presentation.source.kind;
+  if(entry.answerType){
+    if(['music_original_audio','music_reverse_audio'].includes(variant)&&entry.answerType!=='ARTIST')return 'Musik vorwärts/rückwärts sucht Künstler oder Band.';
+    if(variant==='music_bitcrush_audio'&&entry.answerType!=='SONG')return '8-Bit-Musik sucht den Songtitel.';
+    if(kind==='IMAGE'&&entry.answerType!=='PERSON')return 'Pixelbilder suchen Person oder Figur.';
+    if(variant==='lyrics_tts_audio'&&!['SONG','FILM'].includes(entry.answerType))return 'Vorleseaufnahme: Songtitel oder Filmtitel wählen.';
+  }
   if(['music_original_audio','music_reverse_audio','music_bitcrush_audio','lyrics_tts_audio','question_audio'].includes(variant)&&kind!=='AUDIO')return 'Diese Rätselvariante benötigt eine Audioaufnahme.';
   if(['pixel_original_image','pixel_result_image','question_image'].includes(variant)&&kind!=='IMAGE')return 'Diese Rätselvariante benötigt ein Bild.';
   if(!['music_original_audio','music_reverse_audio','music_bitcrush_audio','lyrics_tts_audio','question_audio','pixel_original_image','pixel_result_image','question_image'].includes(variant))return 'Diese Medienvariante ist für Sonderbingo nicht vorgesehen.';

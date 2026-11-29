@@ -10,7 +10,7 @@ import type {readMatchingEditor} from './repository.server';
 import {getMatchingSource,saveMatching} from './actions';
 import SourcePicker,{MatchingPreview} from './SourcePicker';
 import styles from './MatchingEditor.module.css';
-import {type SpecialBingo,specialEntryError} from '../preparation/specialBingo';
+import {type SpecialBingo,specialEntryError,specialPrompt} from '../preparation/specialBingo';
 type Data=Awaited<ReturnType<typeof readMatchingEditor>>&{templateId?:string};
 
 export default function MatchingEditor({data}:{data:Data}){
@@ -71,6 +71,7 @@ export default function MatchingEditor({data}:{data:Data}){
         <Select aria-label={`Kartenantwort Kugel ${n}`} value={entry.answerKey} onFocus={()=>void loadAnswers(entry)} onChange={e=>{const answer=choices.find(a=>a.key===e.target.value);update(n,{answerKey:e.target.value,...(answer?{text:answer.text}:{})});}}>{entry.answerKey!=='custom'&&!choices.some(a=>a.key===entry.answerKey)&&<option value={entry.answerKey}>{entry.answerKey?`Gespeicherte Antwort — ${entry.text}`:'Kartenantwort neu auswählen …'}</option>}{choices.map(a=><option key={a.key} value={a.key}>{a.label} — {a.text}</option>)}<option value="custom">Eigener Text</option></Select>
         {entry.answerKey==='custom'&&<Input aria-label={`Eigener Kartentext Kugel ${n}`} placeholder="Text auf der Karte" maxLength={120} value={entry.presentation.kind==='TEXT'&&entry.sameText?entry.presentation.text:entry.text} onChange={e=>update(n,{text:e.target.value})}/>}</fieldset>
         {entry.presentation.kind==='TEXT'&&<label className={styles.sameText}><input type="checkbox" aria-label={`Kugel ${n}: Gleicher Text`} disabled={blocked} checked={entry.sameText} onChange={e=>update(n,{sameText:e.target.checked})}/>Gleicher Text wie in der Präsentation</label>}
+        {draft.special&&<label>Gesuchter Antworttyp<Select aria-label={`Gesuchter Antworttyp Kugel ${n}`} value={entry.answerType??(specialPrompt(entry).includes('Künstler')?'ARTIST':specialPrompt(entry).includes('Songtitel')?'SONG':specialPrompt(entry).includes('Person')?'PERSON':'FILM')} onChange={e=>update(n,{answerType:e.target.value as MatchingEntry['answerType']})}><option value="ARTIST">Künstler/Band</option><option value="SONG">Songtitel</option><option value="PERSON">Person/Figur</option><option value="FILM">Filmtitel</option></Select></label>}
         <p className={styles.printed}>Gedruckt: <strong>{printedMatchingText(entry)||'Beschriftung fehlt'}</strong></p>{errors.has(n)&&<p role="alert" className={styles.error}>{errors.get(n)}</p>}
        </td>
       </tr>;

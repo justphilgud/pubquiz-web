@@ -43,7 +43,7 @@ export function validateModernTerms(input:PrintSnapshot){
  const snap=parsePrintSnapshot(input);if(snap.version!==3||!snap.settings.layout||!snap.terms)return;
  const g=geometry(snap.settings.layout.format,snap.settings.layout.cardProfile),face=regularFace(Buffer.from(snap.text.bytes,'base64')),cell=(g.side-36)/5;
  const limit=cardProfile(snap.settings.layout.format,snap.settings.layout.cardProfile)==='A4_SIX'?36:40;
- for(const entry of snap.terms.entries.filter(e=>e.number<=75)){if(!usesCardText(snap.terms,entry.number))continue;const text=termFor(snap.terms,entry.number);if([...text].length>limit)throw new BingoPreparationError(`Kugel ${entry.number}: höchstens ${limit} Zeichen für ${snap.settings.layout.format}. Bitte Begriff kürzen oder Format ändern.`);fitTerm(text,face,cell-6,cell-6);}
+ for(const entry of snap.terms.entries.filter(e=>e.number<=75)){if(!usesCardText(snap.terms,entry.number))continue;const text=termFor(snap.terms,entry.number);if([...text].length>limit&&!(snap.terms.version===2&&snap.terms.special))throw new BingoPreparationError(`Kugel ${entry.number}: höchstens ${limit} Zeichen für ${snap.settings.layout.format}. Bitte Begriff kürzen oder Format ändern.`);fitTerm(text,face,cell-6,cell-6);}
 }
 export async function createModernCardsPdf(input:PrintSnapshot,cards:readonly StoredCard[],mode:PrintMode='front',singleCard=false){
   const snap=parsePrintSnapshot(input);if(snap.version!==3||!snap.settings.layout)throw new BingoPreparationError('Ungültiger V3-Druckstand.');

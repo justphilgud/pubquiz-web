@@ -15,6 +15,7 @@ export default function SpecialBingoPresentation({data,connected}:{data:Audience
  const active=connected&&data.status==='RUNNING'&&data.phase!=='BETWEEN'&&cue?.action!=='PAUSE';
  useEffect(()=>{
   if(!cue||!media||!active)return;
+  if(phase?.id===id&&phase.value==='DONE')return;
   const clock={id,serverAt:data.serverAt??cue.at,local:performance.now()};received.current=clock;
   const offset=Math.max(0,clock.serverAt-cue.at),delay=special.delaySeconds*1000;
   let end:ReturnType<typeof setTimeout>|undefined;
