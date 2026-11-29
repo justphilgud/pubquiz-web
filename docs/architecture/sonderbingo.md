@@ -143,3 +143,18 @@ Bereits eingefrorene Durchläufe werden weder neu gebunden noch verändert.
 Regressionen: `cardTerms.test.ts` sowie der PostgreSQL-Abnahmetest
 `bingo-matching.acceptance.ts`: Begriffe ohne Medien speichern → Karten drucken →
 Start abweisen → Medien ergänzen → identische Karten/Codes/Druckfassung → Start.
+
+### Lesbare Themenbegriffe mit Oswald
+
+Oswald ist als zusätzliche eingebettete Druckschrift auswählbar. Die bereits
+gebündelte Datei `assets/fonts/bingo/oswald.ttf` wird unverändert verwendet;
+keine neue Abhängigkeit, keine Standard- oder Datenmigration. Schriftvorschau,
+Validierung und eingefrorene PDF-Schrift verwenden dieselbe Familie.
+
+Für den vorbereiteten Binglöckchen-Abend wurden zehn abweichende Kartenbegriffe
+vom Benutzer ausdrücklich bestätigt. Die vollständigen Lösungen bleiben erhalten.
+Der Fixture `fixtures/bingloeckchen-approved-card-terms.json` dokumentiert die
+75 nummerierten Lösungen und Drucktexte je Thema. `oswaldPrint.test.ts` prüft
+alle 150 Beschriftungen mit realen Glyphen, mindestens 10 pt, exakter Erhaltung
+aller Zeichen, zehn und nur zehn abweichenden Aliasen sowie tatsächliche
+SRA3-Duplex-PDFs mit eingefrorener Oswald-Datei und unveränderten Kopfschriften.
