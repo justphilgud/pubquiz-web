@@ -8,7 +8,7 @@ Stand: 30.11.2026. Arbeitsbranch `codex/bingo-live-moderation`, Basis `7c5b34feb
 - Zahleneingabe mit reservierter Geometrie, Submit- statt Tipp-Dublettenprüfung, Enter und Plus erhalten. Ein erkannter Ausfall heißt präzise „Statusabruf unterbrochen“; kein erfundener Projektor-Verbindungsnachweis.
 - Neue gültige Kartenprüfung erfasst die höchste noch nicht verbuchte Gewinnstufe atomar. Wiederholungen bleiben im Verlauf und zählen nicht doppelt. Direktes Rückgängig ohne Begründung/Bestätigungsdialog. Alte Journale bleiben unverändert.
 - Offenes Bingo, eine Zahl vor Bingo und erfasste Gewinne als Moderationsaggregate. Grundlage sind eingefrorene aktive Decks einschließlich möglicherweise unverteilter Karten.
-- Normaler Anwendungsstart zeigt Intro; Rundentitel und Spielfeld folgen ausdrücklichen Rundenaktionen, der letzte Abschluss zeigt Outro. Keine manuelle Abschnitts-/Folienauswahl im Live-Arbeitsplatz.
+- Normaler Anwendungsstart zeigt Intro; Rundentitel und Spielfeld folgen ausdrücklichen Rundenaktionen, der letzte Abschluss zeigt Outro. Keine manuelle Abschnitts-/Folienauswahl im Live-Arbeitsplatz. Vor-/Weiter-, Musik-, Preisenthüllungs- und Abschlussverlosungsaktionen bleiben im aktiven Intro-/Outro-Abschnitt erhalten.
 - Keine neue Migration und keine neue Abhängigkeit. Releaseplan im selben Feature-PR; keine zusätzliche Operationsregistrierung. Kein Merge/Production-Deployment in diesem Auftrag.
 
 ## Lokale Prüfergebnisse

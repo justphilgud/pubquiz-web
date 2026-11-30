@@ -54,9 +54,11 @@ try{
 
  const selectedRound=v=>v.live.state.run.rounds.find(r=>r.id===v.live.round.id);
 
- await check();await until(async()=>selectedRound(await view()).claims.filter(c=>c.decisions.at(-1)?.action==='CONFIRM').length===1,'automatic gain');await until(()=>evaluate(s,'document.querySelector("#card-checks").textContent.includes("Gewinn erfasst")'),'gain UI');
+ const statValues=()=>evaluate(s,`[...document.querySelectorAll('[aria-label="Live-Bingo-Wahrscheinlichkeit"] strong')].map(e=>Number(e.textContent))`);
+ await until(async()=>(await statValues())[0]>=1,'open Bingo displayed');const openBefore=(await statValues())[0];
+ await check();await until(async()=>selectedRound(await view()).claims.filter(c=>c.decisions.at(-1)?.action==='CONFIRM').length===1,'automatic gain');await until(()=>evaluate(s,'document.querySelector("#card-checks").textContent.includes("Gewinn erfasst")'),'gain UI');await until(async()=>{const values=await statValues();return values[0]===openBefore-1&&values[2]===1;},'open-to-recorded statistics');
  await check();await until(async()=>(await view()).live.state.checks.length===3,'repeat');assert.equal(selectedRound(await view()).claims.filter(c=>c.decisions.at(-1)?.action==='CONFIRM').length,1);report.checks.push('valid check records atomically, repeated check keeps one gain');
- await evaluate(s,`document.querySelector('#card-checks button[aria-label$="Gewinn rückgängig machen"]').click()`);await until(async()=>selectedRound(await view()).claims.every(c=>c.decisions.at(-1)?.action!=='CONFIRM'),'undo');report.checks.push('direct reasonless undo updates persisted gain and counts');
+ await evaluate(s,`document.querySelector('#card-checks button[aria-label$="Gewinn rückgängig machen"]').click()`);await until(async()=>selectedRound(await view()).claims.every(c=>c.decisions.at(-1)?.action!=='CONFIRM'),'undo');await until(async()=>{const values=await statValues();return values[0]===openBefore&&values[2]===0;},'undo statistics');report.checks.push('direct reasonless undo updates persisted gain and counts');
  await shot('moderation-1366');assert.equal(await evaluate(s,'document.documentElement.scrollWidth<=innerWidth'),true);assert.equal(await evaluate(s,'!!document.querySelector("[aria-label^=Intro]")'),false);
  for(let index=0;index<6;index++){
   await click('Runde abschließen');await confirm();await until(async()=>selectedRound(await view()).status==='CLOSED','closed '+index);
@@ -64,7 +66,7 @@ try{
    if(index===1){await until(()=>evaluate(a,'document.body.textContent.includes("Weihnachtsbingo")'),'configured theme title');await shot('theme-title',a);}
    await click('Runde starten');await until(async()=>(await view()).live.state.presentation==='PLAY','play');}
  }
- await until(async()=>(await view()).ceremony.placement==='outro','automatic outro');await delay(1800);await shot('outro',a);report.checks.push('six rounds: intro, titles, configured theme, explicit start, automatic final outro');
+ await until(async()=>(await view()).ceremony.placement==='outro','automatic outro');await evaluate(s,`document.querySelector('details summary[aria-label="Weitere Aktionen"]').click()`);await click('Event abschließen');await confirm();await until(async()=>(await view()).live.state.run.status==='ENDED','event ended');await delay(1800);await shot('outro',a);report.checks.push('six rounds: intro, titles, configured theme, explicit start, automatic final outro');
  assert.deepEqual(errors,[]);report.status='PASS';
 
 }catch(error){report.status='FAIL';report.error=error.message;throw error;}
