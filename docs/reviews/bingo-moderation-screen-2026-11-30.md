@@ -34,3 +34,9 @@ Die lokale Datenbank ist ausschließlich die vorhandene Testinstanz auf 127.0.0.
 ## Grenzen und Freigabe
 
 Draft-PR zur Review, kein Merge oder Production-Deployment autorisiert. Keine neue gehostete Preview für diesen Übernahmeauftrag erstellt. Der Browsernachweis stammt aus dem lokalen synthetischen Test. Die Ursache des konkreten früheren Fehlers in Runde 3 des echten Binglöckchen-Abends wurde nicht live untersucht und wird nicht als behoben nachgewiesen. Text-Themen ohne Medien und strikte Medienvalidierung mit Kugelnummer bleiben durch die bestehenden Matching-/Sonderbingo-Regressionen abgedeckt. Keine echten Quizdaten, Ziehungen, Kartenprüfungen oder Bewertungen geändert. GitHub-CI-Status ist im Draft-PR direkt einsehbar.
+
+## GitHub-CI: bestehender Chrome-Start-Race
+
+Der erste CI-Lauf 46509866472 bestand den gesamten PostgreSQL-/Browserjob, scheiterte aber in `matchingPlayback.browser.test.ts` vor den fachlichen Medien-Assertions mit `SyntaxError: TypeError: Invalid URL` beim WebSocket-Aufbau. Dieser bereits vorhandene Starter wartete nur auf die Existenz von DevToolsActivePort, nicht auf beide vollständig geschriebenen Zeilen. Der Test verwendet jetzt den bestehenden `waitForChromeEndpoint`-Helfer wie andere Browser-Suites. Das bisherige gemeinsame 45-Sekunden-Budget und alle fachlichen Assertions bleiben unverändert; kein Neustart oder Überspringen. Ein früher Prozessabbruch wird abgewiesen. Anwendung und Schutzmaßnahmen sind von dieser Testkorrektur unberührt.
+
+Erneut geprüft: drei vorhandene Helferregressionen (fehlend/leer/teilweise/ungültig, verzögert, Timeout und Prozessende) plus echter Medien-Browserablauf: 4/4 PASS. Typecheck und ESLint der zusätzlichen Testdatei bestanden. Der neue exakte PR-Head wird regulär in GitHub geprüft; kein bloßes Wiederholen des fehlgeschlagenen Laufs.
