@@ -389,7 +389,7 @@ jobs:
           BINGO_EVENING_PREVIEW_URL: ${{ steps.deploy.outputs.url }}
           BINGO_EVENING_ACCOUNTS: ${{ secrets.BINGO_EVENING_ACCOUNTS }}
         run: |
-          node --conditions=react-server --import tsx scripts/testing/bingo-numeric-preview-fixture.ts
+          node --import tsx scripts/testing/bingo-numeric-preview-fixture.ts
           node scripts/testing/bingo-numeric.http.browser.mjs
       - name: Hosted HTTP browser acceptance
         if: github.ref != 'refs/heads/codex/bingo-moderation-hydration' && github.ref != 'refs/heads/codex/sonderbingo' && github.ref != 'refs/heads/codex/bingo-pdf-numeric-wildcards'

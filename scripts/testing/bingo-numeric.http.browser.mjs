@@ -21,7 +21,7 @@ const browser=spawn(chrome,['--headless=new','--no-sandbox','--disable-gpu','--n
 let ws,id=0,closing=false;const pending=new Map(),errors=[],delay=ms=>new Promise(r=>setTimeout(r,ms));
 const call=(method,params={},sessionId)=>new Promise((resolve,reject)=>{const key=++id,timer=setTimeout(()=>{pending.delete(key);reject(Error(`CDP timeout ${method}`));},150000);pending.set(key,{resolve:r=>{clearTimeout(timer);resolve(r);},reject:e=>{clearTimeout(timer);reject(e);}});ws.send(JSON.stringify({id:key,method,params,sessionId}));});
 const evaluate=async(s,expression)=>{const r=await call('Runtime.evaluate',{expression,awaitPromise:true,returnByValue:true},s);if(r.exceptionDetails)throw Error(r.exceptionDetails.exception?.description??r.exceptionDetails.text);return r.result?.value;};
-async function until(check,label){const end=Date.now()+60000;while(Date.now()<end){if(await check())return;await delay(150);}throw Error(`Timeout ${label}`);}
+async function until(check,label){const end=Date.now()+60000;while(Date.now()<end){try{if(await check())return;}catch(error){if(!/Execution context was destroyed|Cannot find context|Inspected target navigated/.test(error.message))throw error;}await delay(150);}throw Error(`Timeout ${label}`);}
 const report={origin,sha:fixture.sha,gameId:fixture.gameId,checks:[],downloads:[]};
 try{
  const endpoint=await waitForChromeEndpoint(path.join(profile,'DevToolsActivePort'),{exited:()=>browser.exitCode!==null||browser.signalCode!==null});
@@ -34,8 +34,10 @@ try{
  await call('Page.enable',{},s);await call('Runtime.enable',{},s);await call('Fetch.enable',{patterns:[{urlPattern:origin+'/*',requestStage:'Request'}]},s);
  await call('Emulation.setDeviceMetricsOverride',{width:1366,height:1000,deviceScaleFactor:1,mobile:false},s);
  await call('Page.navigate',{url:origin+'/login'},s);await until(()=>evaluate(s,'!!document.querySelector("[name=email]")'),'login form');
+ assert.equal(await evaluate(s,'location.origin'),origin,'never enter synthetic credentials on a redirected origin');
  await evaluate(s,`(()=>{const set=(name,value)=>{const e=document.querySelector('[name='+name+']');Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(e,value);e.dispatchEvent(new Event('input',{bubbles:true}));};set('email',${JSON.stringify(account.email)});set('password',${JSON.stringify(account.password)});document.querySelector('button[type=submit]').click();})()`);
  await until(()=>evaluate(s,"location.pathname!=='/login'"),'login');
+ assert.equal(await evaluate(s,'location.origin'),origin);
  const runtime=await evaluate(s,"fetch('/api/admin/monitoring',{cache:'no-store'}).then(r=>r.json())");assert.equal(runtime.release,fixture.sha);assert.equal(runtime.environment,'preview');assert.equal(runtime.db.ok,true);report.checks.push('exact authenticated Preview runtime and database');
  await call('Page.navigate',{url:origin+`/bingo/${fixture.gameId}/karten#abendkartensatz`},s);
  await until(()=>evaluate(s,'!!document.querySelector("#card-set-wildcards")&&!document.querySelector("#card-set-wildcards").disabled'),'planner');

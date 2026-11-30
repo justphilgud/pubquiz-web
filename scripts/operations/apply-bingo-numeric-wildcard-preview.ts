@@ -12,6 +12,7 @@ import current from './schema-reference/bingo-numeric-wildcard-routines.json';
 export function numericWildcardPreviewConnection(env:Record<string,string|undefined>){
  assert.equal(env.GITHUB_ACTIONS,'true');assert.equal(env.DEPLOYMENT_BRANCH,'codex/bingo-pdf-numeric-wildcards');assert.equal(env.DEPLOYMENT_ENV,'preview');
  assert.equal(env.DEPLOYMENT_EVENT,'workflow_dispatch');
+ assert.equal(env.DEPLOYMENT_REF,'refs/heads/codex/bingo-pdf-numeric-wildcards');
  validateDeploymentEnvironment({deploymentEnvironment:'preview',deploymentEvent:env.DEPLOYMENT_EVENT,deploymentRef:env.DEPLOYMENT_REF,deploymentRepository:env.DEPLOYMENT_REPOSITORY,databaseUrl:env.DATABASE_URL,expectedDatabaseHost:env.EXPECTED_DATABASE_HOST,expectedDatabaseName:env.EXPECTED_DATABASE_NAME,expectedDatabaseBranch:env.EXPECTED_DATABASE_BRANCH});
  const direct=new URL(env.DATABASE_URL!);direct.hostname=direct.hostname.replace('-pooler.','.');
  assert.equal(direct.hostname,'ep-holy-term-baa881iq.c-8.eu-central-1.aws.neon.tech');return direct.toString();
