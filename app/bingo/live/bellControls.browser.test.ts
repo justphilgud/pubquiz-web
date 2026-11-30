@@ -7,7 +7,7 @@ import {existsSync,mkdtempSync,readFileSync,rmSync,mkdirSync,writeFileSync} from
 import {join} from 'node:path';
 import {tmpdir} from 'node:os';
 
-test('Bingo checks: compact responsive grid/history, mobile containment, fresh input focus, explicit decisions and independent clocks',{timeout:60000},async()=>{
+test('Bingo checks: compact responsive grid/history, mobile containment, fresh input focus, direct undo and independent clocks',{timeout:60000},async()=>{
  const source=String.raw`
  import React,{useState} from 'react';import{createRoot}from'react-dom/client';import{flushSync}from'react-dom';
  import Panel from './app/bingo/live/CardChecksPanel';import Clock from './app/bingo/live/LiveTimes';
@@ -16,7 +16,7 @@ test('Bingo checks: compact responsive grid/history, mobile containment, fresh i
  const cards=Array.from({length:32},(_,i)=>({...generateCard('card-'+i,()=>0),code:'BG-'+i,shortCode:'A-'+String(i+1).padStart(3,'0'),ordinal:i+1}));
  const draws=cards[0].cells[0].map((number,i)=>({id:'d'+i,number,position:i+1}));
  const checks=cards.map((card,i)=>({id:'c'+i,cardId:card.id,roundId:'r',at:1000+i,throughPosition:5,draws,original:evaluateCard(card.cells,draws.map(d=>d.number))}));
- function Fixture({running=true,serverAt=1000}){const [history,setHistory]=useState(checks);return <main className={styles.root} style={{height:'auto',padding:10,'--bingo-paper':'#faf8f2','--bingo-ink':'#171717','--bingo-pink':'#F6C4DC','--bingo-yellow':'#F0FC16'}}><div id="clock"><Clock sample={{serverAt,elapsedMs:60000,roundElapsedMs:30000}} running={running}/></div><Panel gameId="game" runId="run" checks={history} cards={cards} draws={draws} claims={[]} disabled={false} onDecision={c=>choice=c} onCheck={async cardId=>{setHistory(old=>[...old,{...checks[0],id:'repeat',cardId}]);return true;}}/></main>}
+ function Fixture({running=true,serverAt=1000}){const [history,setHistory]=useState(checks);return <main className={styles.root} style={{height:'auto',padding:10,'--bingo-paper':'#faf8f2','--bingo-ink':'#171717','--bingo-pink':'#F6C4DC','--bingo-yellow':'#F0FC16'}}><div id="clock"><Clock sample={{serverAt,elapsedMs:60000,roundElapsedMs:30000}} running={running}/></div><Panel gameId="game" runId="run" checks={history} cards={cards} draws={draws} claims={[{id:'c0',cardId:'card-0',roundId:'r',stage:'BINGO',throughPosition:5,originalEvaluation:checks[0].original,needsReview:false,decisions:[{id:'decision',action:'CONFIRM',reason:''}]}]} disabled={false} onDecision={c=>choice=c} onCheck={async cardId=>{setHistory(old=>[...old,{...checks[0],id:'repeat',cardId}]);return true;}}/></main>}
  const wait=async f=>{for(let i=0;i<200;i++){if(f())return;await new Promise(r=>setTimeout(r,10));}throw Error('timeout '+document.body.innerText.slice(-300));};
  const check=(v,m)=>{if(!v)throw Error(m)};
  function set(input,value){flushSync(()=>{Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(input,value);input.dispatchEvent(new Event('input',{bubbles:true}));});}
@@ -33,7 +33,7 @@ test('Bingo checks: compact responsive grid/history, mobile containment, fresh i
   set(input,'a-001');flushSync(()=>input.form.requestSubmit());await wait(()=>input.value===''&&document.activeElement===input);check(grid.children.length===32,'repeat is grouped, input ready and focused');
   flushSync(()=>tiles[0].querySelector('button').click());await wait(()=>document.querySelector('[aria-label="Ausgewählte Kartenprüfung"]'));
   const detail=document.querySelector('[aria-label="Ausgewählte Kartenprüfung"]');check(detail.querySelectorAll('a').length===2,'both original/repeat snapshots retained');
-  set(detail.querySelector('input[name=reason]'),'Explicit review');flushSync(()=>detail.querySelector('form').requestSubmit());check(choice?.kind==='decideCheck','decision requires explicit submit');
+  check(!detail.querySelector('input[name=reason]'),'no reason field');flushSync(()=>[...detail.querySelectorAll('button')].find(b=>b.textContent==='Rückgängig').click());check(choice?.kind==='undoCheck'&&choice.checkId==='c0','undo uses original confirmed check without confirmation');
   const initial=document.getElementById('clock').innerText;await wait(()=>document.getElementById('clock').innerText!==initial);
   flushSync(()=>root.render(<Fixture key="paused" running={false} serverAt={2000}/>));const paused=document.getElementById('clock').innerText;await new Promise(r=>setTimeout(r,1100));check(paused===document.getElementById('clock').innerText,'paused timer frozen without clicks');
   return {width:innerWidth,height:innerHeight,cards:32,compact:true,passed:true};

@@ -8,23 +8,25 @@ import { applyLiveEvent, assertUuid, initialState, parseLiveCommand, type Call, 
 /** V2 is opt-in. AP3 replay and its one-round histories are deliberately unchanged. */
 export type EventCall = Call & { roundId: string; recordedAt: number };
 export type BingoPlayback = {id:string;drawId:string;action:'PLAY'|'PAUSE'|'REPLAY';at:number;sequence:number;restartId:string|null;position:number};
-export type EventRunState = { selectedRoundId?:string; tickets?:readonly RaffleTicket[]; checks?: readonly CardCheck[]; playback?:BingoPlayback; revealed?:readonly string[]; version: 2; contextRevision:number; run: BingoRun; calls: readonly EventCall[]; frozen: readonly FrozenRound[] };
-export type EventCommand = Exclude<LiveCommand, { kind: "call" } | { kind: "correct" }> |
+export type EventRunState = { presentation?: 'INTRO'|'ROUND_TITLE'|'PLAY'; selectedRoundId?:string; tickets?:readonly RaffleTicket[]; checks?: readonly CardCheck[]; playback?:BingoPlayback; revealed?:readonly string[]; version: 2; contextRevision:number; run: BingoRun; calls: readonly EventCall[]; frozen: readonly FrozenRound[] };
+export type EventCommand = {kind:'beginIntro'} | {kind:'showRoundTitle'} | {kind:'beginRound'} | {kind:'checkAndRecord';cardId:string;context:string} | {kind:'undoCheck';checkId:string} | Exclude<LiveCommand, { kind: "call" } | { kind: "correct" }> |
   { kind: "call"; stage: Stage; context: string } | {kind:"check";cardId:string;context:string} | {kind:"decideCheck";checkId:string;action:"CONFIRM"|"REJECT"|"REVOKE";reason:string} | {kind:"reveal";drawId:string} |
   {kind:'playback';drawId:string;action:'PLAY'|'PAUSE'|'REPLAY'} |
   { kind: "correct"; drawId: string; number: number; reason: string } |
-  {kind:"navigateRound";roundId:string;preparationRevision:number} | { kind: "closeRound" } | { kind: "startRound"; roundId: string; preparationRevision:number } | {kind:"appendRound";label:string;target:number;preparationRevision:number};
+  {kind:"navigateRound";roundId:string;preparationRevision:number} | {kind:"showRound";roundId:string;preparationRevision:number} | { kind: "closeRound" } | { kind: "startRound"; roundId: string; preparationRevision:number } | {kind:"appendRound";label:string;target:number;preparationRevision:number};
 export type EventRunEvent = Omit<LiveEvent, "command"> & { command: EventCommand; frozen?: FrozenRound };
 export function parseEventCommand(value: unknown): EventCommand {
   if (!value || typeof value !== "object" || Array.isArray(value)) throw Error("INVALID_COMMAND");
   const r = value as Record<string, unknown>;
+  if(['beginIntro','showRoundTitle','beginRound'].includes(String(r.kind))){if(Object.keys(r).join()!=='kind')throw Error('INVALID_COMMAND');return r as EventCommand;}
+  if(r.kind==='undoCheck'){assertUuid(r.checkId);if(Object.keys(r).sort().join()!=='checkId,kind')throw Error('INVALID_COMMAND');return r as EventCommand;}
   if(r.kind==='decideCheck'){assertUuid(r.checkId);if(Object.keys(r).sort().join()!=='action,checkId,kind,reason')throw Error('INVALID_COMMAND');parseLiveCommand({kind:'decide',callId:r.checkId,action:r.action,reason:r.reason});return r as EventCommand;}
-  if(r.kind==='check') {assertUuid(r.cardId);if(Object.keys(r).sort().join()!=='cardId,context,kind'||typeof r.context!=='string'||! /^[a-f0-9]{64}$/.test(r.context))throw Error('INVALID_CALL_CONTEXT');return r as EventCommand;}
+  if(r.kind==='check'||r.kind==='checkAndRecord') {assertUuid(r.cardId);if(Object.keys(r).sort().join()!=='cardId,context,kind'||typeof r.context!=='string'||! /^[a-f0-9]{64}$/.test(r.context))throw Error('INVALID_CALL_CONTEXT');return r as EventCommand;}
   if(r.kind==='playback'){assertUuid(r.drawId);if(Object.keys(r).sort().join()!=='action,drawId,kind'||!['PLAY','PAUSE','REPLAY'].includes(String(r.action)))throw Error('INVALID_COMMAND');return r as EventCommand;}
   if(r.kind==='reveal'){assertUuid(r.drawId);if(Object.keys(r).sort().join()!=='drawId,kind')throw Error('INVALID_COMMAND');return r as EventCommand;}
   if (r.kind === "closeRound") { if (Object.keys(r).join() !== "kind") throw Error("INVALID_COMMAND"); return {kind:"closeRound"}; }
   if(r.kind==="appendRound") {if(Object.keys(r).sort().join()!=="kind,label,preparationRevision,target"||typeof r.label!=="string"||!r.label.trim()||r.label.length>80||!Number.isSafeInteger(r.preparationRevision)||Number(r.preparationRevision)<0||!Number.isInteger(r.target)||Number(r.target)<1||Number(r.target)>75)throw Error("INVALID_COMMAND");return r as EventCommand;}
-  if (r.kind === "startRound" || r.kind === "navigateRound") { assertUuid(r.roundId); if(Object.keys(r).sort().join()!=="kind,preparationRevision,roundId"||!Number.isSafeInteger(r.preparationRevision)||Number(r.preparationRevision)<0)throw Error("INVALID_COMMAND");return {kind:r.kind,roundId:r.roundId,preparationRevision:Number(r.preparationRevision)}; }
+  if (r.kind === "startRound" || r.kind === "navigateRound" || r.kind === "showRound") { assertUuid(r.roundId); if(Object.keys(r).sort().join()!=="kind,preparationRevision,roundId"||!Number.isSafeInteger(r.preparationRevision)||Number(r.preparationRevision)<0)throw Error("INVALID_COMMAND");return {kind:r.kind,roundId:r.roundId,preparationRevision:Number(r.preparationRevision)}; }
   if (r.kind === "call") {
     if (Object.keys(r).sort().join() !== "context,kind,stage" || typeof r.context !== "string" || !/^[a-f0-9]{64}$/.test(r.context)) throw Error("INVALID_CALL_CONTEXT");
     parseLiveCommand({kind:"call",stage:r.stage}); return r as EventCommand;
@@ -63,12 +65,42 @@ function applyEventRunEventInner(state: EventRunState, event: EventRunEvent, car
   if (!Number.isSafeInteger(event.at)||event.at<run.lastTransitionAt||!Number.isSafeInteger(event.actorId)||event.actorId<1)throw Error("INVALID_EVENT");
   if(run.status==="ENDED")throw Error("RUN_ENDED");
   const replace=(next:typeof round):EventRunState=>({...state,run:{...run,rounds:run.rounds.map(r=>r.id===round.id?next:r)}});
+  if(c.kind==='beginIntro') {
+    if(state.presentation||state.checks?.length||run.rounds.length!==1||round.draws.length)throw Error('INVALID_PRESENTATION_TRANSITION');
+    return {...state,presentation:'INTRO',run:pauseRun(run,event.at)};
+  }
+  if(c.kind==='showRoundTitle') {
+    if(state.presentation!=='INTRO')throw Error('INVALID_PRESENTATION_TRANSITION');
+    return {...state,presentation:'ROUND_TITLE'};
+  }
+  if(c.kind==='beginRound') {
+    if(state.presentation!=='ROUND_TITLE'||round.status!=='OPEN'||run.status!=='PAUSED')throw Error('INVALID_PRESENTATION_TRANSITION');
+    return {...state,presentation:'PLAY',run:resumeRun(run,event.at)};
+  }
+  if(c.kind==='checkAndRecord') {
+    if(state.presentation&&state.presentation!=='PLAY')throw Error('ROUND_NOT_STARTED');
+    const checked=applyEventRunEventInner(state,{...event,command:{...c,kind:'check'}},cards);
+    const check=checked.checks!.at(-1)!,card=cards.find(item=>item.id===c.cardId)!;
+    const stage=check.original.stages.at(-1);
+    const directIds=new Set(checked.checks!.map(item=>item.id));
+    const prior=round.claims.filter(claim=>directIds.has(claim.id)&&claim.cardId===card.id&&isConfirmed(claim));
+    // A recheck never silently resolves an outstanding correction review.
+    if(!stage||prior.some(claim=>claim.needsReview)||prior.some(claim=>claim.stage===stage))return checked;
+    const claimed=recordClaim(round,check.id,card,stage);
+    const decided=decideClaim(claimed,check.id,card,{id:event.id,action:'CONFIRM',reason:''},{allowEmptyReason:true});
+    return {...checked,run:{...run,rounds:run.rounds.map(item=>item.id===round.id?decided:item)},calls:[...state.calls,{id:check.id,roundId:round.id,recordedAt:check.at,stage,throughPosition:check.throughPosition,draws:check.draws,cardId:card.id}]};
+  }
+  if(c.kind==='undoCheck') {
+    const check=state.checks?.find(item=>item.id===c.checkId&&item.roundId===round.id),card=cards.find(item=>item.id===check?.cardId);
+    if(!check||!card||round.status!=='OPEN')throw Error('CARD_OR_CALL_NOT_FOUND');
+    return replace(decideClaim(round,check.id,card,{id:event.id,action:'REVOKE',reason:''},{allowEmptyReason:true}));
+  }
   if(c.kind==="appendRound")return state;
-  if(c.kind==='navigateRound') {
+  if(c.kind==='navigateRound'||c.kind==='showRound') {
     const existing=run.rounds.find(r=>r.id===c.roundId),frozen=event.frozen;
     if(existing&&frozen)throw Error('INVALID_NEXT_ROUND');
     if(!existing&&(!frozen||frozen.id!==c.roundId))throw Error('INVALID_NEXT_ROUND');
-    return {...state,selectedRoundId:c.roundId,run:{...run,rounds:existing?run.rounds:[...run.rounds,{...createRound(frozen!.id,frozen!.target),status:'OPEN'}]},frozen:existing?state.frozen:[...state.frozen,frozen!]};
+    return {...state,...(c.kind==='showRound'?{presentation:'ROUND_TITLE' as const}:{}),selectedRoundId:c.roundId,run:{...(c.kind==='showRound'&&run.status==='RUNNING'?pauseRun(run,event.at):run),rounds:existing?run.rounds:[...run.rounds,{...createRound(frozen!.id,frozen!.target),status:'OPEN'}]},frozen:existing?state.frozen:[...state.frozen,frozen!]};
   }
   if(c.kind==="startRound") {
     if(run.rounds.some(r=>r.status==="OPEN")||run.status!=="PAUSED")throw Error("ROUND_STILL_OPEN");
@@ -89,6 +121,8 @@ function applyEventRunEventInner(state: EventRunState, event: EventRunEvent, car
   }
   if(c.kind==='reveal'){const frozen=state.frozen.find(f=>f.id===round.id);if(!round.draws.some(d=>d.id===c.drawId)||!frozen?.terms&&!frozen?.matching)throw Error('DRAW_NOT_FOUND');if(state.revealed?.includes(c.drawId))throw Error('ALREADY_REVEALED');return {...state,revealed:[...(state.revealed??[]),c.drawId]};}
   if(c.kind==='playback'){if(!state.frozen.find(f=>f.id===round.id)?.matching||round.draws.at(-1)?.id!==c.drawId)throw Error('MEDIA_CONTEXT_CHANGED');if(c.action!=='PAUSE'&&run.status!=='RUNNING')throw Error('RUN_NOT_RUNNING');const prior=state.playback,position=c.action==='REPLAY'?0:prior?prior.position+(prior.action==='PAUSE'?0:Math.max(0,event.at-prior.at)/1000):0;return {...state,playback:{id:event.id,drawId:c.drawId,action:c.action,at:event.at,sequence:(prior?.sequence??0)+1,restartId:c.action==='REPLAY'?event.id:prior?.restartId??null,position}};}
+  if(c.kind==='draw'&&state.presentation&&state.presentation!=='PLAY')throw Error('ROUND_NOT_STARTED');
+  if(c.kind==='resume'&&state.presentation&&state.presentation!=='PLAY')throw Error('ROUND_NOT_STARTED');
   if(c.kind==="resume" && !run.rounds.some(r=>r.status==="OPEN"))throw Error("ROUND_NOT_OPEN");
 
   if(c.kind==='decideCheck') {
@@ -144,10 +178,11 @@ function applyEventRunEventInner(state: EventRunState, event: EventRunEvent, car
 export function applyEventRunEvent(state:EventRunState,event:EventRunEvent,cards:readonly BingoCard[]):EventRunState {
  const next=applyEventRunEventInner(state,event,cards);
  let tickets=next.tickets;
+ if(event.command.kind==='checkAndRecord'){const round=currentEventRound(next),claim=round.claims.find(c=>c.id===event.id),card=cards.find(c=>c.id===claim?.cardId);if(card)tickets=registerTickets(tickets??[],round,event.id,card);}
  if((event.command.kind==="decideCheck"||event.command.kind==="decide")&&event.command.action==="CONFIRM"){const id=event.command.kind==="decideCheck"?event.command.checkId:event.command.callId;const round=currentEventRound(next),claim=round.claims.find(c=>c.id===id),card=cards.find(c=>c.id===claim?.cardId);if(card)tickets=registerTickets(tickets??[],round,id,card);}
- const clear=['draw','closeRound','startRound','navigateRound','end'].includes(event.command.kind)||event.command.kind==='correct'&&currentEventRound(state).draws.at(-1)?.id===event.command.drawId;
+ const clear=['draw','closeRound','startRound','navigateRound','showRound','end'].includes(event.command.kind)||event.command.kind==='correct'&&currentEventRound(state).draws.at(-1)?.id===event.command.drawId;
   const special=next.frozen.find(f=>f.id===currentEventRound(next).id)?.matching?.special;
  const automatic=special&&event.command.kind==='draw'?{playback:{id:event.id,drawId:event.id,action:'PLAY' as const,at:event.at,sequence:(state.playback?.sequence??0)+1,restartId:event.id,position:0}}:{};
  const paused=event.command.kind==='pause'&&state.playback?{playback:{...state.playback,id:event.id,action:'PAUSE' as const,at:event.at,sequence:state.playback.sequence+1,position:state.playback.position+(state.playback.action==='PAUSE'?0:Math.max(0,event.at-state.playback.at)/1000)}}:{};
- return {...next,...(tickets?{tickets}:{}),...(clear?{playback:undefined}:paused),...automatic,contextRevision:["call","check","decideCheck","identify","decide","reveal","playback"].includes(event.command.kind)?state.contextRevision:state.contextRevision+1};
+ return {...next,...(tickets?{tickets}:{}),...(clear?{playback:undefined}:paused),...automatic,contextRevision:["call","check","checkAndRecord","undoCheck","decideCheck","identify","decide","reveal","playback"].includes(event.command.kind)?state.contextRevision:state.contextRevision+1};
 }

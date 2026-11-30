@@ -78,6 +78,7 @@ jobs:
       github.ref != 'refs/heads/codex/sonderbingo' &&
       github.ref != 'refs/heads/codex/bingo-pdf-numeric-wildcards' &&
       github.ref != 'refs/heads/codex/bingo-print-clarity' &&
+      github.ref != 'refs/heads/codex/bingo-live-moderation' &&
       !inputs.isolated_bingo_evening && !inputs.configure_bingo_database &&
       !inputs.editorial_dry_run_only && !inputs.editorial_repair_test_questions &&
       (github.ref != 'refs/heads/codex/shared-game-design' || inputs.isolated_shared_design) &&
@@ -322,7 +323,7 @@ jobs:
       inputs.isolated_bingo_evening &&
       github.event_name == 'workflow_dispatch' &&
       github.repository == 'justphilgud/pubquiz-web' &&
-      (github.ref == 'refs/heads/codex/bingo-evening-dramaturgy' || github.ref == 'refs/heads/codex/bingo-presentation-colors' || github.ref == 'refs/heads/codex/bingo-moderation-hydration' || github.ref == 'refs/heads/codex/sonderbingo' || github.ref == 'refs/heads/codex/bingo-pdf-numeric-wildcards' || github.ref == 'refs/heads/codex/bingo-print-clarity')
+      (github.ref == 'refs/heads/codex/bingo-evening-dramaturgy' || github.ref == 'refs/heads/codex/bingo-presentation-colors' || github.ref == 'refs/heads/codex/bingo-moderation-hydration' || github.ref == 'refs/heads/codex/sonderbingo' || github.ref == 'refs/heads/codex/bingo-pdf-numeric-wildcards' || github.ref == 'refs/heads/codex/bingo-print-clarity' || github.ref == 'refs/heads/codex/bingo-live-moderation')
     runs-on: ubuntu-latest
     timeout-minutes: 30
     environment: preview
@@ -392,8 +393,23 @@ jobs:
         run: |
           node --import tsx scripts/testing/bingo-numeric-preview-fixture.ts
           node scripts/testing/bingo-numeric.http.browser.mjs
+      - name: Synthetic live moderation acceptance
+        if: github.ref == 'refs/heads/codex/bingo-live-moderation'
+        env:
+          BINGO_EVENING_PREVIEW_URL: ${{ steps.deploy.outputs.url }}
+          BINGO_EVENING_ACCOUNTS: ${{ secrets.BINGO_EVENING_ACCOUNTS }}
+        run: |
+          node --import tsx scripts/testing/bingo-live-preview-fixture.ts
+          node scripts/testing/bingo-live-moderation.http.browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always() && github.ref == 'refs/heads/codex/bingo-live-moderation'
+        with:
+          name: bingo-live-hosted-acceptance
+          path: .artifacts/bingo-live-hosted
+          if-no-files-found: ignore
+          retention-days: 7
       - name: Hosted HTTP browser acceptance
-        if: github.ref != 'refs/heads/codex/bingo-moderation-hydration' && github.ref != 'refs/heads/codex/sonderbingo' && github.ref != 'refs/heads/codex/bingo-pdf-numeric-wildcards' && github.ref != 'refs/heads/codex/bingo-print-clarity'
+        if: github.ref != 'refs/heads/codex/bingo-live-moderation' && github.ref != 'refs/heads/codex/bingo-moderation-hydration' && github.ref != 'refs/heads/codex/sonderbingo' && github.ref != 'refs/heads/codex/bingo-pdf-numeric-wildcards' && github.ref != 'refs/heads/codex/bingo-print-clarity'
         env:
           BINGO_EVENING_PREVIEW_URL: ${{ steps.deploy.outputs.url }}
           BINGO_EVENING_ACCOUNTS: ${{ secrets.BINGO_EVENING_ACCOUNTS }}

@@ -67,9 +67,9 @@ export function isConfirmed(claim: Claim): boolean {
 }
 
 /** Geometric decision only. Issuance/participation eligibility must be checked by the later service. */
-export function decideClaim(round: BingoRound, claimId: string, card: BingoCard, decision: Decision): BingoRound {
+export function decideClaim(round: BingoRound, claimId: string, card: BingoCard, decision: Decision, options: Readonly<{allowEmptyReason?: boolean}> = {}): BingoRound {
   requireId(decision.id);
-  requireId(decision.reason);
+  if (!(options.allowEmptyReason && decision.reason === '')) requireId(decision.reason);
   if (!["CONFIRM", "REJECT", "REVOKE"].includes(decision.action)) throw new Error("INVALID_DECISION");
   if (round.claims.some(c => c.decisions.some(d => d.id === decision.id))) throw new Error("DUPLICATE_DECISION_ID");
   const claim = round.claims.find(c => c.id === claimId);

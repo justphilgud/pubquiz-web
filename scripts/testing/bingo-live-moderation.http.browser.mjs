@@ -1,0 +1,74 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import os from 'node:os';
+import {spawn} from 'node:child_process';
+import {waitForChromeEndpoint} from './chrome-endpoint.ts';
+
+assert.equal(process.env.DEPLOYMENT_ENV,'preview');assert.equal(process.env.DEPLOYMENT_BRANCH,'codex/bingo-live-moderation');
+const origin=process.env.BINGO_EVENING_PREVIEW_URL;
+assert.match(origin??'',/^https:\/\/pubquiz-[a-z0-9]+-just-phil-gud\.vercel\.app$/);
+const out='.artifacts/bingo-live-hosted',fixture=JSON.parse(fs.readFileSync(`${out}/fixture.json`,'utf8')),account=JSON.parse(process.env.BINGO_EVENING_ACCOUNTS);
+assert.equal(fixture.sha,process.env.DEPLOYMENT_SHA);assert.ok(account.email.endsWith('@example.invalid'));
+const project=await fetch('https://api.vercel.com/v9/projects/prj_9Nnwer6B43P0nfrOZPIEygFWg666?teamId=team_BE4XNxNRwsaEnSb9N8FFvWEH',{headers:{Authorization:`Bearer ${process.env.VERCEL_TOKEN}`},redirect:'error'});
+assert.equal(project.ok,true);const metadata=await project.json();
+const bypass=Object.entries(metadata.protectionBypass??{}).find(([,v])=>v.scope==='automation-bypass')?.[0];assert.ok(bypass);
+const chrome=[process.env.CHROME_BIN,'C:/Program Files/Google/Chrome/Application/chrome.exe','/usr/bin/google-chrome','/usr/bin/chromium'].find(p=>p&&fs.existsSync(p));assert.ok(chrome);
+const profile=fs.mkdtempSync(path.join(os.tmpdir(),'bingo-live-'));
+const browser=spawn(chrome,['--headless=new','--no-sandbox','--disable-gpu','--no-first-run',`--user-data-dir=${profile}`,'--remote-debugging-port=0','about:blank'],{stdio:'ignore',env:{...process.env,VERCEL_TOKEN:'',DATABASE_URL:'',BINGO_EVENING_ACCOUNTS:''}});
+let ws,id=0,closing=false,phase='LOGIN';const pending=new Map(),errors=[],delay=ms=>new Promise(r=>setTimeout(r,ms));
+const call=(method,params={},sessionId)=>new Promise((resolve,reject)=>{const key=++id,timer=setTimeout(()=>{pending.delete(key);reject(Error(`CDP timeout ${method}`));},150000);pending.set(key,{resolve:r=>{clearTimeout(timer);resolve(r);},reject:e=>{clearTimeout(timer);reject(e);}});ws.send(JSON.stringify({id:key,method,params,sessionId}));});
+const evaluate=async(s,expression)=>{const r=await call('Runtime.evaluate',{expression,awaitPromise:true,returnByValue:true},s);if(r.exceptionDetails)throw Error(r.exceptionDetails.exception?.description??r.exceptionDetails.text);return r.result?.value;};
+async function until(check,label){const end=Date.now()+60000;while(Date.now()<end){try{if(await check())return;}catch(error){if(!/Execution context was destroyed|Cannot find context|Inspected target navigated/.test(error.message))throw error;}await delay(150);}throw Error(`Timeout ${label}`);}
+const report={origin,sha:fixture.sha,gameId:fixture.gameId,checks:[],downloads:[]};
+try{
+ const endpoint=await waitForChromeEndpoint(path.join(profile,'DevToolsActivePort'),{exited:()=>browser.exitCode!==null||browser.signalCode!==null});
+ ws=new WebSocket(endpoint);await new Promise((r,j)=>{ws.onopen=r;ws.onerror=j;});
+ ws.onmessage=e=>{const m=JSON.parse(String(e.data));if(m.method==='Fetch.requestPaused'){
+  const q=m.params;const headers=Object.entries(q.request.headers).map(([name,value])=>({name,value:String(value)}));headers.push({name:'x-vercel-protection-bypass',value:bypass});
+  void call('Fetch.continueRequest',{requestId:q.requestId,headers},m.sessionId).catch(error=>{if(!closing)errors.push(error.message);});return;
+ }if(m.method==='Runtime.exceptionThrown'){const e=m.params.exceptionDetails;errors.push({phase,text:e.text,description:e.exception?.description??null,url:e.url??null,stack:e.stackTrace?.callFrames.slice(0,8).map(f=>({url:f.url,functionName:f.functionName,lineNumber:f.lineNumber}))??[]});}if(!m.id)return;const p=pending.get(m.id);pending.delete(m.id);if(m.error)p?.reject(Error(m.error.message));else p?.resolve(m.result??{});};
+ const target=await call('Target.createTarget',{url:'about:blank'}),s=(await call('Target.attachToTarget',{targetId:target.targetId,flatten:true})).sessionId;
+ await call('Page.enable',{},s);await call('Runtime.enable',{},s);await call('Fetch.enable',{patterns:[{urlPattern:origin+'/*',requestStage:'Request'}]},s);
+ await call('Emulation.setDeviceMetricsOverride',{width:1366,height:1000,deviceScaleFactor:1,mobile:false},s);
+ const moderationPath=`/bingo/${fixture.gameId}/moderation?run=${fixture.runId}`;
+ await call('Page.navigate',{url:origin+'/login?callbackUrl='+encodeURIComponent(moderationPath)},s);await until(()=>evaluate(s,'!!document.querySelector("[name=email]")&&document.readyState==="complete"'),'login');
+ assert.equal(await evaluate(s,'location.origin'),origin);
+ await evaluate(s,`(()=>{const set=(name,value)=>{const e=document.querySelector('[name='+name+']');Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(e,value);e.dispatchEvent(new Event('input',{bubbles:true}));};set('email',${JSON.stringify(account.email)});set('password',${JSON.stringify(account.password)});document.querySelector('button[type=submit]').click();})()`);
+ await until(()=>evaluate(s,`location.pathname.endsWith('/moderation')&&document.body.textContent.includes('Intro läuft')`),'authenticated moderation');
+ const runtime=await evaluate(s,"fetch('/api/admin/monitoring',{cache:'no-store'}).then(r=>r.json())");assert.equal(runtime.release,fixture.sha);assert.equal(runtime.environment,'preview');assert.equal(runtime.db.ok,true);report.checks.push('exact authenticated Preview runtime and synthetic database');
+ const view=()=>evaluate(s,`fetch('/api/bingo/live/${fixture.gameId}?run=${fixture.runId}',{cache:'no-store'}).then(r=>r.json())`);
+ const click=async(name)=>{await until(()=>evaluate(s,`[...document.querySelectorAll('button')].some(b=>b.textContent.trim()===${JSON.stringify(name)}&&!b.disabled)`),'button '+name);await evaluate(s,`[...document.querySelectorAll('button')].find(b=>b.textContent.trim()===${JSON.stringify(name)}&&!b.disabled).click()`);};
+ const confirm=async()=>{await until(()=>evaluate(s,'!!document.querySelector("[role=dialog]")'),'confirmation');await evaluate(s,`[...document.querySelector('[role=dialog]').querySelectorAll('button')].find(b=>b.textContent==='Bestätigen'||b.textContent==='Wechsel fortsetzen').click()`);};
+ const shot=async(name,session=s)=>fs.writeFileSync(`${out}/${name}.png`,Buffer.from((await call('Page.captureScreenshot',{format:'png'},session)).data,'base64'));
+ await call('Emulation.setDeviceMetricsOverride',{width:1366,height:768,deviceScaleFactor:1,mobile:false},s);
+ const audienceTarget=await call('Target.createTarget',{url:'about:blank'}),a=(await call('Target.attachToTarget',{targetId:audienceTarget.targetId,flatten:true})).sessionId;await call('Page.enable',{},a);await call('Runtime.enable',{},a);await call('Fetch.enable',{patterns:[{urlPattern:origin+'/*',requestStage:'Request'}]},a);await call('Emulation.setDeviceMetricsOverride',{width:1920,height:1080,deviceScaleFactor:1,mobile:false},a);await call('Page.navigate',{url:origin+`/bingo/${fixture.gameId}/praesentation`},a);
+ await until(()=>evaluate(a,'document.readyState==="complete"&&!!document.querySelector("h1,h2")'),'audience intro');await shot('intro',a);
+ await click('Runde 1 anzeigen');await until(async()=>(await view()).live.state.presentation==='ROUND_TITLE','first title');await until(()=>evaluate(a,'!!document.querySelector("[aria-label=Rundentitel]")'),'audience title');await shot('round-title',a);
+ await click('Runde starten');await until(async()=>(await view()).live.state.presentation==='PLAY','first start');await until(()=>evaluate(s,'!!document.querySelector("[aria-label=\"Neue Zahl\"]")&&!document.querySelector("[aria-label=\"Neue Zahl\"]").disabled'),'drawing desk');
+ const draw=async(number,count)=>{await evaluate(s,`(()=>{const e=document.querySelector('[aria-label="Neue Zahl"]');Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(e,${JSON.stringify(String(number))});e.dispatchEvent(new Event('input',{bubbles:true}));})()`);await delay(100);await evaluate(s,`document.querySelector('[aria-label="Neue Zahl"]').form.requestSubmit()`);await until(async()=>{const v=await view();return v.live.state.run.rounds[0].draws.length===count;},'draw '+count);await until(()=>evaluate(s,'!document.querySelector("[aria-label=\"Neue Zahl\"]").disabled'),'draw idle');};
+ const check=async()=>{await until(()=>evaluate(s,'!!document.querySelector("#card-checks form input:not([readonly])")&&!document.querySelector("#card-checks form input:not([readonly])").disabled'),'card input');await evaluate(s,`(()=>{const switcher=[...document.querySelectorAll('#card-checks button')].find(b=>b.textContent.includes('Alte / vollständige'));if(switcher)switcher.click();})()`);await delay(100);await evaluate(s,`(()=>{const e=document.querySelector('#card-checks form input:not([readonly])');Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(e,${JSON.stringify(fixture.cardCode)});e.dispatchEvent(new Event('input',{bubbles:true}));})()`);await delay(100);await evaluate(s,`document.querySelector('#card-checks form').requestSubmit()`);};
+ for(const [index,number] of fixture.numbers.slice(0,5).entries())await draw(number,index+1);
+ await check();await until(async()=>(await view()).live.state.checks?.length===1,'invalid first check');assert.equal((await view()).live.state.run.rounds[0].claims.length,0);
+ for(const [index,number] of fixture.numbers.slice(5).entries())await draw(number,index+6);
+
+ const selectedRound=v=>v.live.state.run.rounds.find(r=>r.id===v.live.round.id);
+
+ await check();await until(async()=>selectedRound(await view()).claims.filter(c=>c.decisions.at(-1)?.action==='CONFIRM').length===1,'automatic gain');await until(()=>evaluate(s,'document.querySelector("#card-checks").textContent.includes("Gewinn erfasst")'),'gain UI');
+ await check();await until(async()=>(await view()).live.state.checks.length===3,'repeat');assert.equal(selectedRound(await view()).claims.filter(c=>c.decisions.at(-1)?.action==='CONFIRM').length,1);report.checks.push('valid check records atomically, repeated check keeps one gain');
+ await evaluate(s,`document.querySelector('#card-checks button[aria-label$="Gewinn rückgängig machen"]').click()`);await until(async()=>selectedRound(await view()).claims.every(c=>c.decisions.at(-1)?.action!=='CONFIRM'),'undo');report.checks.push('direct reasonless undo updates persisted gain and counts');
+ await shot('moderation-1366');assert.equal(await evaluate(s,'document.documentElement.scrollWidth<=innerWidth'),true);assert.equal(await evaluate(s,'!!document.querySelector("[aria-label=\"Intro und Outro\"]")'),false);
+ for(let index=0;index<6;index++){
+  await click('Runde abschließen');await confirm();await until(async()=>selectedRound(await view()).status==='CLOSED','closed '+index);
+  if(index<5){await click('Nächste Runde →');await until(async()=>(await view()).live.round.id===fixture.rounds[index+1].id,'next round');await until(()=>evaluate(a,'!!document.querySelector("[aria-label=Rundentitel]")'),'title');
+   if(index===1){await until(()=>evaluate(a,'document.body.textContent.includes("Weihnachtsbingo")'),'configured theme title');await shot('theme-title',a);}
+   await click('Runde starten');await until(async()=>(await view()).live.state.presentation==='PLAY','play');}
+ }
+ await until(async()=>(await view()).ceremony.placement==='outro','automatic outro');await delay(1800);await shot('outro',a);report.checks.push('six rounds: intro, titles, configured theme, explicit start, automatic final outro');
+ assert.deepEqual(errors,[]);report.status='PASS';
+
+}catch(error){report.status='FAIL';report.error=error.message;throw error;}
+finally{
+ closing=true;report.browserErrors=errors;fs.writeFileSync(`${out}/report.json`,JSON.stringify(report,null,2));ws?.close();browser.kill();if(browser.exitCode===null)await new Promise(r=>browser.once('exit',r));
+ assert.equal(path.dirname(profile),path.resolve(os.tmpdir()));assert.ok(path.basename(profile).startsWith('bingo-live-'));fs.rmSync(profile,{recursive:true,force:true,maxRetries:10,retryDelay:100});
+}
