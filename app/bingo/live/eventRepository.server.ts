@@ -162,7 +162,7 @@ export async function commandEventRun(userId:number,input:{gameId:string;runId:s
    }else if((command.kind==='navigateRound'||command.kind==='showRound')){
     const plan=await tx.$queryRaw<{round_id:string}[]>`SELECT round_id FROM pubquiz.bingo_event_round_plan WHERE run_id=${row.id}::uuid ORDER BY position`;
     const from=plan.findIndex(p=>p.round_id===round.id),to=plan.findIndex(p=>p.round_id===command.roundId);
-    if(to<0||Math.abs(to-from)!==1)throw Error('INVALID_NEXT_ROUND');
+    if(to<0||to===from||(command.kind==='navigateRound'&&Math.abs(to-from)!==1))throw Error('INVALID_NEXT_ROUND');
     if(!state.frozen.some(f=>f.id===command.roundId))opened=await freeze(tx,game.id,row.id,command.roundId,at);
    }else{
     const [next]=await tx.$queryRaw<{round_id:string}[]>`SELECT p.round_id FROM pubquiz.bingo_event_round_plan p LEFT JOIN pubquiz.bingo_event_rounds f ON f.run_id=p.run_id AND f.round_id=p.round_id WHERE p.run_id=${row.id}::uuid AND f.round_id IS NULL ORDER BY p.position LIMIT 1`;
@@ -244,13 +244,24 @@ export async function readEventAudience(userId:number,key:string){
   const ticket=ceremony.runId===row.id&&ceremony.revealCount>=2?raffleEntries(state.tickets??[],state.run.rounds,[...loaded.cardsByRound.values()].flat(),state.checks?.map(c=>c.id)??[]).find(t=>t.number===ceremony.raffleNumber&&t.valid):undefined;
   const winner=ticket?{number:ticket.number,cardCode:[...loaded.cardsByRound.values()].flat().find(c=>c.id===ticket.cardId)?.shortCode??ticket.cardId,roundLabel:state.frozen.find(r=>r.id===ticket.roundId)?.label??ticket.roundId}:null;
   const frozen=state.frozen.find(f=>f.id===round.id)!,last=round.draws.at(-1),matching=frozen.matching;
-  const entry=matching&&last?await readMatchingEntry(tx,row.game_id,matching,last.number):null;
+  const between=round.status==='CLOSED'&&state.run.status!=='ENDED';
+  const position=await plannedRoundNumber(tx,row.id,round.id);
+  const [following]=between?await tx.$queryRaw<{label:string}[]>`
+   SELECT r.label
+   FROM pubquiz.bingo_event_round_plan p JOIN pubquiz.bingo_rounds r ON r.id=p.round_id
+   WHERE p.run_id=${row.id}::uuid AND p.position>(
+    SELECT position FROM pubquiz.bingo_event_round_plan WHERE run_id=p.run_id AND round_id=${round.id}::uuid
+   )
+   ORDER BY p.position LIMIT 1
+  `:[];
+  const entry=matching&&last&&!between?await readMatchingEntry(tx,row.game_id,matching,last.number):null;
   const special=matching?.special?specialAudience(matching.special,round.draws.length,entry,row.game_id,state.playback):undefined;
   const content=!special&&entry?audienceMatching(entry,state.revealed?.includes(last!.id)??false,matching!.publication,row.game_id):undefined;
-  return {presentation:state.presentation,themed:Boolean(frozen.terms||frozen.matching),eventTitle,ceremony:{...ceremonyAt(ceremony),raffleNumber:ceremony.revealCount>=2?ceremony.raffleNumber:null},winner,roundColor:frozen.color,id:row.id,revision:row.revision,startedAt:row.started_at.getTime(),status:state.run.status,roundNumber:await plannedRoundNumber(tx,row.id,round.id),label:state.frozen.find(f=>f.id===round.id)!.label,
+  return {presentation:state.presentation,themed:Boolean(frozen.terms||frozen.matching),eventTitle,ceremony:{...ceremonyAt(ceremony),raffleNumber:ceremony.revealCount>=2?ceremony.raffleNumber:null},winner,roundColor:frozen.color,id:row.id,revision:row.revision,startedAt:row.started_at.getTime(),status:state.run.status,roundNumber:position,label:state.frozen.find(f=>f.id===round.id)!.label,
    ...(special?{special}:{}),termMode:Boolean(state.frozen.find(f=>f.id===round.id)?.terms),labels:Object.fromEntries(round.draws.map(draw=>{const terms=state.frozen.find(f=>f.id===round.id)?.terms;return [draw.number,terms?publishedTerm(terms,draw.number,true,state.revealed?.includes(draw.id)??false):null];}).filter(([,text])=>text!==null)),
    ...(content?{content}:{}),serverAt:Math.max(await clock(tx),state.playback?.at??0),playback:special?undefined:state.playback,target:round.plannedDraws,draws:special?[]:round.draws,design:row.design_snapshot,assetBase:`/api/bingo/presentation/${key}/assets`,
-   phase:round.status==="CLOSED"&&state.run.status!=="ENDED"?"BETWEEN" as const:undefined,
+   phase:between?"BETWEEN" as const:undefined,
+   ...(following?{nextRound:{number:position+1,label:following.label}}:{}),
    claims:round.claims.filter(c=>state.checks?.some(check=>check.id===c.id)).map(c=>({id:c.id,stage:c.stage,action:c.decisions.at(-1)?.action??null,needsReview:c.needsReview}))};
  },{isolationLevel:"RepeatableRead"});
 }
