@@ -1,5 +1,5 @@
 import {requireActor} from '@/app/lib/permissions';
-import {createCardSetPdf} from '../../../preparation/cardSetPdf.server';
+import {createCardSetDownload} from '../../../preparation/cardSetPdf.server';
 import {pdfDownload} from '../../../preparation/pdfDownload';
 export const runtime='nodejs';
 export const maxDuration=60;
@@ -7,7 +7,7 @@ export async function GET(request:Request,{params}:{params:Promise<{gameId:strin
  const {actor}=await requireActor(),{gameId}=await params,q=new URL(request.url).searchParams;
  try{
   if(q.getAll('set').length!==1||[...q.keys()].some(k=>k!=='set'))throw Error('Bitte einen eindeutigen Kartensatz auswählen.');
-  const bytes=await createCardSetPdf(actor.userId,gameId,q.get('set')!);
-  return pdfDownload(bytes,q.get('set')!);
+  const {bytes,fileName}=await createCardSetDownload(actor.userId,gameId,q.get('set')!);
+  return pdfDownload(bytes,q.get('set')!,fileName);
  }catch{return new Response('Kartensatz nicht verfügbar. Bitte Auswahl und Zugriffsrecht prüfen.',{status:400,headers:{'Cache-Control':'private, no-store'}});}
 }

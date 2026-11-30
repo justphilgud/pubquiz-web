@@ -10,4 +10,6 @@ test('completed PDFs larger than the buffered host response limit stream byte-fo
  while(true){const {value,done}=await reader.read();if(done)break;assert.ok(value.length<=64*1024);length+=value.length;chunks++;hash.update(value);}
  assert.equal(length,bytes.length);assert.ok(chunks>1);assert.equal(hash.digest('hex'),createHash('sha256').update(bytes).digest('hex'));
  assert.throws(()=>pdfDownload(bytes,'bad\r\nheader'));assert.throws(()=>pdfDownload(new Uint8Array(21*1024*1024),'00000000-0000-4000-8000-000000000001'));
+ assert.throws(()=>pdfDownload(bytes,'00000000-0000-4000-8000-000000000001','bad\r\nSet-Cookie: x.pdf'));
+ assert.match(pdfDownload(bytes,'00000000-0000-4000-8000-000000000001','bingo-runden-1-6-plus-120-wildcards-840-karten.pdf').headers.get('content-disposition')!,/filename="bingo-runden-1-6-plus-120-wildcards-840-karten.pdf"/);
 });

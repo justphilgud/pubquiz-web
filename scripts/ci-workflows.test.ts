@@ -289,7 +289,7 @@ test('Matching UX Preview cannot run the shared migration job and retains all ex
 
  test('Bingo colors uses only its approved isolated migration and exact branch', () => {
   const job = preview.slice(preview.indexOf('  isolated-preview:'));
-  assert.ok(job.includes("(github.ref == 'refs/heads/codex/bingo-evening-dramaturgy' || github.ref == 'refs/heads/codex/bingo-presentation-colors' || github.ref == 'refs/heads/codex/bingo-moderation-hydration' || github.ref == 'refs/heads/codex/sonderbingo' || github.ref == 'refs/heads/codex/bingo-pdf-numeric-wildcards')"));
+  assert.ok(job.includes("(github.ref == 'refs/heads/codex/bingo-evening-dramaturgy' || github.ref == 'refs/heads/codex/bingo-presentation-colors' || github.ref == 'refs/heads/codex/bingo-moderation-hydration' || github.ref == 'refs/heads/codex/sonderbingo' || github.ref == 'refs/heads/codex/bingo-pdf-numeric-wildcards' || github.ref == 'refs/heads/codex/bingo-print-clarity')"));
   assert.ok(preview.includes("github.ref != 'refs/heads/codex/bingo-presentation-colors' &&"));
   assert.ok(job.indexOf('scripts/verify-preview-ci.ts') < job.indexOf('scripts/operations/apply-bingo-color-preview.ts'));
   assert.ok(job.includes("if: github.ref == 'refs/heads/codex/bingo-presentation-colors'"));
@@ -305,6 +305,15 @@ test('numeric wildcard Preview keeps exact CI, isolated identity and no shared m
  assert.ok(job.includes('EXPECTED_DATABASE_NAME: bingo_evening_review'));
  assert.ok(job.includes('scripts/testing/bingo-numeric.http.browser.mjs'));
  assert.equal(JSON.parse(readFileSync('vercel.json','utf8')).git.deploymentEnabled,false);
+});
+
+test('print clarity Preview is isolated, exact-branch gated and does not run migration SQL',()=>{
+ const job=preview.slice(preview.indexOf('  isolated-preview:'));
+ assert.ok(preview.includes("github.ref != 'refs/heads/codex/bingo-print-clarity' &&"));
+ assert.ok(job.includes("|| github.ref == 'refs/heads/codex/bingo-print-clarity'"));
+ assert.match(job,/if: github.ref == 'refs\/heads\/codex\/bingo-pdf-numeric-wildcards'\r?\n\s+run: node --import tsx scripts\/operations\/apply-bingo-numeric-wildcard-preview.ts/);
+ assert.ok(job.includes('EXPECTED_DATABASE_NAME: bingo_evening_review'));
+ assert.ok(job.indexOf('verify-evidence')<job.indexOf('scripts/deploy-vercel-git-preview.ts'));
 });
 
 import './testing/bingo-colors-browser-expressions.test';

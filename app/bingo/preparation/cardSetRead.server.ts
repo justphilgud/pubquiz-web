@@ -6,6 +6,7 @@ import {parseCardSetConfig,type PrintPlan} from './cardSet';
 import {sheetCapacity} from './cardSetGeometry';
 import {BingoPreparationError} from './policy';
 import {parseManifest} from './cardSetManifest';
+import {cardSetContents,cardSetFilename} from './cardSetPresentation';
 type Tx=Prisma.TransactionClient;
 const include={series:{include:{series:{select:{id:true,code:true,card_count:true,origin_round_id:true}}}}} as const;
 export async function roundsFor(tx:Tx,gameId:string){return tx.bingo_rounds.findMany({where:{game_id:gameId},orderBy:{position:'asc'},include});}
@@ -36,6 +37,6 @@ export async function readCardSet(userId:number,gameId:string){
    rounds:await Promise.all(rounds.map(async r=>({id:r.id,label:r.label,position:r.position,special:r.term_snapshot!==null,stock:await stockCount(tx,gameId,r.id,false)}))),
    numericWildcardStock:await stockCount(tx,gameId,rounds[0]?.id??gameId,true,true),
    wildcardStock:rounds.length?await stockCount(tx,gameId,rounds.at(-1)!.id,true):0,
-   sets:sets.map(s=>{const m=parseManifest(s.manifest);return {id:s.id,at:s.created_at.toISOString(),format:m.version!==1?m.format:'SRA3' as const,cards:m.sections.reduce((n,x)=>n+x.cardIds.length,0),pages:m.sections.reduce((n,x)=>n+2*Math.ceil(x.cardIds.length/sheetCapacity(m.version!==1?m.format:'SRA3')),0)};})};
+   sets:sets.map(s=>{const m=parseManifest(s.manifest);return {id:s.id,at:s.created_at.toISOString(),format:m.version!==1?m.format:'SRA3' as const,contents:cardSetContents(m),fileName:cardSetFilename(m,s.id),cards:m.sections.reduce((n,x)=>n+x.cardIds.length,0),pages:m.sections.reduce((n,x)=>n+2*Math.ceil(x.cardIds.length/sheetCapacity(m.version!==1?m.format:'SRA3')),0)};})};
  },{isolationLevel:'RepeatableRead'});
 }

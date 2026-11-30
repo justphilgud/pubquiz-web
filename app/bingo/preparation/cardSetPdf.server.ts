@@ -12,6 +12,7 @@ import {createReferenceCardsPdf} from './pdfReference.server';
 import {sheetGeometry,sheetCapacity,type CardSetFormat,cardSetSlot,cardSetCutMarks,mmToPt as pt} from './cardSetGeometry';
 import {canonical} from './printSnapshot';
 import {roundTheme} from '../roundColors';
+import {cardSetFilename} from './cardSetPresentation';
 
 const ink=(color:string)=>rgb(...[1,3,5].map(i=>parseInt(color.slice(i,i+2),16)/255) as [number,number,number]);
 export type CardSetPrintSection={section:CardSetManifest['sections'][number];cards:StoredCard[]};
@@ -69,3 +70,4 @@ export async function imposeCardSet(sections:CardSetPrintSection[],title:string,
  const bytes=await out.save();if(bytes.length>20*1024*1024)throw new BingoPreparationError('Der Kartensatz überschreitet 20 MB. Bitte weniger Karten auswählen. Keine unvollständige Datei ausgeliefert.');return bytes;
 }
 export async function createCardSetPdf(userId:number,gameId:string,setId:string){const data=await readCardSetPrint(userId,gameId,setId);return imposeCardSet(data.sections,data.manifest.title,data.manifest.version!==1?data.manifest.format:'SRA3');}
+export async function createCardSetDownload(userId:number,gameId:string,setId:string){const data=await readCardSetPrint(userId,gameId,setId);return {bytes:await imposeCardSet(data.sections,data.manifest.title,data.manifest.version!==1?data.manifest.format:'SRA3'),fileName:cardSetFilename(data.manifest,setId)};}

@@ -1,0 +1,30 @@
+{
+  "origin": "https://pubquiz-m9d9nels6-just-phil-gud.vercel.app",
+  "sha": "f4c44375390d96185ea30461e368d6b6899fec1e",
+  "gameId": "47f20afe-ed9d-441e-84a6-d51fabac7746",
+  "checks": [
+    "exact authenticated Preview runtime and database",
+    "120 numeric wildcards persisted, theme exclusion visible, no horizontal overflow",
+    "two complete authenticated downloads without timeout or buffered response failure"
+  ],
+  "downloads": [
+    {
+      "cards": 720,
+      "pages": 120,
+      "fileName": "inline; filename=\"bingo-bingo-druckabnahme-720-karten-und-zahlen-wildcards-741f9997-runden-1-2-3-4-5-6-720-karten-sra3-7ebe50e5.pdf\"",
+      "bytes": 12957137,
+      "durationMs": 18727,
+      "sha256": "74c819fe9228f5cdfc7922e2b1361e7165d0f1387e4696c2c11e55a77c996b0e"
+    },
+    {
+      "cards": 840,
+      "pages": 140,
+      "fileName": "inline; filename=\"bingo-bingo-druckabnahme-720-karten-und-zahlen-wildcards-741f9997-runden-1-2-3-4-5-6-plus-120-wildcards-840-karten-sra3-56932901.pdf\"",
+      "bytes": 14695045,
+      "durationMs": 27318,
+      "sha256": "02bc0880843ddc0ff52a39db6b15977847b9c1b73e7c9b4fe741421d70152d6d"
+    }
+  ],
+  "status": "PASS",
+  "browserErrors": []
+}

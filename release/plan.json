@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "kind": "BINGO_NUMERIC_WILDCARDS",
-  "baselineSha": "458567cfdd2bb96cedf8dba177189a6031b677b6",
+  "kind": "NO_DELTA",
+  "baselineSha": "5449b28e740ae2be2e407dcf6c7f607b2bf723ea",
   "migrationCount": 85,
   "lastMigration": "20261130120000_bingo_numeric_wildcards",
   "manifestSha256": "5737b0a04c2d31ab09a4e97632d3dcd68bd38b77d9cc49dbf97b82af87033984",

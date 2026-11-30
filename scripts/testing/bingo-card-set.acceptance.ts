@@ -23,8 +23,11 @@ export async function exerciseCardSet(db:Client,api:Api){
  const request={...command(),operation:'prepare'};
  for(const user of [2,4,5,6])await assert.rejects(api.cardSetWrite.writeCardSet(user,request));
  const prepared=await api.cardSetWrite.writeCardSet(1,request);assert.ok(prepared.setId);await api.cardSetWrite.writeCardSet(1,request);assert.equal(await count(),48);
- const saved=await api.cardSetPdf.readCardSetPrint(1,created.id,prepared.setId!);assert.equal(saved.sections.length,3);assert.deepEqual(saved.sections.map(s=>s.cards.length),[12,24,12]);const wildcardPrint=saved.sections.at(-1)!.section.snapshot;assert.deepEqual(wildcardPrint.version===3?wildcardPrint.terms:null,terms);
+ const saved=await api.cardSetPdf.readCardSetPrint(1,created.id,prepared.setId!);assert.equal(saved.sections.length,3);assert.deepEqual(saved.sections.map(s=>s.cards.length),[12,24,12]);const wildcardPrint=saved.sections.at(-1)!.section.snapshot;assert.equal((wildcardPrint.version===3||wildcardPrint.version===4)?wildcardPrint.wildcardHeading:undefined,'Wildcard');assert.deepEqual(wildcardPrint.version===3?wildcardPrint.terms:null,terms);
  const wc=saved.sections.at(-1)!.cards[0];assert.match(wc.shortCode!,/^\d{2}-\d{2}-[1-9]-00-\d{3}$/);assert.equal(await api.eventRun.resolveEveningCard(1,created.id,wc.shortCode!),wc.id);await assert.rejects(api.eventRun.resolveEveningCard(1,created.id,wc.shortCode!.slice(3)));
+ const described=(await api.cardSet.readCardSet(1,created.id)).sets.find(s=>s.id===prepared.setId)!;
+ assert.deepEqual(described.contents,saved.manifest.sections.map(s=>({label:s.label,cards:s.cardIds.length,wildcard:s.wildcard})),'list describes frozen selected sections');
+ assert.match(described.fileName,/runden-1-3-plus-12-wildcards-48-karten-sra3/);
  const firstCard=saved.sections[0].cards[0];assert.match(firstCard.shortCode!,/^\d{2}-\d{2}-[1-9]-01-\d{3}$/);assert.equal(await api.eventRun.resolveEveningCard(1,created.id,firstCard.shortCode!),firstCard.id);
  const pdf=await api.cardSetPdf.createCardSetPdf(1,created.id,prepared.setId!);const document=await PDFDocument.load(pdf);assert.equal(document.getPageCount(),8);
  for(const page of document.getPages()){assert.ok(Math.abs(page.getWidth()*25.4/72-320)<.001);assert.ok(Math.abs(page.getHeight()*25.4/72-450)<.001);assert.deepEqual(page.getTrimBox(),page.getMediaBox());assert.deepEqual(page.getBleedBox(),page.getMediaBox());}

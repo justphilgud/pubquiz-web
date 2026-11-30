@@ -1,5 +1,49 @@
 # Bingo-Abendkartensatz und SRA3-Sammeldruck
 
+## Bedienpräzisierung 30.11.2026: volle Wildcard-Bögen und eindeutige Drucksätze
+
+Die jüngste Nutzerentscheidung ersetzt die zuvor angebotene freie Wildcard-Kartenmenge
+in der **Bedienoberfläche**: Neue Planungen und Zusatzbestellungen verwenden wie die
+Runden ausschließlich ganze Druckbögen. Zehn SRA3-Bögen sind 120 Karten, zehn A4-Bögen
+40 Karten. Ein Formatwechsel erhält die Bogenanzahl und zeigt die neue Kartenmenge vor
+einer ausdrücklichen Speicher-/Vorbereitungsaktion. Gebrochene Bogenmengen sind gesperrt.
+Eine alte V3-Planung mit Teilbogen erhält einen ausdrücklich benannten Vorschlag zum
+nächsten vollen Bogen; Lesen schreibt nichts. Überschreitet der Vorschlag 999 Karten,
+muss der Nutzer eine zulässige Bogenmenge wählen. V1-/V2-/V3-Manifeste einschließlich
+historischer Teilbögen bleiben unverändert lesbar; die persistierte V3-Kartenmenge
+und die Wildcard-Gültigkeit werden nicht durch einen neuen Speichertyp ersetzt.
+
+„Druckbögen für Wildcards“ ist die gewünschte Gesamtmenge im nächsten Satz. Der
+aufklappbare Bereich „Weitere Wildcards nachbestellen“ enthält ausdrücklich zusätzliche
+Bögen für den Bestand und erklärt den Unterschied zur Gesamtmenge. Er verändert diese
+nicht automatisch. Vorhandene Karten werden nicht gelöscht oder neu erzeugt.
+
+Gespeicherte Kartensätze zeigen die eingefrorenen Rundennamen und Mengen sowie einen
+separaten Wildcard-Abschnitt. Ihre Angaben kommen ausschließlich aus dem unveränderlichen
+Manifest, niemals aus heutigen Rundennamen oder der aktuellen Planung. Der Downloadname
+enthält Abendtitel, enthaltene Rundennummern, gegebenenfalls Wildcard-Menge, Gesamtzahl,
+Papierformat und eine kurze eindeutige Drucksatzreferenz. Er wird auf sichere ASCII-
+Dateizeichen begrenzt und steht identisch im Downloadlink und HTTP-Dateinamen. PDF-Bytes,
+MIME-Typ, Authentifizierung, private/no-store und Streaminggrenzen bleiben erhalten.
+
+Die Nutzerkorrektur **„Wildcard“ mit C und D** ersetzt bei neuen Druckständen die frühere
+Rückseitenbeschriftung „Wildkart“. Ein optionales, streng auf den Literalwert `Wildcard`
+begrenztes `wildcardHeading` im V3-/V4-Drucksnapshot friert dies ein. Fehlt das Feld,
+bleibt die historische Beschriftung erhalten. Nur explizites Vorbereiten eines neuen
+Drucksatzes nimmt die korrigierte Fassung auf und kann dazu bestehende Karten mit
+denselben IDs, Zahlenbelegungen und Codes wiederverwenden. Downloads ändern weder alte
+Snapshots noch Beschriftungen bestehender Sätze. Bei einem Rückweg auf alten Code
+dürfen neue Snapshots mit diesem Zusatz nicht still umgeschrieben werden; alte strenge
+Leser kennen ihn nicht. Keine neue Schema-Migration und keine automatische Promotion.
+
+`CardSetPanel` behält Formzustand und Aktionen. `cardSetPresentation.ts` hält die reine
+Bogenumrechnung und die Projektion der eingefrorenen Drucksatzangaben. Der Reader gibt
+nur die knappen Beschreibungen weiter, keine zusätzlichen Asset-Bytes; der PDF-Pfad liest
+wie bisher genau einmal unter Autorisierung und READ ONLY. Druckrendering und Transport
+bleiben getrennt. Tests prüfen SRA3/A4, Formatwechsel, ungültige Bruchteile, historische
+Teilbögen, tatsächliche CMap-/Textausgabe beider PDF-Renderer, unveränderte Legacy-Texte,
+eingefrorene Namen, sichere Header und echte PostgreSQL-Lese-/Schreibpfade.
+
 Stand: 28.11.2026. Ergänzt die bestehende [Vorbereitung](bingo-preparation.md),
 [SRA3-Ausgabe](bingo-sra3.md) und den [Abendablauf](bingo-evening-dramaturgy.md).
 Der bisherige Abenddruck und alle gespeicherten Einzelserien bleiben verfügbar.

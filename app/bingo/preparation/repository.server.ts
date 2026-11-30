@@ -179,6 +179,7 @@ export async function generationSnapshot(tx:Prisma.TransactionClient,game:Prisma
         settings.colors={...settings.colors,back:theme.background};
         settings.backLogos=['/branding/bingo-print/lovd-small-creme.png','/branding/bingo-print/phil-gud.png'];
         let snapshot = await captureNewPrintSnapshot(design, game.titel, round.label,settings,await selectedPrintSource(tx,game.bingo_print_config??series.bingo_print_config),roundNumber,theme.background);
+        if(wildcard&&(snapshot.version===3||snapshot.version===4))snapshot=parsePrintSnapshot({...snapshot,wildcardHeading:'Wildcard'});
         if(terms){if(snapshot.version!==3&&snapshot.version!==4)throw new BingoPreparationError('Für Textkarten bitte ein neues V3-Druckformat auswählen.');snapshot=parsePrintSnapshot({...snapshot,terms});}
         validateModernTerms(snapshot);validateReferenceTerms(snapshot);
         return snapshot;

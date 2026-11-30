@@ -22,7 +22,7 @@ export async function numericPreviewApi(database:PrismaClient):Promise<Api>{
  return runtime.exports as Api;
 }
 async function main(){
- assert.equal(process.env.DEPLOYMENT_ENV,'preview');assert.equal(process.env.DEPLOYMENT_BRANCH,'codex/bingo-pdf-numeric-wildcards');
+ assert.equal(process.env.DEPLOYMENT_ENV,'preview');assert.ok(['codex/bingo-pdf-numeric-wildcards','codex/bingo-print-clarity'].includes(process.env.DEPLOYMENT_BRANCH??''));
  const url=new URL(process.env.DATABASE_URL!);assert.equal(url.pathname,'/bingo_evening_review');assert.ok(['ep-holy-term-baa881iq-pooler.c-8.eu-central-1.aws.neon.tech','ep-holy-term-baa881iq.c-8.eu-central-1.aws.neon.tech'].includes(url.hostname));
  phase='BUNDLE';prisma=new PrismaClient({adapter:new PrismaPg({connectionString:url.toString()}),transactionOptions:{timeout:60000}});
  const {createBingoEvent,readCardSet,writeCardSet,writeRoundTerms,readPrintDesign,savePrintDesign}=await numericPreviewApi(prisma);
@@ -32,7 +32,7 @@ async function main(){
  const series=await prisma.eventreihen.findFirstOrThrow({where:{ist_archiviert:false,eventarten:{some:{eventart:'BINGO',ist_freigeschaltet:true}}},orderBy:{eventreihe_id:'asc'},select:{eventreihe_id:true}});
  const seriesId=series.eventreihe_id;
  phase='CREATE_SYNTHETIC_EVENING';
- const created=await createBingoEvent(user.id,{seriesId,title:`PR205 · 720 Karten und Zahlen-Wildcards · ${randomUUID().slice(0,8)}`,date:'2031-12-01',time:'19:00',roundCount:6,defaultSheets:10,requestId:randomUUID()});
+ const created=await createBingoEvent(user.id,{seriesId,title:`Bingo-Druckabnahme · 720 Karten und Zahlen-Wildcards · ${randomUUID().slice(0,8)}`,date:'2031-12-01',time:'19:00',roundCount:6,defaultSheets:10,requestId:randomUUID()});
  let view=await readCardSet(user.id,created.id);
  const settings=structuredClone(systemPrintTemplates().find(t=>t.id==='bingo-print-lovd-phil-gud')!.config.bingoPrint!);
  settings.layout={version:4,format:'SRA3_TWELVE',cardProfile:'A4_FOUR',textFont:'OSWALD'};
