@@ -45,7 +45,7 @@ test('new V3 LOVD keeps the old front typography on every profile, freezes code 
     const contents=pdf.getPage(1).node.Contents();assert.ok(contents instanceof PDFArray);
     const operators=Array.from({length:contents.size()},(_,i)=>{const stream=pdf.context.lookup(contents.get(i));assert.ok(stream instanceof PDFRawStream);return Buffer.from(decodePDFRawStream(stream).decode()).toString('utf8');}).join('\n');
     const stack:number[][]=[],images:number[][]=[];let matrix=[1,0,0,1,0,0];
-    const tokens=/(-?[\d.]+) (-?[\d.]+) (-?[\d.]+) (-?[\d.]+) (-?[\d.]+) (-?[\d.]+) cm|\b(q|Q)\b|\/[^\s]+ Do/g;
+    const tokens=/(-?[\d.]+) (-?[\d.]+) (-?[\d.]+) (-?[\d.]+) (-?[\d.]+) (-?[\d.]+) cm|\b(q|Q)\b|\/Image[^\s]+ Do/g;
     for(const match of operators.matchAll(tokens)){
      if(match[7]==='q')stack.push([...matrix]);else if(match[7]==='Q')matrix=stack.pop()!;
      else if(match[1]!==undefined){const [a,b,c,d,e,f]=matrix,[g,h,i,j,k,l]=match.slice(1,7).map(Number);matrix=[a*g+c*h,b*g+d*h,a*i+c*j,b*i+d*j,a*k+c*l+e,b*k+d*l+f];}

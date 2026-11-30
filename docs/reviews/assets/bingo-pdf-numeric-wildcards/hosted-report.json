@@ -1,0 +1,28 @@
+{
+  "origin": "https://pubquiz-n5j0haeli-just-phil-gud.vercel.app",
+  "sha": "d32a4134f1e28b88602a1ac9540684856fcda128",
+  "gameId": "8586776d-58af-4c2c-b043-144a54084cfe",
+  "checks": [
+    "exact authenticated Preview runtime and database",
+    "120 numeric wildcards persisted, theme exclusion visible, no horizontal overflow",
+    "two complete authenticated downloads without timeout or buffered response failure"
+  ],
+  "downloads": [
+    {
+      "cards": 720,
+      "pages": 120,
+      "bytes": 12893985,
+      "durationMs": 21113,
+      "sha256": "73e76003c578e121c90f8253681d91b1eda862f469a04a71b0c56a30a48fb474"
+    },
+    {
+      "cards": 840,
+      "pages": 140,
+      "bytes": 14633147,
+      "durationMs": 15786,
+      "sha256": "873d1a6c8e5b160f98928208b25642a33b72acb71ce9fc68f7d791883f94195e"
+    }
+  ],
+  "status": "PASS",
+  "browserErrors": []
+}

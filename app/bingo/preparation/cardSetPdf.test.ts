@@ -22,7 +22,7 @@ test('new SRA3 imposition accepts real V3 and V4 single-card vectors without sca
   const snapshot=await api.captureNewPrintSnapshot(design,'Synthetic card set','Last round',settings,undefined,3,WILDCARD_COLOR);
   const source=await PDFDocument.load(await (version===3?api.createModernCardsPdf:api.createReferenceCardsPdf)(snapshot,[card],'duplex',true));
   const streams=source.getPage(1).node.Contents();assert.ok(streams instanceof PDFArray);const operators=Array.from({length:streams.size()},(_,i)=>{const stream=source.context.lookup(streams.get(i));assert.ok(stream instanceof PDFRawStream);return Buffer.from(decodePDFRawStream(stream).decode()).toString('utf8');}).join('\n');
-  assert.equal((operators.match(/ Do\n/g)??[]).length,2,'wildcard back draws both brand logos');
+  assert.equal((operators.match(/\/Image[^\s]+ Do\n/g)??[]).length,2,'wildcard back draws both brand logos');
   const before=JSON.stringify({snapshot,card}),pdf=await PDFDocument.load(await api.imposeCardSet([{section:{roundId:'fixture',label:'Wildcards',wildcard:true,cardIds:[card.id],snapshot},cards:[card]}],'Synthetic card set',format));
   assert.equal(pdf.getPageCount(),2);for(const page of pdf.getPages()){assert.ok(Math.abs(page.getWidth()*25.4/72-(format==='SRA3'?320:210))<.001);assert.ok(Math.abs(page.getHeight()*25.4/72-(format==='SRA3'?450:297))<.001);}
   for(const index of [0,1]){

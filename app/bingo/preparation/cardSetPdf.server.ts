@@ -24,10 +24,12 @@ export async function readCardSetPrint(userId:number,gameId:string,setId:string)
   const saved=await tx.bingo_evening_card_sets.findFirst({where:{id:setId,game_id:gameId}});if(!saved)throw denied();
   const manifest=parseManifest(saved.manifest),sections:CardSetPrintSection[]=[];
   for(const section of manifest.sections){
-   const rows=await tx.bingo_cards.findMany({where:{id:{in:section.cardIds},series:{game_id:gameId}},include:{series:{include:{short_label:true,wildcard:true}}}});
+   // Print assets already come from the one frozen manifest. Never repeat the full
+   // multi-megabyte series snapshot for every one of the 720 card rows.
+   const rows=await tx.bingo_cards.findMany({where:{id:{in:section.cardIds},series:{game_id:gameId}},include:{series:{select:{short_label:true,wildcard:true}}}});
    if(rows.length!==section.cardIds.length)throw new BingoPreparationError('Gespeicherter Kartensatz ist unvollständig.');
    const byId=new Map(rows.map(c=>[c.id,c]));
-   const cards=section.cardIds.map(id=>{const c=byId.get(id)!;if(!c.series.short_label||Boolean(c.series.wildcard)!==section.wildcard||section.wildcard&&c.series.wildcard?.round_id!==section.roundId)throw denied();return {...storedCard(c),shortCode:shortCardCode(c.series.short_label.prefix,c.ordinal,section.wildcard,c.public_code)};});
+   const cards=section.cardIds.map(id=>{const c=byId.get(id)!;if(!c.series.short_label||Boolean(c.series.wildcard)!==section.wildcard||section.wildcard&&(c.series.wildcard?.round_id!==section.roundId||c.series.wildcard.scope!==(manifest.version===3?'NUMERIC':'FINAL')))throw denied();return {...storedCard(c),shortCode:shortCardCode(c.series.short_label.prefix,c.ordinal,section.wildcard,c.public_code)};});
    sections.push({section,cards});
   }
   return {manifest,sections};
@@ -66,4 +68,4 @@ export async function imposeCardSet(sections:CardSetPrintSection[],title:string,
  }
  const bytes=await out.save();if(bytes.length>20*1024*1024)throw new BingoPreparationError('Der Kartensatz überschreitet 20 MB. Bitte weniger Karten auswählen. Keine unvollständige Datei ausgeliefert.');return bytes;
 }
-export async function createCardSetPdf(userId:number,gameId:string,setId:string){const data=await readCardSetPrint(userId,gameId,setId);return imposeCardSet(data.sections,data.manifest.title,data.manifest.version===2?data.manifest.format:'SRA3');}
+export async function createCardSetPdf(userId:number,gameId:string,setId:string){const data=await readCardSetPrint(userId,gameId,setId);return imposeCardSet(data.sections,data.manifest.title,data.manifest.version!==1?data.manifest.format:'SRA3');}

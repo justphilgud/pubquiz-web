@@ -289,11 +289,22 @@ test('Matching UX Preview cannot run the shared migration job and retains all ex
 
  test('Bingo colors uses only its approved isolated migration and exact branch', () => {
   const job = preview.slice(preview.indexOf('  isolated-preview:'));
-  assert.ok(job.includes("(github.ref == 'refs/heads/codex/bingo-evening-dramaturgy' || github.ref == 'refs/heads/codex/bingo-presentation-colors' || github.ref == 'refs/heads/codex/bingo-moderation-hydration' || github.ref == 'refs/heads/codex/sonderbingo')"));
+  assert.ok(job.includes("(github.ref == 'refs/heads/codex/bingo-evening-dramaturgy' || github.ref == 'refs/heads/codex/bingo-presentation-colors' || github.ref == 'refs/heads/codex/bingo-moderation-hydration' || github.ref == 'refs/heads/codex/sonderbingo' || github.ref == 'refs/heads/codex/bingo-pdf-numeric-wildcards')"));
   assert.ok(preview.includes("github.ref != 'refs/heads/codex/bingo-presentation-colors' &&"));
   assert.ok(job.indexOf('scripts/verify-preview-ci.ts') < job.indexOf('scripts/operations/apply-bingo-color-preview.ts'));
   assert.ok(job.includes("if: github.ref == 'refs/heads/codex/bingo-presentation-colors'"));
   assert.ok(job.indexOf('scripts/operations/apply-bingo-color-preview.ts') < job.indexOf('scripts/deploy-vercel-git-preview.ts'));
  });
+
+test('numeric wildcard Preview keeps exact CI, isolated identity and no shared migration path',()=>{
+ const job=preview.slice(preview.indexOf('  isolated-preview:'));
+ assert.ok(preview.includes("github.ref != 'refs/heads/codex/bingo-pdf-numeric-wildcards' &&"));
+ assert.ok(job.includes("if: github.ref == 'refs/heads/codex/bingo-pdf-numeric-wildcards'"));
+ assert.ok(job.indexOf('verify-evidence')<job.indexOf('apply-bingo-numeric-wildcard-preview.ts'));
+ assert.ok(job.indexOf('apply-bingo-numeric-wildcard-preview.ts')<job.indexOf('scripts/deploy-vercel-git-preview.ts'));
+ assert.ok(job.includes('EXPECTED_DATABASE_NAME: bingo_evening_review'));
+ assert.ok(job.includes('scripts/testing/bingo-numeric.http.browser.mjs'));
+ assert.equal(JSON.parse(readFileSync('vercel.json','utf8')).git.deploymentEnabled,false);
+});
 
 import './testing/bingo-colors-browser-expressions.test';

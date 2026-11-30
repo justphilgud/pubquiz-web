@@ -66,7 +66,7 @@ export async function writePreparation(userId: number, input: unknown) {
         result={jobId:command.requestId};break;
       }
       case "createRound": {
-        if(await tx.bingo_wildcard_series.count({where:{game_id:game.id}}))throw new BingoPreparationError('Wildcards wurden bereits für die letzte Runde angelegt. Diese bleibt die letzte Runde; keine neue Runde dahinter anlegen.');
+        if(await tx.bingo_wildcard_series.count({where:{game_id:game.id,scope:'FINAL'}}))throw new BingoPreparationError('Wildcards wurden bereits für die letzte Runde angelegt. Diese bleibt die letzte Runde; keine neue Runde dahinter anlegen.');
         if(await tx.bingo_rounds.count({where:{game_id:game.id}})>=MAX_BINGO_ROUNDS)throw new BingoPreparationError("Höchstens zehn Runden pro Bingoabend.");
         const max = (await tx.bingo_rounds.aggregate({ where: { game_id: game.id }, _max: { position: true } }))._max.position ?? 0;
         const template=command.templateId?await instantiateRoundTemplate(tx,userId,game.id,command.templateId,game.eventreihe_id):null;
@@ -90,7 +90,7 @@ export async function writePreparation(userId: number, input: unknown) {
       case 'reorderRounds': {
         const rounds=await tx.bingo_rounds.findMany({where:{game_id:game.id},orderBy:{position:'asc'}});
         if(rounds.length!==command.roundIds.length||rounds.some(r=>!command.roundIds.includes(r.id)))throw denied();
-        const wildcard=await tx.bingo_wildcard_series.findFirst({where:{game_id:game.id}});
+        const wildcard=await tx.bingo_wildcard_series.findFirst({where:{game_id:game.id,scope:'FINAL'}});
         if(wildcard&&command.roundIds.at(-1)!==wildcard.round_id)throw new BingoPreparationError('Die Runde mit den Wildcards muss die letzte Runde bleiben.');
         const available=(await tx.$queryRaw<{present:string|null}[]>`SELECT to_regclass('pubquiz.bingo_live_runs')::text present`)[0].present;
         const active=available?(await tx.$queryRaw<{n:number}[]>`SELECT count(*)::int n FROM pubquiz.bingo_live_runs WHERE game_id=${game.id}::uuid AND status IN ('RUNNING','PAUSED')`)[0]:{n:0};
@@ -103,7 +103,7 @@ export async function writePreparation(userId: number, input: unknown) {
       case "moveRound": {
         const adjacent = await tx.bingo_rounds.findFirst({ where: { game_id: game.id, position: command.direction === -1 ? { lt: round!.position } : { gt: round!.position } }, orderBy: { position: command.direction === -1 ? "desc" : "asc" } });
         if (!adjacent) throw new BingoPreparationError("Die Runde kann nicht weiter verschoben werden.");
-        const wildcard=await tx.bingo_wildcard_series.findFirst({where:{game_id:game.id}});
+        const wildcard=await tx.bingo_wildcard_series.findFirst({where:{game_id:game.id,scope:'FINAL'}});
         if(wildcard&&(wildcard.round_id===round!.id||wildcard.round_id===adjacent.id))throw new BingoPreparationError('Die Runde mit den Wildcards muss die letzte Runde bleiben.');
         const max = (await tx.bingo_rounds.aggregate({ where: { game_id: game.id }, _max: { position: true } }))._max.position!;
         await tx.bingo_rounds.update({ where: { id: round!.id }, data: { position: max + 1 } });
@@ -141,9 +141,9 @@ export async function writePreparation(userId: number, input: unknown) {
 }
 
 
-export async function generateRound(tx:Prisma.TransactionClient,userId:number,game:Prisma.game_draftsGetPayload<object>,series:Prisma.eventreihenGetPayload<object>,round:Prisma.bingo_roundsGetPayload<{include:{series:{include:{series:{select:{id:true;code:true;card_count:true;origin_round_id:true}}}}}}>,command:Extract<import('./policy').BingoCommand,{operation:'generate'}>,requestHash:string,wildcard=false) {
+export async function generateRound(tx:Prisma.TransactionClient,userId:number,game:Prisma.game_draftsGetPayload<object>,series:Prisma.eventreihenGetPayload<object>,round:Prisma.bingo_roundsGetPayload<{include:{series:{include:{series:{select:{id:true;code:true;card_count:true;origin_round_id:true}}}}}}>,command:Extract<import('./policy').BingoCommand,{operation:'generate'}>,requestHash:string,wildcard=false,numericWildcard=false) {
         if (round.strategy !== "NEW") throw new BingoPreparationError("Diese Runde verwendet vorhandene Karten. Bitte eine Serie ausdrücklich zuordnen.");
-        const snapshot=await generationSnapshot(tx,game,series,round,command.printLayout,wildcard);
+        const snapshot=await generationSnapshot(tx,game,series,round,command.printLayout,wildcard,numericWildcard);
         const publicCodes=await allocateCardCodes(tx,game,round,command.count,wildcard);
         // Game lock serializes generation. Include existing game layouts, not just this request.
         const hashes=new Set((await tx.bingo_cards.findMany({where:{series:{game_id:game.id}},select:{layout_hash:true}})).map(card=>card.layout_hash));
@@ -162,14 +162,14 @@ export async function generateRound(tx:Prisma.TransactionClient,userId:number,ga
           const requestId=offset===0?command.requestId:`${suffix.slice(0,8)}-${suffix.slice(8,12)}-4${suffix.slice(13,16)}-a${suffix.slice(17,20)}-${suffix.slice(20,32)}`;
           await tx.bingo_card_series.create({data:{id:seriesId,game_id:game.id,origin_round_id:round.id,code,card_count:count,request_id:requestId,request_hash:requestHash,print_snapshot:snapshot as unknown as Prisma.InputJsonValue,created_by:userId}});
           await tx.bingo_cards.createMany({data:cards});
-          await tx.bingo_round_series.create({data:{game_id:game.id,round_id:round.id,series_id:seriesId}});
+          if(!numericWildcard)await tx.bingo_round_series.create({data:{game_id:game.id,round_id:round.id,series_id:seriesId}});
           firstSeriesId??=seriesId;
         }
         return {seriesId:firstSeriesId!,repeated:false};
 }
 
-export async function generationSnapshot(tx:Prisma.TransactionClient,game:Prisma.game_draftsGetPayload<object>,series:Prisma.eventreihenGetPayload<object>,round:Prisma.bingo_roundsGetPayload<object>,printLayout?:import('./printFormats').PrintLayout,wildcard=false) {
-        const terms=round.term_snapshot!==null?parseTermSet(round.term_snapshot):null;
+export async function generationSnapshot(tx:Prisma.TransactionClient,game:Prisma.game_draftsGetPayload<object>,series:Prisma.eventreihenGetPayload<object>,round:Prisma.bingo_roundsGetPayload<object>,printLayout?:import('./printFormats').PrintLayout,wildcard=false,numericWildcard=false) {
+        const terms=!numericWildcard&&round.term_snapshot!==null?parseTermSet(round.term_snapshot):null;
         if(terms?.version===2&&terms.special){const missing=terms.entries.find(e=>e.number<=75&&e.keepNumber);if(missing)throw new BingoPreparationError(`Kugel ${missing.number}: Kartenbegriff fehlt. Alle 75 Kartenbegriffe vor dem Druck festlegen; Medien können später ergänzt werden.`);}
         const design = (await resolveSharedDesign(tx, game.shared_design_template_id, series)).design;
         const settings=await resolveSelectedPrint(tx,design,series.bingo_print_config,game.bingo_print_config);
