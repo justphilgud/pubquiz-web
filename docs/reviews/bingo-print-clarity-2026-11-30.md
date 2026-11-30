@@ -1,5 +1,12 @@
 # Bingo-Druck: Wildcard-Beschriftung, volle Bögen und eindeutige Dateinamen
 
+**Technische Preview-Abnahme bestanden.**
+[Korrektur-PR](https://github.com/justphilgud/pubquiz-web/pull/206) und
+[isolierte Preview](https://pubquiz-m9d9nels6-just-phil-gud.vercel.app/bingo/47f20afe-ed9d-441e-84a6-d51fabac7746/karten#abendkartensatz).
+Die Preview verwendet ausschließlich synthetische Daten; Plattformschutz und App-
+Anmeldung bleiben aktiv. Der Nutzer hat die branchbezogene Nutzung der vorhandenen
+Review-Datenbank und des bestehenden Automation-Headers ausdrücklich freigegeben.
+
 ## Umfang und Architektur
 
 - Neue Druckstände verwenden **Wildcard** mit C und D. Das optionale, streng validierte
@@ -61,13 +68,48 @@ historischen Planverträgen pinnt der Test nun Plan und Schema aus dem tatsächl
 veröffentlichten Wildcard-Commit. Die strengen SQL-/Schema-/Manifest- und Manipulations-
 prüfungen bleiben vollständig erhalten. Der aktuelle Korrekturplan bleibt NO_DELTA.
 
-## Noch offen
+## Gehostete Abnahme
 
-- PR-CI, ausdrücklich freigegebene isolierte Preview und deren gehostete 720-/840-Abnahme.
+- Geprüfter Anwendungscode `f4c44375390d96185ea30461e368d6b6899fec1e`.
+- Alle 26 PR-Checks grün; [CI](https://github.com/justphilgud/pubquiz-web/actions/runs/46394062024),
+  Safety und Bridge erfolgreich.
+- [Geschützter Preview-Lauf](https://github.com/justphilgud/pubquiz-web/actions/runs/46395631206)
+  vollständig erfolgreich. Runtime-SHA, Preview-Umgebung und Datenbankzugriff geprüft.
+- Vollständige authentifizierte Downloads über den tatsächlichen Anwendungspfad:
+
+| Karten | Seiten | Dauer | Bytes |
+| ---: | ---: | ---: | ---: |
+| 720 | 120 | 18.727 ms | 12.957.137 |
+| 840 inklusive 120 Wildcards | 140 | 27.318 ms | 14.695.045 |
+
+Keine Browserfehler, keine horizontale Überbreite. Die Eingabe zeigt **10 Bögen = 120 Karten**;
+beide gespeicherten Sätze zeigen ihre enthaltenen Runden und Mengen. Downloadattribute
+und tatsächliche HTTP-Dateinamen enthalten die sechs Runden, korrekte Kartenanzahl und
+bei 840 Karten ausdrücklich die zusätzlichen 120 Wildcards.
+
+Alle 140 Seiten des vollständigen 840er-PDFs wurden geladen; SRA3-Format bestätigt.
+Die tatsächliche Wildcard-Rückseite auf Seite 122 wurde mit Poppler gerendert und sichtbar
+auf **Wildcard**, Hintergrund und Logos geprüft. Keine neue Migration in der Review-DB.
+
+![Gehostete Bögen-Eingabe und Zusammenfassung](assets/bingo-print-clarity/wildcard-planner-hosted.png)
+
+![Ausschnitt der tatsächlichen gehosteten Wildcard-Rückseite](assets/bingo-print-clarity/wildcard-corrected-hosted.png)
+
+[Maschinenlesbarer Bericht mit Dateinamen und SHA-256](assets/bingo-print-clarity/hosted-report.json).
+Nach dieser gehosteten Prüfung werden ausschließlich Bericht und Nachweisbilder ergänzt;
+die Anwendung bleibt bytegleich. Die CI des abschließenden Dokumentationscommits wird
+zusätzlich kontrolliert, ohne weiteren identischen Vercel-Build.
+
+## Offene Freigaben und Grenzen
+
 - Fachliche Abnahme und regulärer, geschützter Release. Der derzeitige Production-Stand
-  enthält die neue Korrektur noch nicht. Keine neue Backup-Ausnahme aus älteren Releases
-  ableiten; spätere Owner-/Environment-Freigaben bleiben erforderlich.
+  enthält die neue Korrektur noch nicht. Der Nutzer hat für **diesen** Korrektur-Release
+  ausdrücklich **kein neues Backup** gewünscht. Vorgeschriebene Owner-/Environment-
+  Freigaben sowie Preflight-/Datenbank-Gates bleiben erforderlich.
 - Alte strenge Leser kennen das neue optionale Snapshotfeld nicht. Nach ersten neuen
   Schreibvorgängen kein improvisierter Rückweg mit Snapshot-Manipulation; alte PDFs bleiben
   lesbar, neue erfordern diesen oder einen kompatiblen Anwendungsstand.
 - Physischer Duplex-/Schneide-Proof bleibt eine Druckerprüfung bei 100 Prozent.
+- Die synthetische Review-Datenbank war durch die Vorbereitung vorgewärmt. Keine Zusage
+  zu beliebiger Parallelbelastung oder isolierten Provider-Kaltstarts; 60 Sekunden und
+  20 MiB bleiben bestehen.
