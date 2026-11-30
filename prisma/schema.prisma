@@ -1966,6 +1966,7 @@ model bingo_wildcard_series {
   series_id String @id @db.Uuid
   game_id String @db.Uuid
   round_id String @db.Uuid
+  scope String @default("FINAL")
   series bingo_card_series @relation(fields:[series_id,game_id],references:[id,game_id],onDelete:Restrict)
   round bingo_rounds @relation(fields:[round_id,game_id],references:[id,game_id],onDelete:Restrict)
   @@unique([series_id,game_id])

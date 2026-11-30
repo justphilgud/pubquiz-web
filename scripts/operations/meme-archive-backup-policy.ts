@@ -1,5 +1,6 @@
 import codeScopes from './schema-reference/bingo-code-routines.json';
 import cardSet from './schema-reference/bingo-card-set-routines.json';
+import numericWildcards from './schema-reference/bingo-numeric-wildcard-routines.json';
 import { createHash } from "node:crypto";
 import reference from "./schema-reference/meme-archive-routines.json";
 import {readFileSync} from "node:fs";
@@ -97,7 +98,9 @@ export function reviewMemeArchiveExecutables(value: unknown): ArchiveSchemaProof
     requireCondition(typeof source === "string", "SCHEMA_SECURITY_REVIEW_REQUIRED");
     return {...attributes, sourceSha256: createHash("sha256").update(source.replaceAll("\r\n", "\n")).digest("hex")};
   }).sort((a, b) => String(a.name).localeCompare(String(b.name), "en"));
-  const expectedRoutines = [...reference.routines, ...(hasRoleGuards ? roleGuards.routines : []), ...(hasBingo ? bingo.routines : []),...(hasCardSet?cardSet.routines:[]),...(hasCodes?codeScopes.routines:[])];
+  const hasNumericWildcards=hasCardSet&&routines.some(r=>numericWildcards.routines.some(n=>n.name===r.name&&n.sourceSha256===r.sourceSha256));
+  if(hasNumericWildcards)for(const migration of numericWildcards.migrations){const sql=readFileSync(new URL(`../../prisma/migrations/${migration.name}/migration.sql`,import.meta.url),'utf8').replaceAll('\r\n','\n');requireCondition(createHash('sha256').update(sql).digest('hex')===migration.sha256,'BINGO_NUMERIC_WILDCARD_REFERENCE_MISMATCH');}
+  const expectedRoutines = [...reference.routines, ...(hasRoleGuards ? roleGuards.routines : []), ...(hasBingo ? bingo.routines : []),...(hasCardSet?(hasNumericWildcards?numericWildcards:cardSet).routines:[]),...(hasCodes?codeScopes.routines:[])];
   const expectedTriggers = [trigger, ...(hasRoleGuards ? roleGuards.triggers : []), ...(hasBingo ? bingo.triggers : []), ...(hasLive ? bingoLive.triggers : []), ...(hasEvent?bingoEvent.triggers:[]),...(hasMatching?bingoMatching.triggers:[]),...(hasCardSet?cardSet.triggers:[]),...(hasCodes?codeScopes.triggers:[])];
   const byName = (a: {name: unknown}, b: {name: unknown}) => String(a.name).localeCompare(String(b.name), "en");
   requireCondition(stable(routines) === stable(expectedRoutines.sort(byName)) &&

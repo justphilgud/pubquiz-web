@@ -1,10 +1,20 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {parseCardSetConfig,cardSetSummary,sheetProposal,sheetQuantity} from './cardSet';
+import {parseCardSetConfig,cardSetSummary,sheetProposal,sheetQuantity,editablePlan} from './cardSet';
 import {numericCardCode,parseNumericCardCode} from './numericCardCode';
 import {isWildcardCode,cardBackHeading} from './bingoPrint';
 import {cardSetSlot,cardSetCutMarks,sheetGeometry,sheetCapacity} from './cardSetGeometry';
 const id='00000000-0000-4000-8000-000000000001';
+
+test('numeric wildcard plans preserve an exact arbitrary quantity and legacy plans retain their scope',()=>{
+ const plan=parseCardSetConfig({version:3,format:'SRA3',defaultSheets:10,rounds:[{id,selected:true,sheets:null}],wildcards:13});
+ assert.deepEqual(cardSetSummary(plan),{sections:[{id,count:120}],cards:133,pages:24});
+ assert.deepEqual(editablePlan(plan),plan);
+ const legacy={version:2 as const,format:'SRA3' as const,defaultSheets:10,rounds:[{id,selected:true,sheets:null}],wildcardSheets:1};
+ assert.equal(editablePlan(legacy).version,2);assert.equal(editablePlan({...legacy,wildcardSheets:0}).version,3);
+ for(const n of [-1,1.5,NaN,1000])assert.throws(()=>parseCardSetConfig({...plan,wildcards:n}));
+ assert.throws(()=>parseCardSetConfig({...plan,wildcardSheets:1}));
+});
 test('sheet quantities determine exact cards and duplex pages, independently per round and wildcard',()=>{
  const config=parseCardSetConfig({version:2,format:'SRA3',defaultSheets:9,rounds:[{id,selected:true,sheets:10}],wildcardSheets:2});
  assert.deepEqual(cardSetSummary(config),{sections:[{id,count:120}],cards:144,pages:24});

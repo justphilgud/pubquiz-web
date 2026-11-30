@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "kind": "NO_DELTA",
-  "baselineSha": "71faf9d998270a997fd2f1790aec163453b293b7",
-  "migrationCount": 84,
-  "lastMigration": "20261128190000_bingo_numeric_card_codes",
-  "manifestSha256": "844691e22f31e2d4e5f8b2237b156b107a697b4859fbac6bb41ebf3789c22c4e",
-  "schemaSha256": "68546024439d58a7cffad336890c0dc46a4b385ba48b5612e61bc3f25a8f7f48"
+  "kind": "BINGO_NUMERIC_WILDCARDS",
+  "baselineSha": "458567cfdd2bb96cedf8dba177189a6031b677b6",
+  "migrationCount": 85,
+  "lastMigration": "20261130120000_bingo_numeric_wildcards",
+  "manifestSha256": "5737b0a04c2d31ab09a4e97632d3dcd68bd38b77d9cc49dbf97b82af87033984",
+  "schemaSha256": "c5f5e5384a092003922a35cfeb887aa7049d60896b4e17caae4f1e23dd3fa6b6"
 }

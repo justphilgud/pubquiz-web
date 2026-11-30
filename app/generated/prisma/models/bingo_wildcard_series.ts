@@ -28,18 +28,21 @@ export type Bingo_wildcard_seriesMinAggregateOutputType = {
   series_id: string | null
   game_id: string | null
   round_id: string | null
+  scope: string | null
 }
 
 export type Bingo_wildcard_seriesMaxAggregateOutputType = {
   series_id: string | null
   game_id: string | null
   round_id: string | null
+  scope: string | null
 }
 
 export type Bingo_wildcard_seriesCountAggregateOutputType = {
   series_id: number
   game_id: number
   round_id: number
+  scope: number
   _all: number
 }
 
@@ -48,18 +51,21 @@ export type Bingo_wildcard_seriesMinAggregateInputType = {
   series_id?: true
   game_id?: true
   round_id?: true
+  scope?: true
 }
 
 export type Bingo_wildcard_seriesMaxAggregateInputType = {
   series_id?: true
   game_id?: true
   round_id?: true
+  scope?: true
 }
 
 export type Bingo_wildcard_seriesCountAggregateInputType = {
   series_id?: true
   game_id?: true
   round_id?: true
+  scope?: true
   _all?: true
 }
 
@@ -139,6 +145,7 @@ export type Bingo_wildcard_seriesGroupByOutputType = {
   series_id: string
   game_id: string
   round_id: string
+  scope: string
   _count: Bingo_wildcard_seriesCountAggregateOutputType | null
   _min: Bingo_wildcard_seriesMinAggregateOutputType | null
   _max: Bingo_wildcard_seriesMaxAggregateOutputType | null
@@ -166,6 +173,7 @@ export type bingo_wildcard_seriesWhereInput = {
   series_id?: Prisma.UuidFilter<"bingo_wildcard_series"> | string
   game_id?: Prisma.UuidFilter<"bingo_wildcard_series"> | string
   round_id?: Prisma.UuidFilter<"bingo_wildcard_series"> | string
+  scope?: Prisma.StringFilter<"bingo_wildcard_series"> | string
   series?: Prisma.XOR<Prisma.Bingo_card_seriesScalarRelationFilter, Prisma.bingo_card_seriesWhereInput>
   round?: Prisma.XOR<Prisma.Bingo_roundsScalarRelationFilter, Prisma.bingo_roundsWhereInput>
 }
@@ -174,6 +182,7 @@ export type bingo_wildcard_seriesOrderByWithRelationInput = {
   series_id?: Prisma.SortOrder
   game_id?: Prisma.SortOrder
   round_id?: Prisma.SortOrder
+  scope?: Prisma.SortOrder
   series?: Prisma.bingo_card_seriesOrderByWithRelationInput
   round?: Prisma.bingo_roundsOrderByWithRelationInput
 }
@@ -186,6 +195,7 @@ export type bingo_wildcard_seriesWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.bingo_wildcard_seriesWhereInput | Prisma.bingo_wildcard_seriesWhereInput[]
   game_id?: Prisma.UuidFilter<"bingo_wildcard_series"> | string
   round_id?: Prisma.UuidFilter<"bingo_wildcard_series"> | string
+  scope?: Prisma.StringFilter<"bingo_wildcard_series"> | string
   series?: Prisma.XOR<Prisma.Bingo_card_seriesScalarRelationFilter, Prisma.bingo_card_seriesWhereInput>
   round?: Prisma.XOR<Prisma.Bingo_roundsScalarRelationFilter, Prisma.bingo_roundsWhereInput>
 }, "series_id" | "series_id_game_id">
@@ -194,6 +204,7 @@ export type bingo_wildcard_seriesOrderByWithAggregationInput = {
   series_id?: Prisma.SortOrder
   game_id?: Prisma.SortOrder
   round_id?: Prisma.SortOrder
+  scope?: Prisma.SortOrder
   _count?: Prisma.bingo_wildcard_seriesCountOrderByAggregateInput
   _max?: Prisma.bingo_wildcard_seriesMaxOrderByAggregateInput
   _min?: Prisma.bingo_wildcard_seriesMinOrderByAggregateInput
@@ -206,9 +217,11 @@ export type bingo_wildcard_seriesScalarWhereWithAggregatesInput = {
   series_id?: Prisma.UuidWithAggregatesFilter<"bingo_wildcard_series"> | string
   game_id?: Prisma.UuidWithAggregatesFilter<"bingo_wildcard_series"> | string
   round_id?: Prisma.UuidWithAggregatesFilter<"bingo_wildcard_series"> | string
+  scope?: Prisma.StringWithAggregatesFilter<"bingo_wildcard_series"> | string
 }
 
 export type bingo_wildcard_seriesCreateInput = {
+  scope?: string
   series: Prisma.bingo_card_seriesCreateNestedOneWithoutWildcardInput
   round: Prisma.bingo_roundsCreateNestedOneWithoutBingo_wildcard_seriesInput
 }
@@ -217,9 +230,11 @@ export type bingo_wildcard_seriesUncheckedCreateInput = {
   series_id: string
   game_id: string
   round_id: string
+  scope?: string
 }
 
 export type bingo_wildcard_seriesUpdateInput = {
+  scope?: Prisma.StringFieldUpdateOperationsInput | string
   series?: Prisma.bingo_card_seriesUpdateOneRequiredWithoutWildcardNestedInput
   round?: Prisma.bingo_roundsUpdateOneRequiredWithoutBingo_wildcard_seriesNestedInput
 }
@@ -228,22 +243,25 @@ export type bingo_wildcard_seriesUncheckedUpdateInput = {
   series_id?: Prisma.StringFieldUpdateOperationsInput | string
   game_id?: Prisma.StringFieldUpdateOperationsInput | string
   round_id?: Prisma.StringFieldUpdateOperationsInput | string
+  scope?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
 export type bingo_wildcard_seriesCreateManyInput = {
   series_id: string
   game_id: string
   round_id: string
+  scope?: string
 }
 
 export type bingo_wildcard_seriesUpdateManyMutationInput = {
-
+  scope?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
 export type bingo_wildcard_seriesUncheckedUpdateManyInput = {
   series_id?: Prisma.StringFieldUpdateOperationsInput | string
   game_id?: Prisma.StringFieldUpdateOperationsInput | string
   round_id?: Prisma.StringFieldUpdateOperationsInput | string
+  scope?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
 export type Bingo_wildcard_seriesListRelationFilter = {
@@ -270,18 +288,21 @@ export type bingo_wildcard_seriesCountOrderByAggregateInput = {
   series_id?: Prisma.SortOrder
   game_id?: Prisma.SortOrder
   round_id?: Prisma.SortOrder
+  scope?: Prisma.SortOrder
 }
 
 export type bingo_wildcard_seriesMaxOrderByAggregateInput = {
   series_id?: Prisma.SortOrder
   game_id?: Prisma.SortOrder
   round_id?: Prisma.SortOrder
+  scope?: Prisma.SortOrder
 }
 
 export type bingo_wildcard_seriesMinOrderByAggregateInput = {
   series_id?: Prisma.SortOrder
   game_id?: Prisma.SortOrder
   round_id?: Prisma.SortOrder
+  scope?: Prisma.SortOrder
 }
 
 export type bingo_wildcard_seriesCreateNestedManyWithoutRoundInput = {
@@ -359,11 +380,13 @@ export type bingo_wildcard_seriesUncheckedUpdateOneWithoutSeriesNestedInput = {
 }
 
 export type bingo_wildcard_seriesCreateWithoutRoundInput = {
+  scope?: string
   series: Prisma.bingo_card_seriesCreateNestedOneWithoutWildcardInput
 }
 
 export type bingo_wildcard_seriesUncheckedCreateWithoutRoundInput = {
   series_id: string
+  scope?: string
 }
 
 export type bingo_wildcard_seriesCreateOrConnectWithoutRoundInput = {
@@ -399,14 +422,17 @@ export type bingo_wildcard_seriesScalarWhereInput = {
   series_id?: Prisma.UuidFilter<"bingo_wildcard_series"> | string
   game_id?: Prisma.UuidFilter<"bingo_wildcard_series"> | string
   round_id?: Prisma.UuidFilter<"bingo_wildcard_series"> | string
+  scope?: Prisma.StringFilter<"bingo_wildcard_series"> | string
 }
 
 export type bingo_wildcard_seriesCreateWithoutSeriesInput = {
+  scope?: string
   round: Prisma.bingo_roundsCreateNestedOneWithoutBingo_wildcard_seriesInput
 }
 
 export type bingo_wildcard_seriesUncheckedCreateWithoutSeriesInput = {
   round_id: string
+  scope?: string
 }
 
 export type bingo_wildcard_seriesCreateOrConnectWithoutSeriesInput = {
@@ -426,27 +452,33 @@ export type bingo_wildcard_seriesUpdateToOneWithWhereWithoutSeriesInput = {
 }
 
 export type bingo_wildcard_seriesUpdateWithoutSeriesInput = {
+  scope?: Prisma.StringFieldUpdateOperationsInput | string
   round?: Prisma.bingo_roundsUpdateOneRequiredWithoutBingo_wildcard_seriesNestedInput
 }
 
 export type bingo_wildcard_seriesUncheckedUpdateWithoutSeriesInput = {
   round_id?: Prisma.StringFieldUpdateOperationsInput | string
+  scope?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
 export type bingo_wildcard_seriesCreateManyRoundInput = {
   series_id: string
+  scope?: string
 }
 
 export type bingo_wildcard_seriesUpdateWithoutRoundInput = {
+  scope?: Prisma.StringFieldUpdateOperationsInput | string
   series?: Prisma.bingo_card_seriesUpdateOneRequiredWithoutWildcardNestedInput
 }
 
 export type bingo_wildcard_seriesUncheckedUpdateWithoutRoundInput = {
   series_id?: Prisma.StringFieldUpdateOperationsInput | string
+  scope?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
 export type bingo_wildcard_seriesUncheckedUpdateManyWithoutRoundInput = {
   series_id?: Prisma.StringFieldUpdateOperationsInput | string
+  scope?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
 
@@ -455,6 +487,7 @@ export type bingo_wildcard_seriesSelect<ExtArgs extends runtime.Types.Extensions
   series_id?: boolean
   game_id?: boolean
   round_id?: boolean
+  scope?: boolean
   series?: boolean | Prisma.bingo_card_seriesDefaultArgs<ExtArgs>
   round?: boolean | Prisma.bingo_roundsDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["bingo_wildcard_series"]>
@@ -463,6 +496,7 @@ export type bingo_wildcard_seriesSelectCreateManyAndReturn<ExtArgs extends runti
   series_id?: boolean
   game_id?: boolean
   round_id?: boolean
+  scope?: boolean
   series?: boolean | Prisma.bingo_card_seriesDefaultArgs<ExtArgs>
   round?: boolean | Prisma.bingo_roundsDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["bingo_wildcard_series"]>
@@ -471,6 +505,7 @@ export type bingo_wildcard_seriesSelectUpdateManyAndReturn<ExtArgs extends runti
   series_id?: boolean
   game_id?: boolean
   round_id?: boolean
+  scope?: boolean
   series?: boolean | Prisma.bingo_card_seriesDefaultArgs<ExtArgs>
   round?: boolean | Prisma.bingo_roundsDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["bingo_wildcard_series"]>
@@ -479,9 +514,10 @@ export type bingo_wildcard_seriesSelectScalar = {
   series_id?: boolean
   game_id?: boolean
   round_id?: boolean
+  scope?: boolean
 }
 
-export type bingo_wildcard_seriesOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"series_id" | "game_id" | "round_id", ExtArgs["result"]["bingo_wildcard_series"]>
+export type bingo_wildcard_seriesOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"series_id" | "game_id" | "round_id" | "scope", ExtArgs["result"]["bingo_wildcard_series"]>
 export type bingo_wildcard_seriesInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   series?: boolean | Prisma.bingo_card_seriesDefaultArgs<ExtArgs>
   round?: boolean | Prisma.bingo_roundsDefaultArgs<ExtArgs>
@@ -505,6 +541,7 @@ export type $bingo_wildcard_seriesPayload<ExtArgs extends runtime.Types.Extensio
     series_id: string
     game_id: string
     round_id: string
+    scope: string
   }, ExtArgs["result"]["bingo_wildcard_series"]>
   composites: {}
 }
@@ -933,6 +970,7 @@ export interface bingo_wildcard_seriesFieldRefs {
   readonly series_id: Prisma.FieldRef<"bingo_wildcard_series", 'String'>
   readonly game_id: Prisma.FieldRef<"bingo_wildcard_series", 'String'>
   readonly round_id: Prisma.FieldRef<"bingo_wildcard_series", 'String'>
+  readonly scope: Prisma.FieldRef<"bingo_wildcard_series", 'String'>
 }
 
 

@@ -79,4 +79,42 @@ export async function exerciseCardSet(db:Client,api:Api){
  assert.ok(!checked.cards.some(c=>c.id===compatibleCard.id),'checking must not mutate frozen deck membership');
  mkdirSync('output/pdf',{recursive:true});writeFileSync('output/pdf/bingo-druckboegen-sra3.pdf',sheetPdf);writeFileSync('output/pdf/bingo-druckboegen-a4.pdf',a4Pdf);
  console.info('Abendkartensatz: defaults, selection, terms, wildcard codes/target, immutable stock, explicit extras, retry and read-only SRA3 export PASS');
+ await exerciseNumericWildcards(db,api);
+}
+
+async function exerciseNumericWildcards(db:Client,api:Api){
+ const created=await api.creation.createBingoEvent(1,{seriesId:10,title:'Numeric wildcard isolation',date:'2030-02-15',time:'19:00',roundCount:3,defaultSheets:1,requestId:randomUUID()});
+ let view=await api.cardSet.readCardSet(1,created.id);
+ const themed=view.rounds[2].id;
+ await api.terms.writeRoundTerms(1,{gameId:created.id,roundId:themed,revision:view.revision,config:{version:1,name:'Theme',publication:'DIRECT',entries:Array.from({length:75},(_,i)=>({number:i+1,text:`Theme ${i+1}`}))}});
+ view=await api.cardSet.readCardSet(1,created.id);
+ const config={version:3,format:'SRA3',defaultSheets:1,wildcards:13,rounds:view.rounds.map(r=>({id:r.id,selected:true,sheets:null}))};
+ const command=()=>({gameId:created.id,expectedSeriesId:10,revision:view.revision,config,requestId:randomUUID()});
+ const request={...command(),operation:'prepare'};
+ const result=await api.cardSetWrite.writeCardSet(1,request);await api.cardSetWrite.writeCardSet(1,request);
+ const printed=await api.cardSetPdf.readCardSetPrint(1,created.id,result.setId!);
+ assert.equal(printed.manifest.version,3);assert.deepEqual(printed.sections.map(s=>s.cards.length),[12,12,12,13]);
+ const wildcard=printed.sections[3];assert.equal(wildcard.section.label,'Wildcards · alle Zahlenrunden');
+ assert.ok(!('terms' in wildcard.section.snapshot)||wildcard.section.snapshot.terms===null);
+ const row=(await db.query('SELECT scope,round_id,series_id FROM pubquiz.bingo_wildcard_series WHERE game_id=$1',[created.id])).rows[0];assert.equal(row.scope,'NUMERIC');
+ assert.equal((await db.query('SELECT count(*)::int n FROM pubquiz.bingo_round_series WHERE series_id=$1',[row.series_id])).rows[0].n,0,'numeric wildcards are not ordinary cards of the origin round');
+ await assert.rejects(db.query('INSERT INTO pubquiz.bingo_round_series(game_id,round_id,series_id)VALUES($1,$2,$3)',[created.id,themed,row.series_id]));
+ await assert.rejects(db.query("UPDATE pubquiz.bingo_wildcard_series SET scope='FINAL' WHERE series_id=$1",[row.series_id]));
+ const pdf=await api.cardSetPdf.createCardSetPdf(1,created.id,result.setId!);assert.equal((await PDFDocument.load(pdf)).getPageCount(),10);
+ view=await api.cardSet.readCardSet(1,created.id);assert.equal(view.numericWildcardStock,13);assert.equal(view.wildcardStock,0);
+ for(const user of [2,4,5,6])await assert.rejects(api.cardSetWrite.writeCardSet(user,{...command(),operation:'extra',roundId:themed,wildcard:true,count:1}));
+ const extra={...command(),operation:'extra',roundId:themed,wildcard:true,count:1};await api.cardSetWrite.writeCardSet(1,extra);await api.cardSetWrite.writeCardSet(1,extra);
+ assert.equal((await api.cardSet.readCardSet(1,created.id)).numericWildcardStock,14);
+ assert.deepEqual((await api.cardSetPdf.readCardSetPrint(1,created.id,result.setId!)).sections[3].cards.map(c=>c.id),wildcard.cards.map(c=>c.id));
+ const started=await api.eventRun.startEventRun(1,{gameId:created.id,requestId:randomUUID(),expectedSeriesId:10,preparationRevision:(await api.readPreparation(1,created.id)).revision});
+ const live=async()=>(await api.eventRun.readEventModeration(1,created.id,started.runId)).live!;
+ const send=async(command:Parameters<typeof api.eventRun.commandEventRun>[1]['command'])=>api.eventRun.commandEventRun(1,{gameId:created.id,runId:started.runId,requestId:randomUUID(),revision:(await live()).revision,command});
+ for(const round of view.rounds.slice(0,2)){
+  if(round.id!==view.rounds[0].id)await send({kind:'navigateRound',roundId:round.id,preparationRevision:(await api.readPreparation(1,created.id)).revision});
+  await send({kind:'check',cardId:wildcard.cards[0].id,context:(await live()).callContext});
+  assert.equal((await live()).state.checks!.at(-1)!.cardId,wildcard.cards[0].id);
+ }
+ await send({kind:'navigateRound',roundId:themed,preparationRevision:(await api.readPreparation(1,created.id)).revision});
+ await assert.rejects(send({kind:'check',cardId:wildcard.cards[0].id,context:(await live()).callContext}),/WILDCARD_CONTENT_CONFLICT/);
+ console.info('Numeric wildcards: exact 13+1, immutable codes, two numeric rounds accepted, theme rejected, authorization and DB constraints PASS');
 }

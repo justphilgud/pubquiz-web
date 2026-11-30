@@ -229,3 +229,48 @@ Kugeln 1–75 geprüft. Medien dürfen vor dem Spielstart ergänzt werden. Vorha
 Manifestdateien und Druck-Snapshots bleiben exakt erhalten. Geänderte Begriffe,
 Kugelzuordnungen oder Zahlenkarten statt Themenkarten bleiben inkompatibel.
 Siehe [Sonderbingo](sonderbingo.md#ergänzung-drucken-vor-der-medienvorbereitung-29112026).
+# Ergänzung 30.11.2026: Gesamt-PDF und Zahlen-Wildcards
+
+Diese Ergänzung ersetzt die Letztrunden-Regel nur für **neu geplante Zahlen-Wildcards**.
+Alle gespeicherten älteren Pläne, Drucksätze und Wildcards behalten ihre Bedeutung.
+
+| Typ | Planung | Gültigkeit | Druck |
+| --- | --- | --- | --- |
+| Bisherige Wildcards (`FINAL`) | Alte Pläne V1/V2 unverändert | Bisherige Inhaltskompatibilität, Bindung an letzte Runde erhalten | Historischer Drucksatz unverändert |
+| Zahlen-Wildcards (`NUMERIC`) | Plan V3: ausdrücklich 0–999 einzelne Karten | Jede Zahlenrunde desselben Abends; jede Themenzuordnung ist ausgeschlossen | Eigenständiger Bestand, Runde 00 im Code, Wildkart-Rückseite mit beiden Logos; am PDF-Ende |
+
+Bei bisheriger Menge null bietet die Oberfläche die neue Zahlenplanung an; gespeichert
+wird sie erst durch eine ausdrückliche Aktion. Vorhandene Letztrunden-Wildcards werden
+nicht umgedeutet. Bei bestehenden Legacy-Mengen ist der Wechsel zur neuen Planung
+eine eigene Schaltfläche. 120 Wildcards bedeuten zehn SRA3-Bögen. Auch 13 Karten sind
+möglich: zwei beidseitig vollständig eingefärbte Bögen, elf freie Plätze auf dem zweiten.
+Rundenmengen bleiben als volle Druckbögen geplant. Wiederholte Downloads erzeugen keine
+Karten; Nachbestellung und höhere Druckmenge bleiben ausdrücklich getrennt.
+
+Persistenz: additive Migration `20261130120000_bingo_numeric_wildcards` ergänzt
+`bingo_wildcard_series.scope` mit dem kompatiblen Default `FINAL`. Die bestehenden
+Unveränderlichkeitstrigger bleiben aktiv. Exakt geprüfte neue Triggerfassungen schützen
+Legacy-Zuordnungen weiter und verbieten Zahlen-Wildcards in Themenbeständen. Ihre
+Ursprungsrunde ist nur der unveränderliche Anker für den bereits reservierten Code 00;
+neue Zahlen-Wildcards werden keinem gewöhnlichen Rundenbestand hinzugefügt. Damit
+können sie auch neben bestehenden Letztrunden-Wildcards mit fortlaufenden eindeutigen
+Codes bestehen. Die Laufzeit prüft den neuen Typ gegen die eingefrorene aktive Runde:
+weder `terms` noch `matching` darf vorhanden sein. Keine automatische Änderung einer
+Ziehung, Prüfung, Bewertung oder Historie. Aktive Abende sperren neue Kartenerzeugung.
+
+Der autorisierte Gesamt-PDF-Download bleibt eine reine RepeatableRead-Lesetransaktion
+mit gespeicherten Karten und eingefrorenen Asset-Bytes. V3/V4-Zeichner verwenden je
+PDF dieselben Glyphenkonturen als wiederverwendete Vektorobjekte; V4 berechnet jede
+der 75 Begriffseinpassungen einmal. Keine Änderungen an Zeichenpositionen, Mindestschrift,
+Seitengeometrie, Logos, Farben, Kartenbelegung oder Prüfcodes. Kontur-Caches sind schwach
+an die konkrete PDF-Schrift/Seite gebunden und werden nicht zwischen Druckständen geteilt.
+Das fertig validierte PDF wird in 64-KiB-Blöcken übertragen, ohne Content-Length und
+mit `private, no-store`; dadurch greift keine gepufferte 4,5-MB-Antwort. Die bestehenden
+60 Sekunden und 20 MiB bleiben erhalten. Es wird kein unfertiges PDF gestreamt und kein
+zusätzlicher öffentlicher Dateispeicher angelegt.
+
+Regressionen: `cardSetPerformance.test.ts` (720 mit beiden vollständigen Themen und
+zusätzlich 120 Zahlen-Wildcards), `pdfDownload.test.ts`, Mengen-/Manifest-Tests,
+Chromium-Mengenplanung, echte PostgreSQL-Gültigkeits-/Rechte-/Idempotenztests und
+der enge Release-Delta-/Rollback-Test. Der Releaseplan liegt im selben Feature-PR;
+Production-Freigaben werden durch diese Vorbereitung nicht erteilt.

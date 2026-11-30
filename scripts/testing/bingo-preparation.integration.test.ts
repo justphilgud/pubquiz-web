@@ -80,6 +80,7 @@ test("AP2 additive empty/populated migration and actual PostgreSQL policies, con
   await db.query(readFileSync('prisma/migrations/20261128190000_bingo_numeric_card_codes/migration.sql','utf8'));
   const legacyV2=await seedLegacyPrintFixture(db);
   await db.query(v3Migration);
+  await db.query(readFileSync('prisma/migrations/20261130120000_bingo_numeric_wildcards/migration.sql','utf8'));
   assert.deepEqual(await legacyV2.read(),legacyV2.before,"V3 migration preserves genuine pre-existing card IDs, cells, print snapshot, round and prefix");
   assert.deepEqual((await db.query("SELECT to_jsonb(q) data FROM pubquiz.quiz q WHERE quiz_id=11")).rows[0].data, before);
   assert.deepEqual((await db.query("SELECT * FROM pubquiz.benutzer_reihenrollen ORDER BY benutzer_id")).rows, roles);

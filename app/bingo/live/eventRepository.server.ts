@@ -28,8 +28,9 @@ type CardRow={round_id:string;id:string;series_id:string;cells:unknown;layout_ha
 import {parseEventEnvelope,type Envelope} from "./eventEnvelope";
 const integer=(v:unknown)=>{if(!Number.isSafeInteger(v)||Number(v)<0)throw Error("INVALID_REVISION");};
 async function compatibleWildcard(tx:Tx,gameId:string,seriesId:string,round:FrozenRound){
- const [source]=await tx.$queryRaw<{terms:unknown}[]>`SELECT s.print_snapshot->'terms' AS terms FROM pubquiz.bingo_card_series s JOIN pubquiz.bingo_wildcard_series w ON w.series_id=s.id WHERE s.id=${seriesId}::uuid AND s.game_id=${gameId}::uuid`;
+ const [source]=await tx.$queryRaw<{terms:unknown;scope:string}[]>`SELECT w.scope,s.print_snapshot->'terms' AS terms FROM pubquiz.bingo_card_series s JOIN pubquiz.bingo_wildcard_series w ON w.series_id=s.id WHERE s.id=${seriesId}::uuid AND s.game_id=${gameId}::uuid`;
  if(!source)return false;
+ if(source.scope==='NUMERIC')return !round.terms&&!round.matching;
  let target:unknown=round.terms??null;
  if(round.matching){const [entry]=await tx.$queryRaw<{config:unknown}[]>`SELECT config FROM pubquiz.bingo_term_sets WHERE id=${round.matching.id}::uuid AND game_id=${gameId}::uuid AND config_hash=${round.matching.hash}`;if(!entry)return false;target=entry.config;}
  return samePrintedCardTerms(source.terms??null,target);

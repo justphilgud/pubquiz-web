@@ -3,7 +3,7 @@ import {useRef,useState,useTransition,useSyncExternalStore} from 'react';
 import {useRouter} from 'next/navigation';
 import {Button,Input} from '@/components/ui';
 import {saveCardSet} from './cardSetActions';
-import {sheetQuantity,cardSetSummary,parseCardSetConfig,sheetProposal} from './cardSet';
+import {sheetQuantity,cardSetSummary,parseCardSetConfig,editablePlan,wildcardCount} from './cardSet';
 import type {readCardSet} from './cardSetRead.server';
 import {cardSetSlot,cardSetCutMarks,CARD_SET_FORMATS,sheetGeometry,sheetCapacity,type CardSetFormat} from './cardSetGeometry';
 const subscribeToClient=()=>()=>{};
@@ -12,19 +12,20 @@ type Data=Awaited<ReturnType<typeof readCardSet>>;
 function quantityProblem(value:number,format:CardSetFormat,zero=false){try{sheetQuantity(value,format,zero);return '';}catch(error){return error instanceof Error?error.message:'Ungültige Menge.';}}
 export default function CardSetPanel({data}:{data:Data}){
  const ready=useSyncExternalStore(subscribeToClient,()=>true,()=>false);
- const [config,setConfig]=useState(()=>sheetProposal(data.config)),[message,setMessage]=useState(''),[pending,start]=useTransition(),[extra,setExtra]=useState(1),[preview,setPreview]=useState<string|null>(null);
+ const [config,setConfig]=useState(()=>editablePlan(data.config)),[message,setMessage]=useState(''),[pending,start]=useTransition(),[extra,setExtra]=useState(1),[wildcardExtra,setWildcardExtra]=useState(12),[preview,setPreview]=useState<string|null>(null);
  const router=useRouter(),request=useRef<{body:string;id:string}|null>(null),busy=useRef(false);
- const summary=cardSetSummary(config),last=data.rounds.at(-1),g=sheetGeometry(config.format),capacity=sheetCapacity(config.format),wildcards=config.wildcardSheets*capacity;
+ const summary=cardSetSummary(config),last=data.rounds.at(-1),g=sheetGeometry(config.format),capacity=sheetCapacity(config.format),wildcards=wildcardCount(config),numeric=config.version===3,wildcardTarget=numeric?data.rounds.findLast(r=>!r.special):last,wildcardStock=numeric?data.numericWildcardStock:data.wildcardStock;
  let validation='';try{parseCardSetConfig(config);}catch(error){validation=error instanceof Error?error.message:'Ungültige Mengen.';}
  const act=(operation:'save'|'prepare'|'extra',roundId?:string,wildcard=false)=>{
   if(busy.current)return;
-  if(operation==='extra'&&!window.confirm(`Zusatz: ${sheetLabel(extra)} (${extra*capacity} Karten) für ${wildcard?'Wildcards':'Karten'} erzeugen? Vorhandene Karten bleiben erhalten.`))return;
-  const payload={gameId:data.gameId,expectedSeriesId:data.seriesId,revision:data.revision,operation,config,...(operation==='extra'?{roundId,wildcard,count:extra*capacity}:{})};
+  const extraCount=wildcard&&numeric?wildcardExtra:extra*capacity;
+  if(operation==='extra'&&!window.confirm(`${extraCount} zusätzliche ${wildcard?'Wildcards':'Karten'} erzeugen? Vorhandene Karten bleiben erhalten.`))return;
+  const payload={gameId:data.gameId,expectedSeriesId:data.seriesId,revision:data.revision,operation,config,...(operation==='extra'?{roundId,wildcard,count:extraCount}:{})};
   const body=JSON.stringify(payload);if(request.current?.body!==body)request.current={body,id:crypto.randomUUID()};
   busy.current=true;start(async()=>{try{
    const result=await saveCardSet({...payload,requestId:request.current!.id});
    if(!result.success){setMessage(result.message);return;}
-   setMessage(operation==='save'?'Auswahl und Mengen gespeichert. Keine Karten erzeugt.':operation==='extra'?'Zusatzbögen angelegt. Zum Mitdrucken oben die Bogenmenge erhöhen und den Drucksatz erneut vorbereiten.':'Drucksatz ist fertig. PDF unten herunterladen; erneute Downloads verwenden dieselben Karten.');
+   setMessage(operation==='save'?'Auswahl und Mengen gespeichert. Keine Karten erzeugt.':operation==='extra'?'Zusatzkarten angelegt. Zum Mitdrucken die gewünschte Menge oben erhöhen und den Drucksatz erneut vorbereiten.':'Drucksatz ist fertig. PDF unten herunterladen; erneute Downloads verwenden dieselben Karten.');
    request.current=null;if(result.setId)setPreview(result.setId);router.refresh();
   }catch{setMessage('Ergebnis unbekannt. Mit unveränderter Eingabe erneut versuchen; dieselbe Anfrage wird wiederholt.');}finally{busy.current=false;}});
  };
@@ -44,14 +45,17 @@ export default function CardSetPanel({data}:{data:Data}){
     <Button type="button" variant="secondary" onClick={()=>act('extra',r.id)}>Zusatzkarten erzeugen · Runde {index+1}</Button>
    </div>;})}
    {!data.rounds.length&&<p role="note">Bitte zuerst eine Runde anlegen. Ohne letzte Runde sind keine Wildcards möglich.</p>}
-   <div className="space-y-2 rounded-lg border p-3"><h3>Wildcards für die letzte Runde</h3><p className="text-sm">{last?`${last.label} · ${last.special?'mit deren Themenzuordnung':'Zahlen-Bingo'}`:'Keine letzte Runde vorhanden.'} · eigener Code mit Runde 00 und Rückseite in STELP-Dunkelblau mit beiden Logos. Wildcards stehen im PDF am Ende.</p>
-    <label className="block max-w-sm">Druckbögen für Wildcards<Input id="card-set-wildcards" type="number" min={0} max={Math.floor(999/capacity)} value={config.wildcardSheets} onChange={e=>setConfig({...config,wildcardSheets:Number(e.target.value)})}/>{quantityProblem(config.wildcardSheets,config.format,true)&&<span role="alert" className="text-sm text-red-700">{quantityProblem(config.wildcardSheets,config.format,true)}</span>}</label>
-    <p>{sheetLabel(config.wildcardSheets)} · {wildcards} Karten vorgesehen · {data.wildcardStock} angelegt. Angelegte Wildcards binden die letzte Runde; diese bleibt anschließend die letzte Runde.</p>
-    <Button type="button" variant="secondary" disabled={!last} onClick={()=>act('extra',last?.id,true)}>Zusatzkarten erzeugen · Wildcards</Button>
+   <div className="space-y-2 rounded-lg border p-3"><h3>{numeric?'Wildcards für alle Zahlenrunden':'Bisherige Wildcards für die letzte Runde'}</h3><p className="text-sm">{numeric?'Dieselben Karten gelten in jeder Zahlenrunde dieses Abends. Themen-Bingo ist ausgeschlossen.':last?`${last.label} · Bindung an die letzte Runde bleibt erhalten.`:'Keine letzte Runde vorhanden.'} Eigener Code mit Runde 00, Rückseite in STELP-Dunkelblau mit beiden Logos und Überschrift Wildkart. Im PDF stehen Wildcards am Ende.</p>
+    <label className="block max-w-sm">{numeric?'Anzahl Wildcard-Karten':'Druckbögen für bisherige Wildcards'}<Input id="card-set-wildcards" type="number" min={0} max={numeric?999:Math.floor(999/capacity)} value={config.version===3?config.wildcards:config.wildcardSheets} onChange={e=>setConfig(config.version===3?{...config,wildcards:Number(e.target.value)}:{...config,wildcardSheets:Number(e.target.value)})}/></label>
+    <p>{wildcards} Karten vorgesehen · {sheetLabel(Math.ceil(wildcards/capacity))} · {wildcardStock} angelegt. {numeric?'Beispiel: 120 Karten = 10 SRA3-Bögen. Ein letzter Bogen darf teilweise belegt sein.':'Bereits gedruckte Wildcards behalten ihre bisherige Gültigkeit.'}</p>
+    {!wildcardTarget&&<p role="note">Bitte zuerst eine passende Runde anlegen.</p>}
+    {numeric&&<label className="block max-w-sm">Zusätzliche Wildcard-Karten<Input id="card-set-wildcard-extra" type="number" min={1} max={999} value={wildcardExtra} onChange={e=>setWildcardExtra(Number(e.target.value))}/></label>}
+    <Button type="button" variant="secondary" disabled={!wildcardTarget} onClick={()=>act('extra',wildcardTarget?.id,true)}>Zusatzkarten erzeugen · Wildcards</Button>
+    {config.version===2&&<Button type="button" variant="secondary" onClick={()=>{const {wildcardSheets:_,...rest}=config;void _;setConfig({...rest,version:3,wildcards:0});}}>Neue Zahlen-Wildcards planen</Button>}
    </div>
    <label className="block max-w-sm">Zusatzbögen pro Klick<Input id="card-set-extra" type="number" min={1} max={Math.floor(999/capacity)} value={extra} onChange={e=>setExtra(Number(e.target.value))}/>{quantityProblem(extra,config.format)&&<span role="alert" className="text-sm text-red-700">{quantityProblem(extra,config.format)}</span>}</label>
    {validation&&<p role="alert">{validation}</p>}
-   <div className="rounded-lg bg-slate-50 p-3"><h3>Vor dem Vorbereiten prüfen</h3><ul>{summary.sections.map(s=><li key={s.id}>{data.rounds.find(r=>r.id===s.id)?.label}: {sheetLabel(s.count/capacity)} · {s.count} Karten</li>)}</ul><p>{sheetLabel(config.wildcardSheets)} · {wildcards} Wildcards · insgesamt {summary.cards} Karten · {summary.pages} Seiten ({summary.pages/2} Duplex-Bögen).</p><p>{CARD_SET_FORMATS[config.format].label} pro Bogen · Endformat 92,5 × 92,5 mm · gemeinsame Schnittkanten · 3 mm Außenanschnitt · 100 % · lange Kante.</p><p>Der gesamte Bogen einschließlich Stegen, Rändern und freien Plätzen ist beidseitig eingefärbt: hinten in der Rundenfarbe, vorne in der gespeicherten Karten-Hintergrundfarbe.</p></div>
+   <div className="rounded-lg bg-slate-50 p-3"><h3>Vor dem Vorbereiten prüfen</h3><ul>{summary.sections.map(s=><li key={s.id}>{data.rounds.find(r=>r.id===s.id)?.label}: {sheetLabel(s.count/capacity)} · {s.count} Karten</li>)}</ul><p>{sheetLabel(Math.ceil(wildcards/capacity))} · {wildcards} Wildcards · insgesamt {summary.cards} Karten · {summary.pages} Seiten ({summary.pages/2} Duplex-Bögen).</p><p>{CARD_SET_FORMATS[config.format].label} pro Bogen · Endformat 92,5 × 92,5 mm · gemeinsame Schnittkanten · 3 mm Außenanschnitt · 100 % · lange Kante.</p><p>Der gesamte Bogen einschließlich Stegen, Rändern und freien Plätzen ist beidseitig eingefärbt: hinten in der Rundenfarbe, vorne in der gespeicherten Karten-Hintergrundfarbe.</p></div>
    <div className="flex flex-wrap gap-3"><Button type="button" variant="secondary" disabled={Boolean(validation)} onClick={()=>act('save')}>Auswahl und Mengen speichern</Button><Button type="button" disabled={Boolean(validation)||!summary.cards} onClick={()=>act('prepare')}>Kartensatz vorbereiten</Button></div>
   </fieldset>
   {message&&<p role="status">{message}</p>}
