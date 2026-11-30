@@ -86,9 +86,11 @@ function applyEventRunEventInner(state: EventRunState, event: EventRunEvent, car
     const prior=round.claims.filter(claim=>directIds.has(claim.id)&&claim.cardId===card.id&&isConfirmed(claim));
     // A recheck never silently resolves an outstanding correction review.
     if(!stage||prior.some(claim=>claim.needsReview)||prior.some(claim=>claim.stage===stage))return checked;
-    const claimed=recordClaim(round,check.id,card,stage);
+    const directRound={...round,claims:round.claims.filter(claim=>directIds.has(claim.id))};
+    const claimed=recordClaim(directRound,check.id,card,stage);
     const decided=decideClaim(claimed,check.id,card,{id:event.id,action:'CONFIRM',reason:''},{allowEmptyReason:true});
-    return {...checked,run:{...run,rounds:run.rounds.map(item=>item.id===round.id?decided:item)},calls:[...state.calls,{id:check.id,roundId:round.id,recordedAt:check.at,stage,throughPosition:check.throughPosition,draws:check.draws,cardId:card.id}]};
+    const merged={...decided,claims:[...round.claims,...decided.claims.filter(claim=>!round.claims.some(old=>old.id===claim.id))]};
+    return {...checked,run:{...run,rounds:run.rounds.map(item=>item.id===round.id?merged:item)},calls:[...state.calls,{id:check.id,roundId:round.id,recordedAt:check.at,stage,throughPosition:check.throughPosition,draws:check.draws,cardId:card.id}]};
   }
   if(c.kind==='undoCheck') {
     const check=state.checks?.find(item=>item.id===c.checkId&&item.roundId===round.id),card=cards.find(item=>item.id===check?.cardId);

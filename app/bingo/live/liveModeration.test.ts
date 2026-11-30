@@ -45,3 +45,12 @@ test('new commands have strict shape and legacy decisions remain reason-required
  assert.deepEqual(parseEventCommand(check),check);assert.deepEqual(parseEventCommand({kind:'undoCheck',checkId:id(99)}),{kind:'undoCheck',checkId:id(99)});
  for(const command of [{...check,context:'bad'},{kind:'undoCheck',checkId:id(99),reason:''},{kind:'beginIntro',unexpected:true},{kind:'decideCheck',checkId:id(99),action:'REVOKE',reason:''}])assert.throws(()=>parseEventCommand(command));
 });
+
+test('historical manual confirmation never blocks a fresh automatic direct gain or loses its evidence',()=>{
+ const f=fixture();for(const number of [12,24,55,64])f.send({kind:'draw',number});
+ const old=f.send({kind:'call',stage:'BINGO',context:'a'.repeat(64)});f.send({kind:'identify',callId:old,cardId:a005.id});f.send({kind:'decide',callId:old,action:'CONFIRM',reason:'Historical manual confirmation'});
+ const historical=structuredClone(f.round.claims[0]);f.send(check);
+ assert.equal(f.round.claims.length,2);assert.deepEqual(f.round.claims[0],historical);assert.equal(f.round.claims[1].decisions.at(-1)?.action,'CONFIRM');
+ const direct=f.round.claims.filter(c=>f.state.checks?.some(check=>check.id===c.id));assert.equal(bingoStatistics([a005],f.round.draws,direct).recordedWins,1);
+ f.send(check);assert.equal(f.round.claims.length,2);
+});
