@@ -53,6 +53,14 @@ Beschriftung und erhält dunkelblauen Hintergrund sowie beide Original-Logos.
 
 ![Lokaler synthetischer Wildcard-Proof](assets/bingo-print-clarity/wildcard-caption-local.png)
 
+## CI-Nachtrag
+
+Der erste CI-Lauf scheiterte an der historischen Wildcard-Delta-Regression, die
+fälschlich den jeweils aktuellen Feature-Releaseplan einlas. Wie bei den übrigen
+historischen Planverträgen pinnt der Test nun Plan und Schema aus dem tatsächlich
+veröffentlichten Wildcard-Commit. Die strengen SQL-/Schema-/Manifest- und Manipulations-
+prüfungen bleiben vollständig erhalten. Der aktuelle Korrekturplan bleibt NO_DELTA.
+
 ## Noch offen
 
 - PR-CI, ausdrücklich freigegebene isolierte Preview und deren gehostete 720-/840-Abnahme.
