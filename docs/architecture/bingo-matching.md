@@ -1,5 +1,15 @@
 # Bingo-Matching: Zuordnung, Druck und Präsentation
 
+Ergänzung 30.11.2026: Neue Zahlen-Wildcards (`scope=NUMERIC`) haben eine
+Ursprungsreferenz ausschließlich für ihren dauerhaften Code 00. Eine solche
+unzugeordnete Serie ist keine gedruckte Themenkarte dieser Ursprungsrunde und
+darf deren spätere Medienergänzung nicht sperren. Der Druckschutz berücksichtigt
+weiterhin alle tatsächlich zugeordneten Serien sowie normale/Legacy-Ursprungsserien.
+Kartenbegriffe, bestehende Druckfassungen, Rechte, CAS und laufende Rundensperren
+bleiben unverändert geschützt. Der echte PostgreSQL-Test ergänzt nach dem Druck
+ein gespeichertes Medium trotz zusätzlicher Zahlen-Wildcards und weist anschließend
+eine Änderung der Kartenbeschriftung weiterhin ab.
+
 Implementierungsbranch `codex/bingo-matching-table`, Basis Main
 `338887775389567fd2703cf177f3927cf89a1086`. Kein Merge oder Production-Auftrag.
 Der tatsächliche Prüf-/Previewstand wird im zugehörigen Abnahmebericht geführt;

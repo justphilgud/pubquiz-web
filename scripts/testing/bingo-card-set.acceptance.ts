@@ -3,6 +3,7 @@ import {randomUUID} from 'node:crypto';
 import {mkdirSync,writeFileSync} from 'node:fs';
 import {PDFDocument} from 'pdf-lib';
 import type {Client} from 'pg';
+import {initialMatchingEntries,parseMatchingSet} from '@/app/bingo/preparation/matching';
 type Api=typeof import('@/app/bingo/preparation/repository.server')&{
  creation:typeof import('@/app/bingo/eventCreation.server');cardSet:typeof import('@/app/bingo/preparation/cardSetRead.server');cardSetWrite:typeof import('@/app/bingo/preparation/cardSetRepository.server');cardSetPdf:typeof import('@/app/bingo/preparation/cardSetPdf.server');
  eventRun:typeof import('@/app/bingo/live/eventRepository.server');terms:typeof import('@/app/bingo/preparation/termRepository.server');
@@ -86,7 +87,8 @@ async function exerciseNumericWildcards(db:Client,api:Api){
  const created=await api.creation.createBingoEvent(1,{seriesId:10,title:'Numeric wildcard isolation',date:'2030-02-15',time:'19:00',roundCount:3,defaultSheets:1,requestId:randomUUID()});
  let view=await api.cardSet.readCardSet(1,created.id);
  const themed=view.rounds[2].id;
- await api.terms.writeRoundTerms(1,{gameId:created.id,roundId:themed,revision:view.revision,config:{version:1,name:'Theme',publication:'DIRECT',entries:Array.from({length:75},(_,i)=>({number:i+1,text:`Theme ${i+1}`}))}});
+ const themeConfig=parseMatchingSet({version:2,name:'Theme',publication:'DIRECT',entries:initialMatchingEntries({entries:Array.from({length:75},(_,i)=>({number:i+1,text:`Theme ${i+1}`}))})});
+ await api.terms.writeRoundTerms(1,{gameId:created.id,roundId:themed,revision:view.revision,config:themeConfig});
  view=await api.cardSet.readCardSet(1,created.id);
  const config={version:3,format:'SRA3',defaultSheets:1,wildcards:13,rounds:view.rounds.map(r=>({id:r.id,selected:true,sheets:null}))};
  const command=()=>({gameId:created.id,expectedSeriesId:10,revision:view.revision,config,requestId:randomUUID()});
@@ -106,6 +108,18 @@ async function exerciseNumericWildcards(db:Client,api:Api){
  const extra={...command(),operation:'extra',roundId:themed,wildcard:true,count:1};await api.cardSetWrite.writeCardSet(1,extra);await api.cardSetWrite.writeCardSet(1,extra);
  assert.equal((await api.cardSet.readCardSet(1,created.id)).numericWildcardStock,14);
  assert.deepEqual((await api.cardSetPdf.readCardSetPrint(1,created.id,result.setId!)).sections[3].cards.map(c=>c.id),wildcard.cards.map(c=>c.id));
+ // Reuse one genuinely retained synthetic asset from the existing matching suite.
+ // Media may be added after printing while all card labels/IDs/codes stay frozen.
+ const assetId=randomUUID();
+ const asset=(await db.query(`INSERT INTO pubquiz.bingo_matching_assets(id,game_id,source_question_id,source_media_id,source_revision,kind,variant,content_type,sha256,answers,content)
+ SELECT $1,$2,source_question_id,source_media_id,source_revision,kind,variant,content_type,sha256,answers,content FROM pubquiz.bingo_matching_assets WHERE kind='AUDIO' ORDER BY created_at LIMIT 1
+ RETURNING source_question_id,source_media_id,source_revision,kind,variant`,[assetId,created.id])).rows[0];assert.ok(asset);
+ const withMedia=structuredClone(themeConfig);withMedia.entries[0]={...withMedia.entries[0],sameText:false,presentation:{kind:'MEDIA',source:{assetId,questionId:asset.source_question_id,mediaId:asset.source_media_id,revision:asset.source_revision,kind:asset.kind,variant:asset.variant}}};
+ const cardsBefore=(await db.query('SELECT c.id,c.cells,c.public_code,c.printed_code FROM pubquiz.bingo_cards c JOIN pubquiz.bingo_card_series s ON s.id=c.series_id WHERE s.game_id=$1 ORDER BY c.id',[created.id])).rows;
+ view=await api.cardSet.readCardSet(1,created.id);await api.terms.writeRoundTerms(1,{gameId:created.id,roundId:themed,revision:view.revision,config:withMedia});
+ assert.deepEqual((await db.query('SELECT c.id,c.cells,c.public_code,c.printed_code FROM pubquiz.bingo_cards c JOIN pubquiz.bingo_card_series s ON s.id=c.series_id WHERE s.game_id=$1 ORDER BY c.id',[created.id])).rows,cardsBefore);
+ view=await api.cardSet.readCardSet(1,created.id);const relabel=structuredClone(withMedia);relabel.entries[0].text='Forbidden relabel';
+ await assert.rejects(api.terms.writeRoundTerms(1,{gameId:created.id,roundId:themed,revision:view.revision,config:relabel}),/Gedruckte Karten/);
  const started=await api.eventRun.startEventRun(1,{gameId:created.id,requestId:randomUUID(),expectedSeriesId:10,preparationRevision:(await api.readPreparation(1,created.id)).revision});
  const live=async()=>(await api.eventRun.readEventModeration(1,created.id,started.runId)).live!;
  const send=async(command:Parameters<typeof api.eventRun.commandEventRun>[1]['command'])=>api.eventRun.commandEventRun(1,{gameId:created.id,runId:started.runId,requestId:randomUUID(),revision:(await live()).revision,command});
