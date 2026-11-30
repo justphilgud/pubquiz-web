@@ -33,14 +33,16 @@ try{
  const target=await call('Target.createTarget',{url:'about:blank'}),s=(await call('Target.attachToTarget',{targetId:target.targetId,flatten:true})).sessionId;
  await call('Page.enable',{},s);await call('Runtime.enable',{},s);await call('Fetch.enable',{patterns:[{urlPattern:origin+'/*',requestStage:'Request'}]},s);
  await call('Emulation.setDeviceMetricsOverride',{width:1366,height:1000,deviceScaleFactor:1,mobile:false},s);
- await call('Page.navigate',{url:origin+'/login'},s);await until(()=>evaluate(s,'!!document.querySelector("[name=email]")'),'login form');
+ // Let the real login action finish its RSC redirect to the intended destination.
+ // A second CDP Page.navigate after pathname changes can abort that response.
+ const plannerPath=`/bingo/${fixture.gameId}/karten`;
+ await call('Page.navigate',{url:origin+'/login?callbackUrl='+encodeURIComponent(plannerPath)},s);await until(()=>evaluate(s,'!!document.querySelector("[name=email]")&&document.readyState==="complete"'),'login form');
  assert.equal(await evaluate(s,'location.origin'),origin,'never enter synthetic credentials on a redirected origin');
  await evaluate(s,`(()=>{const set=(name,value)=>{const e=document.querySelector('[name='+name+']');Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(e,value);e.dispatchEvent(new Event('input',{bubbles:true}));};set('email',${JSON.stringify(account.email)});set('password',${JSON.stringify(account.password)});document.querySelector('button[type=submit]').click();})()`);
- await until(()=>evaluate(s,"location.pathname!=='/login'&&document.readyState==='complete'"),'login');
+ await until(()=>evaluate(s,`location.pathname===${JSON.stringify(plannerPath)}&&!!document.querySelector("#card-set-wildcards")&&!document.querySelector("#card-set-wildcards").matches(":disabled")`),'login redirect and interactive planner');
  assert.equal(await evaluate(s,'location.origin'),origin);
  const runtime=await evaluate(s,"fetch('/api/admin/monitoring',{cache:'no-store'}).then(r=>r.json())");assert.equal(runtime.release,fixture.sha);assert.equal(runtime.environment,'preview');assert.equal(runtime.db.ok,true);report.checks.push('exact authenticated Preview runtime and database');
  phase='PLANNER';
- await call('Page.navigate',{url:origin+`/bingo/${fixture.gameId}/karten#abendkartensatz`},s);
  await until(()=>evaluate(s,'!!document.querySelector("#card-set-wildcards")&&!document.querySelector("#card-set-wildcards").matches(":disabled")'),'interactive planner');
  assert.equal(await evaluate(s,'document.querySelector("#card-set-wildcards").value'),'120');
  assert.ok(await evaluate(s,"document.body.textContent.includes('Themen-Bingo ist ausgeschlossen')"));
