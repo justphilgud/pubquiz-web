@@ -8,7 +8,7 @@ Stand: 30.11.2026. Ergänzt die bisherigen Bingo-Verträge. Neue Anforderungen e
 
 Der sichtbare Unterbrechungshinweis heißt „Statusabruf unterbrochen“: Das vorhandene Signal stammt aus fehlgeschlagenem Status-HTTP-Polling bzw. unbekanntem Speicherergebnis, nicht aus einer behaupteten Verbindung zum Projektor. Schreibsperren und letzter bestätigter Stand bleiben erhalten.
 
-Zahl, B/I/N/G/O, Button, aktuelle Zahl und Meldung haben reservierte Geometrie. Eine Dublette wird erst bei Submit gemeldet; das Tippen von 43 darf nicht wegen bereits gezogener 4 abgewiesen werden. Enter veröffentlicht, gehaltene Wiederholungen bleiben abgefangen, Plus fokussiert nur. Leerung und lokale Validierung verändern weder Ziehungen noch Historienposition.
+Zahl, B/I/N/G/O, Button, aktuelle Zahl und Meldung haben reservierte Geometrie. Eine Dublette wird erst bei Submit gemeldet; das Tippen von 43 darf nicht wegen bereits gezogener 4 abgewiesen werden. Enter veröffentlicht, gehaltene Wiederholungen bleiben abgefangen, Plus fokussiert nur. Leerung und lokale Validierung verändern weder Ziehungen noch Historienposition. Dynamische Begriffs-/Medienvorschauen stehen unter der Historie, damit auch ihr asynchrones Laden deren Position nicht verschiebt.
 
 ## Atomare Prüfung und Gewinne
 

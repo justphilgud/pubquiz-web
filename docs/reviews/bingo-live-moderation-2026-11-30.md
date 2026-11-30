@@ -20,7 +20,7 @@ Stand: 30.11.2026. Arbeitsbranch `codex/bingo-live-moderation`, Basis `7c5b34feb
 | A-005: 55,33,12,18,68 / 41,7,24,64; Diagonale 12/24/Frei/55/64 | PASS, erst nach Ziehung 9 gültig |
 | Wiederholung, höhere Stufen, Rückgängig, Korrektur, alte/neue Journalbefehle | PASS |
 | Headless-Chromium: 1366×768 und 390×844, Verlauf/Fokus/Uhren, direkter Widerruf | PASS |
-| Headless-Chromium: 1280×720, 1366×768, 1920×1080 und Mobil; stabile Eingabe bei O 71 mit 4→43 und Dubletten-Submit | PASS |
+| Headless-Chromium: 1280×720, 1366×768, 1920×1080 und Mobil; stabile Eingabe bei O 71 mit 4→43 und Dubletten-Submit; dynamische Themenvorschau unter der Historie | PASS |
 | Echte isolierte PostgreSQL-Gesamtabnahme mit Konkurrenz, Retry, Rollen, Nachprüfung, Karten/Print-Snapshots und Dump/Restore | PASS, 185 s |
 | Preview-/Workflow-Schutztests | PASS |
 
