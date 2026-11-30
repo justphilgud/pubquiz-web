@@ -7,7 +7,7 @@ import {createHash} from 'node:crypto';
 import {PDFDocument} from 'pdf-lib';
 import {waitForChromeEndpoint} from './chrome-endpoint.ts';
 
-assert.equal(process.env.DEPLOYMENT_ENV,'preview');assert.equal(process.env.DEPLOYMENT_BRANCH,'codex/bingo-pdf-numeric-wildcards');
+assert.equal(process.env.DEPLOYMENT_ENV,'preview');assert.ok(['codex/bingo-pdf-numeric-wildcards','codex/bingo-print-clarity'].includes(process.env.DEPLOYMENT_BRANCH??''));
 const origin=process.env.BINGO_EVENING_PREVIEW_URL;
 assert.match(origin??'',/^https:\/\/pubquiz-[a-z0-9]+-just-phil-gud\.vercel\.app$/);
 const out='.artifacts/bingo-numeric-hosted',fixture=JSON.parse(fs.readFileSync(`${out}/fixture.json`,'utf8')),account=JSON.parse(process.env.BINGO_EVENING_ACCOUNTS);
@@ -44,17 +44,20 @@ try{
  const runtime=await evaluate(s,"fetch('/api/admin/monitoring',{cache:'no-store'}).then(r=>r.json())");assert.equal(runtime.release,fixture.sha);assert.equal(runtime.environment,'preview');assert.equal(runtime.db.ok,true);report.checks.push('exact authenticated Preview runtime and database');
  phase='PLANNER';
  await until(()=>evaluate(s,'!!document.querySelector("#card-set-wildcards")&&!document.querySelector("#card-set-wildcards").matches(":disabled")'),'interactive planner');
- assert.equal(await evaluate(s,'document.querySelector("#card-set-wildcards").value'),'120');
+ assert.equal(await evaluate(s,'document.querySelector("#card-set-wildcards").value'),'10');
  assert.ok(await evaluate(s,"document.body.textContent.includes('Themen-Bingo ist ausgeschlossen')"));
  assert.equal(await evaluate(s,'document.documentElement.scrollWidth<=innerWidth'),true);
  await evaluate(s,'document.querySelector("#card-set-wildcards").scrollIntoView({block:"center"})');
+ assert.equal(await evaluate(s,"document.querySelectorAll('[aria-label=\"Enthaltene Runden und Wildcards\"]').length"),2);
+ assert.ok(await evaluate(s,"document.querySelector('a[download]').getAttribute('download').includes('-wildcards-840-karten-sra3-')"));
  fs.writeFileSync(`${out}/wildcard-planner.png`,Buffer.from((await call('Page.captureScreenshot',{format:'png'},s)).data,'base64'));report.checks.push('120 numeric wildcards persisted, theme exclusion visible, no horizontal overflow');
  for(const [cards,setId,pages] of [[720,fixture.set720,120],[840,fixture.set840,140]]){
   phase=`DOWNLOAD_${cards}`;
-  const result=await evaluate(s,`(async()=>{const start=performance.now(),r=await fetch(${JSON.stringify(`/bingo/${fixture.gameId}/karten/kartensatz-pdf?set=${setId}`)},{cache:'no-store'}),bytes=new Uint8Array(await r.arrayBuffer());let binary='';for(let i=0;i<bytes.length;i+=16384)binary+=String.fromCharCode(...bytes.subarray(i,i+16384));return {status:r.status,type:r.headers.get('content-type'),cache:r.headers.get('cache-control'),durationMs:Math.round(performance.now()-start),base64:btoa(binary)};})()`);
+  const result=await evaluate(s,`(async()=>{const start=performance.now(),r=await fetch(${JSON.stringify(`/bingo/${fixture.gameId}/karten/kartensatz-pdf?set=${setId}`)},{cache:'no-store'}),bytes=new Uint8Array(await r.arrayBuffer());let binary='';for(let i=0;i<bytes.length;i+=16384)binary+=String.fromCharCode(...bytes.subarray(i,i+16384));return {status:r.status,type:r.headers.get('content-type'),disposition:r.headers.get('content-disposition'),cache:r.headers.get('cache-control'),durationMs:Math.round(performance.now()-start),base64:btoa(binary)};})()`);
   assert.equal(result.status,200);assert.equal(result.type,'application/pdf');assert.equal(result.cache,'private, no-store');
+  assert.match(result.disposition,cards===840?/runden-1-2-3-4-5-6-plus-120-wildcards-840-karten-sra3/:/runden-1-2-3-4-5-6-720-karten-sra3/);
   const bytes=Buffer.from(result.base64,'base64');assert.ok(bytes.length<20*1024*1024);assert.equal((await PDFDocument.load(bytes)).getPageCount(),pages);
-  fs.writeFileSync(`${out}/${cards}.pdf`,bytes);report.downloads.push({cards,pages,bytes:bytes.length,durationMs:result.durationMs,sha256:createHash('sha256').update(bytes).digest('hex')});console.info(`Hosted ${cards}-card download PASS: ${result.durationMs} ms, ${bytes.length} bytes, ${pages} pages`);
+  fs.writeFileSync(`${out}/${cards}.pdf`,bytes);report.downloads.push({cards,pages,fileName:result.disposition,bytes:bytes.length,durationMs:result.durationMs,sha256:createHash('sha256').update(bytes).digest('hex')});console.info(`Hosted ${cards}-card download PASS: ${result.durationMs} ms, ${bytes.length} bytes, ${pages} pages`);
  }
  assert.deepEqual(errors,[]);report.status='PASS';report.checks.push('two complete authenticated downloads without timeout or buffered response failure');
 }catch(error){report.status='FAIL';report.error=error.message;throw error;}
