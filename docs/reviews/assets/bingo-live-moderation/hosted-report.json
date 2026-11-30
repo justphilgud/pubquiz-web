@@ -1,0 +1,14 @@
+{
+  "origin": "https://pubquiz-pla56gt3n-just-phil-gud.vercel.app",
+  "sha": "362004e3f42517ef225188f9754a40e87abcc9b5",
+  "gameId": "1452a6f8-a732-4090-80fe-9f147c944a58",
+  "checks": [
+    "exact authenticated Preview runtime and synthetic database",
+    "valid check records atomically, repeated check keeps one gain",
+    "direct reasonless undo updates persisted gain and counts",
+    "six rounds: intro, titles, configured theme, explicit start, automatic final outro"
+  ],
+  "downloads": [],
+  "status": "PASS",
+  "browserErrors": []
+}

@@ -1,5 +1,7 @@
 # Bingoabend: Moderation, Rundendesign und Abschlussverlosung
 
+Aktualisierung 30.11.2026: [Bingo-Live-Moderation](bingo-live-moderation.md) ersetzt für neue UI-Prüfungen die separate Gewinnbestätigung durch atomare Erfassung mit direktem Widerruf und koppelt Intro, Rundentitel und Outro an den Abendablauf. Historische Journale und Druckstände bleiben unverändert.
+
 Ergänzung 28.11.2026: [Abendkartensatz mit Mengenplanung, Wildcards und festem 3-mm-SRA3-Anschnitt](bingo-evening-card-set.md). Die dortige neue Sammelausgabe ersetzt keine historischen Druckstände; bisherige Einzel- und Abendexporte bleiben unverändert verfügbar.
 
 Aktuelle Ergänzung vom 27.11.2026: [Bingo-Intro und Rundennavigation](bingo-intro-navigation.md)

@@ -4,7 +4,7 @@ import type {EventModerationView} from './eventRepository.server';
 import styles from './EventModerationPanel.module.css';
 
 /** Frozen round membership wins over later preparation edits. No deck selection is invented. */
-export default function RoundDecks({data}:{data:EventModerationView}) {
+export default function RoundDecks({data,compact=false}:{data:EventModerationView;compact?:boolean}) {
   const live=data.live;
   const current=live?.round.id;
   const rows=live?data.plan.map(p=>({id:p.round_id,position:p.position})):data.rounds;
@@ -18,6 +18,7 @@ export default function RoundDecks({data}:{data:EventModerationView}) {
       </li>;
     })}</ol>;
   }
+  if(compact){const decks=data.frozenDecks.filter(deck=>deck.roundId===current);return <section className={styles.activeDecks} aria-label="Aktive Kartendecks"><h3>Aktive Kartendecks</h3>{decks.map(deck=><p key={deck.id}><Link href={`/bingo/${data.gameId}/karten?series=${deck.id}`}>{deck.prefix!==undefined&&deck.firstOrdinal!==undefined&&deck.lastOrdinal!==undefined?`${shortCardCode(deck.prefix,deck.firstOrdinal,deck.wildcard,deck.publicFirst)}–${shortCardCode(deck.prefix,deck.lastOrdinal,deck.wildcard,deck.publicLast)}`:deck.code}</Link><span>{deck.count} Karten</span></p>)}{!decks.length&&<p>Keine aktiven Decks.</p>}</section>;}
   return <section className={`${styles.panel} ${styles.deckPanel}`} aria-label="Kartendecks je Runde"><h2>Kartendecks je Runde</h2>
     {renderRows(current?rows.filter(r=>r.id===current):rows)}
     {current&&rows.some(r=>r.id!==current)&&<details><summary>Weitere Runden und Decks</summary>{renderRows(rows.filter(r=>r.id!==current))}</details>}

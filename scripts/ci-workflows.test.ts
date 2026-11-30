@@ -289,7 +289,7 @@ test('Matching UX Preview cannot run the shared migration job and retains all ex
 
  test('Bingo colors uses only its approved isolated migration and exact branch', () => {
   const job = preview.slice(preview.indexOf('  isolated-preview:'));
-  assert.ok(job.includes("(github.ref == 'refs/heads/codex/bingo-evening-dramaturgy' || github.ref == 'refs/heads/codex/bingo-presentation-colors' || github.ref == 'refs/heads/codex/bingo-moderation-hydration' || github.ref == 'refs/heads/codex/sonderbingo' || github.ref == 'refs/heads/codex/bingo-pdf-numeric-wildcards' || github.ref == 'refs/heads/codex/bingo-print-clarity')"));
+  assert.ok(job.includes("(github.ref == 'refs/heads/codex/bingo-evening-dramaturgy' || github.ref == 'refs/heads/codex/bingo-presentation-colors' || github.ref == 'refs/heads/codex/bingo-moderation-hydration' || github.ref == 'refs/heads/codex/sonderbingo' || github.ref == 'refs/heads/codex/bingo-pdf-numeric-wildcards' || github.ref == 'refs/heads/codex/bingo-print-clarity' || github.ref == 'refs/heads/codex/bingo-live-moderation')"));
   assert.ok(preview.includes("github.ref != 'refs/heads/codex/bingo-presentation-colors' &&"));
   assert.ok(job.indexOf('scripts/verify-preview-ci.ts') < job.indexOf('scripts/operations/apply-bingo-color-preview.ts'));
   assert.ok(job.includes("if: github.ref == 'refs/heads/codex/bingo-presentation-colors'"));
@@ -317,3 +317,13 @@ test('print clarity Preview is isolated, exact-branch gated and does not run mig
 });
 
 import './testing/bingo-colors-browser-expressions.test';
+
+test('live moderation Preview is exact-branch gated, synthetic and has no migration step',()=>{
+ const job=preview.slice(preview.indexOf('  isolated-preview:'));
+ assert.ok(preview.includes("github.ref != 'refs/heads/codex/bingo-live-moderation' &&"));
+ assert.ok(job.includes("|| github.ref == 'refs/heads/codex/bingo-live-moderation'"));
+ assert.ok(job.includes('EXPECTED_DATABASE_NAME: bingo_evening_review'));
+ assert.match(job,/if: github.ref == 'refs\/heads\/codex\/bingo-live-moderation'[\s\S]*?scripts\/testing\/bingo-live-preview-fixture.ts[\s\S]*?scripts\/testing\/bingo-live-moderation.http.browser.mjs/);
+ assert.ok(job.indexOf('verify-evidence')<job.indexOf('Synthetic live moderation acceptance'));
+ assert.equal(JSON.parse(readFileSync('vercel.json','utf8')).git.deploymentEnabled,false);
+});

@@ -5,6 +5,8 @@ import { startLive, commandLive } from "./repository.server";
 import type { LiveCommand } from "./live";
 
 const messages: Record<string, string> = {
+  ROUND_NOT_STARTED: "Bitte zuerst die Runde über Runde starten beginnen.",
+  INVALID_PRESENTATION_TRANSITION: "Der Ablauf wurde zwischenzeitlich geändert. Bitte aktuellen Stand laden.",
   WILDCARD_CONTENT_CONFLICT: "Diese Wildcard passt nicht zum Inhalt dieser Runde. Zahlen- und Themenkarten benötigen dieselbe eingefrorene Zuordnung.",
   WRONG_ROUND: "Diese Karte gehört zu einer anderen Bingorunde. Bitte Rundennummer und Kartenkennung prüfen.",
   ROUND_LIMIT: "Höchstens zehn Runden pro Bingoabend.",
@@ -44,7 +46,7 @@ export async function saveEventRun(input:
  |{operation:"start";gameId:string;requestId:string;expectedSeriesId:number;preparationRevision:number}
  |{operation:"command";gameId:string;runId:string;requestId:string;revision:number;command:import("./eventRun").EventCommand}){
  const {actor}=await requireActor();
- try{if(input.operation!=="start"&&input.operation!=="command")throw Error("INVALID_COMMAND");const api=await import("./eventRepository.server");return {success:true as const,...(input.operation==="start"?await api.startEventRun(actor.userId,input):await api.commandEventRun(actor.userId,input))};}
+ try{if(input.operation!=="start"&&input.operation!=="command")throw Error("INVALID_COMMAND");const api=await import("./eventRepository.server");return {success:true as const,...(input.operation==="start"?await api.startEventRun(actor.userId,input,{automaticPresentation:true}):await api.commandEventRun(actor.userId,input))};}
  catch(error){const code=error instanceof Error?error.message:"";return {success:false as const,code,message:error instanceof MatchingError?error.message:code==="MATCHING_CARDS_CONFLICT"?"Karten und Rundenzuordnung stimmen nicht überein. Bitte die gespeicherten Fassungen in der Vorbereitung prüfen.":code==="CALL_CONTEXT_CONFLICT"?"Der Ziehungsstand hat sich geändert. Der Ruf wurde nicht umgedeutet. Bitte den aktuellen Stand prüfen und den Konflikt klären.":code==="OPEN_CLAIMS"?"Bitte erforderliche Nachprüfungen gespeicherter Kartenentscheidungen zuerst klären.":code==="ROUND_NOT_OPEN"?"Diese Runde ist geschlossen und kann nicht verändert werden.":messages[code]??"Nicht gespeichert. Bitte aktuellen Stand, Rechte und Karten prüfen. Deine Eingaben bleiben erhalten."};}
 }
 

@@ -1,5 +1,7 @@
 # Bingo: Intro, Rundenblock, Outro und schnelle Moderation
 
+Aktualisierung 30.11.2026: [Bingo-Live-Moderation](bingo-live-moderation.md) ersetzt für neue UI-Prüfungen die separate Gewinnbestätigung durch atomare Erfassung mit direktem Widerruf und koppelt Intro, Rundentitel und Outro an den Abendablauf. Historische Journale und Druckstände bleiben unverändert.
+
 Aktuelle Ergänzung: [Rundenfarben, Zahlenbühne und Folienpflege](bingo-presentation-colors.md)
 ersetzt die nachfolgenden historischen Angaben zu zehn Farben, dunkleren
 ungezogenen Zellen, zweispaltiger Historie und Inline-Konfiguration ausdrücklich.

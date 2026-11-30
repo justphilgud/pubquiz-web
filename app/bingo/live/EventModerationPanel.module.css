@@ -70,3 +70,20 @@
 .drawHistory strong{font-size:18px}.drawHistory li:first-child strong{font-size:25px}.drawHistory li:nth-child(n+9) strong{font-size:15px}
 .historyHeading{gap:8px;margin-top:8px}.historyHeading h3{font-size:13px}.root .historyHeading select{font-size:11px;width:165px;min-height:36px;padding:4px 6px}
 .root .publish button{min-width:54px;min-height:54px;padding:12px}.root .publish button svg{width:26px;height:26px}
+/* Live desk: reserve input, message and result space at normal browser zoom. */
+.roundHeading{clear:both;min-height:44px;margin-block:12px}.roundHeading h2{font-size:18px}
+.root .publish{display:grid;grid-template-columns:200px 56px;align-items:end;gap:16px;flex-wrap:nowrap}
+.root .publish label{width:auto;display:grid;gap:12px}.root .numberInput{display:grid;grid-template-columns:46px minmax(0,1fr);align-items:center;gap:8px;width:200px}
+.root .numberInput input{width:100%;height:80px;min-height:80px;font-variant-numeric:tabular-nums}.inputLetter{width:46px;text-align:center}
+.numberRow{flex-direction:row-reverse;justify-content:space-between;min-height:128px}.numberRow .current{width:180px;flex:none}.current strong{white-space:nowrap;font-variant-numeric:tabular-nums}
+.drawMessage{height:48px;display:flex;align-items:center;font-size:14px;color:#fecaca}.operationMessage{height:38px;overflow:auto;flex-shrink:0}
+.checkDesk{display:grid;grid-template-columns:minmax(0,1fr) minmax(230px,1fr);gap:18px}.activeDecks h3{font-size:14px}.activeDecks p{display:flex;gap:10px;justify-content:space-between;font-size:13px}.activeDecks a{min-height:24px;overflow-wrap:anywhere}.activeDecks span{white-space:nowrap}
+.root .checkForm>div{display:flex;align-items:end;gap:8px;flex-wrap:wrap}.root .checkForm button{display:flex;align-items:center;gap:6px}.root .checkForm input{min-height:44px;height:48px;font-size:24px;max-width:260px}
+.root .checkGrid{grid-auto-rows:minmax(175px,auto)}.root .checkGrid button{display:inline-flex;align-items:center;gap:4px;font-size:12px;padding:4px}
+.root .checkForm .codeContext{display:flex;gap:4px;align-items:end;flex-wrap:nowrap}.root .codeContext label{font-size:11px}.root .codeContext input{width:44px;min-width:0;max-width:44px;font-size:16px}
+@media(min-width:1000px){.layout{grid-template-columns:minmax(0,1fr) 340px}.sidebar .statistics>span{font-size:15px}.sidebar .statistics strong{font-size:30px;min-width:52px}.sidebar .hint{font-size:12px}.sidebar h2{font-size:18px}}
+@media(max-width:700px){.checkDesk{grid-template-columns:1fr}.root .publish{grid-template-columns:160px 48px;gap:8px}.root .numberInput{width:160px;grid-template-columns:34px minmax(0,1fr)}.numberRow .current{width:100px}.numberRow .current strong{font-size:42px}.drawMessage{height:66px}.root .checkGrid{grid-auto-rows:minmax(180px,auto)}}
+.numberRow{flex-direction:row;min-height:116px}.roundHeading{margin-block:4px}.drawMessage{height:38px}.root .checkDesk .checkForm{margin-block:4px}.root .checkDesk .checkForm>div{gap:6px}.activeDecks p{margin:4px 0}.checkDesk~.hint{margin:4px 0}.checkDesk~.legend{margin:4px 0}.root .checkForm .codeContext input{height:44px}
+@media(max-width:700px){.numberRow{flex-wrap:nowrap}.root .numberRow .current{min-width:90px}.drawMessage{height:66px}}
+@media(min-width:1000px){.roundHeading{clear:none;min-height:44px;margin-block:0;display:flex;align-items:center}.roundHeading h2{font-size:16px}.numberRow{min-height:104px}.root .publish label{gap:10px}.root .checkGrid{grid-auto-rows:minmax(175px,auto)}}
+.statistics strong{white-space:nowrap}.root .activeDecks p{align-items:center}

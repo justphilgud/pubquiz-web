@@ -1,0 +1,44 @@
+{
+  "gameId": "1452a6f8-a732-4090-80fe-9f147c944a58",
+  "runId": "5262b57e-5713-4571-bfe5-b4eb68da1762",
+  "sha": "362004e3f42517ef225188f9754a40e87abcc9b5",
+  "cardCode": "32-12-1-01-107",
+  "cardId": "0086c5d7-39a3-42ee-9b61-c1913d5025ee",
+  "numbers": [
+    4,
+    19,
+    58,
+    1,
+    2,
+    3,
+    5,
+    6,
+    75
+  ],
+  "rounds": [
+    {
+      "id": "67b52458-da69-4b72-b98e-098c52a7b269",
+      "label": "Runde 1"
+    },
+    {
+      "id": "042bdff4-a101-4435-9c19-6e5a3c717236",
+      "label": "Runde 2"
+    },
+    {
+      "id": "61e44566-05db-451f-9793-9f9f8375306b",
+      "label": "Weihnachtsbingo"
+    },
+    {
+      "id": "49faf027-e52e-4677-acf2-ce553c98f833",
+      "label": "Runde 4"
+    },
+    {
+      "id": "6a49b65a-1779-4e0b-9bdf-4f9fe0e3fb71",
+      "label": "Runde 5"
+    },
+    {
+      "id": "e0c7e74b-ecf5-428b-80dd-35b028d35354",
+      "label": "Film und Musik"
+    }
+  ]
+}

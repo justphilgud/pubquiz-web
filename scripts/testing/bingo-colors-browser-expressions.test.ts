@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import ts from 'typescript';
 
-for(const file of ['bingo-colors.http.browser.mjs','bingo-review.http.browser.mjs','bingo-numeric.http.browser.mjs'])test(file+' expressions are valid JavaScript before remote execution',()=>{
+for(const file of ['bingo-colors.http.browser.mjs','bingo-review.http.browser.mjs','bingo-numeric.http.browser.mjs','bingo-live-moderation.http.browser.mjs'])test(file+' expressions are valid JavaScript before remote execution',()=>{
  const source=ts.createSourceFile('browser.mjs',readFileSync('scripts/testing/'+file,'utf8'),ts.ScriptTarget.Latest,true,ts.ScriptKind.JS);
  let checked=0;
  function visit(node:ts.Node){
