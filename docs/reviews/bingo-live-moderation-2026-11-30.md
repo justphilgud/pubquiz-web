@@ -30,12 +30,43 @@ Der erste gemeinsame lokale Bingo-Testlauf scheiterte ohne Netzfreigabe an der l
 
 Vom Nutzer ausdrücklich freigegeben: ausschließlich dieser Branch, bestehende synthetische Review-Datenbank/AUTH_SECRET, branchbezogene Variablen, vorhandener Bypass nur als HTTP-Header für die Abnahme. Production bleibt unverändert.
 
-Preview-Link und gehostete Ergebnisse werden nach erfolgreicher exakter PR-CI und Preview-Prüfung ergänzt. Fachliche Nutzerabnahme ist noch offen.
+Technische gehostete Abnahme: **PASS**. Fachliche Nutzerabnahme bleibt offen.
+
+- [Preview](https://pubquiz-pla56gt3n-just-phil-gud.vercel.app)
+- [Synthetischer Abend: neuen Testdurchlauf vorbereiten](https://pubquiz-pla56gt3n-just-phil-gud.vercel.app/bingo/1452a6f8-a732-4090-80fe-9f147c944a58/moderation?new=1)
+- [Erfolgreiche exakte Code-CI](https://github.com/justphilgud/pubquiz-web/actions/runs/46477187800)
+- [Erfolgreicher Preview-/Abnahmelauf](https://github.com/justphilgud/pubquiz-web/actions/runs/46479084148)
+- Tatsächlich authentifiziert geprüfter Runtime-Commit: `362004e3f42517ef225188f9754a40e87abcc9b5`, Umgebung `preview`, DB ok. Der anschließende Dokumentationscommit ändert Anwendung und Releaseplan nicht.
+- [Maschinenbericht](assets/bingo-live-moderation/hosted-report.json) und [reproduzierbare synthetische Fixture](assets/bingo-live-moderation/fixture.json).
+
+Der gehostete Test verwendete sechs neue synthetische Runden mit zwei Themenrunden, 25 geplanten Ziehungen und in Runde 1 zwei Decks mit 100 und 20 Karten. Er prüfte nach fünf Ziehungen einen ungültigen Ruf ohne Gewinn, nach neun Ziehungen eine gültige Karte: offener Bestand minus eins, erfasste Gewinne eins. Wiederholung ergab keinen zusätzlichen Gewinn; Rückgängig stellte offenen Bestand und Gewinnzähler wieder her. Anschließend wurden alle sechs Runden über die echten Moderationsaktionen gestartet/abgeschlossen und der Abend beendet. Intro, Rundentitel, konfiguriertes Weihnachtsbingo, Spielfeld und abschließendes Outro wurden in einem eigenen Publikumsfenster geprüft. Erfasste Browser-Laufzeitfehler: keine.
+
+Die genaue im Auftrag genannte A-005-Ziehungsfolge wurde deterministisch mit der vorgegebenen Diagonale im Regeltest geprüft. Die gehostete Abnahme verwendete bewusst eine eigene zufällig erzeugte Karte und deren im Fixturebericht gespeicherte neun Ziehungen; keine produktive A-005 oder andere Production-Karte wurde kopiert oder verändert.
+
+Der erste Preview-Lauf veröffentlichte die Anwendung erfolgreich, scheiterte aber vor jeder Datenanlage am Teststarter (Top-Level-await im CJS-Aufruf). Behoben durch eine async-main-Funktion und einen Regressionstest des tatsächlichen CLI-Aufrufs einschließlich Ablehnung unzulässiger Umgebungen vor DB-Zugriff. Der anschließende vollständig grüne Lauf ist oben verlinkt.
+
+## Gehostete Bildschirmnachweise
+
+Moderation bei 1366×768 und 100 %: nach Rückgängig ist ein offenes Bingo sichtbar, Gewinnzähler null; Statistik und beide Zeiten sind ohne Herauszoomen lesbar. Ergebnisverlauf bleibt im scrollbaren Arbeitsplatz erreichbar.
+
+![Live-Moderation nach Rückgängig](assets/bingo-live-moderation/moderation-1366.png)
+
+Automatischer Rundentitel aus der Themenkonfiguration bei 1920×1080:
+
+![Runde 3 mit konfiguriertem Namen Weihnachtsbingo](assets/bingo-live-moderation/theme-title.png)
+
+Automatisches Outro nach dem letzten Rundenabschluss und Eventende:
+
+![Outro des synthetischen Abnahmeabends](assets/bingo-live-moderation/outro.png)
+
+Zusätzliche Nachweise: [Intro](assets/bingo-live-moderation/intro.png), [erste Rundentitelfolie](assets/bingo-live-moderation/round-title.png).
+
+Der Abnahmedurchlauf ist abgeschlossen und bleibt als Historie lesbar. Über den oben verlinkten Einstieg kann ein neuer synthetischer Durchlauf bewusst gestartet werden; Öffnen allein erzeugt keinen Lauf.
 
 ## Grenzen
 
 - Offene Bingo-Zahlen beziehen sich auf generierte Karten in aktiven eingefrorenen Decks, nicht auf individuell belegte Ausgabe/Verteilung.
 - Konfigurierte deaktivierte Intro-/Outro-Folien werden nicht eigenmächtig aktiviert. Browser-Audiofreigabe bleibt browserabhängig.
 - Neue Journalbefehle können nicht mit einem alten Anwendungscode gelesen werden; kein ungeprüftes Downgrade oder Umschreiben von Spielständen.
-- Lokale Tests ersetzen weder die gehostete HTTP-Abnahme noch die fachliche Freigabe.
+- Technische lokale und gehostete Tests ersetzen keine fachliche Nutzerfreigabe. Reale Drucker-/Projektorhardware und Provider-Kaltstarts sind nicht Bestandteil dieser Prüfung.
 - Keine echten Quizdaten oder Bewertungen geändert. Lokale Testdaten und künftige Preview-Fixtures sind synthetisch.
