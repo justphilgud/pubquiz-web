@@ -1,5 +1,18 @@
 # Bingo-Matching: Zuordnung, Druck und Präsentation
 
+Nachtrag 02.12.2026: Die gehostete Preview wies beim gemeinsamen Speichern von
+30 verschiedenen Vorlesequellen ein Transaktionszeitlimit nach. Die Validierung
+lädt deshalb Quellen, Berechtigungsmetadaten und gespeicherte Assets gebündelt je
+Transaktion (`matching/validation.server.ts`, `authorizedSources`). Einzel- und
+Sammelabruf verwenden dieselbe Quellenpolicy. Jede Zeile behält ihre vollständige
+Identitäts-, Revisions-, Varianten-, Antwort- und Textprüfung. Vorprüfung und
+gesperrte Schreibtransaktion laden unabhängig frisch; kein Berechtigungscache über
+Transaktionsgrenzen. Rechtmäßig eingefrorene Quellen bleiben nur im selben Spiel
+wiederverwendbar. Kartenvergleich, CAS, Sperren, Medienbudgets und die vorhandenen
+Zeitlimits bleiben erhalten. Regressionen prüfen die begrenzten Abfragen und 30
+verschiedene Quellen im echten PostgreSQL, einschließlich Ablehnung manipulierter
+Texte, fremder Assets und veralteter Revisionen.
+
 ## Vorlesetext als eigener Inhalt (01.12.2026)
 
 `SPEECH` erweitert V2 additiv neben `TEXT` und `MEDIA`. Der Quellenwähler bietet

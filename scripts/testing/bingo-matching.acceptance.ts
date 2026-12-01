@@ -152,21 +152,35 @@ export async function exerciseMatching(db:Client,api:Api,queries:string[],prisma
   await assert.rejects(api.eventRun.startEventRun(1,{gameId:specialGame.id,expectedSeriesId:10,preparationRevision:specialPrep.revision,requestId:randomUUID()}),/Kugel 1/);
   await api.matching.writeMatching(1,{gameId:specialGame.id,roundId:specialRound.id,revision:specialPrep.revision,config:specialConfig});
   // Thirty browser-speech sources extend only presentation; printed cards stay frozen.
+  const mediaBeforeSpeech=(await api.matching.readMatchingEditor(1,specialGame.id,specialRound.id)).current as MatchingSet;
   const speechConfig={templateData:{kind:'TRANSLATION_READ_ALOUD',translation:'  Synthetic exact text\nSecond line  ',targetLanguage:'de',voiceId:'default',speed:1}};
   await db.query("INSERT INTO pubquiz.fragen(fragen_id,frage,freigegeben,review_status,geltungsbereich,updated_at,template_config_json) VALUES(920000,'Speech synthetic source',false,'DRAFT','GLOBAL',now(),$1::jsonb)",[JSON.stringify(speechConfig)]);
   await assert.rejects(resolveSource(1,920000),/nicht freigegeben/);
   await db.query("UPDATE pubquiz.fragen SET freigegeben=true,review_status='APPROVED' WHERE fragen_id=920000");
   const speechView=await resolveSource(1,920000);assert.ok(speechView.speech);assert.equal(speechView.speech.text,speechConfig.templateData.translation);
-  const withSpeech:MatchingSet={...specialConfig,entries:specialConfig.entries.map(e=>(e.number>=31&&e.number<=45||e.number>=61&&e.number<=75)?{...e,answerType:e.number<46?'SONG':'FILM',presentation:{kind:'SPEECH',source:{questionId:920000,revision:speechView.revision,speech:speechView.speech!}}}:e)};
+  const speechViews=new Map<number,typeof speechView>([[920000,speechView]]);
+  for(let id=920001;id<=920029;id++){
+   await db.query("INSERT INTO pubquiz.fragen(fragen_id,frage,freigegeben,review_status,geltungsbereich,updated_at,template_config_json) VALUES($1,'Speech synthetic source',true,'APPROVED','GLOBAL',now(),$2::jsonb)",[id,JSON.stringify(speechConfig)]);
+   speechViews.set(id,await resolveSource(1,id));
+  }
+  let speechIndex=0;
+  const withSpeech:MatchingSet={...mediaBeforeSpeech,entries:mediaBeforeSpeech.entries.map(e=>{
+   if(!(e.number>=31&&e.number<=45||e.number>=61&&e.number<=75))return e;
+   const questionId=920000+speechIndex++,source=speechViews.get(questionId)!;
+   return {...e,answerType:e.number<46?'SONG':'FILM',presentation:{kind:'SPEECH',source:{questionId,revision:source.revision,speech:source.speech!}}};
+  })};
   const speechPrep=await api.readPreparation(1,specialGame.id);
   const forgedSpeech=structuredClone(withSpeech);if(forgedSpeech.entries[30].presentation.kind==='SPEECH')forgedSpeech.entries[30].presentation.source.speech.text='FORGED';
   await assert.rejects(api.matching.writeMatching(1,{gameId:specialGame.id,roundId:specialRound.id,revision:speechPrep.revision,config:forgedSpeech}),/Vorlesequelle/);
+  queries.length=0;
   await api.matching.writeMatching(1,{gameId:specialGame.id,roundId:specialRound.id,revision:speechPrep.revision,config:withSpeech});
+  assert.equal(queries.filter(q=>q.includes('FROM "pubquiz"."fragen"')).length,2,'one bounded question read per independent validation transaction');
+  assert.equal(queries.filter(q=>q.includes('FROM pubquiz.bingo_matching_assets')).length,2,'one retained asset metadata read per transaction');
   await assert.rejects(api.matching.writeMatching(1,{gameId:specialGame.id,roundId:specialRound.id,revision:speechPrep.revision,config:withSpeech}),/inzwischen/);
   const speechStored=(await api.matching.readMatchingEditor(1,specialGame.id,specialRound.id)).current as MatchingSet;
   assert.equal(speechStored.entries.filter(e=>e.presentation.kind==='SPEECH').length,30);
   const speechPrint=await api.readExport(1,specialGame.id,specialCards.seriesId!,1,12);assert.deepEqual(speechPrint.cards,beforeMedia.cards);assert.deepEqual(speechPrint.snapshot,beforeMedia.snapshot);
-  await db.query("UPDATE pubquiz.fragen SET ist_archiviert=true WHERE fragen_id=920000");
+  await db.query("UPDATE pubquiz.fragen SET ist_archiviert=true WHERE fragen_id BETWEEN 920000 AND 920029");
   await api.matching.writeMatching(1,{gameId:specialGame.id,roundId:specialRound.id,revision:(await api.readPreparation(1,specialGame.id)).revision,config:speechStored});
   const savedSpecial=(await api.matching.readMatchingEditor(1,specialGame.id,specialRound.id)).current as MatchingSet;
   assert.deepEqual(savedSpecial.special,specialConfig.special);

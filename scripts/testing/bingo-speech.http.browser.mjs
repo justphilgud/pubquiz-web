@@ -31,6 +31,7 @@ try{
  const target=await call('Target.createTarget',{url:'about:blank'}),s=(await call('Target.attachToTarget',{targetId:target.targetId,flatten:true})).sessionId;moderatorSession=s;
  await call('Page.enable',{},s);await call('Runtime.enable',{},s);await call('Fetch.enable',{patterns:[{urlPattern:origin+'/*',requestStage:'Request'}]},s);
  await call('Emulation.setDeviceMetricsOverride',{width:1366,height:1000,deviceScaleFactor:1,mobile:false},s);
+ const speechTitle=fixture.records.find(record=>record.number===31).title;assert.equal(typeof speechTitle,'string');
  const matchingPath=`/bingo/${fixture.gameId}/matching?round=${fixture.roundId}`;
  await call('Page.navigate',{url:origin+'/login?callbackUrl='+encodeURIComponent(matchingPath)},s);await until(()=>evaluate(s,'!!document.querySelector("[name=email]")&&document.readyState==="complete"'),'login');
  assert.equal(await evaluate(s,'location.origin'),origin);
@@ -45,9 +46,9 @@ try{
  await click('Noch offen');await until(async()=>await rows()===0,'no open riddles');await click('Vollständig');await until(async()=>await rows()===75,'75 ready riddles');await click('Alle');
  await evaluate(s,`document.querySelector('[aria-label="Kugel 31: Aus Quizbestand auswählen"]').click()`);
  await until(()=>evaluate(s,'!!document.querySelector("[role=dialog]")'),'speech picker');
- await evaluate(s,`(()=>{const e=[...document.querySelectorAll('[role=dialog] input')].find(e=>e.maxLength===120);Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(e,'Synthetisches Vorleseraetsel 31');e.dispatchEvent(new Event('input',{bubbles:true}))})()`);
- await until(()=>evaluate(s,`[...document.querySelectorAll('[role=dialog] button')].some(b=>b.textContent.includes('Synthetisches Vorleseraetsel 31'))`),'speech source');
- await evaluate(s,`[...document.querySelectorAll('[role=dialog] button')].find(b=>b.textContent.includes('Synthetisches Vorleseraetsel 31')).click()`);
+ await evaluate(s,`(()=>{const e=[...document.querySelectorAll('[role=dialog] input')].find(e=>e.maxLength===120);Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(e,${JSON.stringify(speechTitle)});e.dispatchEvent(new Event('input',{bubbles:true}))})()`);
+ await until(()=>evaluate(s,`[...document.querySelectorAll('[role=dialog] button')].some(b=>b.textContent.includes(${JSON.stringify(speechTitle)}))`),'speech source');
+ await evaluate(s,`[...document.querySelectorAll('[role=dialog] button')].find(b=>b.textContent.includes(${JSON.stringify(speechTitle)})).click()`);
  await until(()=>evaluate(s,`document.body.innerText.includes('Vorlesen übernehmen')`),'speech option');
  assert.equal(await evaluate(s,'document.querySelectorAll("[role=dialog] audio").length'),0);
  const shot=await call('Page.captureScreenshot',{format:'png',captureBeyondViewport:false},s);fs.writeFileSync(`${out}/speech-picker.png`,Buffer.from(shot.data,'base64'));
@@ -57,6 +58,7 @@ try{
  await evaluate(s,`(()=>{const e=[...document.querySelectorAll('label')].find(e=>e.textContent.startsWith('Motto')).querySelector('input');Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(e,'Vorlesen QA geprueft');e.dispatchEvent(new Event('input',{bubbles:true}))})()`);
  await click('Zuordnungssatz speichern');await until(()=>evaluate(s,'document.body.innerText.includes("Keine ungespeicherten Änderungen")'),'save');
  await call('Page.reload',{},s);await until(()=>evaluate(s,'document.body.innerText.includes("75 von 75 vollständig")'),'reload');
+ assert.equal(await evaluate(s,`[...document.querySelectorAll('label')].find(e=>e.textContent.startsWith('Motto')).querySelector('input').value`),'Vorlesen QA geprueft');
  assert.equal(await evaluate(s,'[...document.querySelectorAll("summary")].filter(e=>e.textContent==="Vorlesen prüfen").length'),30);
  for(const [width,height] of [[1366,1000],[390,844]]){await call('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:width<500},s);await delay(150);assert.equal(await evaluate(s,'document.documentElement.scrollWidth<=innerWidth'),true);const shot=await call('Page.captureScreenshot',{format:'png',captureBeyondViewport:false},s);fs.writeFileSync(`${out}/matching-${width}.png`,Buffer.from(shot.data,'base64'));}
  report.checks.push('exact Preview runtime; 75 complete including 30 speech sources; open/complete filters; actual authorized speech picker/apply/save/reload; frozen printed labels; synthetic fixture verifies cards and print snapshot unchanged; responsive 1366/390');

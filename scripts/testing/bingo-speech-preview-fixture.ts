@@ -36,23 +36,28 @@ try{
  await prisma.$executeRaw`INSERT INTO pubquiz.bingo_matching_assets(id,game_id,source_question_id,source_media_id,source_revision,kind,variant,content_type,sha256,answers,content) VALUES(${assetId}::uuid,${game.id}::uuid,1,1,${revision},'IMAGE','pixel_stage_2_image','image/png',${hash},'[]'::jsonb,${bytes})`;
  const entries:import('@/app/bingo/preparation/matching').MatchingEntry[]=initialMatchingEntries(null).map(e=>({...e,text:'QA Begriff '+e.number,keepNumber:false,sameText:false,presentation:{kind:'TEXT' as const,text:'QA Begriff '+e.number},answerType:'PERSON' as const}));
  const config={version:2,name:'Film und Musik QA',publication:'HIDDEN',special:{motto:'Vorlesen synthetisch',delaySeconds:0,imageSeconds:20},entries};
+ phase='SAVE_PRINT_TERMS';
  await api.matching.writeMatching(user.id,{gameId:game.id,roundId:round.id,revision:prep.revision,config});
  let current=await api.readPreparation(user.id,game.id);
+ phase='GENERATE_SYNTHETIC_CARDS';
  const generated=await api.writePreparation(user.id,{gameId:game.id,expectedSeriesId:seriesId,revision:current.revision,operation:'generate',roundId:round.id,count:12,requestId:randomUUID()});
  const cardsBefore=await prisma.bingo_cards.findMany({where:{series_id:generated.seriesId},orderBy:{ordinal:'asc'}});
  const seriesBefore=await prisma.bingo_card_series.findUniqueOrThrow({where:{id:generated.seriesId}});
+ phase='CREATE_SYNTHETIC_SPEECH_SOURCES';
  const records=[];
  for(const e of entries){
   if(e.number>75)continue;
   if(e.number>=31&&e.number<=45||e.number>=61&&e.number<=75){
-   const question=await prisma.fragen.create({data:{frage:'Synthetisches Vorleseraetsel '+e.number,freigegeben:true,review_status:'APPROVED',geltungsbereich:'GLOBAL',template_config_json:{templateData:{kind:'TRANSLATION_READ_ALOUD',translation:'  Synthetischer Text '+e.number+'\nZweite Zeile bleibt erhalten.  ',targetLanguage:'de',voiceId:'default',speed:1}}}});
+   const question=await prisma.fragen.create({data:{frage:'Synthetisches Vorleseraetsel '+e.number+' '+game.id.slice(0,8),freigegeben:true,review_status:'APPROVED',geltungsbereich:'GLOBAL',template_config_json:{templateData:{kind:'TRANSLATION_READ_ALOUD',translation:'  Synthetischer Text '+e.number+'\nZweite Zeile bleibt erhalten.  ',targetLanguage:'de',voiceId:'default',speed:1}}}});
    const source=await prisma.$transaction(tx=>api.sources.authorizedSource(tx,user.id,seriesId,question.fragen_id));assert.ok(source.view.speech);
    e.answerType=e.number<46?'SONG':'FILM';e.presentation={kind:'SPEECH',source:{questionId:question.fragen_id,revision:source.view.revision,speech:source.view.speech}};
-   records.push({number:e.number,questionId:question.fragen_id,text:source.view.speech.text});
+   records.push({number:e.number,questionId:question.fragen_id,title:question.frage,text:source.view.speech.text});
   }else e.presentation={kind:'MEDIA',source:{questionId:1,mediaId:1,revision,assetId,kind:'IMAGE',variant:'pixel_stage_2_image'}};
  }
+ phase='SAVE_THIRTY_SPEECH_SOURCES';
  current=await api.readPreparation(user.id,game.id);
  await api.matching.writeMatching(user.id,{gameId:game.id,roundId:round.id,revision:current.revision,config});
+ phase='VERIFY_UNCHANGED_CARDS';
  const cardsAfter=await prisma.bingo_cards.findMany({where:{series_id:generated.seriesId},orderBy:{ordinal:'asc'}});
  const seriesAfter=await prisma.bingo_card_series.findUniqueOrThrow({where:{id:generated.seriesId}});
  assert.deepEqual(cardsAfter,cardsBefore);assert.deepEqual(seriesAfter,seriesBefore);
@@ -62,4 +67,4 @@ try{
  console.info('Created only a new synthetic UI fixture in the exact isolated review database.');
 }finally{await prisma.$disconnect();}
 }
-void main().catch((error:unknown)=>{console.error('BINGO_UI_FIXTURE_FAILED; phase='+phase+'; '+JSON.stringify(previewFixtureError(error)));process.exitCode=1;});
+void main().catch((error:unknown)=>{mkdirSync('.artifacts/bingo-speech-preview',{recursive:true});writeFileSync('.artifacts/bingo-speech-preview/failure.json',JSON.stringify({phase,...previewFixtureError(error)},null,2));console.error('BINGO_UI_FIXTURE_FAILED; phase='+phase+'; '+JSON.stringify(previewFixtureError(error)));process.exitCode=1;});

@@ -1,6 +1,6 @@
 # Vorlesen für Film und Musik – Preview-Abnahme
 
-Stand: 01.12.2026. Separater Feature-PR, kein Merge und kein Production-Deployment.
+Stand: 02.12.2026. Separater Feature-PR, kein Merge und kein Production-Deployment.
 
 ## Umfang und Architektur
 
@@ -65,11 +65,28 @@ nicht verändert.
 
 ## Gehostete Preview
 
-Noch nicht abgenommen. Die branchbezogene Nutzung der isolierten synthetischen
-Review-Datenbank und des vorhandenen Header-Bypasses ist angefragt. Keine
-produktiven Daten werden dorthin kopiert. Vorgesehene Abnahme: 75 vollständige
+Die branchbezogene Nutzung der isolierten synthetischen Review-Datenbank samt
+AUTH_SECRET und des vorhandenen Header-Bypasses ist am 02.12.2026 ausdrücklich
+freigegeben. Keine produktiven Daten werden dorthin kopiert. Vorgesehene Abnahme: 75 vollständige
 synthetische Zuordnungen einschließlich 30 Vorlesefragen; echte Auswahl, Speichern
 und Neuladen; Vergleich der Testkarten/Druckfassung; Desktop/Mobil-Screenshots.
+
+Der erste gehostete Versuch `46766312718` veröffentlichte den geprüften Stand
+`a2c61bce`, scheiterte anschließend bei der synthetischen Datenanlage an P2028.
+Lesende Diagnose ausschließlich in `bingo_evening_review`: zwölf Testkarten und
+30 synthetische Quellen vorhanden; die neue Vorlese-Zuordnung wurde nicht
+teilweise gespeichert. Die Korrektur bündelt die Validierungsabfragen, statt
+Zeitlimits oder Schutzmaßnahmen aufzuweichen. Ein neuer lokaler Test verwendet
+30 verschiedene Quellen und bestätigt je Validierungstransaktion eine gemeinsame
+Fragenabfrage und eine gemeinsame Abfrage der gespeicherten Assets. Die komplette
+lokale Karten-/Rechte-/Lifecycle-Abnahme ist damit erneut erfolgreich (148 s),
+einschließlich vollständigem isoliertem Dump-/Restore-Vergleich. Typecheck und
+ESLint der geänderten Dateien sind ebenfalls erfolgreich.
+
+Die vorher fehlende Environment-Zulassung wurde nur für den exakten Branch
+`codex/bingo-text-speech` ergänzt; alle anderen Branch- und Schutzregeln blieben
+erhalten. Lauf `46766114368` war davor bestimmungsgemäß blockiert und veröffentlichte
+keine Anwendung. Finale Preview-URL und Ergebnisse folgen nach erfolgreicher Abnahme.
 
 ## Grenzen und nötige fachliche Schritte
 
