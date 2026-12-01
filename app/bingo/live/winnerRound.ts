@@ -34,3 +34,15 @@ export function publishWinner(state:WinnerRound,entries:readonly (RaffleEntry&{c
  const result:WinnerResult={place:state.place,number,cardId:ticket.cardId,cardCode:ticket.cardCode,nickname:cleanWinnerName(nickname),prize:prizes[state.place-1],revision};
  return {...state,results:[...state.results.filter(r=>r.place!==state.place),result],history:[...state.history,result]};
 }
+
+export type TicketWithdrawal={runId:string;number:number;revision:number};
+export function parseTicketWithdrawals(value:unknown):TicketWithdrawal[]{
+ if(!Array.isArray(value)||value.length>3000)throw Error('INVALID_CEREMONY');
+ const identities=new Set<string>();
+ for(const row of value){if(!row||Object.keys(row).sort().join()!=='number,revision,runId'||!/^[a-f0-9-]{36}$/i.test(row.runId)||!Number.isInteger(row.number)||row.number<1||row.number>90||!Number.isSafeInteger(row.revision)||row.revision<0)throw Error('INVALID_CEREMONY');const key=row.runId+':'+row.number;if(identities.has(key))throw Error('INVALID_CEREMONY');identities.add(key);}
+ return structuredClone(value);
+}
+export function withoutWithdrawnTickets<T extends {number:number;valid:boolean;needsReview:boolean;blocksDraw?:boolean}>(entries:readonly T[],withdrawals:readonly TicketWithdrawal[]|undefined,runId:string):(T&{withdrawn:boolean})[]{
+ const removed=new Set(withdrawals?.filter(w=>w.runId===runId).map(w=>w.number));
+ return entries.map(t=>({...t,withdrawn:removed.has(t.number),...(removed.has(t.number)?{valid:false,needsReview:false,blocksDraw:false}:{})}));
+}

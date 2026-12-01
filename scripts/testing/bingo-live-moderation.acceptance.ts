@@ -31,6 +31,12 @@ export async function exerciseLiveModeration(api:typeof Prep&{eventRun:typeof Ev
  const bad=await request({kind:'checkAndRecord',cardId:card.id,context:'0'.repeat(64)});await assert.rejects(api.eventRun.commandEventRun(1,bad),/CALL_CONTEXT_CONFLICT/);
  await assert.rejects(api.eventRun.commandEventRun(2,await request({kind:'undoCheck',checkId:claim.id})));
  assert.equal(JSON.stringify(v.cards),original);
+
+ for(const row of card.cells.slice(1,3)){
+  for(const number of row)if(number!==null&&!((await view()).live!.state.run.rounds[0].draws.some(d=>d.number===number)))await send({kind:'draw',number});
+  await send({kind:'checkAndRecord',cardId:card.id,context:(await view()).live!.callContext,raffleVersion:2});
+ }
+ assert.equal((await view()).live!.raffle.count,3);
  await send({kind:'closeRound'});
  const between=await api.eventRun.readEventAudience(1,v.audienceKey);
  assert.equal(between.phase,'BETWEEN');
@@ -76,6 +82,15 @@ export async function exerciseLiveModeration(api:typeof Prep&{eventRun:typeof Ev
  assert.equal(JSON.stringify(publicView.winnerRound).includes('number'),false);
  await framing({kind:'winnerPlace',runId:run.runId,place:2});
  await assert.rejects(framing({kind:'winnerDraw',runId:run.runId,number:1}),/WINNER_NUMBER_USED/);
+
+ await framing({kind:'withdrawTicket',runId:run.runId,number:1});
+ assert.deepEqual(frame.winnerRound!.results[0],published);
+ assert.equal((await view()).live!.raffle.entries.find(t=>t.number===1)!.valid,false);
+ assert.equal((await api.eventRun.readEventAudience(1,v.audienceKey)).ceremony.ticketWithdrawals,undefined);
+ await assert.rejects(framing({kind:'winnerPlace',runId:run.runId,place:2}),/WINNER_REVIEW_REQUIRED/);
+ await framing({kind:'winnerPlace',runId:run.runId,place:3});await framing({kind:'winnerDraw',runId:run.runId,number:2});
+ assert.equal(frame.winnerRound!.history.length,2);assert.equal(frame.winnerRound!.results[0].number,2);
+ await framing({kind:'winnerPlace',runId:run.runId,place:2});await assert.rejects(framing({kind:'winnerDraw',runId:run.runId,number:1}),/INVALID_RAFFLE_NUMBER/);
  console.info('Winner round real PostgreSQL: ticket persistence, nickname snapshot, ordered manual draw, invalid/repeated numbers, CAS, authorization and public privacy PASS');
  console.info('Live moderation real PostgreSQL: automatic intro/title/play/outro, atomic check+record, concurrent dedup, retry, undo, authorization and immutable cards PASS');
 }

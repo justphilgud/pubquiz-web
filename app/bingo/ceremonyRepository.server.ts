@@ -13,7 +13,7 @@ export async function readCeremony(tx:Prisma.TransactionClient,gameId:string):Pr
   const [row]=await tx.$queryRaw<{state:unknown}[]>`SELECT state FROM pubquiz.game_ceremonies WHERE game_id=${gameId}::uuid`;
   return parseCeremony(row?.state);
 }
-export type CeremonyCommand={kind:'winnerPlace';place:WinnerPlace;runId:string}|{kind:'winnerDraw';number:number;runId:string}|{kind:'nickname';cardId:string;runId:string;name:string}|{kind:'configure';config:unknown}|{kind:'show';slide:CeremonySlideId|null;placement?:string}|{kind:'reveal'}|{kind:'draw';number:number;runId:string}|{kind:'media';action:'play'|'pause'|'stop'};
+export type CeremonyCommand={kind:'withdrawTicket';runId:string;number:number}|{kind:'winnerPlace';place:WinnerPlace;runId:string}|{kind:'winnerDraw';number:number;runId:string}|{kind:'nickname';cardId:string;runId:string;name:string}|{kind:'configure';config:unknown}|{kind:'show';slide:CeremonySlideId|null;placement?:string}|{kind:'reveal'}|{kind:'draw';number:number;runId:string}|{kind:'media';action:'play'|'pause'|'stop'};
 export async function writeCeremony(userId:number,gameId:string,revision:number,command:CeremonyCommand){
   if(!Number.isSafeInteger(revision)||revision<0)throw Error('INVALID_REVISION');
   return prisma.$transaction(async tx=>{
@@ -22,7 +22,12 @@ export async function writeCeremony(userId:number,gameId:string,revision:number,
     if(previous.revision!==revision)throw Error('REVISION_CONFLICT');
     const active=ceremonyAt(previous);
     let next={...previous,revision:revision+1};
-    if(command.kind==='nickname'){
+    if(command.kind==='withdrawTicket'){
+      const pool=await winnerRoundPool(tx,gameId,command.runId,false);
+      if(!Number.isInteger(command.number)||command.number<1||command.number>90||!pool.entries.some(t=>t.number===command.number))throw Error('INVALID_RAFFLE_NUMBER');
+      const old=previous.ticketWithdrawals??[];
+      next={...next,ticketWithdrawals:old.some(w=>w.runId===command.runId&&w.number===command.number)?old:[...old,{runId:command.runId,number:command.number,revision:next.revision}]};
+    }else if(command.kind==='nickname'){
       const pool=await winnerRoundPool(tx,gameId,command.runId,false);
       if(!pool.entries.some(t=>t.cardId===command.cardId&&t.valid))throw Error('INVALID_RAFFLE_NUMBER');
       next={...next,nicknames:{...previous.nicknames,[`${command.runId}:${command.cardId}`]:cleanWinnerName(command.name)}};

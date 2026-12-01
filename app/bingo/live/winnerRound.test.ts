@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {initialEventRun,applyEventRunEvent,currentEventRound,parseEventCommand} from './eventRun';
 import {generateCard,type BingoCard} from '../core/cards';
 import {raffleEntries,registerStageTicket,type RaffleTicket} from './raffle';
-import {chooseWinnerPlace,publishWinner,parseWinnerRound,cleanWinnerName,winnerPlaces} from './winnerRound';
+import {parseTicketWithdrawals,withoutWithdrawnTickets,chooseWinnerPlace,publishWinner,parseWinnerRound,cleanWinnerName,winnerPlaces} from './winnerRound';
 import {defaultCeremony,parseCeremony,parseCeremonyConfig,winnerRoundEnabled,audienceCeremony} from '@/app/rendering/ceremony/ceremony';
 const id=(n:number)=>`00000000-0000-4000-8000-${String(n).padStart(12,'0')}`;
 const card={...generateCard(id(10),()=>0),shortCode:'A-001'},context='a'.repeat(64);
@@ -46,4 +46,12 @@ test('default opt-in uses intro prizes only, explicit opt-out/no prizes; public 
  assert.deepEqual(winnerPlaces(['Gold']),[1]);assert.deepEqual(winnerPlaces(['Gold','','Bronze']),[3,1]);
  const round=chooseWinnerPlace(undefined,id(1),1,['Gold']);const privateState={...s,winnerRound:round,nicknames:{[`${id(1)}:${card.id}`]:'Secret name'}};
  assert.deepEqual(parseCeremony(privateState),privateState);const safe=JSON.stringify(audienceCeremony(privateState));assert.ok(!safe.includes('Secret name'));assert.ok(!safe.includes('winnerRound"'));assert.throws(()=>cleanWinnerName('<script>'));assert.equal(cleanWinnerName(' Agatha '),'Agatha');assert.throws(()=>parseCeremonyConfig({...s.config,winnerRoundEnabled:'true'}));
+});
+
+test('explicit ticket withdrawal preserves number/history, is scoped by run, blocks reuse and stays private',()=>{
+ const entries=[{number:1,valid:true,needsReview:false,cardId:card.id},{number:2,valid:true,needsReview:false,cardId:card.id}],withdrawals=[{runId:id(1),number:1,revision:8}];
+ assert.deepEqual(parseTicketWithdrawals(withdrawals),withdrawals);assert.throws(()=>parseTicketWithdrawals([...withdrawals,...withdrawals]));
+ assert.equal(withoutWithdrawnTickets(entries,withdrawals,id(2))[0].valid,true);
+ const current=withoutWithdrawnTickets(entries,withdrawals,id(1));assert.equal(current[0].number,1);assert.equal(current[0].valid,false);assert.equal(current[1].valid,true);assert.equal(entries[0].valid,true);
+ const state={...defaultCeremony(),ticketWithdrawals:withdrawals};assert.deepEqual(parseCeremony(state).ticketWithdrawals,withdrawals);assert.equal(audienceCeremony(state).ticketWithdrawals,undefined);
 });

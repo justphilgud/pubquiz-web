@@ -39,3 +39,11 @@ Die geschützte Suche projiziert akzeptierte Textlösungen über die bestehende 
 ## Rückweg
 
 Die SQL-Struktur bleibt unverändert. Neue Journalmarker und optionale Ceremony-Felder sind jedoch neue Anwendungsdaten: Ein Rücksprung auf die alte Anwendung ist nach ersten neuen Schreibaktionen nicht freigegeben, weil deren strikte Parser diese Daten nicht kennen. Dafür ist eine vorwärtskompatible Behebung erforderlich; keine Löschung von Gewinnern, Namen oder Journalereignissen als improvisierter Rückweg. Historische Daten werden nur gelesen, nicht umgeschrieben.
+
+## Explizite Losrücknahme nach Rundenabschluss
+
+Historische Ziehungen und Bingo-Bestätigungen werden nach Abschluss nicht umgeschrieben. Für ein irrtümlich bestätigtes Bingo kann die Moderation stattdessen das konkrete Los in der Losübersicht ausdrücklich und nach zweiter Bestätigung endgültig aus der Verlosung nehmen. `ticketWithdrawals` speichert Durchlauf, stabile Losnummer und Ceremony-Revision im vorhandenen JSON-Zustand. Die Nummer wird nicht neu vergeben. Der ursprüngliche Nachweis bleibt nachvollziehbar. Diese Entscheidung ist privat; die öffentliche Projektion entfernt auch die Rücknahmeliste.
+
+War das Los bereits gezogen, bleibt der veröffentlichte Gewinner stehen und erhält in der Moderation eine Prüfmarkierung. Andere Plätze sind bis zur expliziten Korrektur dieses Platzes gesperrt. Ein neues gültiges, unbenutztes Los muss physisch gezogen und bewusst veröffentlicht werden. Es gibt keinen automatischen Ersatzgewinner. Die Prüfung bleibt nach Browser-Reload erhalten. Eine endgültige Losrücknahme ist nicht automatisch rückgängig zu machen; der ursprüngliche Bingo-Nachweis wird dadurch nicht gelöscht oder verändert.
+
+Der Kartenkontext jeder weiteren Ziehung und des Journal-Replays enthält auch zuvor zulässig geprüfte Wildcards. Das ergänzt die eingefrorenen regulären Kartendecks, ohne eine Wildcard nachträglich zu deren Mitglied zu machen. Eine Datenbankregression prüft ausdrücklich die Folgeziehung nach einem bestätigten Wildcard-Bingo in zwei Zahlenrunden; Themenrunden lehnen Zahlen-Wildcards weiterhin ab.

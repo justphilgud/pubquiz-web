@@ -12,7 +12,7 @@ Ein gemeinsamer Feature-PR: zusätzliche Lose je neu bestätigter Gewinnstufe, o
 |---|---|
 | TypeScript `npm run typecheck` | Grün |
 | ESLint geänderte TypeScript-/Browserdateien | Grün |
-| Neue Gewinnerrunden-Logiktests | 4/4 grün |
+| Neue Gewinnerrunden-Logiktests | 5/5 grün |
 | Quiz-Podium/Ranking und Preview-Kontextgrenzen | 5/5 grün |
 | Antwortvorschau realer Chrome | Grün: Antworten vor Auswahl, Filter, veraltete Antworten, frische Übernahmeberechtigung |
 | Bingo-Regressionssuite | 79 Fälle grün; zwei Windows-Profil-Aufräumfehler im Sammellauf, beide separat grün nachgeprüft |
@@ -40,3 +40,15 @@ Die Galerie enthält alle drei Plätze vor Veröffentlichung, im Einlauf und nac
 | 1 | [Screenshot](assets/bingo-winner-round-2026-12-01/winner-1-before-1280.png) | [Screenshot](assets/bingo-winner-round-2026-12-01/winner-1-reveal-1920.png) | [Screenshot](assets/bingo-winner-round-2026-12-01/winner-1-hold-1920.png) |
 
 Die GitHub-Prüfung deckte zusätzlich eine bestehende 150-ms-Annahme des Bildtests auf. Der Test wartet jetzt mit fester Fehlergrenze auf das tatsächliche Decodieren des Bildes; Größen- und Trennungsassertionen bleiben unverändert. Ein früherer exakter Preview-Allowlist-Test wurde um den ausdrücklich genehmigten Branch ergänzt. Schutzregeln wurden nicht gelockert.
+
+Weitere geprüfte Ansichten: [Gewinnerrunde konfigurieren](assets/bingo-winner-round-2026-12-01/gewinnerrunde-konfiguration.png), [ausdrücklich deaktiviert](assets/bingo-winner-round-2026-12-01/gewinnerrunde-deaktiviert.png). Der vollständige vorhandene Quiz-Präsentations-/Podium-Browsertest `presentationWindowSync.browser.test.ts` ist ebenfalls grün. Die abschließende lokale PostgreSQL-Prüfung mit zwei identischen Fragetiteln und verschiedenen richtigen Lösungen ist grün (138 Sekunden).
+
+Antwortvorschau mit identischen 8-Bit-Fragetexten und unterschiedlichen Lösungen: [HD](assets/bingo-winner-round-2026-12-01/answers-1280.png), [Full-HD](assets/bingo-winner-round-2026-12-01/answers-1920.png). Lokaler Chrome verwendet tatsächliche Komponenten und App-CSS mit synthetischen Testantworten. Auswahl, mehrere Antworten, fehlende Antwort, verspätete Antworten und erneute Berechtigungsprüfung bleiben Bestandteil des Tests; die korrekte serverseitige Abgrenzung belegt zusätzlich die echte PostgreSQL-Abnahme.
+
+## Gehosteter Erstlauf und gezielte Behebung
+
+Preview-Erstlauf [46606787222](https://github.com/justphilgud/pubquiz-web/actions/runs/46606787222) veröffentlichte den exakt geprüften Stand und bestand Laufzeit-/DB-Nachweis, erste Losvergabe, Wiederholung, Spitzname und Widerruf. Danach stoppte die Abnahme bei der nächsten Ziehung nach einem Wildcard-Bingo. Lesende Diagnose ausschließlich des neu erzeugten synthetischen Durchlaufs zeigte die bestätigte Wildcard und die fehlende Folgeziehung. Ursache: regulärer Schreib- und Replay-Pfad übergaben bei Folgeziehungen nur das reguläre Deck an die Anspruchsprüfung.
+
+Die Korrektur ergänzt alle zuvor zulässig geprüften Karten in beiden Pfaden, ohne Deckzugehörigkeiten zu ändern. Der neue echte PostgreSQL-Fall prüft die Folgeziehung nach bestätigtem Wildcard-Bingo in zwei Zahlenrunden. Zusätzlich geprüft: drei bestätigte Gewinnstufen, endgültige Losrücknahme nach Veröffentlichung, unveränderter veröffentlichter Stand, gesperrte Fortsetzung und ausdrückliche Korrektur mit einem anderen gültigen Los. Vollständige lokale PostgreSQL-Abnahme einschließlich Restore danach grün (219 Sekunden).
+
+Die Losrücknahme ist eine ausdrückliche Teilnahmeentscheidung mit zweiter Bestätigung, keine Löschung oder Umschreibung des historischen Bingo-Nachweises. Zurückgezogene Nummern werden nicht wiederverwendet; die Rücknahmeliste bleibt privat. Der gehostete Wiederholungslauf wird nach der neuen CI ergänzt.

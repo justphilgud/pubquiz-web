@@ -1,3 +1,4 @@
+import {withoutWithdrawnTickets} from './winnerRound';
 import {samePrintedCardTerms} from '../preparation/cardTerms';
 import {specialAudience} from './specialAudience';
 import {outroConfig,CEREMONY_SLIDES,ceremonyAt,audienceCeremony} from '@/app/rendering/ceremony/ceremony';
@@ -70,7 +71,7 @@ async function load(tx:Tx,row:Row){
   if(envelope.opened){const stored=frozenRows.find(f=>f.round_id===envelope.opened!.id);if(!stored||canonical(stored.round_snapshot)!==canonical(envelope.opened)||stored.opened_at.getTime()!==e.occurred_at.getTime())throw Error("INVALID_FROZEN_ROUND");starts.set(stored.round_id,activeElapsedMs(state.run,e.occurred_at.getTime()));}
   if(['navigateRound','showRound','closeRound','end'].includes(c.kind)&&previousRound.status==='OPEN')durations.set(previousRound.id,(durations.get(previousRound.id)??0)+activeElapsedMs(state.run,e.occurred_at.getTime())-(starts.get(previousRound.id)??0));
   if((c.kind==='navigateRound'||c.kind==='showRound'))starts.set(c.roundId,activeElapsedMs(state.run,e.occurred_at.getTime()));
-  state=applyEventRunEvent(state,{id:e.request_id,at:e.occurred_at.getTime(),actorId:e.actor_id,command:c,...(envelope.opened?{frozen:envelope.opened}:{})},["check","checkAndRecord","undoCheck","decideCheck","correct"].includes(c.kind)?[...new Map([...(cardsByRound.get(previousRound.id)??[]),...checkCards].map(card=>[card.id,card])).values()]:cardsByRound.get(previousRound.id)??[]);
+  state=applyEventRunEvent(state,{id:e.request_id,at:e.occurred_at.getTime(),actorId:e.actor_id,command:c,...(envelope.opened?{frozen:envelope.opened}:{})},[...new Map([...(cardsByRound.get(previousRound.id)??[]),...checkCards].map(card=>[card.id,card])).values()]);
   previousAt=e.occurred_at.getTime();
  }
  if(state.run.status!==row.status||state.frozen.length!==frozenRows.length)throw Error("INVALID_PERSISTED_RUN");
@@ -181,7 +182,7 @@ export async function commandEventRun(userId:number,input:{gameId:string;runId:s
    const card=loaded.checkCards.find(c=>c.id===checked.cardId);
    if(!loaded.cardsByRound.get(round.id)?.some(c=>c.id===checked.cardId)&&!isWildcardCode(card?.shortCode??''))throw Error('WRONG_ROUND');
   }
-  const next=applyEventRunEvent(state,{id:input.requestId,at,actorId:userId,command,...(opened?{frozen:opened}:{})},["check","checkAndRecord","undoCheck","decideCheck","correct"].includes(command.kind)?[...new Map([...(loaded.cardsByRound.get(round.id)??[]),...loaded.checkCards,...checkRows.map(storedCard)].map(card=>[card.id,card])).values()]:loaded.cardsByRound.get(round.id)??[]);
+  const next=applyEventRunEvent(state,{id:input.requestId,at,actorId:userId,command,...(opened?{frozen:opened}:{})},[...new Map([...(loaded.cardsByRound.get(round.id)??[]),...loaded.checkCards,...checkRows.map(storedCard)].map(card=>[card.id,card])).values()]);
   if(['showRoundTitle','beginRound','navigateRound','showRound','startRound','closeRound','end'].includes(command.kind)&&(await tx.$queryRaw<{present:string|null}[]>`SELECT to_regclass('pubquiz.game_ceremonies')::text present`)[0].present){
    const ceremony=await readCeremony(tx,game.id),config=outroConfig(ceremony.config);
    const plan=await tx.$queryRaw<{round_id:string}[]>`SELECT round_id FROM pubquiz.bingo_event_round_plan WHERE run_id=${row.id}::uuid`;
@@ -216,7 +217,7 @@ export async function readEventModeration(userId:number,gameId:string,runId?:str
   const matchingEntry=matching&&last?await readMatchingEntry(tx,gameId,matching,last.number):null;
   const pageRound=rounds.find(r=>r.id===next?.round_id)??rounds.find(r=>!loaded?.state.frozen.some(f=>f.id===r.id));
   const ceremony=await readCeremony(tx,gameId);
-  const raffle=loaded?raffleEntries(loaded.state.tickets??[],loaded.state.run.rounds,[...[...loaded.cardsByRound.values()].flat(),...loaded.checkCards],loaded.state.checks?.map(c=>c.id)??[]):[];
+  const raffle=loaded?withoutWithdrawnTickets(raffleEntries(loaded.state.tickets??[],loaded.state.run.rounds,[...[...loaded.cardsByRound.values()].flat(),...loaded.checkCards],loaded.state.checks?.map(c=>c.id)??[]),ceremony.ticketWithdrawals,row!.id):[];
   const raffleCards=[...[...loaded?.cardsByRound.values()??[]].flat(),...loaded?.checkCards??[]];
   const codeScopes=await tx.$queryRaw<{year:number;month:number;evening:number;round_id:string;round_number:number}[]>`SELECT e.year,e.month,e.evening,r.round_id,r.round_number FROM pubquiz.bingo_code_evenings e JOIN pubquiz.bingo_code_rounds r USING(game_id) WHERE e.game_id=${game.id}::uuid`;
   return {ceremony,protocol:2 as const,prepareNew,gameId,title:game.titel,seriesId:game.eventreihe_id,archived:series.ist_archiviert,
@@ -286,7 +287,7 @@ function shortPrefix(letters:string) {let n=0;for(const letter of letters)n=n*26
 
 export async function raffleForCeremony(tx:Tx,gameId:string,runId:string){
  assertUuid(runId);const [row]=await tx.$queryRaw<Row[]>`SELECT r.* FROM pubquiz.bingo_live_runs r JOIN pubquiz.bingo_event_runs e ON e.run_id=r.id WHERE r.id=${runId}::uuid AND r.game_id=${gameId}::uuid AND r.id=(SELECT id FROM pubquiz.bingo_live_runs WHERE game_id=${gameId}::uuid ORDER BY started_at DESC,id DESC LIMIT 1) FOR UPDATE OF r`;
- if(!row||row.status!=="ENDED")throw Error("RAFFLE_NOT_READY");const loaded=await load(tx,row);return raffleEntries(loaded.state.tickets??[],loaded.state.run.rounds,[...[...loaded.cardsByRound.values()].flat(),...loaded.checkCards],loaded.state.checks?.map(c=>c.id)??[]);
+ if(!row||row.status!=="ENDED")throw Error("RAFFLE_NOT_READY");const loaded=await load(tx,row),framing=await readCeremony(tx,gameId);return withoutWithdrawnTickets(raffleEntries(loaded.state.tickets??[],loaded.state.run.rounds,[...[...loaded.cardsByRound.values()].flat(),...loaded.checkCards],loaded.state.checks?.map(c=>c.id)??[]),framing.ticketWithdrawals,runId);
 }
 
 /** Read-only lifecycle gate shared by the ceremony writer, within its existing transaction. */
@@ -307,7 +308,8 @@ export async function winnerRoundPool(tx:Tx,gameId:string,runId:string,requireCl
  if(!row||requireClosed&&!await allEventRoundsClosed(tx,gameId))throw Error('RAFFLE_NOT_READY');
  const loaded=await load(tx,row),cards=[...[...loaded.cardsByRound.values()].flat(),...loaded.checkCards];
  const pending=loaded.state.pendingTickets?.filter(t=>t.claimIds.some(id=>loaded.state.run.rounds.find(r=>r.id===t.roundId)?.claims.some(c=>c.id===id&&c.decisions.at(-1)?.action==='CONFIRM'&&!c.needsReview))).length??0;
- const entries=raffleEntries(loaded.state.tickets??[],loaded.state.run.rounds,cards,loaded.state.checks?.map(c=>c.id)??[]).map(t=>({...t,cardCode:cards.find(c=>c.id===t.cardId)?.shortCode??t.cardId}));
+ const framing=await readCeremony(tx,gameId);
+ const entries=withoutWithdrawnTickets(raffleEntries(loaded.state.tickets??[],loaded.state.run.rounds,cards,loaded.state.checks?.map(c=>c.id)??[]),framing.ticketWithdrawals,runId).map(t=>({...t,cardCode:cards.find(c=>c.id===t.cardId)?.shortCode??t.cardId}));
  return {entries,pending};
 }
 function publicWinnerRound(state:import('@/app/rendering/ceremony/ceremony').CeremonyState,runId:string){

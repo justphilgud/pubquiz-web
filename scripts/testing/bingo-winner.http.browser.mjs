@@ -97,6 +97,18 @@ try{
  const correctionView=await view(),replacement=correctionView.live.raffle.entries.find(t=>t.valid&&!correctionView.ceremony.winnerRound.results.some(r=>r.number===t.number));assert.ok(replacement);
  await enterWinner(replacement.number);await click('Gewinner veröffentlichen');await until(async()=>(await view()).ceremony.winnerRound.results.find(r=>r.place===3).number===replacement.number,'explicit correction');
  assert.equal((await view()).ceremony.winnerRound.history.length,4);await shot('winner-correction');
+ await evaluate(s,`document.querySelector('[aria-label="Gewinnerrunde"] details summary').click()`);
+ await click('Los '+replacement.number+' zurückziehen');await click('Los '+replacement.number+' endgültig zurückziehen');
+ await until(async()=>(await view()).ceremony.ticketWithdrawals?.some(w=>w.number===replacement.number),'explicit ticket withdrawal');
+ const afterWithdrawal=await view();assert.equal(afterWithdrawal.ceremony.winnerRound.results.find(r=>r.place===3).number,replacement.number);
+ assert.equal(afterWithdrawal.live.raffle.entries.find(t=>t.number===replacement.number).valid,false);await shot('withdrawn-winner-review');
+ await click('Gezogene Losnummer korrigieren');
+ const validReplacement=afterWithdrawal.live.raffle.entries.find(t=>t.valid&&!afterWithdrawal.ceremony.winnerRound.results.some(r=>r.number===t.number));assert.ok(validReplacement);
+ await enterWinner(validReplacement.number);await click('Gewinner veröffentlichen');await until(async()=>(await view()).ceremony.winnerRound.results.find(r=>r.place===3).number===validReplacement.number,'correct withdrawn winner');
+ assert.equal((await view()).ceremony.winnerRound.history.length,5);
+ const publicAfter=await evaluate(a,`fetch('/api/bingo/presentation-game/${fixture.gameId}',{cache:'no-store'}).then(r=>r.json())`);assert.equal(publicAfter.ceremony.ticketWithdrawals,undefined);
+ report.checks.push('explicit withdrawal after draw preserves published snapshot, voids ticket without recycling and requires manual winner correction');
+
  report.checks.push('six rounds with persistent gains, ordered physical winner draw, HD/Full-HD audience and reload, no public ticket number or private ledger');
  assert.deepEqual(errors,[]);report.status='PASS';
 

@@ -226,6 +226,14 @@ test('Bingo workstation, editable history, seven Full-HD colour schemes and ten 
   assert.deepEqual(await evaluate(`(()=>{const intro=document.querySelector('section[aria-label="Intro"]'),outro=document.querySelector('section[aria-label="Outro"]'),round=document.querySelector('[data-round-id]');return{intro:!!(intro.compareDocumentPosition(round)&Node.DOCUMENT_POSITION_FOLLOWING),outro:!!(round.compareDocumentPosition(outro)&Node.DOCUMENT_POSITION_FOLLOWING),fields:document.querySelectorAll('textarea').length,links:[...document.querySelectorAll('a')].filter(a=>a.href.includes('/slides/')).map(a=>a.getAttribute('href').split('/').pop())};})()`),{intro:true,outro:true,fields:0,links:['intro','outro']});
   await shot('verwaltung-kompakt');
   await evaluate(`window.showEditor('outro')`);
+  await evaluate(`[...document.querySelectorAll('button')].find(b=>b.textContent.includes('Gewinnerrunde')).click()`);
+  assert.equal(await evaluate(`document.querySelector('form label:not([hidden]) input[type=checkbox]').checked`),true);
+  await shot('gewinnerrunde-konfiguration');
+  await evaluate(`document.querySelector('form label:not([hidden]) input[type=checkbox]').click()`);
+  assert.equal(await evaluate(`document.querySelector('form label:not([hidden]) input[type=checkbox]').checked`),false);
+  await shot('gewinnerrunde-deaktiviert');
+  await evaluate(`document.querySelector('form label:not([hidden]) input[type=checkbox]').click();[...document.querySelectorAll('button')].find(b=>b.textContent.includes('Bekanntmachungen')).click()`);
+
   assert.equal(await evaluate(`document.querySelector('nav').querySelectorAll('button').length`),5);
   await evaluate(`(()=>{const input=[...document.querySelectorAll('textarea')].find(e=>e.closest('label').textContent.startsWith('Bekanntmachungen'));Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value').set.call(input,'Nur im Outro');input.dispatchEvent(new Event('input',{bubbles:true}));})()`);
   await shot('outro-konfiguration');
