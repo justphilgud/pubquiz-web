@@ -8,7 +8,7 @@ import {canonical} from '../preparation/printSnapshot';
 test('thirty speech sources and forty-five retained media use bounded reads, retaining all identity checks',async()=>{
  const draft:MatchingSet={version:2,name:'QA',publication:'HIDDEN',entries:initialMatchingEntries().map(e=>({...e,text:'QA '+e.number,keepNumber:false,sameText:false}))};
  const speech={text:'  Exact\nText ',language:'de',voiceId:'default',speed:1};
- const asset={id:'00000000-0000-4000-8000-000000000001',questionId:90,mediaId:99,revision:'a'.repeat(64),variant:'pixel_stage_2_image',kind:'IMAGE',answers:[]};
+ const asset={id:'00000000-0000-4000-8000-0000000000ab',questionId:90,mediaId:99,revision:'a'.repeat(64),variant:'pixel_stage_2_image',kind:'IMAGE',answers:[]};
  for(const e of draft.entries.filter(e=>e.number<=75))e.presentation=e.number<=30?{kind:'SPEECH',source:{questionId:e.number,revision:'b'.repeat(64),speech}}:{kind:'MEDIA',source:{questionId:90,mediaId:99,revision:asset.revision,kind:'IMAGE',variant:asset.variant,assetId:asset.id}};
  const calls:{ids?:readonly number[];assetReads:number;retainedReads:number;authorizations:number}={assetReads:0,retainedReads:0,authorizations:0};
  let denied=false;
@@ -21,6 +21,7 @@ test('thirty speech sources and forty-five retained media use bounded reads, ret
  const validated=await api.prepareMatchingValidation(tx,1,'game',10,draft);
  assert.deepEqual(calls,{assetReads:1,retainedReads:1,authorizations:1,ids:Array.from({length:30},(_,i)=>i+1)});
  for(const e of draft.entries)api.validateMatchingEntry(e,false,validated);
+ const uppercase=structuredClone(draft.entries[30]);if(uppercase.presentation.kind==='MEDIA'&&uppercase.presentation.source)uppercase.presentation.source.assetId=asset.id.toUpperCase();api.validateMatchingEntry(uppercase,false,validated);
  const forged=structuredClone(draft.entries[0]);if(forged.presentation.kind==='SPEECH')forged.presentation.source.speech.text='Forged';assert.throws(()=>api.validateMatchingEntry(forged,false,validated),/Vorlesequelle/);
  for(const key of ['questionId','mediaId','revision','variant','kind','assetId'] as const){const wrong=structuredClone(draft.entries[30]);if(wrong.presentation.kind==='MEDIA'&&wrong.presentation.source)Object.assign(wrong.presentation.source,{[key]:key.endsWith('Id')&&key!=='assetId'?999:'wrong'});assert.throws(()=>api.validateMatchingEntry(wrong,false,validated),/nicht berechtigt/);}
  denied=true;await assert.rejects(api.prepareMatchingValidation(tx,1,'game',10,draft),/fresh permission denied/);

@@ -16,7 +16,7 @@ export async function prepareMatchingValidation(tx:Prisma.TransactionClient,user
  ]);
  const retainedSpeech=new Set(retained.map(r=>canonical(r.presentation)));
  const ids=draft.entries.flatMap(e=>e.presentation.kind==='SPEECH'&&!retainedSpeech.has(canonical(e.presentation))?[e.presentation.source.questionId]:e.presentation.kind==='MEDIA'&&e.presentation.source&&!e.presentation.source.assetId?[e.presentation.source.questionId]:[]);
- return {assets:new Map(assets.map(a=>[a.id,a])),retainedSpeech,sources:await authorizedSources(tx,userId,seriesId,ids)};
+ return {assets:new Map(assets.map(a=>[a.id.toLowerCase(),a])),retainedSpeech,sources:await authorizedSources(tx,userId,seriesId,ids)};
 }
 /** Preserve every per-entry identity, revision and answer check after batched reads. */
 export function validateMatchingEntry(entry:MatchingEntry,special:boolean,validation:Awaited<ReturnType<typeof prepareMatchingValidation>>){
@@ -29,7 +29,7 @@ export function validateMatchingEntry(entry:MatchingEntry,special:boolean,valida
   return;
  }
  const s=entry.presentation.source;if(!s)return;
- const asset=s.assetId?validation.assets.get(s.assetId):undefined,q=validation.sources.get(s.questionId);
+ const asset=s.assetId?validation.assets.get(s.assetId.toLowerCase()):undefined,q=validation.sources.get(s.questionId);
  if(s.assetId&&(!asset||asset.questionId!==s.questionId||asset.mediaId!==s.mediaId||asset.revision!==s.revision||asset.kind!==s.kind||asset.variant!==s.variant))throw new MatchingError(`Kugel ${entry.number}: gespeichertes Medium nicht berechtigt.`);
  if(!s.assetId&&(!q||q.view.revision!==s.revision||!q.view.media.some(m=>m.id===s.mediaId&&m.kind===s.kind&&m.variant===s.variant)))throw new MatchingError(`Kugel ${entry.number}: Quelle geändert oder Medium fehlt. Bitte erneut auswählen.`);
  const answers=asset?.answers??q!.view.answers;
