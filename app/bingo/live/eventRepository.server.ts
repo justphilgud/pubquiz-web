@@ -148,7 +148,7 @@ export async function commandEventRun(userId:number,input:{gameId:string;runId:s
   if(command.kind==='playback'){
    const ref=state.frozen.find(f=>f.id===round.id)?.matching,last=round.draws.at(-1);
    if(!ref||!last||last.id!==command.drawId)throw Error('MEDIA_CONTEXT_CHANGED');
-   const entry=await readMatchingEntry(tx,game.id,ref,last.number);if(entry.keepNumber||entry.presentation.kind!=='MEDIA'||entry.presentation.source?.kind==='IMAGE'&&!ref.special)throw Error('MEDIA_NOT_PLAYABLE');
+   const entry=await readMatchingEntry(tx,game.id,ref,last.number);if(entry.keepNumber||(entry.presentation.kind!=='MEDIA'&&entry.presentation.kind!=='SPEECH')||entry.presentation.kind==='MEDIA'&&entry.presentation.source?.kind==='IMAGE'&&!ref.special)throw Error('MEDIA_NOT_PLAYABLE');
   }
   if(command.kind==="appendRound"||command.kind==="startRound"||(command.kind==="navigateRound"||command.kind==="showRound")){
    if((await tx.bingo_preparations.findUnique({where:{game_id:game.id}}))?.revision!==command.preparationRevision)throw Error("PREPARATION_CHANGED");

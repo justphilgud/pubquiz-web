@@ -1,5 +1,58 @@
 # Bingo-Matching: Zuordnung, Druck und Präsentation
 
+## Vorlesetext als eigener Inhalt (01.12.2026)
+
+`SPEECH` erweitert V2 additiv neben `TEXT` und `MEDIA`. Der Quellenwähler bietet
+bei vorhandenen `TRANSLATION_READ_ALOUD`-Fragen „Vorlesen übernehmen“ an. Er
+übernimmt ausschließlich `templateData.translation` samt Sprache, Stimme und Tempo;
+kein Fragentitel, Lösungstext, Originaltext oder neu erzeugter Beschreibungstext.
+Leerraum und Zeilenumbrüche bleiben exakt erhalten. Die Quelle muss weiterhin
+freigegeben, gültig und nach Quiz- sowie Bingo-Rechten sichtbar sein. Entwürfe
+werden nicht automatisch freigegeben. Ein eigener Suchfilter „Vorlesen“ lädt keine
+Medienbytes. Der Editor hält gedruckte Kartenbegriffe unverändert fest.
+
+Der strikte Vertrag speichert Frage-ID, Quellrevision und den kleinen Text- und
+Einstellungssnapshot in der vorhandenen unveränderlichen Setfassung. Neue Quellen
+werden vor und innerhalb der Schreibtransaktion frisch autorisiert und vollständig
+verglichen; manipulierte Texte/Settings und veraltete Quellen scheitern. Bereits
+rechtmäßig gespeicherte identische Vorlesefassungen desselben Spiels bleiben nach
+Archivierung der Originalfrage wiederverwendbar. Kein synthetischer Medien-ID-Wert,
+keine Audiodatei und kein Upload. Keine Schemaänderung und keine Datenmigration.
+
+Sonderbingo akzeptiert diesen Typ zusätzlich zu Audio/Bild; Vorlesen sucht Song-
+oder Filmtitel. `specialAudience` liefert nur den aktuellen Sprechtext mit Settings
+und einem neutralen Antworttyp-Hinweis, keine Kartenlösung oder Quellidentität.
+Der Text steht nicht sichtbar im Publikum oder in der regulären Sondermoderation.
+Er ist technisch im autorisierten Publikumspayload nötig und kein geheimer Inhalt
+gegenüber dem Betreiber des Präsentationsgeräts. Die Moderation bietet weiterhin
+das vorhandene Wiederholen; Ziehungen, Prüfungen und Punkte bleiben unabhängig.
+
+`BingoSpeech` verwendet den bestehenden `SynchronizedSpeech`-Player. Bewusste lokale
+Audioaktivierung, Startverzögerung, Journalbefehle und Kontextgrenzen bleiben erhalten.
+Polling startet keine neue Äußerung; Pause/Fortsetzen erhält die lokale Äußerung,
+Wiederholen beginnt neu. Ende kehrt zur neutralen Ansicht zurück. Neue Kugel,
+Korrektur, Rundenwechsel, Verbindungsabbruch und Ende stoppen die alte Ausgabe.
+Browser-TTS kann keine Audiosekunden seeken: Nach Reload/Verbindungsabbruch beginnt
+eine noch laufende Äußerung beim Wiederverbinden am Textanfang; keine behauptete
+samplegenaue Synchronisation zwischen Geräten. Ein ausdrücklich wiederholtes Rätsel
+bleibt der sichere Wiederanlauf. Parallele Publikumsgeräte sprechen jeweils lokal.
+
+Neue fehlende Einstellungen verwenden niederländische Auto-Stimme und 1,2×.
+Vorhandene individuelle Werte (auch `default`, 1× und Zielsprache Deutsch) bleiben
+erhalten. Kein stiller Ersatz einer fehlenden ausdrücklich gewählten Stimme; der
+Player meldet den Fehler. Systemstimmen hängen vom Präsentationsgerät ab. Tests mit
+deterministischem Speech-Adapter beweisen Steuerung, nicht hörbare Aussprache einer
+installierten niederländischen Stimme; diese muss auf dem Veranstaltungsgerät geprüft
+werden. Ohne Browser-TTS oder passende Stimme ist die betreffende Ausgabe blockiert.
+
+Regressionsnachweise: `preparation/speech.test.ts`, `live/speech.browser.test.ts`,
+die erweiterten echten PostgreSQL-Tests in `scripts/testing/bingo-matching.acceptance.ts`
+sowie bestehende Matching-, Karten-, Sonderbingo-, Quellenwähler- und Medienregressionen.
+Vor Produktionsnutzung muss die neue Software veröffentlicht sein. Alte Software
+versteht neue `SPEECH`-Fassungen nicht; ein späterer Software-Rollback nach deren
+Anlage benötigt einen separat geprüften Rückweg auf eine alte Zuordnungsfassung.
+Keine automatische Umschreibung oder Rücksetzung echter Daten.
+
 Ergänzung 30.11.2026: Neue Zahlen-Wildcards (`scope=NUMERIC`) haben eine
 Ursprungsreferenz ausschließlich für ihren dauerhaften Code 00. Eine solche
 unzugeordnete Serie ist keine gedruckte Themenkarte dieser Ursprungsrunde und

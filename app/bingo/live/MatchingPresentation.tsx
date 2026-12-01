@@ -1,5 +1,6 @@
 'use client';
 /* eslint-disable @next/next/no-img-element -- Authorized immutable media, opaque URL and original aspect ratio. */
+import {BingoSpeech} from './BingoSpeech';
 import {useState,useEffect,useRef} from 'react';
 import {SynchronizedMedia} from '@/app/rendering/presentation/PresentationSlideRenderer';
 import type {AudienceView} from './repository.server';
@@ -17,7 +18,7 @@ export default function MatchingPresentation({data,connected}:{data:AudienceView
  if(!content||content.kind==='TEXT')return null;
  const playable=content.kind!=='IMAGE',current=!!cue&&cue.drawId===draw?.id,command=!enabled||cue?.id===activation.beforeCue||!connected||!current||data.status==='ENDED'||data.phase==='BETWEEN'?null:data.status==='PAUSED'||cue?.action==='PAUSE'?'pause':'play';
  return <div ref={root} className={styles.matchingMedia} aria-label="Zugeordneter Präsentationsinhalt">
-  {content.kind==='IMAGE'?<img key={content.url} src={content.url} alt="Bingo-Bild" onError={e=>{e.currentTarget.hidden=true;e.currentTarget.nextElementSibling?.removeAttribute('hidden');}}/>:<SynchronizedMedia key={`${draw?.id}:${cue?.restartId??''}`} kind={content.kind==='AUDIO'?'audio':'video'} src={content.url} command={command} commandId={cue?.sequence??0} renderMode="PRESENTATION" className={styles.matchingVideo} resumeContext={`bingo:${data.id}:${draw?.id}:${cue?.restartId??''}`} showCountdown={content.kind==='AUDIO'} countdownClassName={styles.matchingCountdown}/>}
+  {content.kind==='SPEECH'?<BingoSpeech key={`${draw?.id}:${cue?.restartId??''}`} speech={content.speech} command={command} commandId={cue?.sequence??0}/>:content.kind==='IMAGE'?<img key={content.url} src={content.url} alt="Bingo-Bild" onError={e=>{e.currentTarget.hidden=true;e.currentTarget.nextElementSibling?.removeAttribute('hidden');}}/>:<SynchronizedMedia key={`${draw?.id}:${cue?.restartId??''}`} kind={content.kind==='AUDIO'?'audio':'video'} src={content.url} command={command} commandId={cue?.sequence??0} renderMode="PRESENTATION" className={styles.matchingVideo} resumeContext={`bingo:${data.id}:${draw?.id}:${cue?.restartId??''}`} showCountdown={content.kind==='AUDIO'} countdownClassName={styles.matchingCountdown}/>}
   {content.kind==='IMAGE'&&<p hidden role="status">Bild konnte nicht geladen werden. Bitte die Moderation informieren.</p>}
   {playable&&!enabled&&<button type="button" className={styles.mediaActivation} onClick={()=>setActivation({enabled:true,beforeCue:cue?.id??null})}>Präsentation freigeben</button>}
   {playable&&enabled&&(!current||cue?.id===activation.beforeCue)&&<p>Freigegeben · Wiedergabe in der Moderation starten.</p>}

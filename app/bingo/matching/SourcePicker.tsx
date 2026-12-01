@@ -1,5 +1,6 @@
 'use client';
 /* eslint-disable @next/next/no-img-element -- Authorized media preview, no image optimizer or filename. */
+import {SpeechPreview} from '../live/BingoSpeech';
 import {useEffect,useRef,useState} from 'react';
 import {Modal,Button,Input,Select} from '@/components/ui';
 import {findMatchingSources,getMatchingSource,getMatchingTemplates} from './actions';
@@ -9,7 +10,6 @@ import type {MatchingTemplateOption} from './templateOptions';
 import {createMatchingRequestLane} from './sourceRequests';
 import {matchingVariantLabel,type MatchingEntry,type SourceAnswer} from '../preparation/matching';
 import styles from './MatchingEditor.module.css';
-
 export function MatchingPreview({kind,url}:{kind:string;url:string}){
  if(kind==='IMAGE')return <img src={url} alt="Ausgewählter Präsentationsinhalt" className="max-h-48 max-w-full object-contain"/>;
  return kind==='AUDIO'?<audio controls preload="none" src={url} aria-label="Medium probehören" className="max-w-full"/>:<video controls preload="none" src={url} aria-label="Medium in der Vorschau" className="max-h-48 max-w-full"/>;
@@ -50,8 +50,17 @@ export default function SourcePicker({gameId,entry,onClose,onApply}:{gameId:stri
    const available=result.item;setQuestion(available);setMediaId(available.media.length===1?String(available.media[0].id):'');
    const same=entry.presentation.kind==='MEDIA'&&entry.presentation.source?.questionId===id&&entry.presentation.source.revision===available.revision;
    setAnswerKey(same&&available.answers.some(a=>a.key===entry.answerKey)?entry.answerKey:available.answers.length===1?available.answers[0].key:'');
-   setMessage(available.media.length?'':'Für diese Quelle ist keine ladbare Mediendatei vorhanden.');
+   setMessage(available.media.length||available.speech?'':'Für diese Quelle ist keine ladbare Mediendatei vorhanden.');
   },()=>{setSourcePending(false);setMessage(sourceError);});
+ }
+ function applySpeech(){
+  if(applying.current||!question?.speech||!answerKey||!text.trim())return;
+  applying.current=true;setSourcePending(true);setMessage('');
+  sourceLane.request(()=>getMatchingSource(gameId,question.id),result=>{
+   applying.current=false;setSourcePending(false);
+   if(!result.success||!('id' in result.item)||result.item.revision!==question.revision||!result.item.speech||JSON.stringify(result.item.speech)!==JSON.stringify(question.speech)){setMessage('Vorlesequelle geändert oder nicht mehr berechtigt. Bitte erneut auswählen.');return;}
+   onApply({...entry,keepNumber:false,sameText:false,text,answerKey,presentation:{kind:'SPEECH',source:{questionId:question.id,revision:question.revision,speech:result.item.speech}}},result.item.answers);
+  },()=>{applying.current=false;setSourcePending(false);setMessage(sourceError);});
  }
  const medium=question?.media.find(m=>m.id===Number(mediaId)),answer=question?.answers.find(a=>a.key===answerKey),text=answerKey==='custom'?own:answer?.text??'';
  function apply(){
@@ -73,7 +82,7 @@ export default function SourcePicker({gameId,entry,onClose,onApply}:{gameId:stri
    {templateState==='loading'&&<p role="status">Vorlagen werden geladen …</p>}
    {templateState==='error'&&<div role="alert"><p>{templateError}</p><Button type="button" variant="secondary" onClick={()=>{setTemplateState('loading');setTemplateError('');setTemplateRetry(n=>n+1);}}>Vorlagen erneut laden</Button></div>}
    {templateState==='ready'&&!templates.length&&<p>Keine Vorlagen aus passenden berechtigten Quellen vorhanden.</p>}
-   <label>Medientyp<Select value={filters.kind} onChange={e=>changeFilters({kind:e.target.value})}><option value="">Alle Medien</option><option value="AUDIO">Audio</option><option value="IMAGE">Bild</option><option value="VIDEO">Video</option></Select></label>
+   <label>Medientyp<Select value={filters.kind} onChange={e=>changeFilters({kind:e.target.value})}><option value="">Alle Medien</option><option value="AUDIO">Audio</option><option value="IMAGE">Bild</option><option value="VIDEO">Video</option><option value="SPEECH">Vorlesen</option></Select></label>
    <p className={styles.sourceHint}>Nur freigegebene globale Quellen und Quellen dieser Eventreihe mit deinem aktuellen Quiz-Zugriff.</p>
    <Button type="submit">Suchen</Button>
   </form>
@@ -89,11 +98,13 @@ export default function SourcePicker({gameId,entry,onClose,onApply}:{gameId:stri
    <h3>{question.title}</h3><p className={styles.sourceHint}>{question.template}</p>
    <label>Medium und Variante<Select value={mediaId} disabled={sourcePending} onChange={e=>setMediaId(e.target.value)}><option value="">Medium auswählen …</option>{question.media.map(m=><option key={m.id} value={m.id}>{matchingVariantLabel(m.variant)} · {m.kind}</option>)}</Select></label>
    {medium&&<p>Gewählte Variante: <strong>{matchingVariantLabel(medium.variant)}</strong></p>}
-   {question.browserSpeechOnly&&<p>Keine gespeicherte Audioaufnahme vorhanden. Browser-Sprachausgabe ist keine Audiodatei und wird nicht übernommen.</p>}
+   {question.browserSpeechOnly&&!question.speech&&<p>Keine gespeicherte Audioaufnahme vorhanden. Browser-Sprachausgabe ist keine Audiodatei und wird nicht übernommen.</p>}
    {medium&&<MatchingPreview key={`${question.id}:${medium.id}`} kind={medium.kind} url={`/api/bingo/matching/${gameId}/source/${question.id}/${medium.id}`}/>}
+   {question.speech&&<><SpeechPreview speech={question.speech}/><p>Der vorhandene Vorlesetext und seine individuellen Stimmeinstellungen werden unverändert eingefroren.</p></>}
    <label>Bingokarte<Select value={answerKey} disabled={sourcePending} onChange={e=>setAnswerKey(e.target.value)}><option value="">Kartenantwort auswählen …</option>{question.answers.map(a=><option key={a.key} value={a.key}>{a.label} — {a.text}</option>)}<option value="custom">Eigener Text</option></Select></label>
    {answerKey==='custom'&&<label>Eigener Text<Input value={own} disabled={sourcePending} maxLength={120} onChange={e=>setOwn(e.target.value)}/></label>}
    <p>Gedruckt: <strong>{text||'Bitte Kartenantwort auswählen'}</strong></p>
+   {question.speech&&<Button type="button" disabled={sourcePending||!text.trim()||!answerKey} onClick={applySpeech}>Vorlesen übernehmen</Button>}
    <Button type="button" disabled={sourcePending||!medium||!text.trim()||!answerKey} onClick={apply}>Zuordnung übernehmen</Button>
   </section>}
   {message&&<p role="alert" className={styles.sourceMessage}>{message}</p>}

@@ -1,3 +1,4 @@
+import {parseSpeechSource,type SpeechSource} from './speech';
 import {parseSpecialBingo,type SpecialBingo} from './specialBingo';
 /** Matching is preparation content; the AP1 draw pool remains 1–75. */
 export type MatchingSource = { questionId: number; revision: string; mediaId: number; variant: string; kind: 'AUDIO' | 'IMAGE' | 'VIDEO'; assetId?: string };
@@ -7,7 +8,7 @@ export type MatchingEntry = {
   text: string;
   keepNumber: boolean;
   sameText: boolean;
-  presentation: { kind: 'TEXT'; text: string } | { kind: 'MEDIA'; source: MatchingSource | null };
+  presentation: { kind: 'TEXT'; text: string } | { kind: 'MEDIA'; source: MatchingSource | null } | {kind:'SPEECH';source:SpeechSource};
   answerKey: string;
 };
 export type MatchingSet = { special?:SpecialBingo; version: 2; name: string; publication: 'DIRECT' | 'APPROVAL' | 'HIDDEN'; entries: MatchingEntry[] };
@@ -53,6 +54,7 @@ export function parseMatchingSet(value: unknown): MatchingSet {
     let presentation: MatchingEntry['presentation'];
     if(v.presentation.kind==='TEXT' && exact(v.presentation,'kind,text')) presentation={kind:'TEXT',text:checkedText(v.presentation.text,n,!v.keepNumber)};
     else if(v.presentation.kind==='MEDIA' && exact(v.presentation,'kind,source')) { if(v.sameText)throw new MatchingError(`Kugel ${n}: Medien und Kartenantwort werden getrennt gewählt.`); presentation={kind:'MEDIA',source:v.presentation.source===null?null:parseMatchingSource(v.presentation.source)}; }
+    else if(v.presentation.kind==='SPEECH'&&exact(v.presentation,'kind,source')&&!v.sameText){try{presentation={kind:'SPEECH',source:parseSpeechSource(v.presentation.source)};}catch{throw new MatchingError(`Kugel ${n}: Vorlesequelle ist ungültig.`);}}
     else throw new MatchingError(`Kugel ${n}: Präsentationsinhalt fehlt.`);
     return {number:n,text:checkedText(v.text,n,!v.keepNumber && !v.sameText),keepNumber:v.keepNumber,sameText:v.sameText,presentation,answerKey:v.answerKey,...(v.answerType?{answerType:v.answerType as MatchingEntry['answerType']}:{})};
   }).sort((a,b)=>a.number-b.number);
