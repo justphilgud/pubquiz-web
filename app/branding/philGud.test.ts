@@ -16,7 +16,7 @@ test("admin appearance excludes every live/public route and the renderer referen
   for(const suffix of ['vorbereitung','matching','design','design/druck','karten','karten/26000000-0000-4000-8000-000000000002/druckgestaltung'])assert.equal(isAdministrationPath('/bingo/26000000-0000-4000-8000-000000000001/'+suffix),true);
   assert.equal(isAdministrationPath('/bingo/26000000-0000-4000-8000-000000000001/praesentation'),false);
   assert.equal(isAdministrationPath("/bingo/praesentation/26000000-0000-4000-8000-000000000002"), false);
-  for (const path of ["/", "/login", "/settings", "/hilfe", "/profil/passwort", "/content", "/admin/users", "/quiz", "/quiz/31", "/quiz/31/slides/intro", "/workspaces/117/quiz/new-question", "/templates"])
+  for (const path of ["/", "/login", "/settings", "/hilfe", "/profil/passwort", "/content", "/admin/users", "/quiz", "/quiz/31", "/quiz/31/slides/intro", "/bingo/content", "/bingo/content/26000000-0000-4000-8000-000000000001", "/bingo/26000000-0000-4000-8000-000000000001/slides/outro", "/workspaces/117/quiz/new-question", "/templates"])
     assert.equal(isAdministrationPath(path), true, path);
   for (const path of ["/quiz/31/praesentation", "/quiz/31/moderation", "/quiz/31/antworten", "/quiz/31/test", "/frage-einreichen", "/calendar/public.ics", "/templates/presentation-quality"])
     assert.equal(isAdministrationPath(path), false, path);
@@ -58,4 +58,14 @@ test("existing design worlds never acquire the Phil Gud font marker", () => {
     assert.doesNotMatch(html,/data-phil-gud-template/);
     assert.equal(fixture.theme.appearance.displayFontFamily, undefined);
   }
+});
+
+
+test("shared user avatar uses original Pink/Ink with readable contrast and unchanged menu trigger",async()=>{
+ const {default:UserMenu}=await import('../components/UserMenu');
+ const html=renderToStaticMarkup(createElement(UserMenu,{email:'qa@example.invalid',name:'Phil Gud',roleLabel:'QA',isAdmin:false,logoutAction:async()=>{}}));
+ assert.match(html,/background-color:#F6C4DC;color:#171717/);
+ assert.match(html,/aria-label="Benutzermenü öffnen"/);assert.match(html,/>PG</);
+ const luminance=(hex:string)=>{const channels=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255).map(v=>v<=0.04045?v/12.92:((v+0.055)/1.055)**2.4);return channels[0]*0.2126+channels[1]*0.7152+channels[2]*0.0722;};
+ assert.ok((luminance(PHIL_GUD.colors.pink)+0.05)/(luminance(PHIL_GUD.colors.ink)+0.05)>=4.5);
 });

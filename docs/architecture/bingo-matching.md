@@ -270,3 +270,35 @@ Zeitvorgaben und gesuchten Antworttyp. Nur dieser Modus ersetzt das bisherige
 numerische Board/Medienbedienen bewusst durch lösungsfreie Rätsel, automatische
 Wiedergabe, neutrale Zwischenansicht und gemeinsamen Replay-Button. Alte Fassungen,
 Karten, Print-Snapshots und normale Matching-Veröffentlichungsregeln bleiben bestehen.
+
+
+## Verwaltungsangleichung und Vollständigkeit (01.12.2026)
+
+`completeness.ts` kombiniert die vorhandenen `matchingErrors` mit
+`specialEntryError`, ohne eine zweite Definition der Spielreife einzuführen.
+Alle/Noch offen/Vollständig filtern nur die Ansicht; Bereich und Kugelnummer bleiben
+unverändert, alle 90 Verwaltungszeilen bleiben im Entwurf. Der Zähler bezieht sich
+immer auf 1–75. Normales Textmatching bleibt unterstützt; Sonderbingo benötigt
+weiterhin gespeicherte Rätselmedien. Eine Übersetzung im Fragenbestand allein ist
+keine Aufnahme und macht eine Sonderbingo-Zeile nicht vollständig.
+
+Geänderte Zeilen bleiben unabhängig vom Vollständigkeitsfilter sichtbar, bis der
+vorhandene Server-Speicherweg erfolgreich war. Ein Fehler oder Verbindungsabbruch
+erhält Eingaben und Baseline. Der äußere MatchingEditor behält den lokalen Filter
+über den revisionsgebundenen inneren Formularrefresh. Die innere Form besitzt
+weiterhin Entwurf, Dirty-Guard, CAS, Quellenwahl und Speichern. Es gibt keine neue
+Persistenz, keine Änderung von Karten-, Quellen- oder Laufverträgen. Gespeicherte
+Fassungen werden wie bisher unveränderlich angelegt. Nach vollständigem Seitenreload
+beginnt der lokale Filter bewusst bei Alle.
+
+Bingo-Content und Intro/Outro-Einstellungen erhalten denselben vorhandenen
+AdminAppearance-Scope wie Quiz. Moderation/Publikum bleiben ausgeschlossen.
+Markenwerte werden aus PHIL_GUD als CSS-Variablen bereitgestellt; Matching behält
+nur sein eigenes Tabellenlayout. Vollständigkeitshinweis über alle Spalten,
+Bilddauer maximal 13rem, weiterhin mindestens 44px Eingabehöhe. Der gemeinsame
+Initialenavatar verwendet Pink/Ink aus PHIL_GUD und verändert keine Menüaktion.
+
+Tests: completeness.test.ts, MatchingEditor.browser.test.ts (Filter, Entwurf,
+Speicherfehler, Netzwerkfehler, erfolgreicher Save und Serverrefresh), bestehender
+Druckschutztest und Phil-Gud-Routengrenzen. Gehostete tatsächliche Actions und
+Screenshots werden im separaten Abnahmebericht ausgewiesen.

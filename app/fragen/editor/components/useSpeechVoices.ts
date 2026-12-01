@@ -1,5 +1,6 @@
 "use client";
 
+import {DEFAULT_SPEECH_VOICE,preferredDutchVoice} from "../speechDefaults";
 import { useEffect, useMemo, useState } from "react";
 
 export type BrowserSpeechVoice = {
@@ -62,6 +63,7 @@ export function useSpeechVoices(languageCode: string) {
 
 export function resolveSpeechVoice(voiceId: string) {
   if (!("speechSynthesis" in window) || voiceId === "default") return null;
+  if (voiceId === DEFAULT_SPEECH_VOICE) return preferredDutchVoice(window.speechSynthesis.getVoices());
   return window.speechSynthesis.getVoices().find(
     (voice) => (voice.voiceURI || voice.name) === voiceId,
   ) ?? null;

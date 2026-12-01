@@ -1,5 +1,6 @@
 "use client";
 
+import {DEFAULT_SPEECH_VOICE} from "@/app/fragen/editor/speechDefaults";
 import { useEffect, useRef, useState } from "react";
 import { resolveSpeechVoice } from "@/app/fragen/editor/components/useSpeechVoices";
 import type { PresentationPlaybackCommand } from "./presentationLiveState";
@@ -72,9 +73,14 @@ export function SynchronizedSpeech({ text, language, voiceId, speed, command, co
       return;
     }
     const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = language;
+    const voice = resolveSpeechVoice(voiceId);
+    if (voiceId === DEFAULT_SPEECH_VOICE && !voice) {
+      setError("Keine niederländische Stimme verfügbar. Bitte eine niederländische Systemstimme installieren oder eine andere Stimme ausdrücklich auswählen.");
+      return;
+    }
+    utterance.lang = voiceId === DEFAULT_SPEECH_VOICE ? voice!.lang : language;
     utterance.rate = speed;
-    utterance.voice = resolveSpeechVoice(voiceId);
+    utterance.voice = voice;
     utteranceRef.current = utterance;
     setError(null);
     setStatus("Vorlesen wird gestartet …");

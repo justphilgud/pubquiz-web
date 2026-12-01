@@ -289,7 +289,7 @@ test('Matching UX Preview cannot run the shared migration job and retains all ex
 
  test('Bingo colors uses only its approved isolated migration and exact branch', () => {
   const job = preview.slice(preview.indexOf('  isolated-preview:'));
-  assert.ok(job.includes("(github.ref == 'refs/heads/codex/bingo-evening-dramaturgy' || github.ref == 'refs/heads/codex/bingo-presentation-colors' || github.ref == 'refs/heads/codex/bingo-moderation-hydration' || github.ref == 'refs/heads/codex/sonderbingo' || github.ref == 'refs/heads/codex/bingo-pdf-numeric-wildcards' || github.ref == 'refs/heads/codex/bingo-print-clarity' || github.ref == 'refs/heads/codex/bingo-live-moderation' || github.ref == 'refs/heads/codex/bingo-winner-round')"));
+  assert.ok(job.includes("(github.ref == 'refs/heads/codex/bingo-evening-dramaturgy' || github.ref == 'refs/heads/codex/bingo-presentation-colors' || github.ref == 'refs/heads/codex/bingo-moderation-hydration' || github.ref == 'refs/heads/codex/sonderbingo' || github.ref == 'refs/heads/codex/bingo-pdf-numeric-wildcards' || github.ref == 'refs/heads/codex/bingo-print-clarity' || github.ref == 'refs/heads/codex/bingo-live-moderation' || github.ref == 'refs/heads/codex/bingo-winner-round' || github.ref == 'refs/heads/codex/bingo-ui-media-import')"));
   assert.ok(preview.includes("github.ref != 'refs/heads/codex/bingo-presentation-colors' &&"));
   assert.ok(job.indexOf('scripts/verify-preview-ci.ts') < job.indexOf('scripts/operations/apply-bingo-color-preview.ts'));
   assert.ok(job.includes("if: github.ref == 'refs/heads/codex/bingo-presentation-colors'"));
@@ -339,4 +339,15 @@ test('winner-round Preview retains exact tested commit, isolated database and pr
  assert.ok(job.indexOf('verify-evidence')<job.indexOf('scripts/deploy-vercel-git-preview.ts'));
  assert.ok(job.includes('scripts/testing/bingo-winner-preview-fixture.ts'));
  assert.ok(job.includes('scripts/testing/bingo-winner.http.browser.mjs'));
+});
+
+
+test('Bingo UI Preview adds exactly its approved isolated branch and never enters shared migrations',()=>{
+ const job=preview.slice(preview.indexOf('  isolated-preview:'));
+ assert.ok(preview.includes("github.ref != 'refs/heads/codex/bingo-ui-media-import' &&"));
+ assert.ok(job.includes("github.ref == 'refs/heads/codex/bingo-ui-media-import'"));
+ assert.ok(job.includes('EXPECTED_DATABASE_NAME: bingo_evening_review'));
+ assert.ok(job.includes('environment: preview'));
+ assert.ok(job.indexOf('verify-evidence')<job.indexOf('scripts/testing/bingo-ui-preview-fixture.ts'));
+ assert.ok(job.includes('scripts/testing/bingo-ui.http.browser.mjs'));
 });

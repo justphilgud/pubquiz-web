@@ -78,7 +78,7 @@ jobs:
       github.ref != 'refs/heads/codex/sonderbingo' &&
       github.ref != 'refs/heads/codex/bingo-pdf-numeric-wildcards' &&
       github.ref != 'refs/heads/codex/bingo-print-clarity' &&
-      github.ref != 'refs/heads/codex/bingo-live-moderation' && github.ref != 'refs/heads/codex/bingo-winner-round' &&
+      github.ref != 'refs/heads/codex/bingo-live-moderation' && github.ref != 'refs/heads/codex/bingo-winner-round' && github.ref != 'refs/heads/codex/bingo-ui-media-import' &&
       !inputs.isolated_bingo_evening && !inputs.configure_bingo_database &&
       !inputs.editorial_dry_run_only && !inputs.editorial_repair_test_questions &&
       (github.ref != 'refs/heads/codex/shared-game-design' || inputs.isolated_shared_design) &&
@@ -323,7 +323,7 @@ jobs:
       inputs.isolated_bingo_evening &&
       github.event_name == 'workflow_dispatch' &&
       github.repository == 'justphilgud/pubquiz-web' &&
-      (github.ref == 'refs/heads/codex/bingo-evening-dramaturgy' || github.ref == 'refs/heads/codex/bingo-presentation-colors' || github.ref == 'refs/heads/codex/bingo-moderation-hydration' || github.ref == 'refs/heads/codex/sonderbingo' || github.ref == 'refs/heads/codex/bingo-pdf-numeric-wildcards' || github.ref == 'refs/heads/codex/bingo-print-clarity' || github.ref == 'refs/heads/codex/bingo-live-moderation' || github.ref == 'refs/heads/codex/bingo-winner-round')
+      (github.ref == 'refs/heads/codex/bingo-evening-dramaturgy' || github.ref == 'refs/heads/codex/bingo-presentation-colors' || github.ref == 'refs/heads/codex/bingo-moderation-hydration' || github.ref == 'refs/heads/codex/sonderbingo' || github.ref == 'refs/heads/codex/bingo-pdf-numeric-wildcards' || github.ref == 'refs/heads/codex/bingo-print-clarity' || github.ref == 'refs/heads/codex/bingo-live-moderation' || github.ref == 'refs/heads/codex/bingo-winner-round' || github.ref == 'refs/heads/codex/bingo-ui-media-import')
     runs-on: ubuntu-latest
     timeout-minutes: 30
     environment: preview
@@ -393,6 +393,25 @@ jobs:
         run: |
           node --import tsx scripts/testing/bingo-numeric-preview-fixture.ts
           node scripts/testing/bingo-numeric.http.browser.mjs
+      - name: Prepare isolated Bingo UI acceptance fixture
+        if: github.ref == 'refs/heads/codex/bingo-ui-media-import'
+        env:
+          BINGO_EVENING_ACCOUNTS: ${{ secrets.BINGO_EVENING_ACCOUNTS }}
+        run: node --import tsx scripts/testing/bingo-ui-preview-fixture.ts
+      - name: Hosted Bingo UI acceptance
+        if: github.ref == 'refs/heads/codex/bingo-ui-media-import'
+        env:
+          BINGO_EVENING_PREVIEW_URL: ${{ steps.deploy.outputs.url }}
+          BINGO_EVENING_ACCOUNTS: ${{ secrets.BINGO_EVENING_ACCOUNTS }}
+        run: node scripts/testing/bingo-ui.http.browser.mjs
+      - name: Upload Bingo UI fixture identifiers
+        if: github.ref == 'refs/heads/codex/bingo-ui-media-import'
+        uses: actions/upload-artifact@v4
+        with:
+          name: bingo-ui-fixture
+          path: .artifacts/bingo-ui-preview/
+          if-no-files-found: error
+          retention-days: 14
       - name: Synthetic winner-round acceptance
         if: github.ref == 'refs/heads/codex/bingo-winner-round'
         env:
@@ -424,7 +443,7 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
       - name: Hosted HTTP browser acceptance
-        if: github.ref != 'refs/heads/codex/bingo-live-moderation' && github.ref != 'refs/heads/codex/bingo-winner-round' && github.ref != 'refs/heads/codex/bingo-moderation-hydration' && github.ref != 'refs/heads/codex/sonderbingo' && github.ref != 'refs/heads/codex/bingo-pdf-numeric-wildcards' && github.ref != 'refs/heads/codex/bingo-print-clarity'
+        if: github.ref != 'refs/heads/codex/bingo-live-moderation' && github.ref != 'refs/heads/codex/bingo-winner-round' && github.ref != 'refs/heads/codex/bingo-ui-media-import' && github.ref != 'refs/heads/codex/bingo-moderation-hydration' && github.ref != 'refs/heads/codex/sonderbingo' && github.ref != 'refs/heads/codex/bingo-pdf-numeric-wildcards' && github.ref != 'refs/heads/codex/bingo-print-clarity'
         env:
           BINGO_EVENING_PREVIEW_URL: ${{ steps.deploy.outputs.url }}
           BINGO_EVENING_ACCOUNTS: ${{ secrets.BINGO_EVENING_ACCOUNTS }}

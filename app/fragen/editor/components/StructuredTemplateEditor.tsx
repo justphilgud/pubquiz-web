@@ -1,5 +1,6 @@
 "use client";
 
+import {DEFAULT_SPEECH_VOICE} from "../speechDefaults";
 import { useState, type ComponentType } from "react";
 import { PairsEditor } from "./PairsEditor";
 import { FactsTemplateEditor } from "./FactsTemplateEditor";
@@ -54,11 +55,15 @@ type EditorProps = Omit<Props, "kind">;
 const inputClass = "min-h-11 w-full rounded-xl border border-slate-300 px-3 py-2";
 
 function previewSpeech(text: string, speed: number, voiceId = "default") {
-  if (!text.trim() || !("speechSynthesis" in window)) return;
+  if (!text.trim()) return;
+  if (!("speechSynthesis" in window)) return "Dieser Browser unterstützt keine Sprachausgabe.";
+  const voice = resolveSpeechVoice(voiceId);
+  if (voiceId === DEFAULT_SPEECH_VOICE && !voice) return "Keine niederländische Stimme verfügbar. Bitte eine niederländische Systemstimme installieren oder eine andere Stimme ausdrücklich auswählen.";
   window.speechSynthesis.cancel();
   const utterance = new SpeechSynthesisUtterance(text);
   utterance.rate = speed;
-  utterance.voice = resolveSpeechVoice(voiceId);
+  utterance.voice = voice;
+  if (voiceId === DEFAULT_SPEECH_VOICE) utterance.lang = voice!.lang;
   window.speechSynthesis.speak(utterance);
 }
 
@@ -167,13 +172,14 @@ const languageNames: Record<(typeof QUESTION_LANGUAGE_CODES)[number], string> = 
 };
 
 function TranslationEditor(props: EditorProps) {
+  const [previewError,setPreviewError]=useState<string|null>(null);
   const targetLanguage = props.data?.kind === "TRANSLATION_READ_ALOUD" ? props.data.targetLanguage : "";
   const voiceGroups = useSpeechVoices(targetLanguage);
   if (props.data?.kind !== "TRANSLATION_READ_ALOUD") return null;
   const data = props.data;
   const voices = [...voiceGroups.matching, ...voiceGroups.others];
   const reading = estimateReadingDuration(data.translation, data.speed);
-  const selectedVoice = voices.some((voice) => voice.id === data.voiceId)
+  const selectedVoice = data.voiceId === DEFAULT_SPEECH_VOICE || voices.some((voice) => voice.id === data.voiceId)
     ? data.voiceId
     : "default";
   const updateSolution = (value: string) => {
@@ -207,6 +213,7 @@ function TranslationEditor(props: EditorProps) {
     <label className="text-sm font-medium">Stimme
       <select className={`${inputClass} mt-1`} value={selectedVoice} disabled={props.disabled}
         onChange={(event) => commit(props, { ...data, voiceId: event.target.value })}>
+        <option value={DEFAULT_SPEECH_VOICE}>Niederländisch · bevorzugt nl-NL</option>
         <option value="default">Standardstimme</option>
         {voiceGroups.matching.length > 0 && <optgroup label="Passend zur Zielsprache">
           {voiceGroups.matching.map((voice) => <option key={voice.id} value={voice.id}>{voice.label}</option>)}
@@ -215,6 +222,7 @@ function TranslationEditor(props: EditorProps) {
           {voiceGroups.others.map((voice) => <option key={voice.id} value={voice.id}>{voice.label}</option>)}
         </optgroup>}
       </select>
+      {data.voiceId === DEFAULT_SPEECH_VOICE && !voices.some(voice=>voice.language.toLowerCase().startsWith('nl')) && <span className="mt-1 block text-xs text-amber-700">Keine niederländische Stimme verfügbar. Vorlesen benötigt eine niederländische Systemstimme oder eine ausdrücklich andere Auswahl.</span>}
       {data.voiceId !== "default" && selectedVoice === "default" && <span className="mt-1 block text-xs text-amber-700">Die gespeicherte Stimme ist auf diesem Gerät nicht verfügbar. Es wird die Standardstimme verwendet.</span>}
     </label>
     <label className="text-sm font-medium">Geschwindigkeit ({data.speed.toFixed(1)}×)
@@ -223,7 +231,8 @@ function TranslationEditor(props: EditorProps) {
       <span className="flex justify-between text-xs text-slate-500"><span>langsam</span><span>normal</span><span>schnell</span></span>
     </label>
     <button type="button" className="min-h-11 rounded-xl border border-slate-300 px-3" disabled={props.disabled || !data.translation.trim()}
-      onClick={() => previewSpeech(data.translation, data.speed, selectedVoice)}>Audio-Vorschau abspielen</button>
+      onClick={() => setPreviewError(previewSpeech(data.translation, data.speed, selectedVoice) ?? null)}>Audio-Vorschau abspielen</button>
+    {previewError && <p role="alert" className="sm:col-span-2">{previewError}</p>}
     <div role="status" aria-live="polite" className="rounded-xl bg-slate-50 p-3 text-sm sm:col-span-2">
       <p className="font-semibold">Geschätzte Vorlesedauer: {reading.words ? `ca. ${formatReadingDuration(reading.seconds)}` : "Noch kein Übersetzungstext"}</p>
       <p className="mt-1 text-xs text-slate-600">Orientierung mit 150 Wörtern pro Minute bei 1×; die gewählte Geschwindigkeit fließt ein. Stimme und Pausen können abweichen. Der Text bleibt unverändert.</p>

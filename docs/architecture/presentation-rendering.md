@@ -440,3 +440,24 @@ Grenze außerhalb dieses Fixes, kein erfolgreicher Nachweis eines scrollfreien
 Storybook-Layouts. Alle ursprünglichen PR149-Prüfungen bleiben erhalten.
 Für die korrigierte generische Auflösung wurden die Überlaufprüfungen zusätzlich
 auf null Scrolltoleranz verschärft, damit keine Ein-Pixel-Scrollleiste durchgeht.
+
+
+## Vorlesepräferenz für neue Fragen (01.12.2026)
+
+Neue Übersetzt-vorgelesen-Daten verwenden `auto:nl-NL` und 1,2×. Dies ist eine
+Stimmenpräferenz, keine Übersetzung und keine Mutation gespeicherter Texte.
+Bestehende Konfigurationen (einschließlich expliziter Standardstimme und Tempo)
+werden unverändert geparst. Auf dem jeweiligen Wiedergabegerät zuerst nl-NL,
+danach eine andere niederländische Stimme; fehlt sie, zeigen Editor-Vorschau und
+SynchronizedSpeech einen verständlichen Fehler und sprechen nicht ersatzweise
+mit einer anderen Sprache. Nach Installation/Verfügbarkeit erneut bewusst starten.
+Individuelle Stimme und Tempo bleiben auswählbar. Aufnahmen laufen weiterhin
+über SynchronizedMedia ohne neue Geschwindigkeitsänderung. Geltung: bestehende
+Browser-TTS im Editor und Quizrenderer; Sonderbingo verlangt weiter fertige Dateien.
+Keine Änderung an Antworten, Teilnehmerprojektionen oder Wertung.
+
+Regressionen: speechDefaults.test.ts (Default/Erhalt),
+synchronizedMedia.browser.test.ts (fehlende niederländische Stimme, unveränderter
+Text, Stimme/Tempo, bestehende Play/Pause/Stop/Replay- und Quellenwechselverträge).
+Die simulierte Sprach-API belegt den Aufrufvertrag, keine akustische Qualitätsabnahme
+oder auf jedem Zielgerät installierte Systemstimmen.

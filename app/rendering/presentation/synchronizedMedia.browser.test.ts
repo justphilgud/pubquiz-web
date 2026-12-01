@@ -81,7 +81,7 @@ test("real browser audio metadata, pause/seek/restart, phase change and stale pl
       phase='browser speech commands';
       const nativeSpeech=window.speechSynthesis, NativeUtterance=window.SpeechSynthesisUtterance;
       const spoken=[];let currentSpeech=null, cancels=0, pauses=0, resumes=0;
-      const fakeVoice={voiceURI:'qa-voice',name:'QA Voice'};
+      const fakeVoice={voiceURI:'qa-voice',name:'QA Voice',lang:'de-DE'};
       Object.defineProperty(window,'speechSynthesis',{configurable:true,value:{
         getVoices:()=>[fakeVoice],
         speak:u=>{spoken.push(u);currentSpeech=u;queueMicrotask(()=>u.onstart?.());},
@@ -111,6 +111,17 @@ test("real browser audio metadata, pause/seek/restart, phase change and stale pl
       check(!document.body.textContent.includes('Blocked speech'),'speech stimulus leaked into presentation');
       flushSync(()=>root.render(null));
       showSpeech('','play',36);await wait(()=>document.querySelector('[role="alert"]')?.textContent.includes('kein übersetzter Text'));
+      flushSync(()=>root.render(null));
+      const beforeDutch=spoken.length;
+      flushSync(()=>root.render(<SynchronizedSpeech text="Unveränderter deutscher Text" language="de" voiceId="auto:nl-NL" speed={1.2} command="play" commandId={38}/>));
+      await wait(()=>document.querySelector('[role="alert"]')?.textContent.includes('Keine niederländische Stimme'));
+      check(spoken.length===beforeDutch,'missing Dutch voice silently spoke with another language');
+      flushSync(()=>root.render(null));
+      const dutchVoice={voiceURI:'nl-qa',name:'Dutch QA',lang:'nl-NL'};
+      window.speechSynthesis.getVoices=()=>[fakeVoice,dutchVoice];
+      flushSync(()=>root.render(<SynchronizedSpeech text="Unveränderter deutscher Text" language="de" voiceId="auto:nl-NL" speed={1.2} command="play" commandId={39}/>));
+      await wait(()=>spoken.length===beforeDutch+1);
+      check(currentSpeech.voice===dutchVoice&&currentSpeech.lang==='nl-NL'&&currentSpeech.rate===1.2&&currentSpeech.text==='Unveränderter deutscher Text','Dutch defaults changed text or playback settings');
       flushSync(()=>root.render(null));
       Object.defineProperty(window,'speechSynthesis',{configurable:true,value:undefined});
       showSpeech('Unsupported speech','play',37);await wait(()=>document.querySelector('[role="alert"]')?.textContent.includes('unterstützt keine Sprachausgabe'));
