@@ -270,3 +270,86 @@ Zeitvorgaben und gesuchten Antworttyp. Nur dieser Modus ersetzt das bisherige
 numerische Board/Medienbedienen bewusst durch lösungsfreie Rätsel, automatische
 Wiedergabe, neutrale Zwischenansicht und gemeinsamen Replay-Button. Alte Fassungen,
 Karten, Print-Snapshots und normale Matching-Veröffentlichungsregeln bleiben bestehen.
+
+
+## Verwaltungsangleichung und Vollständigkeit (01.12.2026)
+
+`completeness.ts` kombiniert die vorhandenen `matchingErrors` mit
+`specialEntryError`, ohne eine zweite Definition der Spielreife einzuführen.
+Alle/Noch offen/Vollständig filtern nur die Ansicht; Bereich und Kugelnummer bleiben
+unverändert, alle 90 Verwaltungszeilen bleiben im Entwurf. Der Zähler bezieht sich
+immer auf 1–75. Normales Textmatching bleibt unterstützt; Sonderbingo benötigt
+weiterhin gespeicherte Rätselmedien. Eine Übersetzung im Fragenbestand allein ist
+keine Aufnahme und macht eine Sonderbingo-Zeile nicht vollständig.
+
+Geänderte Zeilen bleiben unabhängig vom Vollständigkeitsfilter sichtbar, bis der
+vorhandene Server-Speicherweg erfolgreich war. Ein Fehler oder Verbindungsabbruch
+erhält Eingaben und Baseline. Der äußere MatchingEditor behält den lokalen Filter
+über den revisionsgebundenen inneren Formularrefresh. Die innere Form besitzt
+weiterhin Entwurf, Dirty-Guard, CAS, Quellenwahl und Speichern. Es gibt keine neue
+Persistenz, keine Änderung von Karten-, Quellen- oder Laufverträgen. Gespeicherte
+Fassungen werden wie bisher unveränderlich angelegt. Nach vollständigem Seitenreload
+beginnt der lokale Filter bewusst bei Alle.
+
+Bingo-Content und Intro/Outro-Einstellungen erhalten denselben vorhandenen
+AdminAppearance-Scope wie Quiz. Moderation/Publikum bleiben ausgeschlossen.
+Markenwerte werden aus PHIL_GUD als CSS-Variablen bereitgestellt; Matching behält
+nur sein eigenes Tabellenlayout. Vollständigkeitshinweis über alle Spalten,
+Bilddauer maximal 13rem, weiterhin mindestens 44px Eingabehöhe. Der gemeinsame
+Initialenavatar verwendet Pink/Ink aus PHIL_GUD und verändert keine Menüaktion.
+
+Tests: completeness.test.ts, MatchingEditor.browser.test.ts (Filter, Entwurf,
+Speicherfehler, Netzwerkfehler, erfolgreicher Save und Serverrefresh), bestehender
+Druckschutztest und Phil-Gud-Routengrenzen. Gehostete tatsächliche Actions und
+Screenshots werden im separaten Abnahmebericht ausgewiesen.
+
+
+Pixel-Slotkorrektur: Die bisherige Syntax erlaubte keine Ziffern und wies deshalb
+Registry-Slots `pixel_stage_2_image` (auch 3/1) vor der Quellprüfung ab. Die
+begrenzte Slotnamensyntax erlaubt jetzt Ziffern nach dem ersten Zeichen. Rechte,
+Quellrevision, tatsächlicher Medien-Slot, Typ und Assetbindung werden unverändert
+serverseitig geprüft; keine URL, kein eigener Dateipfad, kein Pixel-Originalfallback.
+Der Roundtrip-Test sichert reale Slots sowie ungültige Zeichen/IDs ab. Die
+bestehende Sonderbingo-Anzeige hält genau das ausgewählte immutable Bild für die
+Bilddauer und bei Replay; sie verwendet keine Quiz-Stufenprogression. Der
+beauftragte Content-Import wählt ausschließlich Stufe 2. Die Quellfrage behält
+ihre regulären erzeugten 3/2/1-Bilder für spätere Quizverwendung.
+
+
+### Persistente Medien-Slotnamen (PR #210)
+
+Parser und CHECK `bingo_matching_assets_variant_check` verwenden dieselbe begrenzte
+Syntax `^[a-z_][a-z0-9_]{0,79}$`. Die additive Migration
+`20261201130000_bingo_media_variant_slots` ersetzt ausschließlich diesen CHECK;
+Asset-Inhalt, Quellenrevision, Immutable-Trigger, alle weiteren Constraints und
+Druck-/Kartenzuordnungen bleiben unverändert. Kein Backfill. Namen wie
+`pixel_stage_2_image` stammen weiterhin aus der tatsächlichen Template-Registry;
+ein syntaktisch zulässiger Name allein autorisiert keine Quelle.
+
+Der exakte Feature-Releaseplan `BINGO_MEDIA_VARIANTS` bindet Basis, 85 unveränderte
+Migrationen, genau diese neue SQL-Datei sowie das unveränderte Prisma-Modell.
+Der isolierte PostgreSQL-17-Test prüft den vollständigen Schema-Diff, sämtliche
+vorhandenen Tabellenzeilen, alte alphabetische Varianten, reale Pixel-Slots,
+negative Namen, Asset-Constraints und Immutable-Trigger. Ein Rollback der
+DDL-Transaktion erhält Schema und Zeilen. Der alte CHECK ist vor Nutzung neuer
+Slots wiederherstellbar; mit gespeicherten Ziffern-Slots muss er fehlschlagen.
+Keine Assets zum Erzwingen eines Rollbacks löschen oder umbenennen. Eine alte
+Softwarefassung kann solche neuen Quellen nicht auswählen; ein späterer Rückweg
+benötigt den geregelten Release-/Wiederherstellungsprozess oder eine geprüfte
+Vorwärtskorrektur. Historische Matching-/Druckfassungen bleiben erhalten.
+
+Preview-Anwendung ausschließlich über den exakten Branch-/Repository-/Datenbank-
+Guard auf `bingo_evening_review`, transaktional und idempotent bei nachgewiesenem
+Ziel-CHECK. Unbekannte Constraint-Fassungen blockieren. Production-Anwendung ist
+nicht Bestandteil dieses Auftrags. Kein allgemeiner SQL- oder Schema-Freibrief.
+
+
+Der gemeinsame Quiz/Bingo-Preview-Smoke setzt auch das bestehende Quiz-Schema
+voraus. In der älteren Bingo-Review fehlte `quiz.quiz_modus`. Der Review-Bootstrap
+bindet ausschließlich die unveränderte historische Migration
+`20261119150000_add_quiz_mode` an SHA-256, läuft innerhalb desselben geprüften
+Review-Kontexts und erhält alle bisherigen Quizspalten/-werte. Typ, Länge,
+Default, NOT NULL und kanonischer CHECK müssen exakt passen; eine bekannte
+vorhandene Fassung bleibt unverändert. Kein neuer Production-Migrationsschritt.
+PostgreSQL-17-Test: fehlende Spalte ergänzen, Default VARIED, explizites THEMED
+bei Wiederholung erhalten, unbekannte Nullable-Fassung blockieren.

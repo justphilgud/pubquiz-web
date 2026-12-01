@@ -30,7 +30,7 @@ test('explicit Bingo color branch shares only the approved synthetic database',(
 });
 
 test('only explicitly approved Bingo review branches may reuse the isolated Bingo DB',()=>{
- for(const branch of ['codex/bingo-moderation-hydration','codex/sonderbingo','codex/bingo-pdf-numeric-wildcards']){
+ for(const branch of ['codex/bingo-moderation-hydration','codex/sonderbingo','codex/bingo-pdf-numeric-wildcards','codex/bingo-ui-media-import']){
   const approved={...environment,DEPLOYMENT_BRANCH:branch,DEPLOYMENT_REF:'refs/heads/'+branch};
   assert.ok(eveningPreviewVariables(approved).every(v=>v.gitBranch===branch&&v.target.join()==='preview'));
   assert.throws(()=>eveningPreviewVariables({...approved,DATABASE_URL:approved.DATABASE_URL.replace('bingo_evening_review','neondb')}));

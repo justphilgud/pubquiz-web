@@ -182,6 +182,10 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run db:generate
+      - name: PostgreSQL exact Bingo media variant delta and rollback
+        env:
+          MEDIA_VARIANT_TEST_DATABASE_URL: ${{ env.EDITORIAL_IMPORT_TEST_DATABASE_URL }}
+        run: node --import tsx --test scripts/operations/bingo-media-variant-release-plan.test.ts scripts/operations/bingo-media-variant-release.integration.test.ts
       - name: PostgreSQL LOVD manual review analysis (rollback-only synthetic fixture)
         env:
           LOVD_AP5_TEST_DATABASE_URL: ${{ env.DATABASE_URL }}

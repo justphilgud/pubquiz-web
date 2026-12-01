@@ -10,6 +10,7 @@ import {
   QuestionMarkCircleIcon,
   UsersIcon,
 } from "@heroicons/react/24/outline";
+import { PHIL_GUD } from "@/app/branding/philGud";
 import { AppVersion } from "@/app/components/AppVersion";
 import { getUserInitials } from "@/app/lib/userDisplay";
 
@@ -39,6 +40,7 @@ function InitialsAvatar({
 
   return (
     <div
+      style={{backgroundColor:PHIL_GUD.colors.pink,color:PHIL_GUD.colors.ink}}
       className={`${sizeClass} flex shrink-0 items-center justify-center rounded-full bg-slate-200 font-semibold text-slate-700 transition`}
     >
       {getUserInitials(name, email)}

@@ -219,3 +219,25 @@ teilweise und ungültige Inhalte, verzögerten Start, Timeout und Prozessende.
 abgelehnte Schreibversuche, Abbrechen, Reload und identische Retry-Identitäten
 ausschließlich mit lokalen synthetischen Adaptern. Anwendung, Release-Plan,
 Migrationen, CI-Gates und Production-Daten bleiben durch diese Korrektur unverändert.
+
+
+### Feature-Plan für Medien-Slotnamen (PR #210)
+
+`BINGO_MEDIA_VARIANTS` ist ein exakter, begrenzter Delta-Typ: Basis
+`a1e6bdeb7ba3ca04e57d8d647bed829ee2fa7e9a`, unverändertes Prisma-Modell und
+85 bisherige Migrationen plus ausschließlich
+`20261201130000_bingo_media_variant_slots`. Validator und Preflight prüfen die
+festgeschriebenen Bytes/Prüfsummen; unbekannte Deltas bleiben gesperrt.
+Der PostgreSQL-17-Test läuft einmal im bestehenden CI-Datenbankjob, ohne
+zusätzlichen Operations-PR und ohne Vervielfachung in der historischen Matrix.
+Beim späteren autorisierten Release erzeugt der bestehende isolierte Schema-
+Builder die vollständige Delta-Evidenz; Owner-Freigaben, Herkunfts-/CI-Prüfung,
+Schema-/Migrationshistorie und Deployment-Schutz bleiben erhalten.
+
+Die Preview darf diese Migration nur auf dem genehmigten Branch und der
+synthetischen `bingo_evening_review` anwenden; bekannte alte/neue CHECK-Fassung,
+Transaktion, kurze Lock-/Statementlimits und unveränderte Asset-Digests sind
+verbindlich. Keine produktive Ausführung durch diesen Helper. Alte CHECK-Fassung
+nur vor Nutzung neuer Ziffern-Slots rücksetzbar; danach kein destruktiver
+Rollback durch Löschen/Umschreiben unveränderlicher Assets. Geprüfte
+Vorwärtskorrektur bzw. dokumentierter Wiederherstellungsprozess erforderlich.

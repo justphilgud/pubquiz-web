@@ -1,3 +1,4 @@
+import {DEFAULT_SPEECH_VOICE,DEFAULT_SPEECH_SPEED} from "../speechDefaults";
 import { defaultPairs, parsePairs, PAIRS_MAX } from "./pairsTemplate";
 import { defaultFacts, factsResponse, parseFacts, factsAnswers } from "./factsTemplate";
 import type {
@@ -35,10 +36,10 @@ const defaults: Record<string, QuestionTemplateData> = {
     targetLanguage: "de",
     translation: "",
     voiceProvider: "BROWSER",
-    voiceId: "default",
+    voiceId: DEFAULT_SPEECH_VOICE,
     voiceStyle: "",
     voiceInstruction: "",
-    speed: 1,
+    speed: DEFAULT_SPEECH_SPEED,
   },
   [questionTemplateIds.anagram]: {
     kind: "ANAGRAM",
