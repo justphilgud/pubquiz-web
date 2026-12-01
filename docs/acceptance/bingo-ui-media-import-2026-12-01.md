@@ -1,5 +1,20 @@
 # Bingo-Verwaltung und Medienimport · Abnahmebericht 01.12.2026
 
+## Ergebnisübersicht
+
+| Bereich | Verifizierter Stand | Verbleibende Grenze |
+| --- | --- | --- |
+| Software AP1–5/AP10 | Gemeinsame Verwaltung, Avatar, Matching-Layout, Filter und Sprachdefaults im Draft-PR #210 | Technische Preview-Abnahme bestanden; fachliche Freigabe und Release getrennt |
+| Audio AP6 | 30 Quellen und gespeicherte Matching-Assets freigegeben, Wiedergabe/Neustart 1,0× geprüft | Physischer Lautsprecher-/Beamercheck fehlt |
+| Pixel AP7 | 15 Quellen samt regulären Stufen vorbereitet; isolierter Renderer zeigt ausschließlich Stufe 2 | Produktive Bindung wartet auf gesonderten Parser-/Constraint-Release |
+| Text AP8 | 30 vorhandene Texte/Antworten lesend geprüft, Textprüfsummen unverändert | Ohne geeignete Aufnahme im vorhandenen Sonderbingo nicht spielbereit |
+| Zusätzliche Fragen AP9 | 15 eigenständige globale Musik-Entwürfe nach Reload geprüft; keine aktive identische Doppelanlage | Medien/Freigabe offen; keine automatische Bingo-Zuordnung |
+| Stimme AP10 | Neue Software bevorzugt nl-NL, Tempo 1,2; bestehende explizite Einstellungen erhalten | Zielbrowser hat nur deutsche Stimmen; akustische NL-Abnahme fehlt |
+| Production | Ausschließlich freigegebener Content-Import nach verifiziertem Backup | Kein Software-Merge oder Production-Deployment in diesem Auftrag |
+
+**Runde Film und Musik: 30 vollständig / 45 offen. Keine 75/75-Spielreife behauptet.**
+
+
 ## Zwei getrennte Arbeitspakete
 
 Software auf `codex/bingo-ui-media-import`, Basis main/Production `a1e6bdeb7ba3ca04e57d8d647bed829ee2fa7e9a`. Gewinnerrunde PR #209 bleibt abgeschlossen. Eigener Draft-PR und isolierte Preview; kein Merge oder Production-Deployment für diese Software beauftragt.
@@ -22,7 +37,7 @@ Gemeinsamer AdminAppearance-Scope ergänzt Bingo-Content und Intro/Outro-Verwalt
 
 Neue Vorlesefragen erhalten die geräteunabhängige Präferenz `auto:nl-NL` und 1,2×. Vorhandene explizite Einstellungen und Legacy-Normalisierung bleiben unverändert. Auf dem Wiedergabegerät zuerst nl-NL, dann andere niederländische Stimme; bei fehlender Stimme sichtbarer Fehler statt fremdsprachigem Ersatz. Texte werden nicht übersetzt und fertige Audiodateien nicht beschleunigt. Reichweite: vorhandene gemeinsame Browser-Vorlesekomponente des Frageneditors und der Quizpräsentation; dies fügt dem Sonderbingo keine Browser-TTS-Quelle hinzu.
 
-Lokale Filter-/Speicherfehler-/Netzfehler-/Refresh-Browserprüfung und Audio-/Replay-/Niederländisch-Browserregression erfolgreich. Vollständige Regressionen und alle26CI-Checks für e01fd76c sind grün. Gehostete Software-Abnahme und Screenshots bleiben bis zur Behebung des isolierten Fixturefehlers offen. Keine fehlenden Prüfungen als bestanden ausgeben.
+Lokale Filter-/Speicherfehler-/Netzfehler-/Refresh-Browserprüfung und Audio-/Replay-/Niederländisch-Browserregression erfolgreich. Vollständige Regressionen und alle26CI-Checks für e01fd76c sind grün. Zu diesem Zwischenstand war die gehostete Software-Abnahme noch offen; der abschließende erfolgreiche Lauf ist unten dokumentiert. Keine fehlenden Prüfungen als bestanden ausgeben.
 
 ## Vollständige nummerierte Importliste · verifizierter Ist-Stand
 
@@ -136,7 +151,7 @@ Fragen-ID und Begriff einzeln geprüft. 30 Audioquellen hochgeladen, freigegeben
 - Niederländische Stimme fehlt auf dem tatsächlichen Browsergerät (nur Microsoft Hedda/Katja/Stefan de-DE). Keine Systeminstallation vorgenommen. Akustische NL-Abnahme am Zielgerät daher offen; Stub-/Browserregressionen sichern Präferenz und sichtbaren Fehler ohne falschen Sprachfallback.
 - 30 Textzuordnungen sind ohne Aufnahme nicht spielbereit; nicht durch erfundene Medien oder geänderte Schutzprüfung heilen.
 - Physischer Lautsprecher-/Beamercheck und vollständiger Spielabend weiterhin nicht ausgeführt; keine produktiven Ziehungen zum Test erzeugt.
-- Vollständige Regressionsergebnisse, CI, Draft-PR, isolierte Preview und Screenshots ergänzen.
+- Software-Regressionen, CI und gehostete Preview-Abnahme abgeschlossen; Nachweise und Screenshots im folgenden Abschlussabschnitt.
 
 
 ### Gefundene produktive Grenze für AP7
@@ -204,7 +219,7 @@ laufen lokal erfolgreich. Keine SQL-/SHA-Paar-Freigabe erweitert und keine Prüf
 - Ist-Zustand der Runde:30 vollständige Audiozuordnungen,45 offene Medienzuordnungen. 15 warten auf Stufe2-Parser-/Constraint-Release,30 auf vorhandene geeignete Aufnahme/Medienquelle. Nicht als75 vollständige Kugeln abgenommen.
 - Lokale Nachweise unter `.artifacts/bingo-ui-media-import/`: `content-import-progress.json`, `stored-audio-preview.json`, `text-before.json`, `text-after.json`, `printed-terms-after.json`, `backup/external-import-backup-evidence.json`. Keine Secrets oder Medienbytes eingecheckt.
 
-## Software-Preview und CI
+## Chronologie der Software-Preview und CI
 
 [Draft-PR #210](https://github.com/justphilgud/pubquiz-web/pull/210). Kein Merge, keine Production-Softwareänderung; zu diesem Zwischenstand noch keine Migration. Alle26 Checks für7d8a5215 erfolgreich. Die Preview für diesen Stand wurde bereitgestellt, ihre synthetische Fixture scheiterte bei CREATE_EVENT; somit keine gehostete Abnahme behauptet. Die ausschließlich genehmigte Branchregel wurde im Preview-Environment ergänzt; andere Freigaben unverändert. Der Testaufbau wählt künftig eine für den synthetischen Nutzer tatsächlich erlaubte Eventreihe über den bestehenden Rechtevertrag und gibt nur sicheren Fehlercode/-typ aus. Typecheck, ESLint und Context-Guardtests lokal erfolgreich. Aktuelle CI/erneute gehostete Abnahme wird abschließend ergänzt.
 
@@ -260,3 +275,63 @@ unveränderte bestehende Quizdaten. Er ist im selben exakten Preview-Kontext
 gekapselt; unbekannte Schemaformen blockieren. Dies ist keine zweite neue
 Production-Migration und keine Anwendungs-/Quizlogikänderung. Erneute vollständige
 gehostete Abnahme erforderlich; der fehlgeschlagene Lauf wird nicht umgedeutet.
+
+
+## Abgeschlossene technische Software-Abnahme
+
+[Draft-PR #210](https://github.com/justphilgud/pubquiz-web/pull/210) bleibt offen.
+**Kein Merge, kein Production-Softwaredeployment.** Gehosteter Softwarestand:
+`ee356f8843e2280d9856e1ba90de8a91ed1cdd4a`.
+
+- [Isolierte Preview](https://pubquiz-2iclv7ibp-just-phil-gud.vercel.app)
+- [Synthetische Matching-Tabelle](https://pubquiz-2iclv7ibp-just-phil-gud.vercel.app/bingo/b7f048e6-f786-4510-93e9-0a05840ed2d3/matching?round=c1fcb91c-47df-4d65-a8ff-270adfaef684)
+- [Erfolgreiche gehostete Abnahme 46668076225](https://github.com/justphilgud/pubquiz-web/actions/runs/46668076225)
+- [Erfolgreiche reguläre CI 46665757762](https://github.com/justphilgud/pubquiz-web/actions/runs/46665757762) und [Safety 46665757759](https://github.com/justphilgud/pubquiz-web/actions/runs/46665757759): alle 26 PR-Checks grün für den Softwarestand.
+- [Maschinenlesbarer gehosteter Bericht](assets/bingo-ui-media-import-2026-12-01/report.json)
+
+Authenticated Runtime bestätigt exakten Commit, `preview` und funktionierende
+isolierte Datenbank. Synthetische Tabelle: 75 Zeilen, 1 vollständig, 74 offen;
+Filter Alle/Offen/Vollständig, geänderte vollständige Zeile bleibt im Offen-Filter
+bis erfolgreichem Save erhalten. Echter Save, Serverrefresh und Reload bestätigen
+Wert und Filterverhalten. Lokale gerenderte Browserregressionen prüfen ergänzend
+Validierungs-/Netzfehler und den Erhalt ungespeicherter Eingaben. Keine gehosteten
+Fehler absichtlich in echten Daten erzeugt.
+
+Avatarfarben exakt Phil-Gud-Rosa/Ink. Bei 1280, 1920 und 390 Pixeln kein äußerer
+horizontaler Überlauf, kompakte Bilddauer unter 220 Pixeln. Quiz- und
+Bingo-Content-Navigation laden im gemeinsamen Verwaltungsdesign. Gehosteter
+Bericht: `PASS`, keine Browserfehler. Alle fünf Screenshots visuell geprüft;
+Hinweis in voller Inhaltsbreite, Counter/Filter erkennbar, mobiler Formfluss
+und gemeinsamer Header/Avatar bestätigt. Die Quizübersicht enthält im isolierten
+Review keine echten Quizdaten; dies ist eine Verwaltungs-/Navigation-Abnahme,
+kein vollständiger produktiver Quizdurchlauf.
+
+| Ansicht | Screenshot |
+| --- | --- |
+| Matching mit Filter, Zähler und voller Hinweisbreite | [1920 Pixel](assets/bingo-ui-media-import-2026-12-01/matching-1920.png) |
+| Matching, kompakte Bilddauer und Avatar | [1280 Pixel](assets/bingo-ui-media-import-2026-12-01/matching-1280.png) |
+| Mobiler Formfluss | [390 Pixel](assets/bingo-ui-media-import-2026-12-01/matching-390.png) |
+| Bingo-Content und gemeinsame Navigation | [1280 Pixel](assets/bingo-ui-media-import-2026-12-01/content-1280.png) |
+| Quizverwaltung und gemeinsamer Avatar | [1280 Pixel](assets/bingo-ui-media-import-2026-12-01/quiz-1280.png) |
+
+Die abschließende Ergänzung enthält ausschließlich Bericht und synthetische
+Screenshots; Software-/Workflow-/Migrationsbytes der gehosteten Abnahme bleiben
+unverändert. Kein zusätzlicher Preview-Build nur für diese Nachweise. Der
+Dokumentations-HEAD erhält die regulären PR-Checks; ihr aktueller Status steht
+im PR. Keine Schutzprüfung ersetzt oder umgangen.
+
+### Verbleibende fachliche Grenzen
+
+Die technische Software-Abnahme ist bestanden. Der Content ist ausdrücklich
+**nicht 75/75 spielbereit**: 15 Pixel-Bindungen benötigen den separat freigegebenen
+Production-Release samt gezielter CHECK-Migration; 30 Textquellen benötigen eine
+vom vorhandenen Sonderbingo unterstützte Aufnahme/Medienquelle. Keine
+Stellvertretermedien und keine gelockerten Vollständigkeitsregeln.
+
+Die 15 Zusatzfragen wurden unter der bestehenden Production-Software angelegt:
+Tempo 1,2 ist gespeichert; eine niederländische Stimme konnte auf dem tatsächlichen
+Gerät nicht gewählt/akustisch geprüft werden. Der neue Default ändert alte
+explizite Einstellungen nicht nachträglich. Nach einem später freigegebenen
+Release auf dem Wiedergabegerät eine verfügbare niederländische Stimme wählen
+und diese Fragen/Replay dort abhören. Fehlende Stimme wird von der neuen Software
+sichtbar gemeldet. Keine Systemstimme installiert und keine Audiodatei beschleunigt.

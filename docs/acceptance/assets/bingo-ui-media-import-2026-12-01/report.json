@@ -1,0 +1,13 @@
+{
+  "origin": "https://pubquiz-2iclv7ibp-just-phil-gud.vercel.app",
+  "sha": "ee356f8843e2280d9856e1ba90de8a91ed1cdd4a",
+  "gameId": "b7f048e6-f786-4510-93e9-0a05840ed2d3",
+  "checks": [
+    "exact runtime; 75 rows, 1 complete, 74 open; dirty rows retained; real save/reload; filter persists; pink avatar; 1280/1920/390 no overflow; compact image duration",
+    "Bingo Content shared admin shell",
+    "exact authenticated Preview runtime; 75 rows, 1 complete, 74 open; dirty row retained across filters; real save and reload; filter survives server refresh; avatar pink/ink; desktop/mobile no overflow; compact duration; Content and Quiz shared admin shell"
+  ],
+  "downloads": [],
+  "status": "PASS",
+  "browserErrors": []
+}
