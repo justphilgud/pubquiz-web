@@ -118,6 +118,10 @@ test('Bingo workstation, editable history, seven Full-HD colour schemes and ten 
   await new Promise(r=>setTimeout(r,150));
   assert.equal(await evaluate(`document.querySelector('main [role="status"]').textContent`),'Bingo registriert.');
   assert.ok(await evaluate(`document.querySelector('[aria-label="Automatische Kartenprüfung"]').textContent.includes('Gewinn erfasst')`));
+  await evaluate(`(()=>{const input=document.querySelector('[aria-label="Gewinnername"] input');input.scrollIntoView({block:'center'});Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(input,'Agatha');input.dispatchEvent(new Event('input',{bubbles:true}));})()`);
+  assert.equal(await evaluate(`(()=>{const r=document.querySelector('[aria-label="Gewinnername"] input').getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight;})()`),true);
+  await shot('nickname-visible');
+
   await evaluate('window.showDrawStability()');
   const stableGeometry=()=>evaluate(`(()=>{const selectors=['[aria-label="Neue Zahl"]','button[aria-label="Zahl veröffentlichen"]','[aria-label="Zahlenarbeitsfläche"] [aria-live="polite"]','[aria-label="Ziehungshistorie"]'];return selectors.map(s=>{const r=document.querySelector(s).getBoundingClientRect();return [r.x,r.y,r.width];});})()`);
   const originalGeometry=await stableGeometry();

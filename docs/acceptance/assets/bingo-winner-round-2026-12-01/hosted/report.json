@@ -1,0 +1,16 @@
+{
+  "origin": "https://pubquiz-1e3ojn0v0-just-phil-gud.vercel.app",
+  "sha": "18ca4e46204fff11c6a669aef5f875e28d2285cc",
+  "gameId": "067324b8-85e7-4e00-ab23-185eff16ae8b",
+  "checks": [
+    "exact authenticated Preview runtime and synthetic database",
+    "valid check records atomically, repeated check keeps one gain",
+    "direct reasonless undo updates persisted gain and counts",
+    "six rounds: intro, titles, configured theme, explicit start, automatic final outro",
+    "explicit withdrawal after draw preserves published snapshot, voids ticket without recycling and requires manual winner correction",
+    "six rounds with persistent gains, ordered physical winner draw, HD/Full-HD audience and reload, no public ticket number or private ledger"
+  ],
+  "downloads": [],
+  "status": "PASS",
+  "browserErrors": []
+}
