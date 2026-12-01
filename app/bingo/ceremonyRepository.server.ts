@@ -60,11 +60,13 @@ export async function writeCeremony(userId:number,gameId:string,revision:number,
       if(previous.slide!=='countdown'&&previous.slide!=='announcements')throw Error('INVALID_CEREMONY');
       next={...next,media:{action:command.action,commandId:next.revision}};
     }else if(command.kind==='draw'){
+      if(previous.winnerRound)throw Error('RAFFLE_NOT_READY');
       if(previous.slide!=='raffle'||previous.revealCount!==1||previous.raffleNumber!==null)throw Error('RAFFLE_NOT_READY');
       const entries=await raffleForCeremony(tx,gameId,command.runId);
       selectRaffleWinner(entries,command.number);
       next={...next,raffleNumber:command.number,runId:command.runId};
     }else if(command.kind==='reveal'){
+      if(previous.slide==='raffle'&&previous.winnerRound)throw Error('RAFFLE_NOT_READY');
       const maximum=previous.slide==='prizes'?active.config.prizes.filter(p=>p.trim()).length:previous.slide==='raffle'?3:0;
       if(previous.revealCount>=maximum)throw Error('CEREMONY_COMPLETE');
       if(previous.slide==='raffle'&&previous.revealCount>=1){

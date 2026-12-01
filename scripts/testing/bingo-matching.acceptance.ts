@@ -62,6 +62,12 @@ export async function exerciseMatching(db:Client,api:Api,queries:string[],prisma
   await db.query("INSERT INTO pubquiz.frage_vorlagen(vorlage_id,code,name,slide_typ,updated_at)VALUES(910100,'matching_images','Gleicher Name','FRAGE',now()),(910101,'matching_audio','Gleicher Name','FRAGE',now())");
   await db.query("INSERT INTO pubquiz.fragen(fragen_id,frage,vorlage_id,source_vorlage_id,freigegeben,review_status,geltungsbereich,updated_at) SELECT 910100+i,'Matching Pagination '||i,910000,CASE WHEN i<210 THEN 910100 ELSE 910101 END,true,'APPROVED','GLOBAL',now() FROM generate_series(0,259) i");
   await db.query("INSERT INTO pubquiz.medien(medien_id,fragen_id,medientyp_id,datei,slot_key) SELECT 910100+i,910100+i,CASE WHEN i<210 THEN 910001 ELSE 910000 END,CASE WHEN i<210 THEN $1 ELSE $2 END,CASE WHEN i<210 THEN 'question_image' ELSE 'music_original_audio' END FROM generate_series(0,259) i",[mediaBase+'flag.png',relative]);
+
+  await db.query("UPDATE pubquiz.fragen SET frage='Identische 8-Bit-Frage' WHERE fragen_id IN(910310,910311);INSERT INTO pubquiz.antworten(fragen_id,antwort,ist_richtig,antworttyp_id)VALUES(910310,'Song Alpha',true,910000),(910311,'Song Beta',true,910000),(910310,'Falsche Lösung',false,910000)");
+  const duplicates=await api.sources.searchMatchingSources(910003,game.id,{search:'Identische 8-Bit-Frage',template:'',kind:'AUDIO',page:1});
+  assert.deepEqual(duplicates.items.map(q=>q.answerPreview),[['Song Alpha'],['Song Beta']]);
+  assert.equal(duplicates.items[0].title,duplicates.items[1].title);
+  await db.query("UPDATE pubquiz.fragen SET frage='Matching Pagination '||(fragen_id-910100) WHERE fragen_id IN(910310,910311)");
   const sqlStart=queries.length;
   const options=await api.sources.listMatchingTemplates(910003,game.id);
   assert.ok(options.some(o=>o.code==='matching_audio'),'template after first200 sources remains available');

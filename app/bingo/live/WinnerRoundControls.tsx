@@ -10,7 +10,7 @@ export default function WinnerRoundControls({gameId,live,state,ready,disabled,on
  const [number,setNumber]=useState(''),[error,setError]=useState(''),[busy,setBusy]=useState(false),[correcting,setCorrecting]=useState(false);
  const input=useRef<HTMLInputElement>(null),inflight=useRef(false),round=state.winnerRound?.runId===live.id?state.winnerRound:undefined;
  const active=state.slide==='raffle'&&!!round,selected=round?.results.find(r=>r.place===round.place),enabled=winnerRoundEnabled(state.config),places=winnerPlaces(state.config.prizes);
- useEffect(()=>{if(!active)return;const timer=setTimeout(()=>input.current?.focus(),0);const focus=(e:KeyboardEvent)=>{if(e.key==='+'){e.preventDefault();input.current?.focus();}};window.addEventListener('keydown',focus);return()=>{clearTimeout(timer);window.removeEventListener('keydown',focus);};},[active,round?.place]);
+ useEffect(()=>{if(!active)return;const timer=setTimeout(()=>input.current?.focus(),0);const focus=(e:KeyboardEvent)=>{if(e.key==='+'){e.preventDefault();input.current?.focus();}};window.addEventListener('keydown',focus);return()=>{clearTimeout(timer);window.removeEventListener('keydown',focus);};},[active,round?.place,correcting]);
  async function send(command:Parameters<typeof saveCeremony>[2]){
   if(disabled||inflight.current)return;inflight.current=true;setBusy(true);setError('');
   try{const response=await saveCeremony(gameId,state.revision,command);if(!response.success)setError(response.message);else{setNumber('');setCorrecting(false);}await onSaved();}catch{setError('Speicherstand unklar. Bitte neu laden, bevor du erneut veröffentlichst.');}finally{inflight.current=false;setBusy(false);}
