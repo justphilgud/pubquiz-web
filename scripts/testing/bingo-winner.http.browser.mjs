@@ -16,7 +16,7 @@ const bypass=Object.entries(metadata.protectionBypass??{}).find(([,v])=>v.scope=
 const chrome=[process.env.CHROME_BIN,'C:/Program Files/Google/Chrome/Application/chrome.exe','/usr/bin/google-chrome','/usr/bin/chromium'].find(p=>p&&fs.existsSync(p));assert.ok(chrome);
 const profile=fs.mkdtempSync(path.join(os.tmpdir(),'bingo-live-'));
 const browser=spawn(chrome,['--headless=new','--no-sandbox','--disable-gpu','--no-first-run',`--user-data-dir=${profile}`,'--remote-debugging-port=0','about:blank'],{stdio:'ignore',env:{...process.env,VERCEL_TOKEN:'',DATABASE_URL:'',BINGO_EVENING_ACCOUNTS:''}});
-let ws,id=0,closing=false,phase='LOGIN';const pending=new Map(),errors=[],delay=ms=>new Promise(r=>setTimeout(r,ms));
+let ws,id=0,closing=false,phase='LOGIN',moderatorSession;const pending=new Map(),errors=[],delay=ms=>new Promise(r=>setTimeout(r,ms));
 const call=(method,params={},sessionId)=>new Promise((resolve,reject)=>{const key=++id,timer=setTimeout(()=>{pending.delete(key);reject(Error(`CDP timeout ${method}`));},150000);pending.set(key,{resolve:r=>{clearTimeout(timer);resolve(r);},reject:e=>{clearTimeout(timer);reject(e);}});ws.send(JSON.stringify({id:key,method,params,sessionId}));});
 const evaluate=async(s,expression)=>{const r=await call('Runtime.evaluate',{expression,awaitPromise:true,returnByValue:true},s);if(r.exceptionDetails)throw Error(r.exceptionDetails.exception?.description??r.exceptionDetails.text);return r.result?.value;};
 async function until(check,label){const end=Date.now()+60000;while(Date.now()<end){try{if(await check())return;}catch(error){if(!/Execution context was destroyed|Cannot find context|Inspected target navigated/.test(error.message))throw error;}await delay(150);}throw Error(`Timeout ${label}`);}
@@ -28,7 +28,7 @@ try{
   const q=m.params;const headers=Object.entries(q.request.headers).map(([name,value])=>({name,value:String(value)}));headers.push({name:'x-vercel-protection-bypass',value:bypass});
   void call('Fetch.continueRequest',{requestId:q.requestId,headers},m.sessionId).catch(error=>{if(!closing)errors.push(error.message);});return;
  }if(m.method==='Runtime.exceptionThrown'){const e=m.params.exceptionDetails;errors.push({phase,text:e.text,description:e.exception?.description??null,url:e.url??null,stack:e.stackTrace?.callFrames.slice(0,8).map(f=>({url:f.url,functionName:f.functionName,lineNumber:f.lineNumber}))??[]});}if(!m.id)return;const p=pending.get(m.id);pending.delete(m.id);if(m.error)p?.reject(Error(m.error.message));else p?.resolve(m.result??{});};
- const target=await call('Target.createTarget',{url:'about:blank'}),s=(await call('Target.attachToTarget',{targetId:target.targetId,flatten:true})).sessionId;
+ const target=await call('Target.createTarget',{url:'about:blank'}),s=(await call('Target.attachToTarget',{targetId:target.targetId,flatten:true})).sessionId;moderatorSession=s;
  await call('Page.enable',{},s);await call('Runtime.enable',{},s);await call('Fetch.enable',{patterns:[{urlPattern:origin+'/*',requestStage:'Request'}]},s);
  await call('Emulation.setDeviceMetricsOverride',{width:1366,height:1000,deviceScaleFactor:1,mobile:false},s);
  const moderationPath=`/bingo/${fixture.gameId}/moderation?run=${fixture.runId}`;
@@ -46,8 +46,13 @@ try{
  await until(()=>evaluate(a,'document.readyState==="complete"&&!!document.querySelector("h1,h2")'),'audience intro');await shot('intro',a);
  await click('Runde 1 anzeigen');await until(async()=>(await view()).live.state.presentation==='ROUND_TITLE','first title');await until(()=>evaluate(a,'!!document.querySelector("[aria-label=Rundentitel]")'),'audience title');await shot('round-title',a);
  await click('Runde starten');await until(async()=>(await view()).live.state.presentation==='PLAY','first start');await until(()=>evaluate(s,'!!document.querySelector("input[aria-label^=Neue]")&&!document.querySelector("input[aria-label^=Neue]").disabled'),'drawing desk');
- const draw=async(number,count)=>{await evaluate(s,`(()=>{const e=document.querySelector('[aria-label="Neue Zahl"]');Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(e,${JSON.stringify(String(number))});e.dispatchEvent(new Event('input',{bubbles:true}));})()`);await delay(100);await evaluate(s,`document.querySelector('[aria-label="Neue Zahl"]').form.requestSubmit()`);await until(async()=>{const v=await view();return v.live.state.run.rounds.find(r=>r.id===v.live.round.id).draws.length===count;},'draw '+count);await until(()=>evaluate(s,'!document.querySelector("input[aria-label^=Neue]").disabled'),'draw idle');};
- const check=async(code)=>{await until(()=>evaluate(s,'!!document.querySelector("#card-checks form input:not([readonly])")&&!document.querySelector("#card-checks form input:not([readonly])").disabled'),'card input');await evaluate(s,`(()=>{const switcher=[...document.querySelectorAll('#card-checks button')].find(b=>b.textContent.includes('Alte / vollständige'));if(switcher)switcher.click();})()`);await delay(100);await evaluate(s,`(()=>{const e=document.querySelector('#card-checks form input:not([readonly])');Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(e,${JSON.stringify(code??(await view()).live.cards[0].shortCode)});e.dispatchEvent(new Event('input',{bubbles:true}));})()`);await delay(100);await evaluate(s,`document.querySelector('#card-checks form').requestSubmit()`);};
+ const draw=async(number,count)=>{
+ await until(()=>evaluate(s,`!!document.querySelector('[aria-label="Neue Zahl"]')&&!document.querySelector('[aria-label="Neue Zahl"]').disabled&&!!document.querySelector('#card-checks form input:not([readonly])')&&!document.querySelector('#card-checks form input:not([readonly])').disabled`),'drawing UI idle after prior mutation');
+ await evaluate(s,`(()=>{const e=document.querySelector('[aria-label="Neue Zahl"]');Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(e,${JSON.stringify(String(number))});e.dispatchEvent(new Event('input',{bubbles:true}));})()`);await delay(100);await evaluate(s,`document.querySelector('[aria-label="Neue Zahl"]').form.requestSubmit()`);await until(async()=>{const v=await view();return v.live.state.run.rounds.find(r=>r.id===v.live.round.id).draws.length===count;},'draw '+count);await until(()=>evaluate(s,'!document.querySelector("input[aria-label^=Neue]").disabled'),'draw idle');};
+ const check=async(code)=>{const before=(await view()).live.state.checks?.length??0;await until(()=>evaluate(s,'!!document.querySelector("#card-checks form input:not([readonly])")&&!document.querySelector("#card-checks form input:not([readonly])").disabled'),'card input');await evaluate(s,`(()=>{const switcher=[...document.querySelectorAll('#card-checks button')].find(b=>b.textContent.includes('Alte / vollständige'));if(switcher)switcher.click();})()`);await delay(100);await evaluate(s,`(()=>{const e=document.querySelector('#card-checks form input:not([readonly])');Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(e,${JSON.stringify(code??(await view()).live.cards[0].shortCode)});e.dispatchEvent(new Event('input',{bubbles:true}));})()`);await delay(100);await evaluate(s,`document.querySelector('#card-checks form').requestSubmit()`);
+ await until(async()=>((await view()).live.state.checks?.length??0)===before+1,'persisted check');
+ await until(()=>evaluate(s,`!!document.querySelector('#card-checks form input:not([readonly])')&&!document.querySelector('#card-checks form input:not([readonly])').disabled`),'check UI completed');
+ };
  for(const [index,number] of fixture.numbers.slice(0,5).entries())await draw(number,index+1);
  await check();await until(async()=>(await view()).live.state.checks?.length===1,'invalid first check');assert.equal((await view()).live.state.run.rounds[0].claims.length,0);
  for(const [index,number] of fixture.numbers.slice(5).entries())await draw(number,index+6);
@@ -63,7 +68,7 @@ try{
  await check();await until(async()=>(await view()).live.state.checks.length===3,'repeat');assert.equal(selectedRound(await view()).claims.filter(c=>c.decisions.at(-1)?.action==='CONFIRM').length,1);report.checks.push('valid check records atomically, repeated check keeps one gain');
  await evaluate(s,`document.querySelector('#card-checks button[aria-label$="Gewinn rückgängig machen"]').click()`);await until(async()=>selectedRound(await view()).claims.every(c=>c.decisions.at(-1)?.action!=='CONFIRM'),'undo');await until(async()=>{const values=await statValues();return values[0]===openBefore&&values[2]===0;},'undo statistics');report.checks.push('direct reasonless undo updates persisted gain and counts');
  await shot('moderation-1366');assert.equal(await evaluate(s,'document.documentElement.scrollWidth<=innerWidth'),true);assert.equal(await evaluate(s,'!!document.querySelector("[aria-label^=Intro]")'),false);
- for(let index=0;index<6;index++){
+ for(let index=0;index<6;index++){phase='ROUND '+(index+1);
   const current=(await view()).live,chosen=index===1?{...fixture.wildcard,shortCode:fixture.wildcard.cardCode}:current.cards[0];
   for(const row of chosen.cells.slice(0,3)){
    for(const n of row)if(n!==null){const round=selectedRound(await view());if(!round.draws.some(d=>d.number===n))await draw(n,round.draws.length+1);}
@@ -77,7 +82,10 @@ try{
    await click('Runde starten');await until(async()=>(await view()).live.state.presentation==='PLAY','play');}
  }
  await until(async()=>(await view()).ceremony.placement==='outro','automatic outro');await evaluate(s,`document.querySelector('details summary[aria-label="Weitere Aktionen"]').click()`);await click('Event abschließen');await confirm();await until(async()=>(await view()).live.state.run.status==='ENDED','event ended');await delay(1800);await shot('outro',a);report.checks.push('six rounds: intro, titles, configured theme, explicit start, automatic final outro');
- const enterWinner=async(number)=>{await evaluate(s,`(()=>{const e=document.querySelector('[aria-label="Gewinnerrunde"] input');Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(e,'${number}');e.dispatchEvent(new Event('input',{bubbles:true}));})()`);await delay(100);};
+ const enterWinner=async(number)=>{
+ const place=(await view()).ceremony.winnerRound.place;
+ await until(()=>evaluate(s,`!!document.querySelector('[aria-label="Gewinnerrunde"] input')&&[...document.querySelectorAll('[aria-label="Gewinnerrunde"] button')].some(b=>b.textContent==='Platz ${place} auslosen'&&!b.disabled)`),'winner UI completed');
+ await evaluate(s,`(()=>{const e=document.querySelector('[aria-label="Gewinnerrunde"] input');Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(e,'${number}');e.dispatchEvent(new Event('input',{bubbles:true}));})()`);await delay(100);};
  for(const place of [3,2,1]){
   await click('Platz '+place+' auslosen');await until(async()=>(await view()).ceremony.winnerRound?.place===place,'place '+place);
   await until(()=>evaluate(a,`!!document.querySelector('[aria-label="Gewinnerrunde Platz ${place}"]')`),'audience winner');
@@ -112,7 +120,11 @@ try{
  report.checks.push('six rounds with persistent gains, ordered physical winner draw, HD/Full-HD audience and reload, no public ticket number or private ledger');
  assert.deepEqual(errors,[]);report.status='PASS';
 
-}catch(error){report.status='FAIL';report.error=error.message;throw error;}
+}catch(error){
+ report.status='FAIL';report.error=error.message;report.phase=phase;
+ if(moderatorSession){try{report.visibleText=await evaluate(moderatorSession,'document.body.innerText.slice(0,6000)');const failure=await call('Page.captureScreenshot',{format:'png'},moderatorSession);fs.writeFileSync(`${out}/failure.png`,Buffer.from(failure.data,'base64'));}catch{report.diagnosticsUnavailable=true;}}
+ throw error;
+}
 finally{
  closing=true;report.browserErrors=errors;fs.writeFileSync(`${out}/report.json`,JSON.stringify(report,null,2));ws?.close();browser.kill();if(browser.exitCode===null)await new Promise(r=>browser.once('exit',r));
  assert.equal(path.dirname(profile),path.resolve(os.tmpdir()));assert.ok(path.basename(profile).startsWith('bingo-live-'));fs.rmSync(profile,{recursive:true,force:true,maxRetries:10,retryDelay:100});
