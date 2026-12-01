@@ -14,7 +14,7 @@ test("Matching completeness preserves drafts, failures and filter after refresh"
  const source=`
 import React from 'react';import {createRoot} from 'react-dom/client';import {flushSync} from 'react-dom';
 import Editor from './app/bingo/matching/MatchingEditor';import {initialMatchingEntries} from './app/bingo/preparation/matching';
-const entries=initialMatchingEntries(null);for(const e of entries){e.keepNumber=false;e.text='Begriff '+e.number;e.sameText=false;e.presentation={kind:'MEDIA',source:null};e.answerKey='custom';}
+const entries=initialMatchingEntries(null);for(const e of entries){e.keepNumber=false;e.text='Begriff '+e.number;e.sameText=false;e.presentation={kind:'TEXT',text:'QA Begriff '+e.number};e.answerKey='custom';}
 entries[0].presentation={kind:'MEDIA',source:{questionId:1,mediaId:1,revision:'a'.repeat(64),variant:'music_bitcrush_audio',kind:'AUDIO'}};
 const data={gameId:'00000000-0000-4000-8000-000000000001',roundId:'00000000-0000-4000-8000-000000000002',title:'Synthetische Prüfung',label:'Film und Musik',revision:1,printed:false,locked:false,sets:[],current:{version:2,name:'Prüfung',publication:'HIDDEN',special:{motto:'Prüfung',delaySeconds:0,imageSeconds:20},entries}};
 window.qa={mode:'fail',calls:0};const root=createRoot(document.getElementById('app'));const render=()=>flushSync(()=>root.render(<Editor data={data}/>));window.refreshEditor=()=>{data.revision++;render();};render();
