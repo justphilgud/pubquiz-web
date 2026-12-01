@@ -15,9 +15,9 @@ assert.equal(project.ok,true);const metadata=await project.json();
 const bypass=Object.entries(metadata.protectionBypass??{}).find(([,v])=>v.scope==='automation-bypass')?.[0];assert.ok(bypass);
 const chrome=[process.env.CHROME_BIN,'C:/Program Files/Google/Chrome/Application/chrome.exe','/usr/bin/google-chrome','/usr/bin/chromium'].find(p=>p&&fs.existsSync(p));assert.ok(chrome);
 const profile=fs.mkdtempSync(path.join(os.tmpdir(),'bingo-live-'));
-const browser=spawn(chrome,['--headless=new','--no-sandbox','--disable-gpu','--no-first-run',`--user-data-dir=${profile}`,'--remote-debugging-port=0','about:blank'],{stdio:'ignore',env:{...process.env,VERCEL_TOKEN:'',DATABASE_URL:'',BINGO_EVENING_ACCOUNTS:''}});
+const browser=spawn(chrome,['--headless=new','--no-sandbox','--disable-gpu','--no-first-run','--disable-background-timer-throttling','--disable-renderer-backgrounding',`--user-data-dir=${profile}`,'--remote-debugging-port=0','about:blank'],{stdio:'ignore',env:{...process.env,VERCEL_TOKEN:'',DATABASE_URL:'',BINGO_EVENING_ACCOUNTS:''}});
 let ws,id=0,closing=false,phase='LOGIN',moderatorSession;const pending=new Map(),errors=[],delay=ms=>new Promise(r=>setTimeout(r,ms));
-const call=(method,params={},sessionId)=>new Promise((resolve,reject)=>{const key=++id,timer=setTimeout(()=>{pending.delete(key);reject(Error(`CDP timeout ${method}`));},150000);pending.set(key,{resolve:r=>{clearTimeout(timer);resolve(r);},reject:e=>{clearTimeout(timer);reject(e);}});ws.send(JSON.stringify({id:key,method,params,sessionId}));});
+const call=(method,params={},sessionId,timeoutMs=150000)=>new Promise((resolve,reject)=>{const key=++id,timer=setTimeout(()=>{pending.delete(key);reject(Error(`CDP timeout ${method}`));},timeoutMs);pending.set(key,{resolve:r=>{clearTimeout(timer);resolve(r);},reject:e=>{clearTimeout(timer);reject(e);}});ws.send(JSON.stringify({id:key,method,params,sessionId}));});
 const evaluate=async(s,expression)=>{const r=await call('Runtime.evaluate',{expression,awaitPromise:true,returnByValue:true},s);if(r.exceptionDetails)throw Error(r.exceptionDetails.exception?.description??r.exceptionDetails.text);return r.result?.value;};
 async function until(check,label){const end=Date.now()+60000;while(Date.now()<end){try{if(await check())return;}catch(error){if(!/Execution context was destroyed|Cannot find context|Inspected target navigated/.test(error.message))throw error;}await delay(150);}throw Error(`Timeout ${label}`);}
 const report={origin,sha:fixture.sha,gameId:fixture.gameId,checks:[],downloads:[]};
@@ -40,7 +40,17 @@ try{
  const view=()=>evaluate(s,`fetch('/api/bingo/live/${fixture.gameId}?run=${fixture.runId}',{cache:'no-store'}).then(r=>r.json())`);
  const click=async(name)=>{await until(()=>evaluate(s,`[...document.querySelectorAll('button')].some(b=>b.textContent.trim()===${JSON.stringify(name)}&&!b.disabled)`),'button '+name);await evaluate(s,`[...document.querySelectorAll('button')].find(b=>b.textContent.trim()===${JSON.stringify(name)}&&!b.disabled).click()`);};
  const confirm=async()=>{await until(()=>evaluate(s,'!!document.querySelector("[role=dialog]")'),'confirmation');await evaluate(s,`[...document.querySelector('[role=dialog]').querySelectorAll('button')].find(b=>b.textContent==='Bestätigen'||b.textContent==='Wechsel fortsetzen').click()`);};
- const shot=async(name,session=s)=>fs.writeFileSync(`${out}/${name}.png`,Buffer.from((await call('Page.captureScreenshot',{format:'png'},session)).data,'base64'));
+ const shot=async(name,session=s)=>{
+  // Chromium may stop producing a background target's surface after a reload.
+  // This is a visual test only: foreground the target, keep capture viewport-bounded,
+  // and use the native view as a bounded fallback instead of hanging the entire run.
+  for(let attempt=0;attempt<2;attempt++){
+   await call('Page.bringToFront',{},session);
+   await evaluate(session,'Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,1000))])');await delay(100);
+   try{const screenshot=await call('Page.captureScreenshot',{format:'png',captureBeyondViewport:false,fromSurface:attempt===0},session,15000);fs.writeFileSync(`${out}/${name}.png`,Buffer.from(screenshot.data,'base64'));return;}
+   catch(error){if(attempt===1)throw error;report.screenshotRetries=(report.screenshotRetries??0)+1;}
+  }
+ };
  await call('Emulation.setDeviceMetricsOverride',{width:1366,height:768,deviceScaleFactor:1,mobile:false},s);
  const audienceTarget=await call('Target.createTarget',{url:'about:blank'}),a=(await call('Target.attachToTarget',{targetId:audienceTarget.targetId,flatten:true})).sessionId;await call('Page.enable',{},a);await call('Runtime.enable',{},a);await call('Fetch.enable',{patterns:[{urlPattern:origin+'/*',requestStage:'Request'}]},a);await call('Emulation.setDeviceMetricsOverride',{width:1920,height:1080,deviceScaleFactor:1,mobile:false},a);await call('Page.navigate',{url:origin+`/bingo/${fixture.gameId}/praesentation`},a);
  await until(()=>evaluate(a,'document.readyState==="complete"&&!!document.querySelector("h1,h2")'),'audience intro');await shot('intro',a);
@@ -122,7 +132,7 @@ try{
 
 }catch(error){
  report.status='FAIL';report.error=error.message;report.phase=phase;
- if(moderatorSession){try{report.visibleText=await evaluate(moderatorSession,'document.body.innerText.slice(0,6000)');const failure=await call('Page.captureScreenshot',{format:'png'},moderatorSession);fs.writeFileSync(`${out}/failure.png`,Buffer.from(failure.data,'base64'));}catch{report.diagnosticsUnavailable=true;}}
+ if(moderatorSession){try{report.visibleText=await evaluate(moderatorSession,'document.body.innerText.slice(0,6000)');const failure=await call('Page.captureScreenshot',{format:'png',captureBeyondViewport:false,fromSurface:false},moderatorSession,15000);fs.writeFileSync(`${out}/failure.png`,Buffer.from(failure.data,'base64'));}catch{report.diagnosticsUnavailable=true;}}
  throw error;
 }
 finally{
