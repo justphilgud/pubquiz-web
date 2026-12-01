@@ -86,12 +86,29 @@ ESLint der geänderten Dateien sind ebenfalls erfolgreich.
 Die vorher fehlende Environment-Zulassung wurde nur für den exakten Branch
 `codex/bingo-text-speech` ergänzt; alle anderen Branch- und Schutzregeln blieben
 erhalten. Lauf `46766114368` war davor bestimmungsgemäß blockiert und veröffentlichte
-keine Anwendung. Finale Preview-URL und Ergebnisse folgen nach erfolgreicher Abnahme.
+keine Anwendung. Der gehostete Lauf `46771777121` bestätigt anschließend alle
+fachlichen Assertions: 75 vollständige Zuordnungen mit 30 Vorlesequellen, echte
+Auswahl, Speichern und Neuladen sowie unveränderte Karten und Druckfassung.
+Sein Gesamtstatus ist trotzdem fehlgeschlagen: Chrome meldete beim Navigieren
+`Invalid InterceptionId.`. Der Testtreiber berücksichtigt diesen Transportfall
+künftig nur bei einem unabhängig bestätigten Abbruch derselben Netzwerk-ID in
+derselben Sitzung. Alle anderen Transportfehler und JavaScript-Ausnahmen bleiben
+Abnahmefehler; ein eigener Regressionstest sichert diese Unterscheidung ab.
+
+Die abschließenden, unveränderlichen CI- und Preview-Nachweise mit exaktem Commit,
+URL, Screenshots und Gesamtergebnis werden im Abnahmeblock von
+[PR #211](https://github.com/justphilgud/pubquiz-web/pull/211) verlinkt. Ein fehlgeschlagener
+Workflow wird nicht als grüne Abnahme gewertet. Der Browser verwendet explizit UTC
+wie der CI-Server; dies deckt keine anderen Zeitzonen und nicht den unten genannten
+unabhängigen Hydrierungsfehler ab. Ein zufälliger Testwert erzwingt auch bei
+Wiederholungen einen tatsächlichen Schreib-/Neuladevorgang ausschließlich an
+synthetischen Daten. Die 45 übrigen Quellen sind synthetische Bild-Platzhalter;
+der Test kopiert keine echten Medien oder redaktionellen Texte.
 
 ## Grenzen und nötige fachliche Schritte
 
 Die echten 30 Production-Zuordnungen werden in diesem PR-/Preview-Auftrag nicht
-umgestellt. Die 14 noch nicht freigegebenen Filmquellen benötigen weiterhin eine
+umgestellt. Die zuletzt dokumentierten 14 noch nicht freigegebenen Filmquellen benötigen eine
 bewusste redaktionelle Freigabe. Diese Schutzregel wird nicht gelockert.
 
 Individuelle Einstellungen bleiben erhalten; nur fehlende Einstellungen verwenden
