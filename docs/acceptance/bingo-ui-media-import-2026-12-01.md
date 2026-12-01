@@ -132,7 +132,7 @@ Fragen-ID und Begriff einzeln geprüft. 30 Audioquellen hochgeladen, freigegeben
 ## Offene Nachweise
 
 - Rückweg bleibt geschützt: vorherige immutable Matching-Fassung vom 29.11.2026 erhalten; neue Audiofassung 01.12.2026 13:58:08 CET. 45 zuvor medienlose Entwürfe,14 neue aktive Fragen und die Anpassung des separaten Entwurfs1994 im Importprotokoll identifiziert. Eigene archivierte2009 bleibt wiederherstellbar. Restore ausschließlich separat geprüft über den dokumentierten geschützten Backup-/Restoreprozess; kein automatisches Zurücksetzen anderer zwischenzeitlicher Änderungen, keine physische Blob-Löschung.
-- Produktiver Stufe-2-Matching-Import der 15 Bilder wartet ausdrücklich auf gesonderten Release des Parserfixes; Quellen einschließlich aller Pixelstufen sind bereits vorbereitet.
+- Produktiver Stufe-2-Matching-Import der 15 Bilder wartet ausdrücklich auf gesonderten Release des Parserfixes und der gezielten CHECK-Migration; Quellen einschließlich aller Pixelstufen sind bereits vorbereitet.
 - Niederländische Stimme fehlt auf dem tatsächlichen Browsergerät (nur Microsoft Hedda/Katja/Stefan de-DE). Keine Systeminstallation vorgenommen. Akustische NL-Abnahme am Zielgerät daher offen; Stub-/Browserregressionen sichern Präferenz und sichtbaren Fehler ohne falschen Sprachfallback.
 - 30 Textzuordnungen sind ohne Aufnahme nicht spielbereit; nicht durch erfundene Medien oder geänderte Schutzprüfung heilen.
 - Physischer Lautsprecher-/Beamercheck und vollständiger Spielabend weiterhin nicht ausgeführt; keine produktiven Ziehungen zum Test erzeugt.
@@ -142,7 +142,7 @@ Fragen-ID und Begriff einzeln geprüft. 30 Audioquellen hochgeladen, freigegeben
 ### Gefundene produktive Grenze für AP7
 
 `parseMatchingSource` wies bisher Slotnamen mit Ziffern ab, also auch
-`pixel_stage_2_image`. PR #210 korrigiert nur die Slotnamensyntax; alle aktuellen
+`pixel_stage_2_image`. PR #210 korrigiert die Slotnamensyntax im Parser und im gezielten Datenbank-CHECK; alle aktuellen
 Rechte-/Quell-/Medienprüfungen bleiben erhalten. Die ursprüngliche Software darf
 nicht automatisch veröffentlicht werden. Der produktive Stufe-2-Matching-Import
 wartet daher auf gesonderte Abnahme und Production-Freigabe dieses Fixes. Originale
@@ -201,7 +201,7 @@ laufen lokal erfolgreich. Keine SQL-/SHA-Paar-Freigabe erweitert und keine Prüf
 - Alle75 gedruckten Begriffe stimmen exakt mit der bereits freigegebenen Druckfixture überein: SHA-256 der sortierten JSON-Liste `{number,text}` `41ac41b15a0f5a01103acc897f7e80216b665bf788dbe65766d327eca021fc3e`. Keine neuen Karten oder Codes erzeugt.
 - 30/30 Vorlesetext-Prüfsummen nach Import identisch zu den vor Schreibzugriffen gesicherten Werten. Quellen 031–045 und061–075 ausschließlich gelesen.
 - 15 eigenständige Liedfragen als globale Musik-Entwürfe mit Tempo1,2 und exakten Beschreibungen/Lösungen nach Reload bestätigt:14 neue IDs1995–2008 plus wiederverwendete1994. Eigene Doppelanlage2009 reversibel archiviert. Erweiterte Prüfung aller15 Songlösungen: ansonsten nur die ursprünglichen15 Bingoquellen mit abweichenden Beschreibungen;3 zusätzliche Californication-Treffer1813/1370/1174 sind andere Templates/Fragen ohne identische Beschreibung. Keine automatische Bingo-Zuordnung.
-- Ist-Zustand der Runde:30 vollständige Audiozuordnungen,45 offene Medienzuordnungen. 15 warten auf Stufe2-Parserrelease,30 auf vorhandene geeignete Aufnahme/Medienquelle. Nicht als75 vollständige Kugeln abgenommen.
+- Ist-Zustand der Runde:30 vollständige Audiozuordnungen,45 offene Medienzuordnungen. 15 warten auf Stufe2-Parser-/Constraint-Release,30 auf vorhandene geeignete Aufnahme/Medienquelle. Nicht als75 vollständige Kugeln abgenommen.
 - Lokale Nachweise unter `.artifacts/bingo-ui-media-import/`: `content-import-progress.json`, `stored-audio-preview.json`, `text-before.json`, `text-after.json`, `printed-terms-after.json`, `backup/external-import-backup-evidence.json`. Keine Secrets oder Medienbytes eingecheckt.
 
 ## Software-Preview und CI
@@ -227,3 +227,36 @@ bleibt unverändert. Technische Abnahme dieser Ergänzung und erneuter Previewla
 werden nach den tatsächlichen Testergebnissen ergänzt. Ein Rücksetzen des alten
 CHECKs nach Nutzung der neuen Slots ist absichtlich nicht verlustfrei möglich:
 Es muss blockieren; keine unveränderlichen Medien löschen/ändern.
+
+
+### Verifizierte Ergänzungsprüfungen
+
+Commit `e914df09591dae374990ab640489b3ba171acccf`: TypeScript und ESLint aller
+acht betroffenen TypeScript-Dateien lokal erfolgreich; acht gezielte Plan-/
+Provenienztests erfolgreich. In [CI 46661833880](https://github.com/justphilgud/pubquiz-web/actions/runs/46661833880)
+ist „PostgreSQL exact Bingo media variant delta and rollback“ erfolgreich:
+PostgreSQL 17, vollständiger Basisaufbau, exakter Constraint-Diff, sämtliche
+vorhandenen Tabellenzeilen unverändert, gültige Registry-Slots einschließlich
+Pixelstufe 2, negative Namen/Assetwerte, Immutable-/Unique-/FK-Schutz und
+transaktionaler sowie bei neuen Slots blockierter Rückweg. Der historische
+[Safetylauf 46661834041](https://github.com/justphilgud/pubquiz-web/actions/runs/46661834041)
+ist vollständig erfolgreich. Abschließende Anwendungs-CI und erneute gehostete
+Abnahme werden separat anhand ihres tatsächlichen Ergebnisses ergänzt.
+
+
+### Erster gehosteter Durchlauf nach Constraint-Korrektur
+
+[Previewlauf 46663941634](https://github.com/justphilgud/pubquiz-web/actions/runs/46663941634):
+exakter Commit e914df09, Review-Migration und synthetische Fixture erfolgreich.
+Matching-Filter, echter Save/Reload, Avatar, kompakte Bilddauer und Layouts
+1280/1920/390 sowie Bingo-Content wurden vor dem abschließenden Wechsel zu Quiz
+geprüft und fotografiert. Der Gesamtlauf ist **nicht bestanden**: `/quiz` meldete
+einen Server-Component-Fehler (Digest 813765344). Lesender Schemaabgleich zeigt,
+dass in dieser älteren Review-Datenbank die bereits auf main vorhandene Spalte
+`quiz.quiz_modus` fehlt. Der gesonderte Review-Bootstrap wendet ausschließlich die
+prüfsummengebundene bestehende Migration `20261119150000_add_quiz_mode` an,
+verifiziert Typ, Default, NOT NULL und den unabhängigen kanonischen CHECK sowie
+unveränderte bestehende Quizdaten. Er ist im selben exakten Preview-Kontext
+gekapselt; unbekannte Schemaformen blockieren. Dies ist keine zweite neue
+Production-Migration und keine Anwendungs-/Quizlogikänderung. Erneute vollständige
+gehostete Abnahme erforderlich; der fehlgeschlagene Lauf wird nicht umgedeutet.

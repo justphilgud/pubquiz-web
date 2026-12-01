@@ -342,3 +342,14 @@ Preview-Anwendung ausschließlich über den exakten Branch-/Repository-/Datenban
 Guard auf `bingo_evening_review`, transaktional und idempotent bei nachgewiesenem
 Ziel-CHECK. Unbekannte Constraint-Fassungen blockieren. Production-Anwendung ist
 nicht Bestandteil dieses Auftrags. Kein allgemeiner SQL- oder Schema-Freibrief.
+
+
+Der gemeinsame Quiz/Bingo-Preview-Smoke setzt auch das bestehende Quiz-Schema
+voraus. In der älteren Bingo-Review fehlte `quiz.quiz_modus`. Der Review-Bootstrap
+bindet ausschließlich die unveränderte historische Migration
+`20261119150000_add_quiz_mode` an SHA-256, läuft innerhalb desselben geprüften
+Review-Kontexts und erhält alle bisherigen Quizspalten/-werte. Typ, Länge,
+Default, NOT NULL und kanonischer CHECK müssen exakt passen; eine bekannte
+vorhandene Fassung bleibt unverändert. Kein neuer Production-Migrationsschritt.
+PostgreSQL-17-Test: fehlende Spalte ergänzen, Default VARIED, explizites THEMED
+bei Wiederholung erhalten, unbekannte Nullable-Fassung blockieren.

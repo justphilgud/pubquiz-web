@@ -3,6 +3,7 @@ import {readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {Client} from 'pg';
+import {ensureReviewQuizMode} from './bingo-ui-review-quiz-mode';
 import {validateDeploymentEnvironment} from '../validate-deployment-environment';
 import {MEDIA_VARIANT_SQL,MEDIA_VARIANT_MIGRATION} from './bingo-media-variant-release-plan';
 import {NEW_VARIANT_CHECK,OLD_VARIANT_CHECK,VARIANT_CONSTRAINT} from './bingo-media-variant-release-delta';
@@ -21,6 +22,7 @@ async function main(){
  try{
   await db.query("BEGIN;SET LOCAL lock_timeout='5s';SET LOCAL statement_timeout='30s'");
   assert.equal((await db.query('SELECT current_database() name')).rows[0].name,'bingo_evening_review');
+  await ensureReviewQuizMode(db);
   await db.query('LOCK TABLE pubquiz.bingo_matching_assets IN ACCESS EXCLUSIVE MODE');
   const definition=async()=>{const result=await db.query("SELECT pg_get_constraintdef(oid) definition FROM pg_constraint WHERE conrelid='pubquiz.bingo_matching_assets'::regclass AND conname=$1",[VARIANT_CONSTRAINT]);assert.equal(result.rowCount,1);return result.rows[0].definition as string;};
   const before=await definition();assert.ok([OLD_VARIANT_CHECK,NEW_VARIANT_CHECK].includes(before));

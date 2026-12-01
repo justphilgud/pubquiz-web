@@ -36,6 +36,7 @@ try{
  assert.equal(await evaluate(s,'location.origin'),origin);
  await evaluate(s,`(()=>{const set=(name,value)=>{const e=document.querySelector('[name='+name+']');Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(e,value);e.dispatchEvent(new Event('input',{bubbles:true}));};set('email',${JSON.stringify(account.email)});set('password',${JSON.stringify(account.password)});document.querySelector('button[type=submit]').click();})()`);
  await until(()=>evaluate(s,'document.body.innerText.includes("1 von 75 vollständig")'),'authenticated matching');
+ phase='MATCHING_FILTERS';
  const runtime=await evaluate(s,"fetch('/api/admin/monitoring',{cache:'no-store'}).then(r=>r.json())");assert.equal(runtime.release,fixture.sha);assert.equal(runtime.environment,'preview');assert.equal(runtime.db.ok,true);
  const click=async(name)=>{await until(()=>evaluate(s,`[...document.querySelectorAll('button')].some(b=>b.textContent.trim()===${JSON.stringify(name)}&&!b.disabled)`),'button '+name);await evaluate(s,`[...document.querySelectorAll('button')].find(b=>b.textContent.trim()===${JSON.stringify(name)}&&!b.disabled).click()`);};
  const rows=()=>evaluate(s,'document.querySelectorAll("tr[data-matching-number]").length');
@@ -44,10 +45,12 @@ try{
  await evaluate(s,`(()=>{const e=document.querySelector('[aria-label="Eigener Kartentext Kugel 1"]');Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(e,'QA Begriff bearbeitet');e.dispatchEvent(new Event('input',{bubbles:true}));})()`);
  await until(()=>evaluate(s,'document.body.innerText.includes("Ungespeicherte Änderungen")'),'dirty row');
  await click('Noch offen');await until(async()=>await rows()===75,'dirty completed row remains visible');
+ phase='MATCHING_SAVE';
  await click('Zuordnungssatz speichern');await until(async()=>await rows()===74,'successful save hides complete row');
  assert.equal(await evaluate(s,'[...document.querySelectorAll("button")].find(b=>b.textContent==="Noch offen").getAttribute("aria-pressed")'),'true');
  await click('Vollständig');await until(async()=>await rows()===1,'saved complete filter');assert.equal(await evaluate(s,`document.querySelector('[aria-label="Eigener Kartentext Kugel 1"]').value`),'QA Begriff bearbeitet');
  await call('Page.reload',{},s);await until(()=>evaluate(s,'document.body.innerText.includes("1 von 75 vollständig")'),'reload');assert.equal(await evaluate(s,`document.querySelector('[aria-label="Eigener Kartentext Kugel 1"]').value`),'QA Begriff bearbeitet');
+ phase='RESPONSIVE_LAYOUT';
  const avatar=await evaluate(s,`(()=>{const e=document.querySelector('[aria-label="Benutzermenü öffnen"] > div');return {background:getComputedStyle(e).backgroundColor,color:getComputedStyle(e).color}})()`);assert.equal(avatar.background,'rgb(246, 196, 220)');assert.equal(avatar.color,'rgb(23, 23, 23)');
  for(const [width,height] of [[1280,720],[1920,1080],[390,844]]){
   await call('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:width<500},s);await call('Page.bringToFront',{},s);await delay(150);
@@ -55,8 +58,12 @@ try{
   assert.equal(await evaluate(s,`document.querySelector('input[max="300"]').getBoundingClientRect().width<220`),true,'compact image duration');
   const shot=await call('Page.captureScreenshot',{format:'png',captureBeyondViewport:false},s,15000);fs.writeFileSync(`${out}/matching-${width}.png`,Buffer.from(shot.data,'base64'));
  }
+ report.checks.push('exact runtime; 75 rows, 1 complete, 74 open; dirty rows retained; real save/reload; filter persists; pink avatar; 1280/1920/390 no overflow; compact image duration');
+ phase='CONTENT';
  await call('Page.navigate',{url:origin+'/bingo/content'},s);await until(()=>evaluate(s,'document.body.innerText.includes("Bingo · Content")'),'content');assert.equal(await evaluate(s,'!!document.querySelector("[data-admin-ui=phil-gud]")'),true);
  await call('Emulation.setDeviceMetricsOverride',{width:1280,height:720,deviceScaleFactor:1,mobile:false},s);await delay(150);const contentShot=await call('Page.captureScreenshot',{format:'png',captureBeyondViewport:false},s);fs.writeFileSync(`${out}/content-1280.png`,Buffer.from(contentShot.data,'base64'));
+ report.checks.push('Bingo Content shared admin shell');
+ phase='QUIZ';
  await call('Page.navigate',{url:origin+'/quiz'},s);await until(()=>evaluate(s,`document.readyState==="complete"&&!!document.querySelector('[aria-label="Benutzermenü öffnen"]')`),'quiz');const quizShot=await call('Page.captureScreenshot',{format:'png',captureBeyondViewport:false},s);fs.writeFileSync(`${out}/quiz-1280.png`,Buffer.from(quizShot.data,'base64'));
  report.checks.push('exact authenticated Preview runtime; 75 rows, 1 complete, 74 open; dirty row retained across filters; real save and reload; filter survives server refresh; avatar pink/ink; desktop/mobile no overflow; compact duration; Content and Quiz shared admin shell');
  assert.deepEqual(errors,[]);report.status='PASS';
