@@ -87,3 +87,25 @@
 @media(max-width:700px){.numberRow{flex-wrap:nowrap}.root .numberRow .current{min-width:90px}.drawMessage{height:66px}}
 @media(min-width:1000px){.roundHeading{clear:none;min-height:44px;margin-block:0;display:flex;align-items:center}.roundHeading h2{font-size:16px}.numberRow{min-height:104px}.root .publish label{gap:10px}.root .checkGrid{grid-auto-rows:minmax(175px,auto)}}
 .statistics strong{white-space:nowrap}.root .activeDecks p{align-items:center}
+
+.operationFeedback{display:flex;align-items:center;gap:8px;flex-shrink:0;padding-inline:14px}
+.operationFeedback:not(:has(button)) .operationMessage:empty{margin:0;height:0}
+.operationMessage{height:auto;max-height:3em;margin:4px 0;font-size:14px}
+@media(min-width:1000px) and (min-height:650px){
+ .layout{gap:10px;padding-block:8px}
+ .workspace:has(>[aria-label="Automatische Kartenprüfung"]){display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden;padding-right:0;gap:8px}
+ .workspace:has(>.preparationPanel:not([hidden])){display:flex;overflow:auto}
+ .workspace>.panel{padding:10px}
+ .workspace>.central{max-height:46dvh;overflow:auto;scrollbar-gutter:stable}
+ .workspace>[aria-label="Automatische Kartenprüfung"]{min-height:0;overflow:auto}
+ .workspace .toolbar{position:static;padding:5px 8px;flex-wrap:wrap}
+ .workspace .numberRow{min-height:0}
+ .root .workspace .publish label{gap:4px}
+ .root .workspace .numberInput input{height:60px;min-height:60px;font-size:44px}
+ .workspace .numberRow .current strong{font-size:56px}
+ .workspace .drawMessage{height:24px}
+ .workspace .drawHistory{max-height:96px!important;overflow:auto}
+ .workspace .checkDesk{grid-template-columns:minmax(0,2fr) minmax(140px,1fr);gap:10px}
+ .workspace .checkScroll{max-height:190px}
+ .workspace .intermission{min-height:95px}
+}

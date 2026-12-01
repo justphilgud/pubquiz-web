@@ -6,9 +6,9 @@ import type * as Creation from '../../app/bingo/eventCreation.server';
 import type {EventCommand} from '../../app/bingo/live/eventRun';
 import {bingoStatistics} from '../../app/bingo/live/statistics';
 export async function exerciseLiveModeration(api:typeof Prep&{eventRun:typeof Event;creation:typeof Creation}){
- const game=await api.creation.createBingoEvent(1,{seriesId:10,title:'Live moderation automatic flow QA',date:'2028-12-01',time:'',roundCount:2,requestId:randomUUID()});
+ const game=await api.creation.createBingoEvent(1,{seriesId:10,title:'Live moderation automatic flow QA',date:'2028-12-01',time:'',roundCount:3,requestId:randomUUID()});
  let prep=await api.readPreparation(1,game.id);
- for(const round of prep.rounds){await api.writePreparation(1,{gameId:game.id,expectedSeriesId:10,revision:prep.revision,operation:'generate',roundId:round.id,count:2,requestId:randomUUID()});prep=await api.readPreparation(1,game.id);}
+ for(const round of [prep.rounds[0],prep.rounds[2]]){await api.writePreparation(1,{gameId:game.id,expectedSeriesId:10,revision:prep.revision,operation:'generate',roundId:round.id,count:2,requestId:randomUUID()});prep=await api.readPreparation(1,game.id);}
  const start={gameId:game.id,expectedSeriesId:10,preparationRevision:prep.revision,requestId:randomUUID()};
  const run=await api.eventRun.startEventRun(1,start,{automaticPresentation:true});
  assert.equal((await api.eventRun.startEventRun(1,start,{automaticPresentation:true})).runId,run.runId);
@@ -31,7 +31,25 @@ export async function exerciseLiveModeration(api:typeof Prep&{eventRun:typeof Ev
  const bad=await request({kind:'checkAndRecord',cardId:card.id,context:'0'.repeat(64)});await assert.rejects(api.eventRun.commandEventRun(1,bad),/CALL_CONTEXT_CONFLICT/);
  await assert.rejects(api.eventRun.commandEventRun(2,await request({kind:'undoCheck',checkId:claim.id})));
  assert.equal(JSON.stringify(v.cards),original);
- await send({kind:'closeRound'});await send({kind:'showRound',roundId:prep.rounds[1].id,preparationRevision:(await view()).preparationRevision});v=(await view()).live!;assert.equal(v.state.presentation,'ROUND_TITLE');assert.equal(v.round.id,prep.rounds[1].id);assert.equal(v.cards.length,2);
+ await send({kind:'closeRound'});
+ const between=await api.eventRun.readEventAudience(1,v.audienceKey);
+ assert.equal(between.phase,'BETWEEN');
+ assert.deepEqual(between.nextRound,{number:2,label:prep.rounds[1].label});
+ const showRound=async(index:number)=>send({kind:'showRound',roundId:prep.rounds[index].id,preparationRevision:(await view()).preparationRevision});
+ await assert.rejects(showRound(1),/NO_ASSIGNED_CARDS/);
+ assert.equal((await view()).live!.round.id,prep.rounds[0].id);
+ await showRound(2);
+ v=(await view()).live!;
+ assert.equal(v.state.presentation,'ROUND_TITLE');
+ assert.equal(v.round.id,prep.rounds[2].id);
+ assert.equal(v.state.frozen.some(round=>round.id===prep.rounds[1].id),false);
+ await api.writePreparation(1,{gameId:game.id,expectedSeriesId:10,revision:(await view()).preparationRevision,operation:'generate',roundId:prep.rounds[1].id,count:2,requestId:randomUUID()});
+ await showRound(1);
+ v=(await view()).live!;
+ assert.equal(v.round.id,prep.rounds[1].id);
+ assert.equal(v.cards.length,2);
+ await send({kind:'beginRound'});await send({kind:'closeRound'});
+ await showRound(2);
  await send({kind:'beginRound'});await send({kind:'closeRound'});v=(await view()).live!;const audience=await api.eventRun.readEventAudience(1,v.audienceKey);assert.ok(audience.ceremony.slide);assert.equal(audience.ceremony.placement,'outro');
  await send({kind:'end'});assert.equal((await view()).live!.state.run.status,'ENDED');
  console.info('Live moderation real PostgreSQL: automatic intro/title/play/outro, atomic check+record, concurrent dedup, retry, undo, authorization and immutable cards PASS');

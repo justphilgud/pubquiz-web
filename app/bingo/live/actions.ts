@@ -20,6 +20,8 @@ const messages: Record<string, string> = {
   REQUEST_REUSED: "Diese Anfrage wurde bereits mit anderen Angaben verwendet.",
   ACTIVE_RUN_EXISTS: "Es gibt bereits einen laufenden oder pausierten Durchlauf.",
   PREPARATION_CHANGED: "Die Vorbereitung wurde geändert. Bitte neu laden.",
+  INVALID_NEXT_ROUND: "Die ausgewählte Runde ist im aktuellen Ablauf nicht verfügbar.",
+  INVALID_FROZEN_CARDS: "Der Runde sind keine verwendbaren Karten zugeordnet oder die erfasste Ausgabe übersteigt den verfügbaren Kartensatz.",
   NO_ASSIGNED_CARDS: "Bitte zuerst vorhandene Kartenserien ausdrücklich dieser Runde zuordnen.",
   RUN_ENDED: "Dieser Durchlauf ist beendet und kann nicht verändert werden.",
   RUN_NOT_RUNNING: "Zahlen und neue Rufe sind nur bei laufendem Spiel möglich.",

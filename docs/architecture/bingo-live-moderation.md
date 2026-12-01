@@ -4,7 +4,7 @@ Stand: 30.11.2026. Ergänzt die bisherigen Bingo-Verträge. Neue Anforderungen e
 
 ## Zuständigkeiten und Oberfläche
 
-`EventModerationPanel` behält Polling, monotone Revisionen, Inflight-/Retry-Schutz, Dirty-Guard und bestehende Actions. Eine gemeinsame Zeile über der Zahleneingabe zeigt Position im gespeicherten Abendplan und Ist/Soll-Ziehungen. Live-Statistik steht rechts zuerst, Zeit danach; Rundenaktionen einschließlich Zusatzrunde darunter. `RoundDecks` zeigt am Kartenprüfplatz ausschließlich die tatsächlich eingefrorenen Decks der ausgewählten Runde mit echten Kennungsbereichen und Anzahl. Die separate Kartenentscheidungs-, Fortschritts- und Verbunden-Box entfällt.
+`EventModerationPanel` behält Polling, monotone Revisionen, Inflight-/Retry-Schutz, Dirty-Guard und bestehende Actions. Eine gemeinsame Zeile über der Zahleneingabe zeigt Position im gespeicherten Abendplan und Ist/Soll-Ziehungen. Live-Statistik und Uhren stehen rechts. Die Hauptaktionen zum Pausieren und Abschließen sowie zur Zusatzrunde stehen direkt am Arbeitsplatz. Im Desktoplayout bleiben Zahleneingabe, Veröffentlichung, Kartenprüfung und Hauptaktionen auf einem Bildschirm. Lange Ziehungs-, Prüf- und Detailverläufe scrollen innerhalb ihrer Bereiche. `RoundDecks` zeigt am Kartenprüfplatz ausschließlich die tatsächlich eingefrorenen Decks der ausgewählten Runde mit echten Kennungsbereichen und Anzahl. Die separate Kartenentscheidungs-, Fortschritts- und Verbunden-Box entfällt.
 
 Der sichtbare Unterbrechungshinweis heißt „Statusabruf unterbrochen“: Das vorhandene Signal stammt aus fehlgeschlagenem Status-HTTP-Polling bzw. unbekanntem Speicherergebnis, nicht aus einer behaupteten Verbindung zum Projektor. Schreibsperren und letzter bestätigter Stand bleiben erhalten.
 
@@ -24,10 +24,10 @@ Eine Zahlenkorrektur prüft historische Nachweisgrenzen wie bisher. Nötige Nach
 
 `statistics.ts` ist reine Fachberechnung; keine wartenden Kartenidentitäten oder Zahlen gelangen an das Publikum. Grundlage sind alle generierten Karten der aktiven eingefrorenen Decks, auch möglicherweise unverteilt. Ein erfasster Ausgabe-Gesamtwert ist keine Liste identifizierter ausgegebener Karten.
 
-- „Bingo auf Karte · noch nicht erfasst“ zählt jede Karte einmal, wenn ihre aktuell höchste erreichte Gewinnstufe noch keine gültige direkte Bestätigung besitzt.
+- „Karten mit Bingo · noch nicht registriert“ zählt jede Karte einmal, wenn ihre aktuell höchste erreichte Gewinnstufe noch keine gültige direkte Bestätigung besitzt.
 - „Karten eine Zahl vor Bingo“ behält die geometrische Berechnung einer zusätzlich möglichen vollständigen Linie bei.
-- „Erfasste Gewinne“ zählt aktuelle direkte Bestätigungen ohne nötige Nachprüfung. Ein späteres Doppel-/Triple-Bingo ist eine weitere Gewinnstufe, nicht eine zweite Erfassung desselben Bingo.
-- Ziehung, Korrektur und Rückgängig berechnen aus dem bestätigten aktuellen Zustand neu. Die bisherige nächste-Ziehung-Wahrscheinlichkeit bleibt platzsparend aufklappbar.
+- „Registrierte Bingos“ zählt aktuelle direkte Bestätigungen ohne nötige Nachprüfung. Ein späteres Doppel-/Triple-Bingo ist eine weitere Gewinnstufe, nicht eine zweite Erfassung desselben Bingo.
+- Ziehung, Korrektur und Rückgängig berechnen aus dem bestätigten aktuellen Zustand neu. Die Chance bei der nächsten Ziehung ist jederzeit sichtbar. Nach bestätigter Speicherung eines neu registrierten Gewinns meldet die Moderation „Bingo registriert“. Prüfungen ohne neuen Gewinn erhalten eine eigene Rückmeldung.
 
 ## Journalisierter Präsentationsablauf
 
@@ -38,12 +38,13 @@ Der reguläre UI-Start aktiviert im bestehenden Startservice ausdrücklich `auto
 | Bingoabend starten | erste aktivierte Intro-Folie aus der vorhandenen Konfiguration | PAUSED, noch keine Spielzeit |
 | Runde 1 anzeigen | Rundentitel | PAUSED |
 | Runde starten (`beginRound`) | Spielfeld | RUNNING |
+| Runde abschließen, weitere Runde geplant | Zwischenfolie mit abgeschlossener und nächster Runde | PAUSED |
 | Nächste/vorherige Runde (`showRound`) | Titel der gewählten Runde, bei Themen zusätzlich konfigurierter Name | PAUSED |
 | Runde starten nach Wechsel | dieselbe eingefrorene Runde; vorhandene Ziehungen bleiben | RUNNING |
 | Letzte geplante Runde abschließen | erste aktivierte normale Outro-Folie | PAUSED |
 | Event abschließen | Outro/Abschluss; keine weiteren Schreibaktionen | ENDED |
 
-Die Zahl der Runden und Titelnamen kommen aus gespeichertem Plan und eingefrorener Rundenzuordnung. Historischer `navigateRound`-Replay wird nicht geändert; die neue UI verwendet dafür den eigenständigen Befehl `showRound`. Geschlossene Runden bleiben auch bei Rücknavigation schreibgeschützt. Titelfolien sind eine reine Publikumsprojektion mit vorhandener kontrastgeprüfter Rundenfarbe, keine zweite Runtime oder neue Quizfolie. Freie Folienkonfiguration bleibt in der Vorbereitung; die manuelle Abschnitts-/Folienauswahl entfällt aus der Live-Moderation. Im aktiven Intro/Outro bleiben kompakte Vor-/Weiter-, Preisenthüllungs-, Musik- und Abschlussverlosungsaktionen über den bestehenden `CeremonyControls`-Vertrag erhalten; keine dieser Funktionen wird still entfernt. Ein ausdrücklicher Rundenstart verlässt das Intro. Automatik überspringt deaktivierte Konfigurationsfolien, aktiviert keine Medien entgegen Browserregeln und startet keine Ziehungen automatisch.
+Die Zahl der Runden und Titelnamen kommen aus gespeichertem Plan und eingefrorener Rundenzuordnung. Historischer `navigateRound`-Replay wird nicht geändert; die neue UI verwendet dafür den eigenständigen Befehl `showRound`. Geschlossene Runden bleiben auch bei Rücknavigation schreibgeschützt. Scheitert der Wechsel, zeigt die Moderation den Grund. Bei einer folgenden Planrunde kann die blockierte Runde übersprungen werden. Der Server validiert und friert dabei nur die gewählte Zielrunde ein. Titelfolien sind eine reine Publikumsprojektion mit vorhandener kontrastgeprüfter Rundenfarbe, keine zweite Runtime oder neue Quizfolie. Freie Folienkonfiguration bleibt in der Vorbereitung; die manuelle Abschnitts-/Folienauswahl entfällt aus der Live-Moderation. Im aktiven Intro/Outro bleiben kompakte Vor-/Weiter-, Preisenthüllungs-, Musik- und Abschlussverlosungsaktionen über den bestehenden `CeremonyControls`-Vertrag erhalten; keine dieser Funktionen wird still entfernt. Ein ausdrücklicher Rundenstart verlässt das Intro. Automatik überspringt deaktivierte Konfigurationsfolien, aktiviert keine Medien entgegen Browserregeln und startet keine Ziehungen automatisch.
 
 ## Persistenz, Abhängigkeiten und Rückweg
 
