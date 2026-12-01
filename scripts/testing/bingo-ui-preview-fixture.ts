@@ -1,3 +1,4 @@
+import {previewFixtureError} from './preview-fixture-error';
 import sharp from 'sharp';
 import {createHash} from 'node:crypto';
 import {initialMatchingEntries} from '@/app/bingo/preparation/matching';
@@ -22,16 +23,22 @@ try{
  const account=JSON.parse(process.env.BINGO_EVENING_ACCOUNTS!);assert.ok(account.email.endsWith('@example.invalid'));const user=await prisma.users.findUniqueOrThrow({where:{email:account.email}});
  const choices=await prisma.$transaction(tx=>api.gameSeriesForActor(tx,user.id,'BINGO'));
  const series=choices.find(choice=>choice.canCreate);assert.ok(series,'SYNTHETIC_ACCOUNT_HAS_NO_CREATABLE_SERIES');const seriesId=series.id;
+ phase='READ_ONLY_SCHEMA_AND_LOCK_PRIVILEGES';
+ const privileges=await prisma.$queryRaw`SELECT to_regclass('pubquiz.bingo_event_creation_requests') IS NOT NULL AS creation_table, has_table_privilege(current_user,'pubquiz.users','UPDATE') AS users_lock, has_table_privilege(current_user,'pubquiz.benutzer_reihenrollen','UPDATE') AS series_roles_lock, has_table_privilege(current_user,'pubquiz.benutzer_rollenzuweisungen','UPDATE') AS global_roles_lock, has_table_privilege(current_user,'pubquiz.eventreihen','UPDATE') AS series_lock`;
+ console.info('BINGO_UI_REVIEW_CAPABILITIES '+JSON.stringify(privileges));
  phase='CREATE_EVENT';
  const game=await api.createBingoEvent(user.id,{seriesId,title:'Bingo UI · synthetische Abnahme '+randomUUID().slice(0,8),date:'2032-12-01',time:'',roundCount:1,requestId:randomUUID()});
+ phase='READ_PREPARATION';
  const prep=await api.readPreparation(user.id,game.id),round=prep.rounds[0],assetId=randomUUID(),revision='a'.repeat(64);
  const bytes=await sharp({create:{width:48,height:48,channels:3,background:'#F6C4DC'}}).png().toBuffer(),hash=createHash('sha256').update(bytes).digest('hex');
+ phase='ATTACH_SYNTHETIC_ASSET';
  await prisma.$executeRaw`INSERT INTO pubquiz.bingo_matching_assets(id,game_id,source_question_id,source_media_id,source_revision,kind,variant,content_type,sha256,answers,content) VALUES(${assetId}::uuid,${game.id}::uuid,1,1,${revision},'IMAGE','pixel_stage_2_image','image/png',${hash},'[]'::jsonb,${bytes})`;
  const entries:import('@/app/bingo/preparation/matching').MatchingEntry[]=initialMatchingEntries(null).map(e=>({...e,text:'QA Begriff '+e.number,keepNumber:false,sameText:false,presentation:{kind:'TEXT' as const,text:'QA Begriff '+e.number},answerType:'PERSON' as const}));
  entries[0]={...entries[0],presentation:{kind:'MEDIA',source:{questionId:1,mediaId:1,revision,assetId,kind:'IMAGE',variant:'pixel_stage_2_image'}}} as typeof entries[number];
+ phase='WRITE_SYNTHETIC_MATCHING';
  await api.matching.writeMatching(user.id,{gameId:game.id,roundId:round.id,revision:prep.revision,config:{version:2,name:'Film und Musik · QA',publication:'HIDDEN',special:{motto:'Nur synthetisch',delaySeconds:0,imageSeconds:20},entries}});
  mkdirSync('.artifacts/bingo-ui-preview',{recursive:true});writeFileSync('.artifacts/bingo-ui-preview/fixture.json',JSON.stringify({gameId:game.id,roundId:round.id,sha:process.env.DEPLOYMENT_SHA,expectedComplete:1,expectedOpen:74},null,2));
  console.info('Created only a new synthetic UI fixture in the exact isolated review database.');
 }finally{await prisma.$disconnect();}
 }
-void main().catch((error:unknown)=>{const code=error&&typeof error==='object'&&'code'in error&&typeof error.code==='string'&&/^[A-Z0-9_]+$/.test(error.code)?error.code:'UNVERIFIED';const kind=error instanceof Error&&/^[A-Za-z0-9]+$/.test(error.name)?error.name:'Unknown';console.error(`BINGO_UI_FIXTURE_FAILED; phase=${phase}; code=${code}; kind=${kind}`);process.exitCode=1;});
+void main().catch((error:unknown)=>{console.error('BINGO_UI_FIXTURE_FAILED; phase='+phase+'; '+JSON.stringify(previewFixtureError(error)));process.exitCode=1;});
