@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {initialMatchingEntries,matchingAnswers,matchingErrors,parseMatchingSet,parseMatchingSource,printedMatchingText,type MatchingSet} from './matching';
+import {initialMatchingEntries,matchingAnswers,matchingErrors,parseMatchingSet,parseMatchingSource,matchingVariantLabel,printedMatchingText,type MatchingSet} from './matching';
 import {parseTermSet,termFor,publishedTerm,usesCardText} from './termSet';
 import {matchingRange} from '../matching/mediaRange';
 const answers=matchingAnswers([{id:42,label:'Titel',solutions:['Blowin’ in the Wind']},{id:9,label:'Interpret',solutions:['Bob Dylan']},{id:10,label:'Leer',solutions:['']}],[]);
@@ -55,6 +55,7 @@ test('numbered registry pixel slots roundtrip without weakening source identity 
  for(const variant of ['pixel_stage_3_image','pixel_stage_2_image','pixel_stage_1_image']){
   const image={...source(variant),kind:'IMAGE' as const};
   assert.deepEqual(parseMatchingSource(image),image);
+  assert.equal(matchingVariantLabel(variant),'Pixelbild · Stufe '+variant.match(/stage_(\d)/)![1]);
   const entries=initialMatchingEntries();entries[0]={...entries[0],keepNumber:false,sameText:false,text:'Person',answerKey:'custom',presentation:{kind:'MEDIA',source:image}};
   assert.deepEqual(parseMatchingSet({version:2,name:'Pixel',publication:'HIDDEN',entries}).entries[0].presentation,{kind:'MEDIA',source:image});
  }

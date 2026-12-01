@@ -12,7 +12,7 @@ Alle 75 bestehenden Fragen 1917–1991 einzeln über den angemeldeten Editor ge�
 
 Lokaler Quellordner wie im Auftrag. 30 MP3s vollständig mit vorhandenem FFmpeg dekodiert, 15 Bilder mit Sharp vollständig gelesen. Alle 45 Dateien lesbar und innerhalb bestehender Uploadbudgets. SHA-256 und Dateigrößen in `.artifacts/bingo-ui-media-import/local-dry-run.json`. Keine Audacity-Projektdateien ausgewählt. Originaldateien unverändert. „READY_LOCAL“ bedeutet ausdrücklich nur lokale Dateireife, keinen abgeschlossenen Upload oder Matching-Import.
 
-Nutzerklärung: Alle Musikdateien liegen vorwärts vor. Benötigte Rückwärtsfassungen dürfen mit dem vorhandenen Vorlagengenerator erzeugt werden; dies ersetzt für diese Fassungen die frühere Vorgabe „keine zusätzlichen Audioeffekte“. Bedeutung der Dateien 021–030 (fertige 8-Bit-Versionen oder Originale) gesondert klären. Beispiel 046.jpg ist ein Originalfoto; für Bingo ausschließlich gespeicherte Pixelstufe 2 des vorhandenen Generators auswählen. Keine neue Pixel-Laufzeit, keine Änderung der regulären Quiz-Stufen.
+Nutzerklärung: Alle Musikdateien liegen vorwärts vor. Benötigte Rückwärtsfassungen dürfen mit dem vorhandenen Vorlagengenerator erzeugt werden; dies ersetzt für diese Fassungen die frühere Vorgabe „keine zusätzlichen Audioeffekte“. Nutzer bestätigt: 021–030 sind fertige 8-Bit-Versionen und werden unverändert übernommen. Beispiel 046.jpg ist ein Originalfoto; für Bingo ausschließlich gespeicherte Pixelstufe 2 des vorhandenen Generators auswählen. Keine neue Pixel-Laufzeit, keine Änderung der regulären Quiz-Stufen.
 
 Geschütztes Backup vor Schreibzugriffen angefordert: [46640020960](https://github.com/justphilgud/pubquiz-web/actions/runs/46640020960). Erfolg/Readback noch zu verifizieren. Bis dahin keine produktiven Content-Schreibzugriffe. Rückweg: Originalfragen-/Zuordnungsstand und neue Medien-IDs protokollieren; bestehende immutable Matching-Fassungen und vollständige Sicherung bewahren. Keine improvisierte Löschung oder Wiederherstellung.
 
@@ -114,7 +114,7 @@ Anlage noch nicht ausgeführt. Vorher globale Duplikatprüfung und verifiziertes
 
 - Backup-Erfolg und Rückrollprotokoll.
 - Produktiver Upload, Vorlagengenerierung, Quellenfreigabe und eindeutige unveränderliche Medienübernahme.
-- 021–030: tatsächliche vorbereitete 8-Bit-Fassungen klären.
+- 021–030: als fertig bestätigte 8-Bit-Fassungen unverändert in den tatsächlichen Vorlagenslot übernehmen.
 - 30 Textzuordnungen sind ohne Aufnahme nicht spielbereit; nicht durch erfundene Medien oder geänderte Schutzprüfung heilen.
 - Duplikatprüfung und Anlage der zusätzlichen 15 Fragen.
 - Vollständige Regressionsergebnisse, CI, Draft-PR, isolierte Preview und Screenshots ergänzen.
@@ -129,3 +129,47 @@ nicht automatisch veröffentlicht werden. Der produktive Stufe-2-Matching-Import
 wartet daher auf gesonderte Abnahme und Production-Freigabe dieses Fixes. Originale
 und generierte Quiz-Stufen können über bestehende Vorlagen vorbereitet werden;
 keine andere Variante wird stellvertretend als Stufe 2 ausgegeben.
+
+
+### Lokale Abnahme mit tatsächlichen Medien
+
+`local-playback-originals.json` und `local-playback-with-reverse.json` unter
+`.artifacts/bingo-ui-media-import/` dokumentieren zwei erfolgreiche isolierte
+Browserdurchläufe. 30 tatsächliche Clips: Metadaten/Dauer, Wiedergabe, Replay und
+unverändertes Tempo 1,0×. Zweiter Durchlauf erzeugt 011–020 mit exakt dem bestehenden
+`reverseAudio`-Vorlagenprozessor; die übrigen 20 Clips bleiben unverändert. Alle
+15 Originalbilder wurden mit `pixelateImageStages` verarbeitet, ausschließlich
+`pixel_stage_2_image` an den echten BingoBoard-Renderer geliefert und je zweimal
+angezeigt. Gleicher Stufe-2-URL bis zum Ende der Bilddauer, danach neutraler Screen,
+Replay wieder dieselbe Stufe; kein Original und keine 3→2→1-Progression. Hashprüfung
+aller 45 Quelldateien danach identisch zum Dry-Run. Keine Datenbank, kein Upload,
+keine produktiven Ziehungen. Dies belegt die lokalen Dateien und den gemeinsamen
+Renderer/Prozessor; nicht die noch ausstehende produktive Upload-/Matching-Fassung
+oder physische Lautsprecher-/Beamerqualität. Der isolierte Testbrowser erlaubt
+Autoplay; die vorhandene explizite Aktivierung wird zusätzlich im Ablauf betätigt.
+
+Die 30 bestehenden Vorlesetexte wurden vor Schreibzugriffen als SHA-256/Länge in
+`text-before.json` gesichert. Suche nach dem verbindlichen zusätzlichen Fragetext
+mit Status Alle und separat Archiviert: jeweils 0 Treffer. Die Suche indexiert
+Fragetext und akzeptierte Antworten; keine vollständige semantische oder alle
+Template-Texte umfassende Dublettenprüfung behauptet.
+
+Pixelvarianten werden im neuen Quelldialog ausdrücklich als Stufe 3/2/1 benannt,
+statt dreimal „Vorhandenes Medium“. Alle Matching-Markenfarben verwenden die
+gemeinsamen Verwaltungsvariablen mit sicheren Portal-/Standalone-Fallbacks.
+Die bestehende Datenbank- und Quellenautorisierung bleibt unverändert.
+
+
+### Bestehender historischer Safety-Test
+
+Die reguläre CI 46642025770 für 97b54480 ist erfolgreich. Die zusätzliche Safety-
+Matrix 46642025641 scheiterte am bestehenden PR180-Bytevergleich der Browserdatei:
+Der bereits gemergte Commit c7dd372b00cfc22438f41e344b238e408e7b2018 hatte dort nur
+Chrome-Endpunktbereitschaft korrigiert. Der historische Test bindet jetzt diese
+vollständige Browserdatei exakt an diesen geprüften Commit und verlangt zusätzlich
+das unveränderte komplette inline Browser-Szenario gegenüber seinem unveränderten
+historischen PR180-Kandidaten. MatchingPresentation bleibt weiterhin vollständig
+an den historischen Kandidaten gebunden. Keine aktuellen Anwendungsbytes werden
+als historische Domain-Belege ausgeführt. Alle 12 Varianten des Kandidatentests
+laufen lokal erfolgreich. Keine SQL-/SHA-Paar-Freigabe erweitert und keine Prüfung
+übersprungen. Abschließende CI der gebündelten Änderungen bleibt erforderlich.

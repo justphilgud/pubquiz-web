@@ -11,8 +11,17 @@ import {BINGO_BELL_PLAN} from './production-preflight-bingo-bell-plan';
 test('PR180 immutable candidate: earlier music/media correction, publication, checks and audit agree without changing prepared content',async()=>{
  const sha=BINGO_BELL_PLAN.candidateSha;
  const show=(path:string)=>execFileSync('git',['show',`${sha}:${path}`],{encoding:'utf8',maxBuffer:8*1024*1024,stdio:['pipe','pipe','pipe']});
- // The separate actual-media browser regression must still exercise candidate bytes.
- for(const path of ['app/bingo/live/MatchingPresentation.tsx','app/bingo/live/matchingPlayback.browser.test.ts'])assert.equal(readFileSync(path,'utf8').replaceAll('\r\n','\n'),show(path).replaceAll('\r\n','\n'));
+ // Runtime stays pinned. The separately approved Chrome-startup repair changes
+ // only test infrastructure, not the historical browser scenario or assertions.
+ const normalize=(text:string)=>text.replaceAll('\r\n','\n');
+ const renderer='app/bingo/live/MatchingPresentation.tsx',browser='app/bingo/live/matchingPlayback.browser.test.ts';
+ assert.equal(normalize(readFileSync(renderer,'utf8')),normalize(show(renderer)));
+ const bootstrapFix='c7dd372b00cfc22438f41e344b238e408e7b2018';
+ const repaired=execFileSync('git',['show',`${bootstrapFix}:${browser}`],{encoding:'utf8'});
+ assert.equal(normalize(readFileSync(browser,'utf8')),normalize(repaired));
+ const scenario=(text:string)=>{const match=/const source=String\.raw`([\s\S]*?)`;\s*const bundle=/.exec(normalize(text));assert.ok(match,'Pinned browser scenario missing');return match[1];};
+ assert.equal(scenario(repaired),scenario(show(browser)));
+
  const source=`
  import assert from 'node:assert/strict';
  import {initialEventRun,applyEventRunEvent,currentEventRound,callContextData} from './app/bingo/live/eventRun';
