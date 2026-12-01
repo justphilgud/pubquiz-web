@@ -38,7 +38,7 @@ export async function exerciseMatching(db:Client,api:Api,queries:string[],prisma
   await db.query("INSERT INTO pubquiz.medien(medien_id,fragen_id,medientyp_id,datei,slot_key)VALUES(910000,910000,910000,$1,'music_original_audio'),(910001,910000,910000,$2,'music_reverse_audio'),(910002,910000,910000,$3,'music_bitcrush_audio')",[relative,mediaBase+'reverse.wav',mediaBase+'bitcrush.wav']);
   const game=await api.creation.createBingoEvent(1,{seriesId:10,title:'Matching isolated acceptance',date:'2028-06-15',time:'',roundCount:2,requestId:randomUUID()});
   let prep=await api.readPreparation(1,game.id);const round=prep.rounds[0];
-  const search=await api.sources.searchMatchingSources(910003,game.id,{search:'Synthetische Musikquelle',template:'',kind:'',page:1}),summary=search.items[0];assert.ok(summary);assert.deepEqual(Object.keys(summary).sort(),['id','template','title']);const source=await resolveSource(910003,summary.id);assert.equal(source.media.length,3);assert.deepEqual(source.answers.map(a=>a.label),['Titel','Interpret','Interpret + Titel']);assert.ok(source.answers.every(a=>!a.text.includes('Nicht akzeptiert')));
+  const search=await api.sources.searchMatchingSources(910003,game.id,{search:'Synthetische Musikquelle',template:'',kind:'',page:1}),summary=search.items[0];assert.ok(summary);assert.deepEqual(Object.keys(summary).sort(),['answerPreview','id','template','title']);assert.deepEqual(summary.answerPreview,['Blowin’ in the Wind','Bob Dylan']);const source=await resolveSource(910003,summary.id);assert.equal(source.media.length,3);assert.deepEqual(source.answers.map(a=>a.label),['Titel','Interpret','Interpret + Titel']);assert.ok(source.answers.every(a=>!a.text.includes('Nicht akzeptiert')));
   const tts=await api.sources.searchMatchingSources(910003,game.id,{search:'Browser-Sprachausgabe',template:'',kind:'',page:1});const speech=await resolveSource(910003,tts.items[0].id);assert.equal(speech.browserSpeechOnly,true);assert.equal(speech.media.length,0);
   assert.equal((await api.sources.searchMatchingSources(910003,game.id,{search:'Fremde Quelle',template:'',kind:'',page:1})).items.length,0);
   for(const userId of [2,4,5,6])await assert.rejects(api.sources.searchMatchingSources(userId,game.id,{search:'',template:'',kind:'',page:1}));
@@ -70,13 +70,13 @@ export async function exerciseMatching(db:Client,api:Api,queries:string[],prisma
    const result=await api.sources.searchMatchingSources(910003,game.id,{search:'Matching Pagination',template:'',kind:'AUDIO',page});
    assert.equal(result.items.length,page===3?10:20);assert.equal(result.more,page<3);
    assert.ok(result.items.every(q=>q.id>=910310&&q.id<=910359));
-   assert.ok(result.items.every(q=>Object.keys(q).sort().join()==='id,template,title'));
+   assert.ok(result.items.every(q=>Object.keys(q).sort().join()==='answerPreview,id,template,title'));
   }
   const byCode=await api.sources.searchMatchingSources(910003,game.id,{search:'Matching Pagination',template:'',templateCode:'matching_audio',kind:'AUDIO',page:1});assert.equal(byCode.items.length,20);
   const wrongBase=await api.sources.searchMatchingSources(910003,game.id,{search:'Matching Pagination',template:'',templateCode:'matching_qa',kind:'',page:1});assert.equal(wrongBase.items.length,0,'effective source template wins over technical base');
-  // Query payload itself excludes heavy media/answer data; WHERE predicates may use relations.
+  // Query payload excludes heavy media data; accepted text answers are now intentional; WHERE predicates may use relations.
   const reads=queries.slice(sqlStart).filter(q=>/SELECT.*fragen/.test(q));assert.ok(reads.length>=5);
-  for(const query of reads){const projection=query.split(/ FROM /i)[0];assert.doesNotMatch(projection,/datei|loesung_text|antwortfeld_id|medien_id|content|bingo_matching_assets/i);}
+  for(const query of reads){const projection=query.split(/ FROM /i)[0];assert.doesNotMatch(projection,/datei|medien_id|content|bingo_matching_assets/i);}
   await db.query("UPDATE pubquiz.eventreihe_eventarten SET ist_freigeschaltet=false WHERE eventreihe_id=10 AND eventart='QUIZ'");
   try{
    assert.equal((await api.sources.listMatchingTemplates(910003,game.id)).length,0,'Bingo alone does not authorize Quiz metadata');

@@ -41,9 +41,9 @@ export async function searchMatchingSources(userId:number,gameId:string,input:{s
   if(input.kind)filters.push(matchingMediaWhere(input.kind as 'IMAGE'|'AUDIO'|'VIDEO'));
   if(input.template)filters.push({OR:[{source_vorlage:{name:{contains:input.template,mode:'insensitive'}}},{source_vorlage_id:null,vorlage:{name:{contains:input.template,mode:'insensitive'}}}]});
   const rows=await tx.fragen.findMany({where:{AND:filters,frage:{contains:input.search,mode:'insensitive'}},
-   select:{...matchingSourceMetadataSelect,frage:true},orderBy:{fragen_id:'asc'},skip:(input.page-1)*20,take:21});
+   select:{...matchingSourceMetadataSelect,frage:true,antwortfelder:{orderBy:{sortierung:'asc' as const},select:{antwortfeld_id:true,label:true,loesungen:{where:{ist_akzeptiert:true},orderBy:{sortierung:'asc' as const},select:{loesung_text:true}}}},antworten:{where:{ist_richtig:true},select:{antwort_id:true,antwort:true}}},orderBy:{fragen_id:'asc'},skip:(input.page-1)*20,take:21});
   const visible=rows.slice(0,20).filter(q=>canViewScopedQuestion(actor,mapQuestionAccessContext(q)))
-   .map(q=>({id:q.fragen_id,title:q.frage,template:matchingTemplateOption(q).name}));
+   .map(q=>({id:q.fragen_id,title:q.frage,template:matchingTemplateOption(q).name,answerPreview:[...new Set(matchingAnswers(q.antwortfelder.map(f=>({id:f.antwortfeld_id,label:f.label,solutions:f.loesungen.map(s=>s.loesung_text)})),q.antworten.map(a=>({id:a.antwort_id,text:a.antwort}))).filter(a=>!a.key.startsWith('combine:')).map(a=>a.text))]}));
   return {items:visible,more:rows.length>20,seriesId:game.eventreihe_id};
  },{isolationLevel:'RepeatableRead'});
 }
