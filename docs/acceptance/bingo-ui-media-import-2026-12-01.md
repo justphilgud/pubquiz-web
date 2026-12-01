@@ -206,8 +206,24 @@ laufen lokal erfolgreich. Keine SQL-/SHA-Paar-Freigabe erweitert und keine Prüf
 
 ## Software-Preview und CI
 
-[Draft-PR #210](https://github.com/justphilgud/pubquiz-web/pull/210). Kein Merge, keine Production-Softwareänderung, keine Migration. Alle26 Checks für7d8a5215 erfolgreich. Die Preview für diesen Stand wurde bereitgestellt, ihre synthetische Fixture scheiterte bei CREATE_EVENT; somit keine gehostete Abnahme behauptet. Die ausschließlich genehmigte Branchregel wurde im Preview-Environment ergänzt; andere Freigaben unverändert. Der Testaufbau wählt künftig eine für den synthetischen Nutzer tatsächlich erlaubte Eventreihe über den bestehenden Rechtevertrag und gibt nur sicheren Fehlercode/-typ aus. Typecheck, ESLint und Context-Guardtests lokal erfolgreich. Aktuelle CI/erneute gehostete Abnahme wird abschließend ergänzt.
+[Draft-PR #210](https://github.com/justphilgud/pubquiz-web/pull/210). Kein Merge, keine Production-Softwareänderung; zu diesem Zwischenstand noch keine Migration. Alle26 Checks für7d8a5215 erfolgreich. Die Preview für diesen Stand wurde bereitgestellt, ihre synthetische Fixture scheiterte bei CREATE_EVENT; somit keine gehostete Abnahme behauptet. Die ausschließlich genehmigte Branchregel wurde im Preview-Environment ergänzt; andere Freigaben unverändert. Der Testaufbau wählt künftig eine für den synthetischen Nutzer tatsächlich erlaubte Eventreihe über den bestehenden Rechtevertrag und gibt nur sicheren Fehlercode/-typ aus. Typecheck, ESLint und Context-Guardtests lokal erfolgreich. Aktuelle CI/erneute gehostete Abnahme wird abschließend ergänzt.
 
 Previewlauf46654291733: Software e01fd76c erfolgreich bereitgestellt, Fixture weiterhin CREATE_EVENT/P2010. Keine gehostete Abnahme behauptet. Nächste Diagnose trennt Eventanlage, Vorbereitung und synthetisches Matching und protokolliert ausschließlich erlaubte SQLSTATE-Codes/Bezeichner sowie lesende Lock-/Schema-Metadaten. Keine Grants, Migrationen oder Productionänderungen vorgenommen.
 
 Lesende Review-Diagnose: beide synthetischen Events angelegt, Tabellen/Rechte/Fremdschlüssel vorhanden; P2010 liegt nach der Eventanlage. Bestehende numerische Preview-Fixture verwendet60s interaktives Transaktionsbudget, neue UI-Fixture bislang Prisma-Standard. Nur Testaufbau an bestehendes60s-Budget angeglichen; kein Productiontimeout und keine fachliche Sperre geändert. Gesonderte CI-Wiederholung war wegen unverändertem externem Import-Wrapper-Test nötig (15s-Subprozesslimit,856andereTestsgrün); gezielte fünfWrappertests lokal erfolgreich.
+
+
+## Zusatzbefund: Datenbank-Constraint für Pixel-Slots
+
+Previewlauf [46659318520](https://github.com/justphilgud/pubquiz-web/actions/runs/46659318520)
+kam nach dem Fixture-Timeoutfix bis `ATTACH_SYNTHETIC_ASSET` und scheiterte mit
+SQLSTATE `23514`. Lesender Katalognachweis: Der ursprüngliche CHECK erlaubt nur
+Buchstaben/Unterstriche und weist damit ebenfalls `pixel_stage_2_image` ab.
+Der Parserfix allein reichte nicht. Die neue eng begrenzte Migration ersetzt nur
+diesen CHECK, ohne Medien, Karten oder Spielstände umzuschreiben. Damit gilt
+jetzt **BINGO_MEDIA_VARIANTS mit einer Migration**, nicht NO_DELTA. Anwendung nur
+in der ausdrücklich freigegebenen synthetischen Review-Datenbank; Production
+bleibt unverändert. Technische Abnahme dieser Ergänzung und erneuter Previewlauf
+werden nach den tatsächlichen Testergebnissen ergänzt. Ein Rücksetzen des alten
+CHECKs nach Nutzung der neuen Slots ist absichtlich nicht verlustfrei möglich:
+Es muss blockieren; keine unveränderlichen Medien löschen/ändern.

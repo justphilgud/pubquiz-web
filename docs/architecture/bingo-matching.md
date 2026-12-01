@@ -314,3 +314,31 @@ bestehende Sonderbingo-Anzeige hält genau das ausgewählte immutable Bild für 
 Bilddauer und bei Replay; sie verwendet keine Quiz-Stufenprogression. Der
 beauftragte Content-Import wählt ausschließlich Stufe 2. Die Quellfrage behält
 ihre regulären erzeugten 3/2/1-Bilder für spätere Quizverwendung.
+
+
+### Persistente Medien-Slotnamen (PR #210)
+
+Parser und CHECK `bingo_matching_assets_variant_check` verwenden dieselbe begrenzte
+Syntax `^[a-z_][a-z0-9_]{0,79}$`. Die additive Migration
+`20261201130000_bingo_media_variant_slots` ersetzt ausschließlich diesen CHECK;
+Asset-Inhalt, Quellenrevision, Immutable-Trigger, alle weiteren Constraints und
+Druck-/Kartenzuordnungen bleiben unverändert. Kein Backfill. Namen wie
+`pixel_stage_2_image` stammen weiterhin aus der tatsächlichen Template-Registry;
+ein syntaktisch zulässiger Name allein autorisiert keine Quelle.
+
+Der exakte Feature-Releaseplan `BINGO_MEDIA_VARIANTS` bindet Basis, 85 unveränderte
+Migrationen, genau diese neue SQL-Datei sowie das unveränderte Prisma-Modell.
+Der isolierte PostgreSQL-17-Test prüft den vollständigen Schema-Diff, sämtliche
+vorhandenen Tabellenzeilen, alte alphabetische Varianten, reale Pixel-Slots,
+negative Namen, Asset-Constraints und Immutable-Trigger. Ein Rollback der
+DDL-Transaktion erhält Schema und Zeilen. Der alte CHECK ist vor Nutzung neuer
+Slots wiederherstellbar; mit gespeicherten Ziffern-Slots muss er fehlschlagen.
+Keine Assets zum Erzwingen eines Rollbacks löschen oder umbenennen. Eine alte
+Softwarefassung kann solche neuen Quellen nicht auswählen; ein späterer Rückweg
+benötigt den geregelten Release-/Wiederherstellungsprozess oder eine geprüfte
+Vorwärtskorrektur. Historische Matching-/Druckfassungen bleiben erhalten.
+
+Preview-Anwendung ausschließlich über den exakten Branch-/Repository-/Datenbank-
+Guard auf `bingo_evening_review`, transaktional und idempotent bei nachgewiesenem
+Ziel-CHECK. Unbekannte Constraint-Fassungen blockieren. Production-Anwendung ist
+nicht Bestandteil dieses Auftrags. Kein allgemeiner SQL- oder Schema-Freibrief.

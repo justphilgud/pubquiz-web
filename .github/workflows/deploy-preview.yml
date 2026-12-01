@@ -377,6 +377,9 @@ jobs:
       - name: Apply exact migration only to the approved synthetic numeric-wildcard Preview
         if: github.ref == 'refs/heads/codex/bingo-pdf-numeric-wildcards'
         run: node --import tsx scripts/operations/apply-bingo-numeric-wildcard-preview.ts
+      - name: Apply exact media-slot migration only to approved isolated Bingo Preview
+        if: github.ref == 'refs/heads/codex/bingo-ui-media-import'
+        run: node --import tsx scripts/operations/apply-bingo-media-variant-preview.ts
       - name: Administrative exact branch database configuration
         if: inputs.configure_bingo_database
         run: node --import tsx scripts/operations/configure-bingo-evening-preview.ts
@@ -405,7 +408,7 @@ jobs:
           BINGO_EVENING_ACCOUNTS: ${{ secrets.BINGO_EVENING_ACCOUNTS }}
         run: node scripts/testing/bingo-ui.http.browser.mjs
       - name: Upload Bingo UI fixture identifiers
-        if: github.ref == 'refs/heads/codex/bingo-ui-media-import'
+        if: always() && github.ref == 'refs/heads/codex/bingo-ui-media-import'
         uses: actions/upload-artifact@v4
         with:
           name: bingo-ui-fixture
