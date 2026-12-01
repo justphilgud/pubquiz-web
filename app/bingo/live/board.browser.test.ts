@@ -113,7 +113,9 @@ test("actual Bingo board fits both dimensions, stable positions, fonts, states, 
     }
     for(const [width,height] of [[1280,600],[1366,768],[1920,1080]]){
       await call('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false},sessionId);
-      await evaluate('window.showImage()');await new Promise(r=>setTimeout(r,150));
+      await evaluate('window.showImage()');
+      // Loading is asynchronous under CI contention; verify actual decode, never a fixed sleep.
+      await evaluate(`Promise.race([document.querySelector('[alt="Bingo-Bild"]').decode(),new Promise((_,reject)=>setTimeout(()=>reject(Error('Bingo image decode timeout')),5000))])`);
       const imageShape=await evaluate(`(()=>{const current=document.querySelector('[data-current-panel]').getBoundingClientRect(),slot=document.querySelector('[data-media-slot]').getBoundingClientRect(),image=document.querySelector('[alt="Bingo-Bild"]').getBoundingClientRect(),board=document.querySelector('ol').getBoundingClientRect();return{ready:document.querySelector('[alt="Bingo-Bild"]').naturalWidth>0,separated:current.bottom<=slot.top&&slot.bottom<=board.top,imageFits:image.top>=slot.top-1&&image.bottom<=slot.bottom+1&&image.left>=slot.left-1&&image.right<=slot.right+1,number:document.querySelector('[data-current-number]').textContent};})()`);
       assert.deepEqual(imageShape,{ready:true,separated:true,imageFits:true,number:'I 20'},`media and number/board separation ${width}x${height}`);
       assert.deepEqual((await evaluate('window.measure()') as {issues:string[]}).issues,[]);

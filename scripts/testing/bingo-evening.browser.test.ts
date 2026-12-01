@@ -13,7 +13,7 @@ import {Scanner} from '@tailwindcss/oxide';
 test('Bingo workstation, editable history, seven Full-HD colour schemes and ten rounds and shared prize/raffle scenes',{timeout:90000},async()=>{
  const source=String.raw`
  import React from 'react';import{createRoot}from'react-dom/client';import{flushSync}from'react-dom';
- import Audience from './app/bingo/live/AudienceClient';import Framing from './app/bingo/CeremonyControls';import Board from './app/bingo/live/BingoBoard';import Panel from './app/bingo/live/EventModerationPanel';import Ceremony from './app/rendering/ceremony/CeremonySlide';import Preparation from './app/bingo/preparation/PreparationPanel';import CeremonyEditor from './app/bingo/CeremonyEditor';
+ import WinnerRoundSlide from './app/bingo/live/WinnerRoundSlide';import Audience from './app/bingo/live/AudienceClient';import Framing from './app/bingo/CeremonyControls';import Board from './app/bingo/live/BingoBoard';import Panel from './app/bingo/live/EventModerationPanel';import Ceremony from './app/rendering/ceremony/CeremonySlide';import Preparation from './app/bingo/preparation/PreparationPanel';import CeremonyEditor from './app/bingo/CeremonyEditor';
  import{getPresentationTemplate}from'./app/rendering/templateRegistry';import{generateCard,evaluateCard}from'./app/bingo/core/cards';
  import{applyEventRunEvent,initialEventRun,currentEventRound,blockingCalls}from'./app/bingo/live/eventRun';import{defaultCeremony}from'./app/rendering/ceremony/ceremony';
  const root=createRoot(document.getElementById('app')),id=n=>'00000000-0000-4000-8000-'+String(n).padStart(12,'0');
@@ -47,6 +47,7 @@ test('Bingo workstation, editable history, seven Full-HD colour schemes and ten 
  window.showCompactFraming=slide=>{const framing={...defaultCeremony(),slide,config:{...defaultCeremony().config,prizes:['Gold','Silber']}};flushSync(()=>root.render(<Framing compact gameId={id(2)} state={framing} runId={id(1)} ended={true} disabled={false} onSaved={async()=>{}} raffle={{count:1,max:1,overCapacity:false,needsReview:false,voidNumbers:[],entries:[{number:1,cardCode:'A-001',roundLabel:'Runde 1',valid:true}]}}/>));};
  window.setInput=(input,value)=>flushSync(()=>{Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(input,value);input.dispatchEvent(new Event('input',{bubbles:true}));});
  window.setSelect=(select,value)=>flushSync(()=>{select.value=value;select.dispatchEvent(new Event('change',{bubbles:true}));});
+ window.showWinner=(place,shown=false,remount=false)=>flushSync(()=>root.render(<div key={remount?'reload'+place:place} style={{height:'100dvh'}}><WinnerRoundSlide data={{place,prize:['Reisegutschein','Abendessen','Überraschung'][place-1],...(shown?{result:{cardCode:'A-001',nickname:'Agatha',revealKey:place}}:{})}}/></div>));
  window.errors=[];window.onerror=m=>window.errors.push(m);window.showModeration();
  `;
  const bundle=await build({stdin:{contents:source,resolveDir:process.cwd(),loader:'tsx'},bundle:true,write:false,platform:'browser',format:'iife',outdir:'out',loader:{'.css':'local-css'},define:{'process.env.NODE_ENV':'"production"','process.env':'{}'},plugins:[{name:'synthetic-boundaries',setup(b){
@@ -64,7 +65,7 @@ test('Bingo workstation, editable history, seven Full-HD colour schemes and ten 
  const globalCss=compiler.build(scanner.scan());
  const server=createServer((req,res)=>{
   const url=req.url??'/';if(url==='/bundle.js'){res.setHeader('Content-Type','text/javascript');res.end(js.contents);return;}if(url==='/style.css'){res.setHeader('Content-Type','text/css');res.end(globalCss+'\n'+css.text);return;}
-  if(url.startsWith('/branding/')){const path=resolve('public','.'+url);if(path.startsWith(resolve('public')+requireSeparator())&&existsSync(path)){res.setHeader('Content-Type',url.endsWith('.woff')?'font/woff':url.endsWith('.jpg')?'image/jpeg':'image/png');res.end(readFileSync(path));return;}}
+  if(url.startsWith('/branding/')||url.startsWith('/assets/podium-ceremony/')){const path=resolve('public','.'+url);if(path.startsWith(resolve('public')+requireSeparator())&&existsSync(path)){res.setHeader('Content-Type',url.endsWith('.svg')?'image/svg+xml':url.endsWith('.woff')?'font/woff':url.endsWith('.jpg')?'image/jpeg':'image/png');res.end(readFileSync(path));return;}}
   if(url==='/fixture.svg'){res.setHeader('Content-Type','image/svg+xml');res.end('<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400"><rect width="600" height="400" fill="#f6c4dc"/></svg>');return;}
   res.setHeader('Content-Type','text/html');res.end('<meta charset="utf-8"><link rel="stylesheet" href="/style.css"><style>html,body{margin:0;width:100%;height:100%;font-family:Arial}</style><div id="app"></div><script src="/bundle.js"></script>');
  });
@@ -82,6 +83,25 @@ test('Bingo workstation, editable history, seven Full-HD colour schemes and ten 
   const evaluate=async(expression:string)=>{const result=await call('Runtime.evaluate',{expression,awaitPromise:true,returnByValue:true},sessionId);assert.equal(result.exceptionDetails,undefined,JSON.stringify(result));return result.result?.value;};
   for(let i=0;i<200;i++){if(await evaluate('typeof window.showBoard')==='function')break;await new Promise(r=>setTimeout(r,30));}
   mkdirSync('.artifacts/bingo-readability-browser',{recursive:true});const shot=async(name:string)=>{const result=await call('Page.captureScreenshot',{format:'png',captureBeyondViewport:false},sessionId);writeFileSync(`.artifacts/bingo-readability-browser/${name}.png`,Buffer.from(result.data!,'base64'));};
+
+  for(const [width,height] of [[1280,720],[1920,1080]]){
+   await call('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false},sessionId);
+   for(const place of [3,2,1]){
+    await evaluate(`window.showWinner(${place})`);await new Promise(r=>setTimeout(r,80));
+    assert.equal(await evaluate('document.body.innerText.includes("A-001")'),false);
+    assert.equal(await evaluate('getComputedStyle(document.querySelector("[aria-label^=Gewinnerrunde]")).backgroundColor'),'rgb(116, 41, 29)');
+    await shot(`winner-${place}-before-${width}`);
+    await evaluate(`window.showWinner(${place},true)`);await new Promise(r=>setTimeout(r,2450));
+    assert.equal(await evaluate('document.body.innerText.includes("A-001")&&document.body.innerText.includes("Agatha")'),true);
+    assert.equal(await evaluate('!!document.querySelector(".podium-points,.podium-team-photo-frame")'),false);assert.equal(await evaluate('getComputedStyle(document.querySelector(".podium-gudi-art--plain")).backgroundImage.includes("podium-ceremony")'),true);
+    assert.equal(await evaluate('document.querySelector(".podium-ceremony").dataset.phase'),place===1?'winner':`rank${place}-reveal`);
+    await shot(`winner-${place}-reveal-${width}`);
+    await evaluate(`window.showWinner(${place},true,true)`);await new Promise(r=>setTimeout(r,80));
+    assert.equal(await evaluate('document.querySelector(".podium-ceremony").dataset.phase'),place===1?'finale':`rank${place}-hold`);
+    assert.equal(await evaluate('document.documentElement.scrollWidth>innerWidth'),false);
+    await shot(`winner-${place}-hold-${width}`);
+   }
+  }
   for(const [width,height] of [[1280,720],[1366,768],[1920,1080]]){
    await call('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false},sessionId);await evaluate('window.showModeration()');await new Promise(r=>setTimeout(r,100));await evaluate(`window.setInput(document.querySelector('[aria-label="Zahlenarbeitsfläche"] input'),'42')`);
    await shot(`live-layout-${width}`);const layout=await evaluate(`(()=>{const workspace=document.querySelector('[aria-label="Zahlenarbeitsfläche"]'),form=workspace.querySelector('form'),current=workspace.querySelector('[aria-live="polite"]'),checks=document.querySelector('[aria-label="Automatische Kartenprüfung"]');return{left:form.getBoundingClientRect().left<current.getBoundingClientRect().left,within:checks.getBoundingClientRect().bottom<=innerHeight,noMatrix:!document.querySelector('[aria-label="Zahlenübersicht"]'),ceremony:!!document.querySelector('[aria-label="Intro und Outro"] select'),history:document.querySelector('[aria-label="Ziehungshistorie"]').querySelectorAll('li').length,scroll:document.documentElement.scrollWidth>innerWidth};})()`);
@@ -98,6 +118,10 @@ test('Bingo workstation, editable history, seven Full-HD colour schemes and ten 
   await new Promise(r=>setTimeout(r,150));
   assert.equal(await evaluate(`document.querySelector('main [role="status"]').textContent`),'Bingo registriert.');
   assert.ok(await evaluate(`document.querySelector('[aria-label="Automatische Kartenprüfung"]').textContent.includes('Gewinn erfasst')`));
+  await evaluate(`(()=>{const input=document.querySelector('[aria-label="Gewinnername"] input');input.scrollIntoView({block:'center'});Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(input,'Agatha');input.dispatchEvent(new Event('input',{bubbles:true}));})()`);
+  assert.equal(await evaluate(`(()=>{const r=document.querySelector('[aria-label="Gewinnername"] input').getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight;})()`),true);
+  await shot('nickname-visible');
+
   await evaluate('window.showDrawStability()');
   const stableGeometry=()=>evaluate(`(()=>{const selectors=['[aria-label="Neue Zahl"]','button[aria-label="Zahl veröffentlichen"]','[aria-label="Zahlenarbeitsfläche"] [aria-live="polite"]','[aria-label="Ziehungshistorie"]'];return selectors.map(s=>{const r=document.querySelector(s).getBoundingClientRect();return [r.x,r.y,r.width];});})()`);
   const originalGeometry=await stableGeometry();
@@ -206,6 +230,14 @@ test('Bingo workstation, editable history, seven Full-HD colour schemes and ten 
   assert.deepEqual(await evaluate(`(()=>{const intro=document.querySelector('section[aria-label="Intro"]'),outro=document.querySelector('section[aria-label="Outro"]'),round=document.querySelector('[data-round-id]');return{intro:!!(intro.compareDocumentPosition(round)&Node.DOCUMENT_POSITION_FOLLOWING),outro:!!(round.compareDocumentPosition(outro)&Node.DOCUMENT_POSITION_FOLLOWING),fields:document.querySelectorAll('textarea').length,links:[...document.querySelectorAll('a')].filter(a=>a.href.includes('/slides/')).map(a=>a.getAttribute('href').split('/').pop())};})()`),{intro:true,outro:true,fields:0,links:['intro','outro']});
   await shot('verwaltung-kompakt');
   await evaluate(`window.showEditor('outro')`);
+  await evaluate(`[...document.querySelectorAll('button')].find(b=>b.textContent.includes('Gewinnerrunde')).click()`);
+  assert.equal(await evaluate(`document.querySelector('form label:not([hidden]) input[type=checkbox]').checked`),true);
+  await shot('gewinnerrunde-konfiguration');
+  await evaluate(`document.querySelector('form label:not([hidden]) input[type=checkbox]').click()`);
+  assert.equal(await evaluate(`document.querySelector('form label:not([hidden]) input[type=checkbox]').checked`),false);
+  await shot('gewinnerrunde-deaktiviert');
+  await evaluate(`document.querySelector('form label:not([hidden]) input[type=checkbox]').click();[...document.querySelectorAll('button')].find(b=>b.textContent.includes('Bekanntmachungen')).click()`);
+
   assert.equal(await evaluate(`document.querySelector('nav').querySelectorAll('button').length`),5);
   await evaluate(`(()=>{const input=[...document.querySelectorAll('textarea')].find(e=>e.closest('label').textContent.startsWith('Bekanntmachungen'));Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value').set.call(input,'Nur im Outro');input.dispatchEvent(new Event('input',{bubbles:true}));})()`);
   await shot('outro-konfiguration');

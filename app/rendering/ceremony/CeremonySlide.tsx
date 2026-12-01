@@ -6,7 +6,7 @@ import {PrizeReveal} from './PrizeReveal';
 import {PodiumCeremony} from '../presentation/PodiumCeremony';
 import {BookingSlide} from '../presentation/BookingSlide';
 import type {CeremonyState} from './ceremony';
-import {LOVD_LIGHT_LOGO,PHIL_PRINT_LOGO} from '@/app/bingo/preparation/bingoPrint';
+import {LOVD_RED,LOVD_LIGHT_LOGO,PHIL_PRINT_LOGO} from '@/app/bingo/preparation/bingoPrint';
 import styles from './ceremony.module.css';
 import {buildPublicCalendarSubscriptionUrl} from '@/app/calendar/publicCalendar';
 import {PHIL_GUD} from '@/app/branding/philGud';
@@ -18,7 +18,7 @@ export default function CeremonySlide({state,title,winner}:{state:CeremonyState;
   useEffect(()=>{const initial=setTimeout(()=>{setOrigin(window.location.origin);setNow(Date.now());},0);const timer=setInterval(()=>setNow(Date.now()),1000);return()=>{clearTimeout(initial);clearInterval(timer);};},[]);
   const c=state.config,remaining=c.startsAt&&now!==null?Math.max(0,Math.ceil((Date.parse(c.startsAt)-now)/1000)):null;
   const qr=state.slide==='questionSubmission'?origin+'/frage-einreichen':origin?buildPublicCalendarSubscriptionUrl(origin):'';
-  return <section className={styles.stage} aria-label="Veranstaltungsrahmen" data-ceremony-slide={state.slide}>
+  return <section className={styles.stage} style={{background:LOVD_RED}} aria-label="Veranstaltungsrahmen" data-ceremony-slide={state.slide}>
     <style>{`@font-face{font-family:"Ceremony Display";src:url("${PHIL_GUD.displayFontSource}") format("woff");font-display:swap}`}</style><header><strong>{title}</strong><div><img src={LOVD_LIGHT_LOGO} alt="LOVD"/><img src={PHIL_PRINT_LOGO} alt="Phil Gud"/></div></header>
     <main>
       {state.slide==='waiting'&&<><p>Gleich geht’s los</p><h1>{c.waiting}</h1>{c.startsAt&&<p>Beginn: {new Date(c.startsAt).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Berlin'})} Uhr</p>}</>}

@@ -1,5 +1,7 @@
 # Bingoabend: Moderation, Rundendesign und Abschlussverlosung
 
+Ergänzung 01.12.2026: [Gewinnerrunde und Antwortvorschau](bingo-winner-round.md) ersetzt für neue, ausdrücklich markierte Kartenprüfungen die Linien-Losvergabe durch ein Los je bestätigter Gewinnstufe und ergänzt die manuelle Platzfolge 3–2–1. Historische Replay-Regeln bleiben erhalten.
+
 Aktualisierung 30.11.2026: [Bingo-Live-Moderation](bingo-live-moderation.md) ersetzt für neue UI-Prüfungen die separate Gewinnbestätigung durch atomare Erfassung mit direktem Widerruf und koppelt Intro, Rundentitel und Outro an den Abendablauf. Historische Journale und Druckstände bleiben unverändert.
 
 Ergänzung 28.11.2026: [Abendkartensatz mit Mengenplanung, Wildcards und festem 3-mm-SRA3-Anschnitt](bingo-evening-card-set.md). Die dortige neue Sammelausgabe ersetzt keine historischen Druckstände; bisherige Einzel- und Abendexporte bleiben unverändert verfügbar.

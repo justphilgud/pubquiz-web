@@ -1,7 +1,7 @@
 import {evaluateClaim,isConfirmed,type BingoRound} from '../core/round';
-import type {BingoCard,LineId} from '../core/cards';
+import type {BingoCard,LineId,Stage} from '../core/cards';
 
-export type RaffleTicket = {number:number;roundId:string;cardId:string;line:LineId;claimIds:string[]};
+export type RaffleTicket = {number:number;roundId:string;cardId:string;line:LineId;claimIds:string[];stage?:Stage};
 export type RaffleEntry = RaffleTicket & {valid:boolean;needsReview:boolean;blocksDraw?:boolean};
 const stageSize={BINGO:1,DOUBLE:2,TRIPLE:3} as const;
 /** Stable allocation order follows confirmed journal events, never ball numbers. */
@@ -28,7 +28,7 @@ export function raffleEntries(tickets:readonly RaffleTicket[],rounds:readonly Bi
     // rewriting its old manual evidence. Legacy-only uncertain tickets stay void.
     const relevant=direct.length?direct:claims;
     const needsReview=relevant.some(c=>c.needsReview);
-    return {...ticket,needsReview,valid:!!round&&!!card&&!needsReview&&relevant.some(c=>evaluateClaim(round,c,card).lines.includes(ticket.line)),...(reviewableClaimIds?{blocksDraw:direct.some(c=>c.needsReview)}:{})};
+    return {...ticket,needsReview,valid:!!round&&!!card&&!needsReview&&relevant.some(c=>(ticket.stage?evaluateClaim(round,c,card).lines.length>=stageSize[ticket.stage]:evaluateClaim(round,c,card).lines.includes(ticket.line))),...(reviewableClaimIds?{blocksDraw:direct.some(c=>c.needsReview)}:{})};
   });
 }
 export function raffleSummary(entries:readonly RaffleEntry[]){
@@ -42,4 +42,20 @@ export function selectRaffleWinner(entries:readonly RaffleEntry[],number:number)
   const winner=entries.find(e=>e.number===number&&e.valid);
   if(!Number.isInteger(number)||!winner)throw Error('INVALID_RAFFLE_NUMBER');
   return winner;
+}
+
+/** New journal writes allocate once per confirmed stage; legacy line tickets replay unchanged. */
+export type PendingTicket={roundId:string;cardId:string;stage:Stage;claimIds:string[]};
+export function registerStageTicket(tickets:readonly RaffleTicket[],pending:readonly PendingTicket[],round:BingoRound,claimId:string,card:BingoCard){
+ const claim=round.claims.find(c=>c.id===claimId);
+ const next=tickets.map(t=>({...t,claimIds:[...t.claimIds]})),waiting=pending.map(t=>({...t,claimIds:[...t.claimIds]}));
+ if(!claim||!isConfirmed(claim))return {tickets:next,pending:waiting};
+ const prior=next.find(t=>t.roundId===round.id&&t.cardId===card.id&&t.stage===claim.stage)??next.filter(t=>t.roundId===round.id&&t.cardId===card.id&&!t.stage)[stageSize[claim.stage]-1];
+ const stalled=waiting.find(t=>t.roundId===round.id&&t.cardId===card.id&&t.stage===claim.stage);
+ if(prior||stalled){const item=(prior??stalled)!;if(!item.claimIds.includes(claimId))item.claimIds.push(claimId);return {tickets:next,pending:waiting};}
+ const item={roundId:round.id,cardId:card.id,stage:claim.stage,claimIds:[claimId]};
+ // Historical numbers are never renumbered/recycled; overflow remains recorded without a ball number.
+ const max=Math.max(0,...next.map(t=>t.number));
+ if(max>=90)waiting.push(item);else next.push({...item,number:max+1,line:evaluateClaim(round,claim,card).lines[0]});
+ return {tickets:next,pending:waiting};
 }

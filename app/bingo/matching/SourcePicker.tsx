@@ -81,7 +81,7 @@ export default function SourcePicker({gameId,entry,onClose,onApply}:{gameId:stri
    {searchState==='loading'&&<p role="status">Quellen werden gesucht …</p>}
    {searchState==='error'&&<div role="alert"><p>{searchError}</p><Button type="button" variant="secondary" onClick={()=>changeFilters({page:filters.page,refresh:filters.refresh+1})}>Suche erneut versuchen</Button></div>}
    {searchState==='ready'&&!items.length&&<p role="status">Keine passenden berechtigten Quellen für diese Filter.</p>}
-   {items.map(q=><button type="button" key={q.id} aria-pressed={question?.id===q.id} disabled={sourcePending&&question!==null} onClick={()=>choose(q.id)}>{q.title}<span>{q.template}</span></button>)}
+   {items.map(q=><button type="button" key={q.id} aria-pressed={question?.id===q.id} disabled={sourcePending&&question!==null} onClick={()=>choose(q.id)}><strong>{q.title}</strong><span>{q.template}</span><span aria-label="Richtige Antworten">{q.answerPreview?.length?q.answerPreview.join(' · '):'Keine Textantwort hinterlegt'}</span></button>)}
   </div>
   <div className={styles.sourcePages}>{filters.page>1&&<Button type="button" variant="secondary" disabled={searchState==='loading'} onClick={()=>changeFilters({page:filters.page-1})}>Zurück</Button>}{more&&<Button type="button" variant="secondary" disabled={searchState==='loading'} onClick={()=>changeFilters({page:filters.page+1})}>Weitere Quellen</Button>}</div>
   {sourcePending&&<p role="status">Quelle wird geprüft …</p>}

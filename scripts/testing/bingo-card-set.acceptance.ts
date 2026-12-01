@@ -130,6 +130,13 @@ async function exerciseNumericWildcards(db:Client,api:Api){
   if(round.id!==view.rounds[0].id)await send({kind:'navigateRound',roundId:round.id,preparationRevision:(await api.readPreparation(1,created.id)).revision});
   await send({kind:'check',cardId:wildcard.cards[0].id,context:(await live()).callContext});
   assert.equal((await live()).state.checks!.at(-1)!.cardId,wildcard.cards[0].id);
+  for(const number of wildcard.cards[0].cells[0])if(number!==null)await send({kind:'draw',number});
+  await send({kind:'checkAndRecord',cardId:wildcard.cards[0].id,context:(await live()).callContext,raffleVersion:2});
+  const afterBingo=await live();assert.ok(afterBingo.raffle.entries.some(t=>t.valid&&t.cardId===wildcard.cards[0].id));
+  const next=wildcard.cards[0].cells[1].find(n=>n!==null)!;await send({kind:'draw',number:next});
+  const afterDraw=await live();assert.equal(afterDraw.state.run.rounds.find(r=>r.id===round.id)!.draws.length,6);
+  assert.ok(afterDraw.raffle.entries.some(t=>t.valid&&t.cardId===wildcard.cards[0].id));
+
  }
  await send({kind:'navigateRound',roundId:themed,preparationRevision:(await api.readPreparation(1,created.id)).revision});
  await assert.rejects(send({kind:'check',cardId:wildcard.cards[0].id,context:(await live()).callContext}),/WILDCARD_CONTENT_CONFLICT/);

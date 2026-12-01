@@ -1,0 +1,38 @@
+'use client';
+import {useEffect,useRef,useState} from 'react';
+import {saveCeremony} from '../ceremonyActions';
+import {winnerRoundEnabled,CEREMONY_SLIDES,type CeremonyState} from '@/app/rendering/ceremony/ceremony';
+import {winnerPlaces,type WinnerPlace} from './winnerRound';
+import type {EventModerationView} from './eventRepository.server';
+import styles from './EventModerationPanel.module.css';
+type Live=NonNullable<EventModerationView['live']>;
+export default function WinnerRoundControls({gameId,live,state,ready,disabled,onSaved}:{gameId:string;live:Live;state:CeremonyState;ready:boolean;disabled:boolean;onSaved:()=>Promise<void>}){
+ const [withdrawing,setWithdrawing]=useState<number|null>(null);
+ const [number,setNumber]=useState(''),[error,setError]=useState(''),[busy,setBusy]=useState(false),[correcting,setCorrecting]=useState(false);
+ const input=useRef<HTMLInputElement>(null),inflight=useRef(false),round=state.winnerRound?.runId===live.id?state.winnerRound:undefined;
+ const active=state.slide==='raffle'&&!!round,selected=round?.results.find(r=>r.place===round.place),enabled=winnerRoundEnabled(state.config),places=winnerPlaces(state.config.prizes);
+ useEffect(()=>{if(!active)return;const timer=setTimeout(()=>input.current?.focus(),0);const focus=(e:KeyboardEvent)=>{if(e.key==='+'){e.preventDefault();input.current?.focus();}};window.addEventListener('keydown',focus);return()=>{clearTimeout(timer);window.removeEventListener('keydown',focus);};},[active,round?.place,correcting]);
+ async function send(command:Parameters<typeof saveCeremony>[2]){
+  if(disabled||inflight.current)return;inflight.current=true;setBusy(true);setError('');
+  try{const response=await saveCeremony(gameId,state.revision,command);if(!response.success)setError(response.message);else{setNumber('');setCorrecting(false);setWithdrawing(null);}await onSaved();}catch{setError('Speicherstand unklar. Bitte neu laden, bevor du erneut veröffentlichst.');}finally{inflight.current=false;setBusy(false);}
+ }
+ const invalidPublished=round?.results.filter(r=>!live.raffle.entries.some(t=>t.valid&&t.number===r.number&&t.cardId===r.cardId))??[];
+ const max=live.raffle.max;
+ return <section className={styles.panel} aria-label="Gewinnerrunde">
+  <h2>{active?`Gewinnerrunde · Platz ${round.place}`:'Lose des Abends'}</h2>
+  <p>{live.raffle.count} von 90 Losen vergeben · {max?`Kugeln 1–${Math.min(90,max)}`:'noch keine Kugeln'}</p>
+  {(live.raffle.overCapacity||(live.raffle.pending??0)>0)&&<p role="alert">Kapazität 90 erreicht: {live.raffle.pending??0} weitere Gewinnstufen ohne Losnummer. Kein Gewinn verworfen; Verlosung gesperrt. Verfahren vor der Ziehung klären.</p>}
+  {live.raffle.voidNumbers.length>0&&<p>Diese ungültigen Lose aus der Trommel nehmen: {live.raffle.voidNumbers.join(', ')}.</p>}
+  {invalidPublished.length>0&&<p role="alert">Veröffentlichte Gewinner nachprüfen: Platz {invalidPublished.map(r=>r.place).join(', ')}. Gewinner bleiben unverändert; vor Fortsetzung ausdrücklich korrigieren.</p>}
+  {live.raffle.needsReview&&<p role="alert">Bestätigte Bingos müssen nachgeprüft werden.</p>}
+  {ready&&enabled&&<nav aria-label="Platzierungen auslosen">{places.map((place:WinnerPlace)=>{const index=places.indexOf(place),available=places.slice(0,index).every(p=>round?.results.some(r=>r.place===p));return <button key={place} disabled={disabled||busy||!available||invalidPublished.length>0&&!invalidPublished.some(r=>r.place===place)} onClick={()=>void send({kind:'winnerPlace',place,runId:live.id})}>Platz {place} auslosen</button>;})}</nav>}
+  {ready&&!enabled&&<p>Keine Gewinnerrunde: Preise fehlen oder die Option ist deaktiviert.</p>}
+  {ready&&enabled&&places.length<3&&<p>Es werden nur die {places.length} gepflegten Platzierungen ausgelost.</p>}
+  {ready&&enabled&&live.raffle.count<places.length&&<p role="alert">Weniger gültige Lose als Preise. Nur verfügbare, noch ungezogene Lose veröffentlichen; übrige Preise bleiben offen.</p>}
+  {active&&<><h3>{selected?.prize??state.config.prizes[round.place-1]}</h3>{selected&&!correcting?<div><p>Veröffentlicht: {selected.cardCode}{selected.nickname?` · ${selected.nickname}`:''}</p><button disabled={disabled||busy} onClick={()=>{setCorrecting(true);setNumber(String(selected.number));}}>Gezogene Losnummer korrigieren</button></div>:<form onSubmit={e=>{e.preventDefault();void send({kind:'winnerDraw',number:Number(number),runId:live.id});}}><label>Gezogene Losnummer<input ref={input} inputMode="numeric" value={number} maxLength={2} onChange={e=>setNumber(e.target.value.replace(/\D/g,''))} onKeyDown={e=>{if(e.key==='Enter'&&e.repeat)e.preventDefault();}}/></label><button disabled={disabled||busy||!number||live.raffle.overCapacity||Boolean(live.raffle.pending)||live.raffle.needsReview}>Gewinner veröffentlichen</button>{correcting&&<button type="button" onClick={()=>setCorrecting(false)}>Abbrechen</button>}</form>}</>}
+  <details><summary>Losübersicht aller Runden</summary><ol>{live.raffle.entries.map(t=><li key={t.number}>Los {t.number} · {t.cardCode}{t.nickname?` · ${t.nickname}`:''} · {t.roundLabel} · {t.stage??t.line}{t.withdrawn?' · ausdrücklich zurückgezogen':!t.valid?' · ungültig / Nachprüfung':''}{!t.withdrawn&&(withdrawing===t.number?<><p>Los {t.number} endgültig aus der Verlosung nehmen? Der ursprüngliche Bingo-Nachweis und veröffentlichte Gewinner bleiben erhalten.</p><button disabled={disabled||busy} onClick={()=>void send({kind:'withdrawTicket',runId:live.id,number:t.number})}>Los {t.number} endgültig zurückziehen</button><button onClick={()=>setWithdrawing(null)}>Abbrechen</button></>:<button disabled={disabled||busy} onClick={()=>setWithdrawing(t.number)}>Los {t.number} zurückziehen</button>)}</li>)}</ol></details>
+  {round&&<details><summary>Ausgeloste Platzierungen und Korrekturen</summary>{round.history.map(r=><p key={r.revision}>Platz {r.place}: Los {r.number} · {r.cardCode}{r.nickname?` · ${r.nickname}`:''}</p>)}</details>}
+  {active&&<button disabled={disabled||busy} onClick={()=>void send({kind:'show',placement:'outro',slide:CEREMONY_SLIDES.find(s=>s.phase==='OUTRO'&&s.id!=='raffle'&&(state.config.outro??state.config).enabled.includes(s.id))?.id??null})}>Outro fortsetzen</button>}
+  {error&&<p role="alert">{error}</p>}
+ </section>;
+}

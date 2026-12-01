@@ -1,0 +1,6 @@
+'use client';
+import {useState} from 'react';
+export default function WinnerNickname({name,onSave,disabled}:{name:string;onSave:(name:string)=>Promise<string|null>;disabled:boolean}){
+ const [draft,setDraft]=useState<string|null>(null),[pending,setPending]=useState(false),[error,setError]=useState('');
+ return <form aria-label="Gewinnername" onSubmit={async e=>{e.preventDefault();if(pending||disabled)return;setPending(true);try{const message=await onSave(draft??name);setError(message??'');if(!message)setDraft(null);}catch{setError('Name nicht bestätigt gespeichert. Bitte erneut laden.');}finally{setPending(false);}}}><label>Name / Spitzname (optional)<input maxLength={80} value={draft??name} disabled={disabled||pending} onChange={e=>setDraft(e.target.value)}/></label><button disabled={disabled||pending||draft===null||draft===name}>Name speichern</button>{error&&<p role="alert">{error}</p>}</form>;
+}

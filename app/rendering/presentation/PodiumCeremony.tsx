@@ -35,12 +35,15 @@ function revealPhase(place: number): PodiumCelebrationPhase {
 const useBrowserLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 /** Rank identity and persisted reveal order stay here; the crowd adds only local presentation motion. */
-export function PodiumCeremony({ scores, revealCount, showPoints = true }: {
+export function PodiumCeremony({ scores, revealCount, showPoints = true, singlePlace, identityCode }: {
   scores: readonly PodiumScore[];
   revealCount: number;
   showPoints?: boolean;
+  singlePlace?:1|2|3;
+  identityCode?:string;
 }) {
-  const { visiblePodiumGroups } = resolvePodiumReveal(scores, revealCount);
+  const resolved = resolvePodiumReveal(scores, revealCount);
+  const visiblePodiumGroups = singlePlace?resolved.visiblePodiumGroups.map(group=>({...group,place:singlePlace})):resolved.visiblePodiumGroups;
   const latestGroup = visiblePodiumGroups[visiblePodiumGroups.length - 1];
   const latestPlace = latestGroup?.place ?? null;
   const stageRef = useRef<HTMLDivElement>(null);
@@ -170,9 +173,10 @@ export function PodiumCeremony({ scores, revealCount, showPoints = true }: {
     ref={stageRef}
     className="podium-ceremony"
     data-podium-ceremony
+    data-single-place={singlePlace}
     data-phase={phase}
     data-reveal-count={revealCount}
-    aria-label="Siegerehrung: Platz drei, Platz zwei und Platz eins"
+    aria-label={singlePlace?`Siegerehrung: Platz ${singlePlace}`:'Siegerehrung: Platz drei, Platz zwei und Platz eins'}
   >
     <div className="podium-stands" aria-hidden="true">
       {[2, 1, 3].map((place) => <div key={place} className="podium-step" data-place={place}><b>{place}</b></div>)}
@@ -192,15 +196,15 @@ export function PodiumCeremony({ scores, revealCount, showPoints = true }: {
             className="podium-identity"
             key={team.teamId ?? `${team.teamname}-${index}`}
           >
-            <div className="podium-team-photo-frame">
+            {!singlePlace&&<div className="podium-team-photo-frame">
               <TeamIdentityVisual
                 name={team.teamname}
                 photoUrl={team.photoUrl}
                 avatarCode={team.avatarCode ?? resolveTeamAvatarCode(team.teamId ?? 0, null)}
                 className="podium-team-photo"
               />
-            </div>
-            <div className="podium-nameplate"><strong>{team.teamname}</strong></div>
+            </div>}
+            <div className="podium-nameplate"><strong>{team.teamname}</strong>{singlePlace&&identityCode&&identityCode!==team.teamname&&<strong className="bingo-winner-code">{identityCode}</strong>}</div>
           </div>)}
         </div>
         {showPoints && <span className="podium-points">{formatQuizPoints(group.entries[0].punkte)} Punkte</span>}
