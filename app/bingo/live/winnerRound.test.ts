@@ -19,6 +19,7 @@ test('new journal discriminator allocates one stable ticket per stage, repeat/un
  assert.deepEqual(f.state.tickets?.map(t=>[t.number,t.stage]),[[1,'BINGO'],[2,'DOUBLE'],[3,'TRIPLE']]);
  const first=f.state.tickets![0];f.send({kind:'undoCheck',checkId:first.claimIds[0]});
  const entries=raffleEntries(f.state.tickets!,f.state.run.rounds,[card]);assert.equal(entries[0].valid,false);assert.equal(entries[1].number,2);
+ f.send({kind:'decideCheck',checkId:first.claimIds[0],action:'CONFIRM',reason:'Erneut kontrolliert'});assert.equal(f.state.tickets!.length,3);assert.equal(f.state.tickets![0].stage,'BINGO');
 });
 test('new policy retains overflow gains without inventing ball 91 or recycling revoked numbers',()=>{
  const f=fixture();for(const n of card.cells[0])if(n!==null)f.send({kind:'draw',number:n});f.send({kind:'checkAndRecord',cardId:card.id,context,raffleVersion:2});

@@ -57,6 +57,9 @@ try{
  const statValues=()=>evaluate(s,`[...document.querySelectorAll('[aria-label="Live-Bingo-Wahrscheinlichkeit"] strong')].map(e=>Number(e.textContent))`);
  await until(async()=>(await statValues())[0]>=1,'open Bingo displayed');const openBefore=(await statValues())[0];
  await check();await until(async()=>selectedRound(await view()).claims.filter(c=>c.decisions.at(-1)?.action==='CONFIRM').length===1,'automatic gain');await until(()=>evaluate(s,'document.querySelector("#card-checks").textContent.includes("Gewinn erfasst")'),'gain UI');await until(async()=>{const values=await statValues();return values[0]===openBefore-1&&values[2]===1;},'open-to-recorded statistics');
+
+ await evaluate(s,`(()=>{const e=document.querySelector('[aria-label="Gewinnername"] input');Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(e,'Agatha');e.dispatchEvent(new Event('input',{bubbles:true}));})()`);await delay(100);await click('Name speichern');
+ await until(async()=>Object.values((await view()).ceremony.nicknames??{}).includes('Agatha'),'nickname persisted');await shot('nickname');
  await check();await until(async()=>(await view()).live.state.checks.length===3,'repeat');assert.equal(selectedRound(await view()).claims.filter(c=>c.decisions.at(-1)?.action==='CONFIRM').length,1);report.checks.push('valid check records atomically, repeated check keeps one gain');
  await evaluate(s,`document.querySelector('#card-checks button[aria-label$="Gewinn rückgängig machen"]').click()`);await until(async()=>selectedRound(await view()).claims.every(c=>c.decisions.at(-1)?.action!=='CONFIRM'),'undo');await until(async()=>{const values=await statValues();return values[0]===openBefore&&values[2]===0;},'undo statistics');report.checks.push('direct reasonless undo updates persisted gain and counts');
  await shot('moderation-1366');assert.equal(await evaluate(s,'document.documentElement.scrollWidth<=innerWidth'),true);assert.equal(await evaluate(s,'!!document.querySelector("[aria-label^=Intro]")'),false);
@@ -69,27 +72,31 @@ try{
   assert.ok((await view()).live.raffle.entries.some(t=>t.valid&&t.roundId===current.round.id));
 
   await click('Runde abschließen');await confirm();await until(async()=>selectedRound(await view()).status==='CLOSED','closed '+index);
-  if(index<5){await click('Nächste Runde →');await until(async()=>(await view()).live.round.id===fixture.rounds[index+1].id,'next round');await until(()=>evaluate(a,'!!document.querySelector("[aria-label=Rundentitel]")'),'title');
+  if(index<5){await click('Nächste Runde anzeigen');await until(async()=>(await view()).live.round.id===fixture.rounds[index+1].id,'next round');await until(()=>evaluate(a,'!!document.querySelector("[aria-label=Rundentitel]")'),'title');
    if(index===1){await until(()=>evaluate(a,'document.body.textContent.includes("Weihnachtsbingo")'),'configured theme title');await shot('theme-title',a);}
    await click('Runde starten');await until(async()=>(await view()).live.state.presentation==='PLAY','play');}
  }
  await until(async()=>(await view()).ceremony.placement==='outro','automatic outro');await evaluate(s,`document.querySelector('details summary[aria-label="Weitere Aktionen"]').click()`);await click('Event abschließen');await confirm();await until(async()=>(await view()).live.state.run.status==='ENDED','event ended');await delay(1800);await shot('outro',a);report.checks.push('six rounds: intro, titles, configured theme, explicit start, automatic final outro');
- for(const [width,height] of [[1280,720],[1920,1080]]){
-  await call('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false},a);
-  for(const place of [3,2,1]){
-   await click('Platz '+place+' auslosen');await until(async()=>(await view()).ceremony.winnerRound?.place===place,'place '+place);
-   await until(()=>evaluate(a,`!!document.querySelector('[aria-label="Gewinnerrunde Platz ${place}"]')`),'audience winner');await shot(`winner-${place}-before-${width}`,a);
-   const v=await view(),already=v.ceremony.winnerRound.results.find(r=>r.place===place);
-   if(!already){
-    const used=v.ceremony.winnerRound.results.map(r=>r.number),ticket=v.live.raffle.entries.find(t=>t.valid&&!used.includes(t.number));assert.ok(ticket);
-    await evaluate(s,`(()=>{const e=document.querySelector('[aria-label="Gewinnerrunde"] input');Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(e,'${ticket.number}');e.dispatchEvent(new Event('input',{bubbles:true}));})()`);await delay(100);await click('Gewinner veröffentlichen');
-   }
-   await until(async()=>(await view()).ceremony.winnerRound.results.some(r=>r.place===place),'published');await delay(3000);await shot(`winner-${place}-after-${width}`,a);
-   const publicView=await evaluate(a,`fetch('/api/bingo/presentation-game/${fixture.gameId}',{cache:'no-store'}).then(r=>r.json())`);
-   assert.equal(publicView.ceremony.nicknames,undefined);assert.equal(publicView.ceremony.winnerRound,undefined);assert.equal(publicView.ceremony.raffleNumber,null);assert.equal(publicView.winnerRound.result.number,undefined);
-   await call('Page.reload',{},a);await until(()=>evaluate(a,'!!document.querySelector(".podium-ceremony")'),'reloaded winner');await shot(`winner-${place}-reload-${width}`,a);
-  }
+ const enterWinner=async(number)=>{await evaluate(s,`(()=>{const e=document.querySelector('[aria-label="Gewinnerrunde"] input');Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(e,'${number}');e.dispatchEvent(new Event('input',{bubbles:true}));})()`);await delay(100);};
+ for(const place of [3,2,1]){
+  await click('Platz '+place+' auslosen');await until(async()=>(await view()).ceremony.winnerRound?.place===place,'place '+place);
+  await until(()=>evaluate(a,`!!document.querySelector('[aria-label="Gewinnerrunde Platz ${place}"]')`),'audience winner');
+  for(const [width,height] of [[1280,720],[1920,1080]]){await call('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false},a);await shot(`winner-${place}-before-${width}`,a);assert.equal(await evaluate(a,'document.body.textContent.includes("A-001")'),false);}
+  const v=await view(),used=v.ceremony.winnerRound.results.map(r=>r.number),ticket=v.live.raffle.entries.find(t=>t.valid&&!used.includes(t.number));assert.ok(ticket);
+  await enterWinner(place===3?90:used[0]);await click('Gewinner veröffentlichen');
+  await until(()=>evaluate(s,`!!document.querySelector('[aria-label="Gewinnerrunde"] [role="alert"]')`),'invalid number rejected');
+  assert.equal((await view()).ceremony.winnerRound.results.some(r=>r.place===place),false);
+  await enterWinner(ticket.number);await click('Gewinner veröffentlichen');await until(async()=>(await view()).ceremony.winnerRound.results.some(r=>r.place===place),'published');await delay(3000);
+  await shot(`winner-${place}-moderation`);
+  for(const [width,height] of [[1280,720],[1920,1080]]){await call('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false},a);await shot(`winner-${place}-after-${width}`,a);}
+  const publicView=await evaluate(a,`fetch('/api/bingo/presentation-game/${fixture.gameId}',{cache:'no-store'}).then(r=>r.json())`);
+  assert.equal(publicView.ceremony.nicknames,undefined);assert.equal(publicView.ceremony.winnerRound,undefined);assert.equal(publicView.ceremony.raffleNumber,null);assert.equal(publicView.winnerRound.result.number,undefined);
+  await call('Page.reload',{},a);await until(()=>evaluate(a,'!!document.querySelector(".podium-ceremony")'),'reloaded winner');await shot(`winner-${place}-reload-1920`,a);
  }
+ await click('Platz 3 auslosen');await until(async()=>(await view()).ceremony.winnerRound.place===3,'correction place');await click('Gezogene Losnummer korrigieren');
+ const correctionView=await view(),replacement=correctionView.live.raffle.entries.find(t=>t.valid&&!correctionView.ceremony.winnerRound.results.some(r=>r.number===t.number));assert.ok(replacement);
+ await enterWinner(replacement.number);await click('Gewinner veröffentlichen');await until(async()=>(await view()).ceremony.winnerRound.results.find(r=>r.place===3).number===replacement.number,'explicit correction');
+ assert.equal((await view()).ceremony.winnerRound.history.length,4);await shot('winner-correction');
  report.checks.push('six rounds with persistent gains, ordered physical winner draw, HD/Full-HD audience and reload, no public ticket number or private ledger');
  assert.deepEqual(errors,[]);report.status='PASS';
 

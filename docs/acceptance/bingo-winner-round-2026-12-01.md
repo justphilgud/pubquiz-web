@@ -28,3 +28,15 @@ Die physische Trommel bleibt auf 90 Lose beschränkt. Weitere Gewinne werden ohn
 ## Preview und fachliche Abnahme
 
 Die isolierte Preview ist vom Nutzer freigegeben. Gehostete Prüfung und Preview-Link werden nach erfolgreicher CI ergänzt. Fachliche Abnahme bleibt offen. Kein Merge oder Production-Deployment in diesem Auftrag.
+
+## Lokale visuelle Nachweise
+
+Die Galerie enthält alle drei Plätze vor Veröffentlichung, im Einlauf und nach Reload jeweils in 1280×720 und 1920×1080. Sie wurde mit tatsächlichen Komponenten, App-CSS, Schriften und vorhandenen Figurenassets erzeugt.
+
+| Platz | Vorher (HD) | Nachher (Full-HD) | Reload (Full-HD) |
+|---|---|---|---|
+| 3 | [Screenshot](assets/bingo-winner-round-2026-12-01/winner-3-before-1280.png) | [Screenshot](assets/bingo-winner-round-2026-12-01/winner-3-reveal-1920.png) | [Screenshot](assets/bingo-winner-round-2026-12-01/winner-3-hold-1920.png) |
+| 2 | [Screenshot](assets/bingo-winner-round-2026-12-01/winner-2-before-1280.png) | [Screenshot](assets/bingo-winner-round-2026-12-01/winner-2-reveal-1920.png) | [Screenshot](assets/bingo-winner-round-2026-12-01/winner-2-hold-1920.png) |
+| 1 | [Screenshot](assets/bingo-winner-round-2026-12-01/winner-1-before-1280.png) | [Screenshot](assets/bingo-winner-round-2026-12-01/winner-1-reveal-1920.png) | [Screenshot](assets/bingo-winner-round-2026-12-01/winner-1-hold-1920.png) |
+
+Die GitHub-Prüfung deckte zusätzlich eine bestehende 150-ms-Annahme des Bildtests auf. Der Test wartet jetzt mit fester Fehlergrenze auf das tatsächliche Decodieren des Bildes; Größen- und Trennungsassertionen bleiben unverändert. Ein früherer exakter Preview-Allowlist-Test wurde um den ausdrücklich genehmigten Branch ergänzt. Schutzregeln wurden nicht gelockert.

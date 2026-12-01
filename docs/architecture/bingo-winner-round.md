@@ -35,3 +35,7 @@ Die geschützte Suche projiziert akzeptierte Textlösungen über die bestehende 
 ## Regressionen
 
 `winnerRound.test.ts`: neue und historische Losvergabe, Wiederholung, Widerruf, Überlauf, Reihenfolge, Korrektur, Mehrfachgewinn, optionale Preise und private Projektion. `bingo-live-moderation.acceptance.ts`: echte PostgreSQL-Transaktionen, Rollenprüfung, CAS, Gewinner-/Namenspersistenz und öffentliche Projektion. `bingo-matching.acceptance.ts` und `SourcePicker.browser.test.ts`: richtige Antworten sichtbar, nicht akzeptierte Antworten ausgeschlossen, Filter und erneute Autorisierung erhalten. Bestehende Bingo-, Podium- und Renderingtests bleiben erforderlich.
+
+## Rückweg
+
+Die SQL-Struktur bleibt unverändert. Neue Journalmarker und optionale Ceremony-Felder sind jedoch neue Anwendungsdaten: Ein Rücksprung auf die alte Anwendung ist nach ersten neuen Schreibaktionen nicht freigegeben, weil deren strikte Parser diese Daten nicht kennen. Dafür ist eine vorwärtskompatible Behebung erforderlich; keine Löschung von Gewinnern, Namen oder Journalereignissen als improvisierter Rückweg. Historische Daten werden nur gelesen, nicht umgeschrieben.
