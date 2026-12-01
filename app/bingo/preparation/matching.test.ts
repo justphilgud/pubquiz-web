@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {initialMatchingEntries,matchingAnswers,matchingErrors,parseMatchingSet,printedMatchingText,type MatchingSet} from './matching';
+import {initialMatchingEntries,matchingAnswers,matchingErrors,parseMatchingSet,parseMatchingSource,printedMatchingText,type MatchingSet} from './matching';
 import {parseTermSet,termFor,publishedTerm,usesCardText} from './termSet';
 import {matchingRange} from '../matching/mediaRange';
 const answers=matchingAnswers([{id:42,label:'Titel',solutions:['Blowin’ in the Wind']},{id:9,label:'Interpret',solutions:['Bob Dylan']},{id:10,label:'Leer',solutions:['']}],[]);
@@ -49,3 +49,15 @@ import {matchingStaticMediaUrl} from '../matching/staticMedia';
 test('legacy static matching IO is restricted to the current deployment and safe media paths',()=>{const env={VERCEL:'1',VERCEL_URL:'own-deployment.vercel.app'};assert.equal(matchingStaticMediaUrl('/medien/audio/song file.wav',env),'https://own-deployment.vercel.app/medien/audio/song%20file.wav');for(const ref of ['https://evil.invalid/a.wav','/other/a.wav','/medien/../secret','/medien/%2e%2e/secret','/medien/a.wav?token=x','/medien/a\\b.wav'])assert.equal(matchingStaticMediaUrl(ref,env),null);assert.equal(matchingStaticMediaUrl('/medien/a.wav',{...env,VERCEL_URL:'127.0.0.1:99'}),null);assert.equal(matchingStaticMediaUrl('/medien/a.wav',{}),null);});
 
 test('externally selected long or invalid answers produce the same row validation as the server',()=>{for(const text of ['W'.repeat(121),'Unzulässig\u0001']){const entries=initialMatchingEntries();entries[0]={...entries[0],keepNumber:false,sameText:false,text,presentation:{kind:'MEDIA',source:source('music_original_audio')}};assert.match(matchingErrors(entries).get(1)??'',/120 Zeichen/);assert.throws(()=>parseMatchingSet({version:2,name:'Ungültig',publication:'HIDDEN',entries}),/Kugel 1/);}});
+
+
+test('numbered registry pixel slots roundtrip without weakening source identity or allowing URL-like variants',()=>{
+ for(const variant of ['pixel_stage_3_image','pixel_stage_2_image','pixel_stage_1_image']){
+  const image={...source(variant),kind:'IMAGE' as const};
+  assert.deepEqual(parseMatchingSource(image),image);
+  const entries=initialMatchingEntries();entries[0]={...entries[0],keepNumber:false,sameText:false,text:'Person',answerKey:'custom',presentation:{kind:'MEDIA',source:image}};
+  assert.deepEqual(parseMatchingSet({version:2,name:'Pixel',publication:'HIDDEN',entries}).entries[0].presentation,{kind:'MEDIA',source:image});
+ }
+ for(const variant of ['../pixel_stage_2_image','https://example.test/x','pixel stage 2','2pixel','x'.repeat(81)])assert.throws(()=>parseMatchingSource({...source(variant),kind:'IMAGE'}));
+ assert.throws(()=>parseMatchingSource({...source('pixel_stage_2_image'),questionId:0}));
+});

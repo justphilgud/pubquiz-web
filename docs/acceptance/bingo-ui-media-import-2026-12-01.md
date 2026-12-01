@@ -118,3 +118,14 @@ Anlage noch nicht ausgeführt. Vorher globale Duplikatprüfung und verifiziertes
 - 30 Textzuordnungen sind ohne Aufnahme nicht spielbereit; nicht durch erfundene Medien oder geänderte Schutzprüfung heilen.
 - Duplikatprüfung und Anlage der zusätzlichen 15 Fragen.
 - Vollständige Regressionsergebnisse, CI, Draft-PR, isolierte Preview und Screenshots ergänzen.
+
+
+### Gefundene produktive Grenze für AP7
+
+`parseMatchingSource` wies bisher Slotnamen mit Ziffern ab, also auch
+`pixel_stage_2_image`. PR #210 korrigiert nur die Slotnamensyntax; alle aktuellen
+Rechte-/Quell-/Medienprüfungen bleiben erhalten. Die ursprüngliche Software darf
+nicht automatisch veröffentlicht werden. Der produktive Stufe-2-Matching-Import
+wartet daher auf gesonderte Abnahme und Production-Freigabe dieses Fixes. Originale
+und generierte Quiz-Stufen können über bestehende Vorlagen vorbereitet werden;
+keine andere Variante wird stellvertretend als Stufe 2 ausgegeben.

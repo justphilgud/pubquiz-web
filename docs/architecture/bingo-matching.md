@@ -302,3 +302,15 @@ Tests: completeness.test.ts, MatchingEditor.browser.test.ts (Filter, Entwurf,
 Speicherfehler, Netzwerkfehler, erfolgreicher Save und Serverrefresh), bestehender
 Druckschutztest und Phil-Gud-Routengrenzen. Gehostete tatsächliche Actions und
 Screenshots werden im separaten Abnahmebericht ausgewiesen.
+
+
+Pixel-Slotkorrektur: Die bisherige Syntax erlaubte keine Ziffern und wies deshalb
+Registry-Slots `pixel_stage_2_image` (auch 3/1) vor der Quellprüfung ab. Die
+begrenzte Slotnamensyntax erlaubt jetzt Ziffern nach dem ersten Zeichen. Rechte,
+Quellrevision, tatsächlicher Medien-Slot, Typ und Assetbindung werden unverändert
+serverseitig geprüft; keine URL, kein eigener Dateipfad, kein Pixel-Originalfallback.
+Der Roundtrip-Test sichert reale Slots sowie ungültige Zeichen/IDs ab. Die
+bestehende Sonderbingo-Anzeige hält genau das ausgewählte immutable Bild für die
+Bilddauer und bei Replay; sie verwendet keine Quiz-Stufenprogression. Der
+beauftragte Content-Import wählt ausschließlich Stufe 2. Die Quellfrage behält
+ihre regulären erzeugten 3/2/1-Bilder für spätere Quizverwendung.
