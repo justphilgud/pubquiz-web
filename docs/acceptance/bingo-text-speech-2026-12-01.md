@@ -18,6 +18,12 @@ unverändert, einschließlich sämtlicher echten Texte, Karten und Prüfcodes.
 
 ## Lokale Prüfungen
 
+CI-Nachtrag: Der historische Medien-Slot-Delta-Test las bisher `release/plan.json`
+des jeweils neuen Features. Er prüft jetzt den unveränderten exakten Plan aus dem
+veröffentlichten PR-#210-Commit `3e1bcee2e5e70f004c15cf1223afb1f39331c617`.
+Alle positiven und negativen Guard-Assertions bleiben erhalten. Keine Änderung
+an Release-/Produktionsschutzmaßnahmen.
+
 - TypeScript erfolgreich.
 - ESLint aller geänderten TypeScript-/TSX-/MJS-Dateien erfolgreich.
 - Strikte Parser-/Default-/Manipulationsprüfungen erfolgreich.

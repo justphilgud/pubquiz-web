@@ -10,7 +10,8 @@ import {mediaVariantPreviewConnection} from './apply-bingo-media-variant-preview
 
 test('only the exact media-slot constraint delta is accepted; unknown SQL and schema remain blocked',()=>{
  const base='a1e6bdeb7ba3ca04e57d8d647bed829ee2fa7e9a',candidate='b'.repeat(40),before=migrationFiles(base);
- const schema=execFileSync('git',['show',`${base}:prisma/schema.prisma`],{encoding:'utf8'}),plan=JSON.parse(readFileSync('release/plan.json','utf8'));
+ // This historical delta test must not consume a later feature's current plan.
+ const schema=execFileSync('git',['show',`${base}:prisma/schema.prisma`],{encoding:'utf8'}),plan=JSON.parse(execFileSync('git',['show','3e1bcee2e5e70f004c15cf1223afb1f39331c617:release/plan.json'],{encoding:'utf8'}));
  const after=[...before,{name:MEDIA_VARIANT_MIGRATION,checksum:createHash('sha256').update(MEDIA_VARIANT_SQL).digest('hex')}];
  assert.equal(readFileSync(`prisma/migrations/${MEDIA_VARIANT_MIGRATION}/migration.sql`,'utf8').replaceAll('\r\n','\n'),MEDIA_VARIANT_SQL);
  assert.equal(verifyFeaturePlan(plan,base,candidate,before,after,schema,schema).kind,'BINGO_MEDIA_VARIANTS');
