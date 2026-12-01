@@ -8,3 +8,16 @@ test('Preview fixture starts through the actual tsx/CJS CLI and refuses every no
   assert.equal(result.error,undefined);assert.equal(result.status,1);assert.match(result.stderr,/BINGO_LIVE_PREVIEW_FIXTURE_FAILED; phase=CONTEXT/);assert.doesNotMatch(result.stderr,/Top-level await|Transform failed|postgresql:\/\//);
  }
 });
+
+test('Bingo UI fixture refuses wrong environment, branch and database before creating data',()=>{
+ for(const context of [
+  {DEPLOYMENT_ENV:'production',DEPLOYMENT_BRANCH:'codex/bingo-ui-media-import',DATABASE_URL:''},
+  {DEPLOYMENT_ENV:'preview',DEPLOYMENT_BRANCH:'main',DATABASE_URL:''},
+  {DEPLOYMENT_ENV:'preview',DEPLOYMENT_BRANCH:'codex/bingo-ui-media-import',DATABASE_URL:'postgresql://unused:unused@localhost/other_database'},
+ ]){
+  const result=spawnSync(process.execPath,['--import','tsx','scripts/testing/bingo-ui-preview-fixture.ts'],{encoding:'utf8',timeout:15000,env:{...process.env,...context,BINGO_EVENING_ACCOUNTS:''}});
+  assert.equal(result.error,undefined);assert.equal(result.status,1);
+  assert.match(result.stderr,/BINGO_UI_FIXTURE_FAILED; phase=CONTEXT; code=ERR_ASSERTION; kind=AssertionError/);
+  assert.doesNotMatch(result.stderr,/postgresql:\/\/|unused:unused|other_database/);
+ }
+});

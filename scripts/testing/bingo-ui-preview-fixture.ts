@@ -15,12 +15,13 @@ assert.equal(process.env.DEPLOYMENT_ENV,'preview');assert.equal(process.env.DEPL
 const url=new URL(process.env.DATABASE_URL!);assert.equal(url.pathname,'/bingo_evening_review');assert.ok(['ep-holy-term-baa881iq-pooler.c-8.eu-central-1.aws.neon.tech','ep-holy-term-baa881iq.c-8.eu-central-1.aws.neon.tech'].includes(url.hostname));
 const prisma=new PrismaClient({adapter:new PrismaPg({connectionString:url.toString()})});
 try{
- const bundle=await build({stdin:{contents:"export * from './app/bingo/eventCreation.server';export * from './app/bingo/preparation/repository.server';export * as terms from './app/bingo/preparation/termRepository.server';export * as matching from './app/bingo/matching/repository.server';",resolveDir:process.cwd()},bundle:true,write:false,platform:'node',format:'cjs',packages:'external',plugins:[{name:'review-only',setup(b){b.onResolve({filter:/^(server-only|@\/app\/lib\/prisma|@\/app\/generated\/prisma\/client)$/},a=>({path:a.path,namespace:'fixture'}));b.onLoad({filter:/.*/,namespace:'fixture'},a=>({contents:a.path==='server-only'?'':a.path.includes('generated')?'export const Prisma=globalThis.prismaRuntime;':'export const prisma=globalThis.fixture;'}));}}]});
+ const bundle=await build({stdin:{contents:"export * from './app/bingo/eventCreation.server';export * from './app/games/gameDraftRepository.server';export * from './app/bingo/preparation/repository.server';export * as terms from './app/bingo/preparation/termRepository.server';export * as matching from './app/bingo/matching/repository.server';",resolveDir:process.cwd()},bundle:true,write:false,platform:'node',format:'cjs',packages:'external',plugins:[{name:'review-only',setup(b){b.onResolve({filter:/^(server-only|@\/app\/lib\/prisma|@\/app\/generated\/prisma\/client)$/},a=>({path:a.path,namespace:'fixture'}));b.onLoad({filter:/.*/,namespace:'fixture'},a=>({contents:a.path==='server-only'?'':a.path.includes('generated')?'export const Prisma=globalThis.prismaRuntime;':'export const prisma=globalThis.fixture;'}));}}]});
  const runtime={exports:{}};new Function('module','exports','require','globalThis',bundle.outputFiles[0].text)(runtime,runtime.exports,createRequire(import.meta.url),Object.assign(Object.create(globalThis),{fixture:prisma,prismaRuntime:Prisma}));
- const api=runtime.exports as typeof import('@/app/bingo/eventCreation.server')&typeof import('@/app/bingo/preparation/repository.server')&{terms:typeof import('@/app/bingo/preparation/termRepository.server');matching:typeof import('@/app/bingo/matching/repository.server')};
+ const api=runtime.exports as typeof import('@/app/bingo/eventCreation.server')&typeof import('@/app/games/gameDraftRepository.server')&typeof import('@/app/bingo/preparation/repository.server')&{terms:typeof import('@/app/bingo/preparation/termRepository.server');matching:typeof import('@/app/bingo/matching/repository.server')};
  phase='ACCOUNT';
  const account=JSON.parse(process.env.BINGO_EVENING_ACCOUNTS!);assert.ok(account.email.endsWith('@example.invalid'));const user=await prisma.users.findUniqueOrThrow({where:{email:account.email}});
- const series=await prisma.eventreihen.findFirstOrThrow({where:{ist_archiviert:false,eventarten:{some:{eventart:'BINGO',ist_freigeschaltet:true}}},orderBy:{eventreihe_id:'asc'},select:{eventreihe_id:true}}),seriesId=series.eventreihe_id;
+ const choices=await prisma.$transaction(tx=>api.gameSeriesForActor(tx,user.id,'BINGO'));
+ const series=choices.find(choice=>choice.canCreate);assert.ok(series,'SYNTHETIC_ACCOUNT_HAS_NO_CREATABLE_SERIES');const seriesId=series.id;
  phase='CREATE_EVENT';
  const game=await api.createBingoEvent(user.id,{seriesId,title:'Bingo UI · synthetische Abnahme '+randomUUID().slice(0,8),date:'2032-12-01',time:'',roundCount:1,requestId:randomUUID()});
  const prep=await api.readPreparation(user.id,game.id),round=prep.rounds[0],assetId=randomUUID(),revision='a'.repeat(64);
@@ -33,4 +34,4 @@ try{
  console.info('Created only a new synthetic UI fixture in the exact isolated review database.');
 }finally{await prisma.$disconnect();}
 }
-void main().catch(()=>{console.error('BINGO_UI_FIXTURE_FAILED; phase='+phase);process.exitCode=1;});
+void main().catch((error:unknown)=>{const code=error&&typeof error==='object'&&'code'in error&&typeof error.code==='string'&&/^[A-Z0-9_]+$/.test(error.code)?error.code:'UNVERIFIED';const kind=error instanceof Error&&/^[A-Za-z0-9]+$/.test(error.name)?error.name:'Unknown';console.error(`BINGO_UI_FIXTURE_FAILED; phase=${phase}; code=${code}; kind=${kind}`);process.exitCode=1;});
