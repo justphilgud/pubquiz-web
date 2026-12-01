@@ -24,6 +24,24 @@ veröffentlichten PR-#210-Commit `3e1bcee2e5e70f004c15cf1223afb1f39331c617`.
 Alle positiven und negativen Guard-Assertions bleiben erhalten. Keine Änderung
 an Release-/Produktionsschutzmaßnahmen.
 
+Die historische PR-#180-Abnahme verglich außerdem die komplette heutige
+Präsentationsdatei mit dem damaligen Renderer. Die ausdrücklich neue SPEECH-
+Verzweigung widerspricht dieser Dateigleichheit. Der Test erhält nun exakte
+Vergleiche des alten `SynchronizedMedia`-Elements, der Bilddarstellung und der
+Befehlsfreigabe. Sein eingefrorener Kandidat, zwölf fachliche Fälle und die
+historische Browsersequenz bleiben unverändert; die neuen Vorlesefälle werden
+zusätzlich am aktuellen Renderer geprüft.
+
+Testausgabe-Grenze: Die bestehende PostgreSQL-Abnahme schrieb zwei synthetische
+Prüf-PDFs unter `output/pdf` erneut. Beide waren zuvor bereits lokal geändert;
+ihre vorherigen lokalen Bytes sind nicht verlässlich wiederherstellbar. Sie sind
+nicht Bestandteil dieses PRs. Es handelt sich um die bestehenden synthetischen
+Beispiele `bingo-sechs-runden-abenddruck-sra3.pdf` und
+`bingo-zehn-runden-rueckseiten-sra3.pdf`, nicht um echte gespeicherte Drucksätze.
+Der Test schreibt diese Ausgaben künftig ausschließlich unter
+`.artifacts/bingo-evening-acceptance`. Production-Karten und Druckaufträge wurden
+nicht verändert.
+
 - TypeScript erfolgreich.
 - ESLint aller geänderten TypeScript-/TSX-/MJS-Dateien erfolgreich.
 - Strikte Parser-/Default-/Manipulationsprüfungen erfolgreich.

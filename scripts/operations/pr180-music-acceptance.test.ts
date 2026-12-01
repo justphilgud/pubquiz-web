@@ -11,11 +11,16 @@ import {BINGO_BELL_PLAN} from './production-preflight-bingo-bell-plan';
 test('PR180 immutable candidate: earlier music/media correction, publication, checks and audit agree without changing prepared content',async()=>{
  const sha=BINGO_BELL_PLAN.candidateSha;
  const show=(path:string)=>execFileSync('git',['show',`${sha}:${path}`],{encoding:'utf8',maxBuffer:8*1024*1024,stdio:['pipe','pipe','pipe']});
- // Runtime stays pinned. The separately approved Chrome-startup repair changes
- // only test infrastructure, not the historical browser scenario or assertions.
+ // Historical runtime below stays pinned. The new SPEECH sibling must not change
+ // the original media player, image rendering or persisted playback command gate.
  const normalize=(text:string)=>text.replaceAll('\r\n','\n');
  const renderer='app/bingo/live/MatchingPresentation.tsx',browser='app/bingo/live/matchingPlayback.browser.test.ts';
- assert.equal(normalize(readFileSync(renderer,'utf8')),normalize(show(renderer)));
+ const originalRenderer=normalize(show(renderer)),currentRenderer=normalize(readFileSync(renderer,'utf8'));
+ for(const contract of [/<SynchronizedMedia\b[\s\S]*?\/>/,/<img key=\{content.url\}[\s\S]*?\/>/,/const playable=[^\n]+/]){
+  const before=contract.exec(originalRenderer),after=contract.exec(currentRenderer);
+  assert.ok(before&&after,'Original media contract missing');
+  assert.equal(after[0],before[0]);
+ }
  const bootstrapFix='c7dd372b00cfc22438f41e344b238e408e7b2018';
  const repaired=execFileSync('git',['show',`${bootstrapFix}:${browser}`],{encoding:'utf8'});
  assert.equal(normalize(readFileSync(browser,'utf8')),normalize(repaired));
