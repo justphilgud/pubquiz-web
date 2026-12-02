@@ -27,8 +27,13 @@ try{
  phase='READ_ONLY_SCHEMA_AND_LOCK_PRIVILEGES';
  const privileges=await prisma.$queryRaw`SELECT to_regclass('pubquiz.bingo_event_creation_requests') IS NOT NULL AS creation_table, has_table_privilege(current_user,'pubquiz.users','UPDATE') AS users_lock, has_table_privilege(current_user,'pubquiz.benutzer_reihenrollen','UPDATE') AS series_roles_lock, has_table_privilege(current_user,'pubquiz.benutzer_rollenzuweisungen','UPDATE') AS global_roles_lock, has_table_privilege(current_user,'pubquiz.eventreihen','UPDATE') AS series_lock`;
  console.info('BINGO_UI_REVIEW_CAPABILITIES '+JSON.stringify(privileges));
+ phase='SELECT_UNUSED_SYNTHETIC_CODE_MONTH';
+ // Repeated acceptance runs must not exhaust the nine-evenings-per-month contract.
+ // Read only allocation counts; never delete existing fixtures or change code limits.
+ const [available]=await prisma.$queryRaw<{date:string}[]>`WITH used AS (SELECT year,month,count(*) n FROM pubquiz.bingo_code_evenings GROUP BY year,month) SELECT to_char(make_date(y.year,m.month,1),'YYYY-MM-DD') AS date FROM generate_series(2030,2099) y(year) CROSS JOIN generate_series(1,12) m(month) LEFT JOIN used u ON u.year=y.year AND u.month=m.month WHERE coalesce(u.n,0)<9 ORDER BY y.year,m.month LIMIT 1`;
+ assert.ok(available,'NO_SYNTHETIC_CODE_MONTH_AVAILABLE');
  phase='CREATE_EVENT';
- const game=await api.createBingoEvent(user.id,{seriesId,title:'Vorlesen · synthetische Abnahme '+randomUUID().slice(0,8),date:'2032-12-01',time:'',roundCount:1,requestId:randomUUID()});
+ const game=await api.createBingoEvent(user.id,{seriesId,title:'Vorlesen · synthetische Abnahme '+randomUUID().slice(0,8),date:available.date,time:'',roundCount:1,requestId:randomUUID()});
  phase='READ_PREPARATION';
  const prep=await api.readPreparation(user.id,game.id),round=prep.rounds[0],assetId=randomUUID(),revision='a'.repeat(64);
  const bytes=await sharp({create:{width:48,height:48,channels:3,background:'#F6C4DC'}}).png().toBuffer(),hash=createHash('sha256').update(bytes).digest('hex');

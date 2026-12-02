@@ -46,3 +46,10 @@ wiederverwendet, einschließlich Karten-/Druckfassungsnachweis und Desktop/Mobil
 Kein Merge, Production-Deployment oder Zugriff auf echte Quizdaten. Der Patch
 ändert keine Karten, Begriffe, IDs oder Prüfcodes. Der Feature-Releaseplan wird
 rein deklarativ mitgeführt; er löst keinen Release aus.
+
+Der zweite Preview-Lauf `46972650925` stoppte bereits bei der synthetischen
+Kartenerzeugung: Eine ausschließlich lesende Prüfung bestätigte neun belegte
+Abendnummern im festen Fixture-Monat Dezember 2032. Die Fixture wählt deshalb
+jetzt anhand der bestehenden Belegungszahlen einen freien synthetischen Monat.
+Die reguläre transaktionale Codevergabe bleibt verbindlich. Keine alten Fixtures
+löschen, keine Nummern wiederverwenden, keine Produktivregel lockern.
