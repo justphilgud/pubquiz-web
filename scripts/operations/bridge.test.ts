@@ -556,7 +556,7 @@ test("retention runner paginates inventory beyond the former 4096-object ceiling
 
 test("retention capacity remains finite: complete 33000/64000 inventories, reject overflow, loops and invalid pages", async () => {
   assert.equal(INVENTORY_TOTAL_LIMIT, 64_000); assert.equal(INVENTORY_MAX_PAGES, 64); assert.equal(INVENTORY_PAGE_LIMIT, 1000);
-  const run = async (total: number, pageSize = 1000, mutation?: (page: Record<string, unknown>) => void) => {
+  const run = async (total: number, pageSize = 1000, mutation?: (page: Record<string, unknown>) => void, retentionVerified?: string) => {
     let calls = 0;
     const jwt = `e30.${Buffer.from(JSON.stringify({exp: Math.floor(Date.now() / 1000) + 300})).toString("base64url")}.signature`;
     const request: typeof fetch = async (input, init) => {
@@ -576,7 +576,7 @@ test("retention capacity remains finite: complete 33000/64000 inventories, rejec
     const client = new BridgeClient({ACTIONS_ID_TOKEN_REQUEST_URL: "https://example.actions.githubusercontent.com/token",
       ACTIONS_ID_TOKEN_REQUEST_TOKEN: "synthetic-request", AP94_BRIDGE_ORIGIN: "https://pubquiz-backup-operations.vercel.app",
       AP94_TRANSPORT_MODE: "acceptance", AP94_OIDC_TRANSPORT_ACCEPTED: "true", GITHUB_RUN_ID: "123456",
-      GITHUB_RUN_ATTEMPT: "1", BACKUP_PRIVATE_BLOB_HOST: STORE_HOST}, "backup", "production/acceptance/run-123456-1", request);
+      GITHUB_RUN_ATTEMPT: "1", BACKUP_PRIVATE_BLOB_HOST: STORE_HOST, BACKUP_RETENTION_VERIFIED: retentionVerified}, "backup", "production/acceptance/run-123456-1", request);
     return {inventory: client.retentionInventory(), calls: () => calls};
   };
   for (const total of [33_000, 64_000]) {
@@ -594,6 +594,31 @@ test("retention capacity remains finite: complete 33000/64000 inventories, rejec
   await assert.rejects(cycle.inventory, /INVENTORY_RESPONSE_INVALID/); assert.equal(cycle.calls(), 2);
   const foreign = await run(1, 1, page => {page.objects = [{pathname: "outside/manifest.json", size: 1, uploadedAt: "2026-10-16", etag: "etag"}];});
   await assert.rejects(foreign.inventory, /INVENTORY_RESPONSE_INVALID/); assert.equal(foreign.calls(), 1);
+  // Only an explicitly disabled deletion switch permits the larger read budget.
+  for (const total of [64_001, 128_000, 256_000]) {
+    const attempt = await run(total, 1000, undefined, "false");
+    const result = await attempt.inventory;
+    assert.equal(result.length, total); assert.equal(attempt.calls(), Math.ceil(total / 1000));
+    assert.equal(new Set(result.map(object => object.pathname)).size, total);
+    assert.equal(result.at(-1)?.pathname, `production/acceptance/run-123-1/object-${total - 1}.bin`);
+  }
+  for (const retentionVerified of ["true", "FALSE", "", undefined]) {
+    const attempt = await run(64_001, 1000, undefined, retentionVerified);
+    await assert.rejects(attempt.inventory, /INVENTORY_RESPONSE_INVALID/); assert.equal(attempt.calls(), 64);
+  }
+  for (const [total, pageSize] of [[256_001, 1000], [257, 1]]) {
+    const attempt = await run(total, pageSize, undefined, "false");
+    await assert.rejects(attempt.inventory, /INVENTORY_RESPONSE_INVALID/); assert.equal(attempt.calls(), 256);
+  }
+  const duplicate = await run(2000, 1000, page => {
+    const objects = page.objects as {pathname: string}[];
+    objects[0].pathname = "production/acceptance/run-123-1/repeated.bin";
+  }, "false");
+  await assert.rejects(duplicate.inventory, /INVENTORY_RESPONSE_INVALID/); assert.equal(duplicate.calls(), 2);
+  const dryCycle = await run(3000, 1000, page => {page.cursor = "p-1"; page.complete = false;}, "false");
+  await assert.rejects(dryCycle.inventory, /INVENTORY_RESPONSE_INVALID/); assert.equal(dryCycle.calls(), 2);
+  const dryOversized = await run(1001, 1001, undefined, "false");
+  await assert.rejects(dryOversized.inventory, /INVENTORY_RESPONSE_INVALID/); assert.equal(dryOversized.calls(), 1);
 });
 
 test("synthetic object roundtrip, readback, restore read only and expiration (provider model, not live proof)", async () => {
