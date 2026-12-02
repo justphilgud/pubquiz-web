@@ -1,3 +1,4 @@
+import {questionSpeech} from '../preparation/speech';
 import 'server-only';
 import {matchingTemplateOption,type MatchingTemplateOption} from './templateOptions';
 import {matchingEligibleWhere,matchingMediaWhere,matchingTemplateWhere,matchingSourceMetadataSelect} from './sourceQuery';
@@ -11,7 +12,7 @@ import {preparationContext} from '../preparation/access.server';
 import {canonical,sha256} from '../preparation/printSnapshot';
 import {matchingAnswers,MatchingError} from '../preparation/matching';
 import {isMediaSlotKey,getMediaSlotDefinition} from '@/app/fragen/editor/mediaSlots';
-const sourceSelect={fragen_id:true,frage:true,updated_at:true,ist_archiviert:true,freigegeben:true,gueltig_bis:true,geltungsbereich:true,created_by_user_id:true,review_status:true,eventreihen:{select:{eventreihe_id:true}},vorlage:{select:{code:true,name:true}},source_vorlage:{select:{code:true,name:true}},antwortfelder:{orderBy:{sortierung:'asc' as const},select:{antwortfeld_id:true,label:true,medien:{select:{medien_id:true,datei:true,slot_key:true,medientyp:{select:{medientyp:true}}}},loesungen:{where:{ist_akzeptiert:true},orderBy:{sortierung:'asc' as const},select:{loesung_text:true}}}},antworten:{where:{ist_richtig:true},select:{antwort_id:true,antwort:true,medien:{select:{medien_id:true,datei:true,slot_key:true,medientyp:{select:{medientyp:true}}}}}},medien:{select:{medien_id:true,datei:true,slot_key:true,medientyp:{select:{medientyp:true}}}}} satisfies Prisma.fragenSelect;
+const sourceSelect={fragen_id:true,frage:true,template_config_json:true,updated_at:true,ist_archiviert:true,freigegeben:true,gueltig_bis:true,geltungsbereich:true,created_by_user_id:true,review_status:true,eventreihen:{select:{eventreihe_id:true}},vorlage:{select:{code:true,name:true}},source_vorlage:{select:{code:true,name:true}},antwortfelder:{orderBy:{sortierung:'asc' as const},select:{antwortfeld_id:true,label:true,medien:{select:{medien_id:true,datei:true,slot_key:true,medientyp:{select:{medientyp:true}}}},loesungen:{where:{ist_akzeptiert:true},orderBy:{sortierung:'asc' as const},select:{loesung_text:true}}}},antworten:{where:{ist_richtig:true},select:{antwort_id:true,antwort:true,medien:{select:{medien_id:true,datei:true,slot_key:true,medientyp:{select:{medientyp:true}}}}}},medien:{select:{medien_id:true,datei:true,slot_key:true,medientyp:{select:{medientyp:true}}}}} satisfies Prisma.fragenSelect;
 type SourceRow=Prisma.fragenGetPayload<{select:typeof sourceSelect}>;
 export function matchingMediaRows(q:SourceRow){return [...q.medien,...q.antwortfelder.flatMap(f=>f.medien),...q.antworten.flatMap(a=>a.medien)];}
 export function projectMatchingSource(q:SourceRow){
@@ -24,21 +25,37 @@ export function projectMatchingSource(q:SourceRow){
   media.push({id:m.medien_id,kind,variant:slot?.key??(kind==='AUDIO'?'question_audio':kind==='VIDEO'?'question_video':'question_image')});
  }
  for(const m of [...q.antwortfelder.flatMap(f=>f.medien),...q.antworten.flatMap(a=>a.medien)])if(m.datei&&m.slot_key==='answer_image'&&getQuestionMediaTypeFromName(m.medientyp.medientyp)==='IMAGE')media.push({id:m.medien_id,kind:'IMAGE',variant:'answer_image'});
- return {id:q.fragen_id,title:q.frage,template:q.source_vorlage?.name??q.vorlage?.name??'Allgemeine Frage',revision,media,answers:matchingAnswers(q.antwortfelder.map(f=>({id:f.antwortfeld_id,label:f.label,solutions:f.loesungen.map(s=>s.loesung_text)})),q.antworten.map(a=>({id:a.antwort_id,text:a.antwort}))),browserSpeechOnly:media.length===0};
+ return {id:q.fragen_id,title:q.frage,template:q.source_vorlage?.name??q.vorlage?.name??'Allgemeine Frage',revision,media,answers:matchingAnswers(q.antwortfelder.map(f=>({id:f.antwortfeld_id,label:f.label,solutions:f.loesungen.map(s=>s.loesung_text)})),q.antworten.map(a=>({id:a.antwort_id,text:a.antwort}))),speech:questionSpeech(q.template_config_json),browserSpeechOnly:media.length===0};
+}
+function authorizeRow(q:SourceRow|null|undefined,actor:Awaited<ReturnType<typeof getActorPermissions>>,seriesId:number,now:Date){
+ if(!q||!canViewScopedQuestion(actor,mapQuestionAccessContext(q))||!isQuestionEligibleForQuiz({scope:q.geltungsbereich,eventSeriesIds:q.eventreihen.map(e=>e.eventreihe_id),quizEventSeriesId:seriesId,isApproved:q.freigegeben,isArchived:q.ist_archiviert,validUntil:q.gueltig_bis,now}))throw new MatchingError('Quizquelle nicht gefunden, nicht freigegeben oder nicht für diese Eventreihe berechtigt.');
+ return {row:q,view:projectMatchingSource(q)};
 }
 export async function authorizedSource(tx:Prisma.TransactionClient,userId:number,seriesId:number,questionId:number){
  if(!Number.isSafeInteger(questionId)||questionId<1)throw new MatchingError('Quizquelle nicht gefunden oder nicht berechtigt.');
  const [q,actor]=await Promise.all([tx.fragen.findUnique({where:{fragen_id:questionId},select:sourceSelect}),getActorPermissions(userId,tx)]);
- if(!q||!canViewScopedQuestion(actor,mapQuestionAccessContext(q))||!isQuestionEligibleForQuiz({scope:q.geltungsbereich,eventSeriesIds:q.eventreihen.map(e=>e.eventreihe_id),quizEventSeriesId:seriesId,isApproved:q.freigegeben,isArchived:q.ist_archiviert,validUntil:q.gueltig_bis,now:new Date()}))throw new MatchingError('Quizquelle nicht gefunden, nicht freigegeben oder nicht für diese Eventreihe berechtigt.');
- return {row:q,view:projectMatchingSource(q)};
+ return authorizeRow(q,actor,seriesId,new Date());
+}
+/** Same source policy, one bounded question/actor read per validation transaction. */
+export async function authorizedSources(tx:Prisma.TransactionClient,userId:number,seriesId:number,questionIds:readonly number[]){
+ const ids=[...new Set(questionIds)];
+ if(ids.length>90||ids.some(id=>!Number.isSafeInteger(id)||id<1))throw new MatchingError('Ungültige Quellenauswahl.');
+ if(!ids.length)return new Map<number,Awaited<ReturnType<typeof authorizedSource>>>();
+ const [rows,actor]=await Promise.all([tx.fragen.findMany({where:{fragen_id:{in:ids}},select:sourceSelect}),getActorPermissions(userId,tx)]);
+ const result=new Map<number,Awaited<ReturnType<typeof authorizedSource>>>(),now=new Date();
+ for(const id of ids){
+  result.set(id,authorizeRow(rows.find(q=>q.fragen_id===id),actor,seriesId,now));
+ }
+ return result;
 }
 export async function searchMatchingSources(userId:number,gameId:string,input:{search:string;template:string;templateCode?:string;kind:string;page:number}){
- if((input.templateCode!==undefined&&(typeof input.templateCode!=='string'||input.templateCode.length>100))||typeof input.search!=='string'||input.search.length>120||typeof input.template!=='string'||input.template.length>100||!['','AUDIO','IMAGE','VIDEO'].includes(input.kind)||!Number.isInteger(input.page)||input.page<1||input.page>10000)throw new MatchingError('Ungültige Quellensuche.');
+ if((input.templateCode!==undefined&&(typeof input.templateCode!=='string'||input.templateCode.length>100))||typeof input.search!=='string'||input.search.length>120||typeof input.template!=='string'||input.template.length>100||!['','AUDIO','IMAGE','VIDEO','SPEECH'].includes(input.kind)||!Number.isInteger(input.page)||input.page<1||input.page>10000)throw new MatchingError('Ungültige Quellensuche.');
  return prisma.$transaction(async tx=>{
   const {game}=await preparationContext(tx,userId,gameId),actor=await getActorPermissions(userId,tx);
   const filters:Prisma.fragenWhereInput[]=[matchingEligibleWhere(actor,game.eventreihe_id,new Date())];
   if(input.templateCode)filters.push(matchingTemplateWhere(input.templateCode));
-  if(input.kind)filters.push(matchingMediaWhere(input.kind as 'IMAGE'|'AUDIO'|'VIDEO'));
+  if(input.kind==='SPEECH')filters.push({template_config_json:{path:['templateData','kind'],equals:'TRANSLATION_READ_ALOUD'}});
+  else if(input.kind)filters.push(matchingMediaWhere(input.kind as 'IMAGE'|'AUDIO'|'VIDEO'));
   if(input.template)filters.push({OR:[{source_vorlage:{name:{contains:input.template,mode:'insensitive'}}},{source_vorlage_id:null,vorlage:{name:{contains:input.template,mode:'insensitive'}}}]});
   const rows=await tx.fragen.findMany({where:{AND:filters,frage:{contains:input.search,mode:'insensitive'}},
    select:{...matchingSourceMetadataSelect,frage:true,antwortfelder:{orderBy:{sortierung:'asc' as const},select:{antwortfeld_id:true,label:true,loesungen:{where:{ist_akzeptiert:true},orderBy:{sortierung:'asc' as const},select:{loesung_text:true}}}},antworten:{where:{ist_richtig:true},select:{antwort_id:true,antwort:true}}},orderBy:{fragen_id:'asc'},skip:(input.page-1)*20,take:21});

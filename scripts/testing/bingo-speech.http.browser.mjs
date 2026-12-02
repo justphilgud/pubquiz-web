@@ -1,0 +1,82 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import os from 'node:os';
+import {spawn} from 'node:child_process';
+import {randomUUID} from 'node:crypto';
+import {PreviewInterceptions} from './preview-interceptions.ts';
+import {waitForChromeEndpoint} from './chrome-endpoint.ts';
+
+assert.equal(process.env.DEPLOYMENT_ENV,'preview');assert.equal(process.env.DEPLOYMENT_BRANCH,'codex/bingo-text-speech');
+const origin=process.env.BINGO_EVENING_PREVIEW_URL;
+assert.match(origin??'',/^https:\/\/pubquiz-[a-z0-9]+-just-phil-gud\.vercel\.app$/);
+const out='.artifacts/bingo-speech-preview',fixture=JSON.parse(fs.readFileSync(`${out}/fixture.json`,'utf8')),account=JSON.parse(process.env.BINGO_EVENING_ACCOUNTS);
+assert.equal(fixture.sha,process.env.DEPLOYMENT_SHA);assert.ok(account.email.endsWith('@example.invalid'));
+let bypass=process.env.VERCEL_AUTOMATION_BYPASS_SECRET;
+if(!bypass){
+ const project=await fetch('https://api.vercel.com/v9/projects/prj_9Nnwer6B43P0nfrOZPIEygFWg666?teamId=team_BE4XNxNRwsaEnSb9N8FFvWEH',{headers:{Authorization:`Bearer ${process.env.VERCEL_TOKEN}`},redirect:'error'});
+ assert.equal(project.ok,true);const metadata=await project.json();
+ bypass=Object.entries(metadata.protectionBypass??{}).find(([,v])=>v.scope==='automation-bypass')?.[0];
+}
+assert.ok(bypass);
+const chrome=[process.env.CHROME_BIN,'C:/Program Files/Google/Chrome/Application/chrome.exe','/usr/bin/google-chrome','/usr/bin/chromium'].find(p=>p&&fs.existsSync(p));assert.ok(chrome);
+const profile=fs.mkdtempSync(path.join(os.tmpdir(),'bingo-live-'));
+const browser=spawn(chrome,['--headless=new','--no-sandbox','--disable-gpu','--no-first-run','--disable-background-timer-throttling','--disable-renderer-backgrounding',`--user-data-dir=${profile}`,'--remote-debugging-port=0','about:blank'],{stdio:'ignore',windowsHide:true,env:{...process.env,VERCEL_TOKEN:'',VERCEL_AUTOMATION_BYPASS_SECRET:'',DATABASE_URL:'',BINGO_EVENING_ACCOUNTS:''}});
+let ws,id=0,closing=false,phase='LOGIN',moderatorSession;const pending=new Map(),errors=[],delay=ms=>new Promise(r=>setTimeout(r,ms));
+const call=(method,params={},sessionId,timeoutMs=150000)=>new Promise((resolve,reject)=>{const key=++id,timer=setTimeout(()=>{pending.delete(key);reject(Error(`CDP timeout ${method}`));},timeoutMs);pending.set(key,{resolve:r=>{clearTimeout(timer);resolve(r);},reject:e=>{clearTimeout(timer);reject(e);}});ws.send(JSON.stringify({id:key,method,params,sessionId}));});
+const evaluate=async(s,expression)=>{const r=await call('Runtime.evaluate',{expression,awaitPromise:true,returnByValue:true},s);if(r.exceptionDetails)throw Error(r.exceptionDetails.exception?.description??r.exceptionDetails.text);return r.result?.value;};
+async function until(check,label){const end=Date.now()+60000;while(Date.now()<end){try{if(await check())return;}catch(error){if(!/Execution context was destroyed|Cannot find context|Inspected target navigated/.test(error.message))throw error;}await delay(150);}throw Error(`Timeout ${label}`);}
+const interceptions=new PreviewInterceptions(),interceptionCommands=new Set(),acceptanceMotto='Vorlesen QA '+randomUUID().slice(0,8);
+const report={origin,sha:fixture.sha,gameId:fixture.gameId,checks:[],downloads:[]};
+try{
+ const endpoint=await waitForChromeEndpoint(path.join(profile,'DevToolsActivePort'),{exited:()=>browser.exitCode!==null||browser.signalCode!==null});
+ ws=new WebSocket(endpoint);await new Promise((r,j)=>{ws.onopen=r;ws.onerror=j;});
+ ws.onmessage=e=>{const m=JSON.parse(String(e.data));if(m.method==='Network.loadingFailed'){interceptions.canceledRequest(m.sessionId??'',m.params.requestId,m.params.canceled===true);return;}if(m.method==='Fetch.requestPaused'){
+  const q=m.params;const headers=Object.entries(q.request.headers).map(([name,value])=>({name,value:String(value)}));headers.push({name:'x-vercel-protection-bypass',value:bypass});
+  const command=call('Fetch.continueRequest',{requestId:q.requestId,headers},m.sessionId).catch(error=>{if(!closing)interceptions.failedContinuation(m.sessionId??'',q.networkId,error.message);}).finally(()=>interceptionCommands.delete(command));interceptionCommands.add(command);return;
+ }if(m.method==='Runtime.exceptionThrown'){const e=m.params.exceptionDetails;errors.push({phase,text:e.text,description:e.exception?.description??null,url:e.url??null,stack:e.stackTrace?.callFrames.slice(0,8).map(f=>({url:f.url,functionName:f.functionName,lineNumber:f.lineNumber}))??[]});}if(!m.id)return;const p=pending.get(m.id);pending.delete(m.id);if(m.error)p?.reject(Error(m.error.message));else p?.resolve(m.result??{});};
+ const target=await call('Target.createTarget',{url:'about:blank'}),s=(await call('Target.attachToTarget',{targetId:target.targetId,flatten:true})).sessionId;moderatorSession=s;
+ await call('Page.enable',{},s);await call('Runtime.enable',{},s);await call('Network.enable',{},s);await call('Emulation.setTimezoneOverride',{timezoneId:'UTC'},s);await call('Fetch.enable',{patterns:[{urlPattern:origin+'/*',requestStage:'Request'}]},s);
+ await call('Emulation.setDeviceMetricsOverride',{width:1366,height:1000,deviceScaleFactor:1,mobile:false},s);
+ const speechTitle=fixture.records.find(record=>record.number===31).title;assert.equal(typeof speechTitle,'string');
+ const matchingPath=`/bingo/${fixture.gameId}/matching?round=${fixture.roundId}`;
+ await call('Page.navigate',{url:origin+'/login?callbackUrl='+encodeURIComponent(matchingPath)},s);await until(()=>evaluate(s,'!!document.querySelector("[name=email]")&&document.readyState==="complete"'),'login');
+ assert.equal(await evaluate(s,'location.origin'),origin);
+ await evaluate(s,`(()=>{const set=(name,value)=>{const e=document.querySelector('[name='+name+']');Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(e,value);e.dispatchEvent(new Event('input',{bubbles:true}));};set('email',${JSON.stringify(account.email)});set('password',${JSON.stringify(account.password)});document.querySelector('button[type=submit]').click();})()`);
+ await until(()=>evaluate(s,'document.body.innerText.includes("75 von 75 vollständig")'),'authenticated matching');
+ phase='SPEECH_MATCHING';
+ report.browserCapabilities=await evaluate(s,`({timeZone:Intl.DateTimeFormat().resolvedOptions().timeZone,speechSupported:typeof window.speechSynthesis?.speak==='function'&&typeof SpeechSynthesisUtterance==='function',voiceLanguages:[...new Set((window.speechSynthesis?.getVoices()??[]).map(v=>v.lang))]})`);
+ const runtime=await evaluate(s,"fetch('/api/admin/monitoring',{cache:'no-store'}).then(r=>r.json())");assert.equal(runtime.release,fixture.sha);assert.equal(runtime.environment,'preview');assert.equal(runtime.db.ok,true);
+ const click=async text=>evaluate(s,`(()=>{const b=[...document.querySelectorAll('button')].find(e=>e.textContent.trim()===${JSON.stringify(text)});if(!b)throw Error('Missing button');b.click()})()`);
+ const rows=()=>evaluate(s,'document.querySelectorAll("table tbody tr").length');
+ assert.equal(await rows(),75);assert.equal(await evaluate(s,'document.querySelectorAll("summary").length'),75);
+ const before=await evaluate(s,'[...document.querySelectorAll(`input[aria-label^="Eigener Kartentext Kugel"]`)].map(e=>e.value)');
+ await click('Noch offen');await until(async()=>await rows()===0,'no open riddles');await click('Vollständig');await until(async()=>await rows()===75,'75 ready riddles');await click('Alle');
+ await evaluate(s,`document.querySelector('[aria-label="Kugel 31: Aus Quizbestand auswählen"]').click()`);
+ await until(()=>evaluate(s,'!!document.querySelector("[role=dialog]")'),'speech picker');
+ await evaluate(s,`(()=>{const e=[...document.querySelectorAll('[role=dialog] input')].find(e=>e.maxLength===120);Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(e,${JSON.stringify(speechTitle)});e.dispatchEvent(new Event('input',{bubbles:true}))})()`);
+ await until(()=>evaluate(s,`[...document.querySelectorAll('[role=dialog] button')].some(b=>b.textContent.includes(${JSON.stringify(speechTitle)}))`),'speech source');
+ await evaluate(s,`[...document.querySelectorAll('[role=dialog] button')].find(b=>b.textContent.includes(${JSON.stringify(speechTitle)})).click()`);
+ await until(()=>evaluate(s,`document.body.innerText.includes('Vorlesen übernehmen')`),'speech option');
+ assert.equal(await evaluate(s,'document.querySelectorAll("[role=dialog] audio").length'),0);
+ await evaluate(s,`(()=>{const labels=[...document.querySelectorAll('[role=dialog] label')];const e=labels.find(e=>e.textContent.startsWith('Bingokarte')).querySelector('select');e.value='custom';e.dispatchEvent(new Event('change',{bubbles:true}))})()`);
+ const shot=await call('Page.captureScreenshot',{format:'png',captureBeyondViewport:false},s);fs.writeFileSync(`${out}/speech-picker.png`,Buffer.from(shot.data,'base64'));
+ await click('Vorlesen übernehmen');await until(()=>evaluate(s,'!document.querySelector("[role=dialog]")'),'speech applied');
+ const after=await evaluate(s,'[...document.querySelectorAll(`input[aria-label^="Eigener Kartentext Kugel"]`)].map(e=>e.value)');assert.deepEqual(after,before);
+ await evaluate(s,`(()=>{const e=[...document.querySelectorAll('label')].find(e=>e.textContent.startsWith('Motto')).querySelector('input');Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(e,${JSON.stringify(acceptanceMotto)});e.dispatchEvent(new Event('input',{bubbles:true}))})()`);
+ await click('Zuordnungssatz speichern');await until(()=>evaluate(s,'document.body.innerText.includes("Keine ungespeicherten Änderungen")'),'save');
+ await call('Page.reload',{},s);await until(()=>evaluate(s,'document.body.innerText.includes("75 von 75 vollständig")'),'reload');
+ assert.equal(await evaluate(s,`[...document.querySelectorAll('label')].find(e=>e.textContent.startsWith('Motto')).querySelector('input').value`),acceptanceMotto);
+ assert.equal(await evaluate(s,'[...document.querySelectorAll("summary")].filter(e=>e.textContent==="Vorlesen prüfen").length'),30);
+ for(const [width,height] of [[1366,1000],[390,844]]){await call('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:width<500},s);await delay(150);assert.equal(await evaluate(s,'document.documentElement.scrollWidth<=innerWidth'),true);const shot=await call('Page.captureScreenshot',{format:'png',captureBeyondViewport:false},s);fs.writeFileSync(`${out}/matching-${width}.png`,Buffer.from(shot.data,'base64'));}
+ report.checks.push('exact Preview runtime; 75 complete including 30 speech sources; open/complete filters; actual authorized speech picker/apply/save/reload; frozen printed labels; synthetic fixture verifies cards and print snapshot unchanged; responsive 1366/390');
+ await Promise.all([...interceptionCommands]);await delay(100);report.interceptionDiagnostics=interceptions.result();errors.push(...report.interceptionDiagnostics.unexpected);assert.deepEqual(errors,[]);report.status='PASS';
+}catch(error){
+ report.status='FAIL';report.error=error.message;report.phase=phase;
+ if(moderatorSession){try{report.visibleText=await evaluate(moderatorSession,'document.body.innerText.slice(0,6000)');const failure=await call('Page.captureScreenshot',{format:'png',captureBeyondViewport:false,fromSurface:false},moderatorSession,15000);fs.writeFileSync(`${out}/failure.png`,Buffer.from(failure.data,'base64'));}catch{report.diagnosticsUnavailable=true;}}
+ throw error;
+}
+finally{
+ closing=true;report.browserErrors=errors;fs.writeFileSync(`${out}/report.json`,JSON.stringify(report,null,2));ws?.close();browser.kill();if(browser.exitCode===null)await new Promise(r=>browser.once('exit',r));
+ assert.equal(path.dirname(profile),path.resolve(os.tmpdir()));assert.ok(path.basename(profile).startsWith('bingo-live-'));fs.rmSync(profile,{recursive:true,force:true,maxRetries:10,retryDelay:100});
+}

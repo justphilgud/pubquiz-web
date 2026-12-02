@@ -35,7 +35,7 @@ export const BINGO_EVENING_REVIEW_DATABASE = {
 
 // Explicit user authorization: only this new branch reuses the existing synthetic Bingo review DB.
 export const BINGO_COLOR_REVIEW_BRANCH = 'codex/bingo-presentation-colors';
-export const BINGO_REVIEW_BRANCHES: readonly string[] = ['codex/bingo-moderation-hydration','codex/sonderbingo','codex/bingo-pdf-numeric-wildcards','codex/bingo-print-clarity','codex/bingo-live-moderation','codex/bingo-winner-round','codex/bingo-ui-media-import'];
+export const BINGO_REVIEW_BRANCHES: readonly string[] = ['codex/bingo-moderation-hydration','codex/sonderbingo','codex/bingo-pdf-numeric-wildcards','codex/bingo-print-clarity','codex/bingo-live-moderation','codex/bingo-winner-round','codex/bingo-ui-media-import','codex/bingo-text-speech'];
 
 export type DeploymentEnvironment = "preview" | "production";
 

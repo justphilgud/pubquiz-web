@@ -1,5 +1,4 @@
 import type {MatchingEntry,SourceAnswer} from './matching';
-
 export type SpecialBingo = {motto:string;delaySeconds:number;imageSeconds:number};
 export function parseSpecialBingo(value:unknown):SpecialBingo {
   if(!value||typeof value!=='object'||Array.isArray(value))throw Error('Sonderbingo-Einstellungen fehlen.');
@@ -18,6 +17,7 @@ export function specialPrompt(entry:MatchingEntry):string {
   return 'Gesucht: Filmtitel';
 }
 export function specialEntryError(entry:MatchingEntry):string|null {
+  if(!entry.keepNumber&&entry.presentation.kind==='SPEECH')return entry.answerType&&!['SONG','FILM'].includes(entry.answerType)?'Vorlesen: Songtitel oder Filmtitel wählen.':null;
   if(entry.keepNumber||entry.presentation.kind!=='MEDIA'||!entry.presentation.source)return 'Ein Rätselmedium und ein Kartenbegriff sind erforderlich.';
   if(entry.presentation.source.kind==='VIDEO')return 'Sonderbingo verwendet Audioaufnahmen oder Bilder.';
   const variant=entry.presentation.source.variant,kind=entry.presentation.source.kind;

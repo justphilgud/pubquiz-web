@@ -6,13 +6,15 @@ import { resolveSpeechVoice } from "@/app/fragen/editor/components/useSpeechVoic
 import type { PresentationPlaybackCommand } from "./presentationLiveState";
 
 /** The editor's browser speech output, driven by the existing presentation commands. */
-export function SynchronizedSpeech({ text, language, voiceId, speed, command, commandId, onPlaybackBlocked }: {
+export function SynchronizedSpeech({ text, language, voiceId, speed, command, commandId, requireVoiceMatch = false, onEnd, onPlaybackBlocked }: {
   text: string;
   language: string;
   voiceId: string;
   speed: number;
   command: PresentationPlaybackCommand;
   commandId: number;
+  requireVoiceMatch?: boolean;
+  onEnd?: () => void;
   onPlaybackBlocked?: () => void;
 }) {
   const utteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
@@ -74,8 +76,8 @@ export function SynchronizedSpeech({ text, language, voiceId, speed, command, co
     }
     const utterance = new SpeechSynthesisUtterance(text);
     const voice = resolveSpeechVoice(voiceId);
-    if (voiceId === DEFAULT_SPEECH_VOICE && !voice) {
-      setError("Keine niederländische Stimme verfügbar. Bitte eine niederländische Systemstimme installieren oder eine andere Stimme ausdrücklich auswählen.");
+    if ((voiceId === DEFAULT_SPEECH_VOICE || requireVoiceMatch && voiceId !== "default") && !voice) {
+      setError(voiceId === DEFAULT_SPEECH_VOICE ? "Keine niederländische Stimme verfügbar. Bitte eine niederländische Systemstimme installieren oder eine andere Stimme ausdrücklich auswählen." : "Die gespeicherte Stimme ist auf diesem Gerät nicht verfügbar. Bitte diese Systemstimme installieren oder die Quellfrage ausdrücklich bearbeiten.");
       return;
     }
     utterance.lang = voiceId === DEFAULT_SPEECH_VOICE ? voice!.lang : language;
@@ -90,6 +92,7 @@ export function SynchronizedSpeech({ text, language, voiceId, speed, command, co
       if (utteranceRef.current !== utterance) return;
       utteranceRef.current = null;
       setStatus("Vorlesen beendet");
+      onEnd?.();
     };
     utterance.onerror = (event) => {
       if (utteranceRef.current !== utterance) return;
@@ -105,7 +108,7 @@ export function SynchronizedSpeech({ text, language, voiceId, speed, command, co
       setError("Sprachausgabe konnte nicht starten. Aktiviere das Präsentationsfenster und starte das Audio erneut in der Moderation.");
       onPlaybackBlocked?.();
     }
-  }, [command, commandId, text, language, voiceId, speed, onPlaybackBlocked]);
+  }, [command, commandId, text, language, voiceId, speed, requireVoiceMatch, onEnd, onPlaybackBlocked]);
 
   return error ? <p role="alert" className="mt-4 text-lg">{error}</p>
     : <p role="status" data-speech-position={position} className="mt-4 text-lg">{status}</p>;

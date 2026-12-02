@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
 import {readFileSync,mkdirSync,writeFileSync} from 'node:fs';
 import {PDFDocument} from 'pdf-lib';
+import {join} from 'node:path';
 import type {Client} from 'pg';
 import type * as Prep from '@/app/bingo/preparation/repository.server';
 import type * as Creation from '@/app/bingo/eventCreation.server';
@@ -11,6 +12,7 @@ import type * as Evening from '@/app/bingo/preparation/eveningPrint.server';
 import {defaultCeremony} from '@/app/rendering/ceremony/ceremony';
 import {currentEventRound,type EventCommand} from '@/app/bingo/live/eventRun';
 import {roundColor} from '@/app/bingo/roundColors';
+const pdfOutput='.artifacts/bingo-evening-acceptance';
 
 export async function exerciseBingoEvening(db:Client,api:typeof Prep&{creation:typeof Creation;eventRun:typeof Event;ceremony:typeof Ceremony;live:typeof import('@/app/bingo/live/repository.server');evening:typeof Evening;createCardsPdf:typeof import('@/app/bingo/preparation/pdf.server').createCardsPdf}){
  const before=(await db.query('SELECT id,layout_hash,cells,printed_code FROM pubquiz.bingo_cards ORDER BY id')).rows;
@@ -29,7 +31,7 @@ export async function exerciseBingoEvening(db:Client,api:typeof Prep&{creation:t
  const printJob=await api.writePreparation(1,generate);
  const eveningPdf=await api.evening.createEveningPdf(1,full.id,printJob.jobId!);
  assert.equal((await PDFDocument.load(eveningPdf)).getPageCount(),120,'six independent SRA3 duplex decks, each with 100 cards and a divider pair');
- mkdirSync('output/pdf',{recursive:true});writeFileSync('output/pdf/bingo-sechs-runden-abenddruck-sra3.pdf',eveningPdf);
+ mkdirSync(pdfOutput,{recursive:true});writeFileSync(join(pdfOutput,'bingo-sechs-runden-abenddruck-sra3.pdf'),eveningPdf);
  assert.equal((await db.query('SELECT count(*)::int n FROM pubquiz.bingo_cards c JOIN pubquiz.bingo_card_series s ON s.id=c.series_id WHERE s.game_id=$1',[full.id])).rows[0].n,600);
  const config={...defaultCeremony().config,prizes:['Erster Preis','Zweiter Preis','Dritter Preis'],startsAt:'2026-12-08T18:30:00.000Z',introVideoUrl:'/medien/intro.mp4',introMusicUrl:'/medien/intro.mp3',outroMusicUrl:'/medien/outro.mp3'};
  await assert.rejects(api.ceremony.writeCeremony(1,full.id,0,{kind:'show',slide:'announcements',placement:'outro'}),/OUTRO_NOT_READY/);
@@ -118,7 +120,7 @@ export async function exerciseBingoEvening(db:Client,api:typeof Prep&{creation:t
   for(const page of await sample.copyPages(pdf,pdf.getPageIndices()))sample.addPage(page);
   tenPrep=await api.readPreparation(1,ten.id);
  }
- mkdirSync('output/pdf',{recursive:true});writeFileSync('output/pdf/bingo-zehn-runden-rueckseiten-sra3.pdf',await sample.save());
+ mkdirSync(pdfOutput,{recursive:true});writeFileSync(join(pdfOutput,'bingo-zehn-runden-rueckseiten-sra3.pdf'),await sample.save());
  assert.deepEqual((await db.query('SELECT id,layout_hash,cells,printed_code FROM pubquiz.bingo_cards WHERE id=ANY($1::uuid[]) ORDER BY id',[before.map(c=>c.id)])).rows,before);
  console.info('Bingo evening: six × 100 cards, ten round colours/SRA3 backs, original data integrity, claims/draw independence, paused checks, CAS and persisted raffle reveal PASS');
 }

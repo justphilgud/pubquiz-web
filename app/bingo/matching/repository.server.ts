@@ -1,5 +1,5 @@
 import {samePrintedCardTerms} from '../preparation/cardTerms';
-import {specialEntryError,specialAnswerError} from '../preparation/specialBingo';
+import {specialEntryError} from '../preparation/specialBingo';
 import 'server-only';
 import {randomUUID} from 'node:crypto';
 import type {Prisma} from '@/app/generated/prisma/client';
@@ -9,7 +9,8 @@ import {parseMatchingSet,MatchingError,printedMatchingText,type MatchingEntry,ty
 import {canonical,sha256} from '../preparation/printSnapshot';
 import {parseTermSet} from '../preparation/termSet';
 import {assertUuid,type FrozenMatching} from '../live/live';
-import {authorizedSource,matchingMediaRows} from './source.server';
+import {matchingMediaRows} from './source.server';
+import {prepareMatchingValidation,validateMatchingEntry} from './validation.server';
 import {captureMatchingMedia} from './media.server';
 import {matchingRange} from './mediaRange';
 type Tx=Prisma.TransactionClient;
@@ -28,13 +29,13 @@ export async function writeMatching(userId:number,input:{gameId:string;roundId:s
  // Network IO before the game lock; authorization/source revision is checked again at commit.
  const pending=new Map<string,Awaited<ReturnType<typeof captureMatchingMedia>>>();
  const sources=await prisma.$transaction(async tx=>{const {game}=await preparationContext(tx,userId,input.gameId);const result=[];
-  for(const e of draft.entries){if(e.presentation.kind!=='MEDIA'||!e.presentation.source)continue;const s=e.presentation.source;
-   if(s.assetId){const old=await tx.$queryRaw<{id:string;answers:SourceAnswer[]}[]>`SELECT id,answers FROM pubquiz.bingo_matching_assets WHERE id=${s.assetId}::uuid AND game_id=${game.id}::uuid AND source_question_id=${s.questionId} AND source_media_id=${s.mediaId} AND source_revision=${s.revision} AND kind=${s.kind} AND variant=${s.variant}`;if(!old.length)throw new MatchingError(`Kugel ${e.number}: gespeichertes Medium nicht berechtigt.`);if(draft.special){const mismatch=specialAnswerError(e,old[0].answers);if(mismatch)throw new MatchingError(`Kugel ${e.number}: ${mismatch}`);}if(e.answerKey!=='custom'&&!old[0].answers.some(a=>a.key===e.answerKey&&a.text===e.text))throw new MatchingError(`Kugel ${e.number}: Kartenantwort passt nicht zur gespeicherten Quellfassung.`);continue;}
-   const source=await authorizedSource(tx,userId,game.eventreihe_id,s.questionId),m=source.view.media.find(m=>m.id===s.mediaId&&m.variant===s.variant&&m.kind===s.kind);
-   if(source.view.revision!==s.revision||!m)throw new MatchingError(`Kugel ${e.number}: Quelle geändert oder Medium fehlt. Bitte erneut auswählen.`);
-   if(draft.special){const mismatch=specialAnswerError(e,source.view.answers);if(mismatch)throw new MatchingError(`Kugel ${e.number}: ${mismatch}`);}if(e.answerKey!=='custom'&&!source.view.answers.some(a=>a.key===e.answerKey&&a.text===e.text))throw new MatchingError(`Kugel ${e.number}: Kartenantwort passt nicht mehr zur Quelle. Bitte erneut auswählen.`);
+  const validation=await prepareMatchingValidation(tx,userId,game.id,game.eventreihe_id,draft);
+  for(const e of draft.entries){
+   validateMatchingEntry(e,Boolean(draft.special),validation);
+   if(e.presentation.kind!=='MEDIA'||!e.presentation.source||e.presentation.source.assetId)continue;
+   const s=e.presentation.source,source=validation.sources.get(s.questionId)!;
    result.push({key:`${s.mediaId}:${s.revision}`,url:matchingMediaRows(source.row).find(m=>m.medien_id===s.mediaId)!.datei,kind:s.kind});
-  }return result;});
+  }return result;},{timeout:30000});
  let total=0;for(const source of sources){if(pending.has(source.key))continue;const media=await captureMatchingMedia(source.url,source.kind);total+=media.bytes.length;if(total>200*1024*1024)throw new MatchingError('Die Auswahl überschreitet das technische Speicherbudget von 200 MB pro Speichervorgang. Bitte weniger große Aufnahmen verwenden.');pending.set(source.key,media);}
  return prisma.$transaction(async tx=>{
   const {game}=await preparationContext(tx,userId,input.gameId,true),prep=await tx.bingo_preparations.findUnique({where:{game_id:game.id}});
@@ -51,9 +52,11 @@ export async function writeMatching(userId:number,input:{gameId:string;roundId:s
   const printed=await tx.$queryRaw<{terms:unknown}[]>`SELECT DISTINCT s.print_snapshot->'terms' AS terms FROM pubquiz.bingo_card_series s WHERE s.game_id=${game.id}::uuid AND ((s.origin_round_id=${round.id}::uuid AND NOT EXISTS(SELECT 1 FROM pubquiz.bingo_wildcard_series w WHERE w.series_id=s.id AND w.scope='NUMERIC')) OR EXISTS(SELECT 1 FROM pubquiz.bingo_round_series rs WHERE rs.round_id=${round.id}::uuid AND rs.series_id=s.id))`;
   if(printed.some(card=>!samePrintedCardTerms(card.terms,draft)))throw new MatchingError('Gedruckte Karten bleiben unverändert: Nummern und Kartenbegriffe dürfen nicht geändert werden. Medien können vor dem Start ergänzt werden.');
   }
-  for(const e of draft.entries){if(e.presentation.kind!=='MEDIA'||!e.presentation.source)continue;const s=e.presentation.source;
-   if(s.assetId){const old=await tx.$queryRaw<{id:string}[]>`SELECT id FROM pubquiz.bingo_matching_assets WHERE id=${s.assetId}::uuid AND game_id=${game.id}::uuid AND source_question_id=${s.questionId} AND source_media_id=${s.mediaId} AND source_revision=${s.revision} AND kind=${s.kind} AND variant=${s.variant}`;if(!old.length)throw new MatchingError('Gespeicherte Medienreferenz ist ungültig.');continue;}
-   const q=await authorizedSource(tx,userId,game.eventreihe_id,s.questionId);if(q.view.revision!==s.revision)throw new MatchingError(`Kugel ${e.number}: Quelle während des Speicherns geändert. Bitte erneut auswählen.`);
+  const validation=await prepareMatchingValidation(tx,userId,game.id,game.eventreihe_id,draft);
+  for(const entry of draft.entries)validateMatchingEntry(entry,Boolean(draft.special),validation);
+  for(const e of draft.entries){
+   if(e.presentation.kind!=='MEDIA'||!e.presentation.source||e.presentation.source.assetId)continue;
+   const s=e.presentation.source,q=validation.sources.get(s.questionId)!;
    const [old]=await tx.$queryRaw<{id:string}[]>`SELECT id FROM pubquiz.bingo_matching_assets WHERE game_id=${game.id}::uuid AND source_media_id=${s.mediaId} AND source_revision=${s.revision}`;
    if(old){s.assetId=old.id;continue;}const media=pending.get(`${s.mediaId}:${s.revision}`);if(!media)throw new MatchingError('Medienaufnahme fehlt.');const id=randomUUID();
    await tx.$executeRaw`INSERT INTO pubquiz.bingo_matching_assets(id,game_id,source_question_id,source_media_id,source_revision,kind,variant,content_type,sha256,answers,content) VALUES(${id}::uuid,${game.id}::uuid,${s.questionId},${s.mediaId},${s.revision},${s.kind},${s.variant},${media.contentType},${media.sha256},${JSON.stringify(q.view.answers)}::jsonb,${media.bytes})`;s.assetId=id;
@@ -71,6 +74,7 @@ export async function frozenMatching(tx:Tx,gameId:string,config:MatchingSet):Pro
   const assets=new Map<string,number>();
   for(const entry of config.entries.filter(e=>e.number<=75)){
    const error=specialEntryError(entry);if(error)throw new MatchingError(`Kugel ${entry.number}: ${error}`);
+   if(entry.presentation.kind==='SPEECH')continue;
    const source=entry.presentation.kind==='MEDIA'?entry.presentation.source:null;
    if(!source?.assetId)throw new MatchingError(`Kugel ${entry.number}: gespeichertes Rätselmedium fehlt.`);
    assets.set(source.assetId,entry.number);
@@ -100,6 +104,7 @@ export async function readMatchingAsset(userId:number,gameId:string,id:string,ra
 export async function readRetainedAnswers(userId:number,gameId:string,id:string){assertUuid(id);return prisma.$transaction(async tx=>{await preparationContext(tx,userId,gameId);const [row]=await tx.$queryRaw<{answers:SourceAnswer[]}[]>`SELECT answers FROM pubquiz.bingo_matching_assets WHERE game_id=${gameId}::uuid AND id=${id}::uuid`;if(!row)throw new MatchingError('Gespeicherte Quellfassung nicht gefunden.');return row.answers;});}
 export function audienceMatching(entry:MatchingEntry,revealed:boolean,publication:MatchingSet['publication'],gameId:string){
  if(entry.keepNumber)return {kind:'TEXT' as const,text:String(entry.number)};
+ if(entry.presentation.kind==='SPEECH')return {kind:'SPEECH' as const,speech:entry.presentation.source.speech,...(revealed?{answer:printedMatchingText(entry)}:{})};
  if(entry.presentation.kind==='TEXT')return {kind:'TEXT' as const,text:publication==='HIDDEN'&&!revealed?'Verdeckt':entry.presentation.text};
  const source=entry.presentation.source;if(!source?.assetId)throw new MatchingError('Gespeichertes Medium fehlt.');
  return {kind:source.kind,url:`/api/bingo/matching/${gameId}/assets/${source.assetId}`,...(revealed?{answer:printedMatchingText(entry)}:{})};

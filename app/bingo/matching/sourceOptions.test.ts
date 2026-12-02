@@ -45,4 +45,7 @@ test('template options use fresh permissions, page metadata and preserve source-
  await api.searchMatchingSources(7,'game',{search:'',template:'',templateCode:'reverse',kind:'',page:1});
  const filter=JSON.stringify(calls.at(-1)!.where);assert.match(filter,/source_vorlage.*code.*reverse/);assert.match(filter,/source_vorlage_id":null/);
  await assert.rejects(api.searchMatchingSources(7,'game',{search:'',template:'',templateCode:123,kind:'',page:1}),/Ungültige Quellensuche/);
+ await api.searchMatchingSources(7,'game',{search:'',template:'',kind:'SPEECH',page:1});
+ assert.match(JSON.stringify(calls.at(-1)!.where),/TRANSLATION_READ_ALOUD/);
+
 });

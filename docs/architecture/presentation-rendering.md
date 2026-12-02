@@ -453,7 +453,9 @@ SynchronizedSpeech einen verständlichen Fehler und sprechen nicht ersatzweise
 mit einer anderen Sprache. Nach Installation/Verfügbarkeit erneut bewusst starten.
 Individuelle Stimme und Tempo bleiben auswählbar. Aufnahmen laufen weiterhin
 über SynchronizedMedia ohne neue Geschwindigkeitsänderung. Geltung: bestehende
-Browser-TTS im Editor und Quizrenderer; Sonderbingo verlangt weiter fertige Dateien.
+Browser-TTS im Editor und Quizrenderer. Der separat beauftragte Bingo-Vorlesetyp
+erweitert Sonderbingo ausdrücklich um eingefrorene Quelltexte; siehe
+[Matching-Vertrag](bingo-matching.md). Vorhandene Audio-/Bilddateien bleiben erhalten.
 Keine Änderung an Antworten, Teilnehmerprojektionen oder Wertung.
 
 Regressionen: speechDefaults.test.ts (Default/Erhalt),
