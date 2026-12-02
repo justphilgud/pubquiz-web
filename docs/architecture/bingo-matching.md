@@ -419,3 +419,15 @@ Default, NOT NULL und kanonischer CHECK müssen exakt passen; eine bekannte
 vorhandene Fassung bleibt unverändert. Kein neuer Production-Migrationsschritt.
 PostgreSQL-17-Test: fehlende Spalte ergänzen, Default VARIED, explizites THEMED
 bei Wiederholung erhalten, unbekannte Nullable-Fassung blockieren.
+
+
+## Hydrierung gespeicherter Fassungen
+
+Die Zeitstempel im Fassungswahlschalter verwenden den gemeinsamen Bingo-Formatter
+`journalDateTime` mit expliziter Veranstaltungszeitzone `Europe/Berlin`. SSR und
+Browser erzeugen dadurch auch bei verschiedenen Host-Zeitzonen identische Texte.
+Gespeicherte Zeitstempel, Auswahlwerte und Matching-Persistenz bleiben unverändert.
+Kein `suppressHydrationWarning` oder nachträglicher Client-Ersatz.
+Regression: echte Production-React-Hydrierung des MatchingEditors (UTC-SSR,
+Los Angeles/Tokyo, Mitternacht, Sommerzeit und Zeitumstellung), bestehende
+Bearbeitungs-/Druckschutztests sowie gehostete Preview mit Berlin/LA/Tokyo.

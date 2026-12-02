@@ -5,6 +5,7 @@ import { join } from "node:path";
 import test from "node:test";
 import {
   DeploymentValidationError,
+  BINGO_EVENING_REVIEW_DATABASE,
   readDatabaseUrlFromEnvironmentFile,
   validateDeploymentEnvironment,
 } from "./validate-deployment-environment";
@@ -201,4 +202,12 @@ test('Bingo evening Preview binds exact isolated identity and preserves other br
   assertValidationCode({ ...evening, deploymentEnvironment: 'production', deploymentRef: 'refs/heads/main' }, 'ISOLATED_PREVIEW_SCOPE_MISMATCH');
   assertValidationCode({ ...evening, deploymentRef: 'refs/heads/foreign' }, 'ISOLATED_PREVIEW_SCOPE_MISMATCH');
   assertValidationCode({ ...evening, deploymentRef: 'refs/heads/codex/bingo-matching-ux-polish' }, 'BINGO_MATCHING_UX_REVIEW_IDENTITY_MISMATCH');
+});
+
+
+test('matching hydration Review branch stays pinned to its synthetic database', () => {
+ const evening = {...previewInput, deploymentRef:'refs/heads/codex/bingo-matching-hydration',databaseUrl:'postgresql://test:test@'+BINGO_EVENING_REVIEW_DATABASE.pooledHost+'/'+BINGO_EVENING_REVIEW_DATABASE.name,expectedDatabaseHost:BINGO_EVENING_REVIEW_DATABASE.pooledHost,expectedDatabaseName:BINGO_EVENING_REVIEW_DATABASE.name,expectedDatabaseBranch:BINGO_EVENING_REVIEW_DATABASE.endpoint};
+ assert.doesNotThrow(()=>validateDeploymentEnvironment(evening));
+ assertValidationCode({...evening,databaseUrl:previewInput.databaseUrl},'DATABASE_HOST_MISMATCH');
+ assertValidationCode({...evening,deploymentEnvironment:'production',deploymentRef:'refs/heads/main'},'ISOLATED_PREVIEW_SCOPE_MISMATCH');
 });

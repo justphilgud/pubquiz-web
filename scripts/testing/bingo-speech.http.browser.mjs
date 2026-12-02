@@ -7,7 +7,7 @@ import {randomUUID} from 'node:crypto';
 import {PreviewInterceptions} from './preview-interceptions.ts';
 import {waitForChromeEndpoint} from './chrome-endpoint.ts';
 
-assert.equal(process.env.DEPLOYMENT_ENV,'preview');assert.equal(process.env.DEPLOYMENT_BRANCH,'codex/bingo-text-speech');
+assert.equal(process.env.DEPLOYMENT_ENV,'preview');assert.ok(['codex/bingo-text-speech','codex/bingo-matching-hydration'].includes(process.env.DEPLOYMENT_BRANCH));
 const origin=process.env.BINGO_EVENING_PREVIEW_URL;
 assert.match(origin??'',/^https:\/\/pubquiz-[a-z0-9]+-just-phil-gud\.vercel\.app$/);
 const out='.artifacts/bingo-speech-preview',fixture=JSON.parse(fs.readFileSync(`${out}/fixture.json`,'utf8')),account=JSON.parse(process.env.BINGO_EVENING_ACCOUNTS);
@@ -36,7 +36,7 @@ try{
   const command=call('Fetch.continueRequest',{requestId:q.requestId,headers},m.sessionId).catch(error=>{if(!closing)interceptions.failedContinuation(m.sessionId??'',q.networkId,error.message);}).finally(()=>interceptionCommands.delete(command));interceptionCommands.add(command);return;
  }if(m.method==='Runtime.exceptionThrown'){const e=m.params.exceptionDetails;errors.push({phase,text:e.text,description:e.exception?.description??null,url:e.url??null,stack:e.stackTrace?.callFrames.slice(0,8).map(f=>({url:f.url,functionName:f.functionName,lineNumber:f.lineNumber}))??[]});}if(!m.id)return;const p=pending.get(m.id);pending.delete(m.id);if(m.error)p?.reject(Error(m.error.message));else p?.resolve(m.result??{});};
  const target=await call('Target.createTarget',{url:'about:blank'}),s=(await call('Target.attachToTarget',{targetId:target.targetId,flatten:true})).sessionId;moderatorSession=s;
- await call('Page.enable',{},s);await call('Runtime.enable',{},s);await call('Network.enable',{},s);await call('Emulation.setTimezoneOverride',{timezoneId:'UTC'},s);await call('Fetch.enable',{patterns:[{urlPattern:origin+'/*',requestStage:'Request'}]},s);
+ await call('Page.enable',{},s);await call('Runtime.enable',{},s);await call('Network.enable',{},s);await call('Emulation.setTimezoneOverride',{timezoneId:process.env.DEPLOYMENT_BRANCH==='codex/bingo-matching-hydration'?'Europe/Berlin':'UTC'},s);await call('Fetch.enable',{patterns:[{urlPattern:origin+'/*',requestStage:'Request'}]},s);
  await call('Emulation.setDeviceMetricsOverride',{width:1366,height:1000,deviceScaleFactor:1,mobile:false},s);
  const speechTitle=fixture.records.find(record=>record.number===31).title;assert.equal(typeof speechTitle,'string');
  const matchingPath=`/bingo/${fixture.gameId}/matching?round=${fixture.roundId}`;
@@ -69,6 +69,17 @@ try{
  assert.equal(await evaluate(s,`[...document.querySelectorAll('label')].find(e=>e.textContent.startsWith('Motto')).querySelector('input').value`),acceptanceMotto);
  assert.equal(await evaluate(s,'[...document.querySelectorAll("summary")].filter(e=>e.textContent==="Vorlesen prüfen").length'),30);
  for(const [width,height] of [[1366,1000],[390,844]]){await call('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:width<500},s);await delay(150);assert.equal(await evaluate(s,'document.documentElement.scrollWidth<=innerWidth'),true);const shot=await call('Page.captureScreenshot',{format:'png',captureBeyondViewport:false},s);fs.writeFileSync(`${out}/matching-${width}.png`,Buffer.from(shot.data,'base64'));}
+ if(process.env.DEPLOYMENT_BRANCH==='codex/bingo-matching-hydration'){
+  report.hydrationZones=[];
+  for(const timeZone of ['Europe/Berlin','America/Los_Angeles','Asia/Tokyo']){
+   await call('Emulation.setTimezoneOverride',{timezoneId:timeZone},s);await call('Page.reload',{},s);
+   await until(()=>evaluate(s,'document.body.innerText.includes("75 von 75 vollständig")'),'cross-zone reload');await delay(600);
+   assert.equal(await evaluate(s,'Intl.DateTimeFormat().resolvedOptions().timeZone'),timeZone);
+   const labels=await evaluate(s,`[...document.querySelectorAll('select option')].filter(e=>e.textContent.includes('Film und Musik QA')).map(e=>e.textContent)`);
+   assert.ok(labels.length>0);if(report.hydrationZones.length)assert.deepEqual(labels,report.hydrationZones[0].labels);
+   report.hydrationZones.push({timeZone,labels});
+  }
+ }
  report.checks.push('exact Preview runtime; 75 complete including 30 speech sources; open/complete filters; actual authorized speech picker/apply/save/reload; frozen printed labels; synthetic fixture verifies cards and print snapshot unchanged; responsive 1366/390');
  await Promise.all([...interceptionCommands]);await delay(100);report.interceptionDiagnostics=interceptions.result();errors.push(...report.interceptionDiagnostics.unexpected);assert.deepEqual(errors,[]);report.status='PASS';
 }catch(error){

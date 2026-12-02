@@ -11,7 +11,7 @@ import {Prisma,PrismaClient} from '@/app/generated/prisma/client';
 import {PrismaPg} from '@prisma/adapter-pg';
 let phase='CONTEXT';
 async function main(){
-const branch='codex/bingo-text-speech';
+const branch=process.env.DEPLOYMENT_BRANCH;assert.ok(branch&&['codex/bingo-text-speech','codex/bingo-matching-hydration'].includes(branch));
 assert.equal(process.env.DEPLOYMENT_ENV,'preview');assert.equal(process.env.DEPLOYMENT_BRANCH,branch);
 const url=new URL(process.env.DATABASE_URL!);assert.equal(url.pathname,'/bingo_evening_review');assert.ok(['ep-holy-term-baa881iq-pooler.c-8.eu-central-1.aws.neon.tech','ep-holy-term-baa881iq.c-8.eu-central-1.aws.neon.tech'].includes(url.hostname));
 // Match the existing numeric Preview fixture budget for cross-region setup reads.
