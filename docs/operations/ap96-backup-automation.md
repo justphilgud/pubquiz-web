@@ -183,6 +183,62 @@ nicht als aktueller Lauf ausgegeben werden.
 Nach dem ersten realen Dry Run gilt Gate 1: Löschliste prüfen und ausdrücklich
 freigeben. Erst danach darf `BACKUP_RETENTION_VERIFIED=true` gesetzt werden.
 
+### Begrenzte Inventur für große Stores
+
+Der Backup-Lauf `46815399715` vom 02.12.2026 hat das Backup einschließlich
+privatem Readback erfolgreich abgeschlossen. Erst die anschließende reine
+Retention-Vorschau scheiterte mit `INVENTORY_RESPONSE_INVALID` / `PAGE_BOUND`:
+64 Seiten beziehungsweise 64.000 Objekte waren gelesen, eine weitere Seite
+stand aus. Das ist die Inventur des gesamten Backuppräfixes, nicht die Größe
+des gerade erstellten Backups (1.025 Objekte). Der Fehler darf weder ein
+abgeschnittenes Inventar noch eine teilweise Löschplanung als Erfolg ausgeben.
+
+Die Budgets werden deshalb im Workflow-Client getrennt; der deployed Bridge-
+Wirevertrag, die SDK-Seitengröße, OIDC und Store-/Pfadrechte bleiben unverändert:
+
+| Kontext | Seiten höchstens | Objekte höchstens | Antwortbytes insgesamt höchstens | Löschung |
+| --- | ---: | ---: | ---: | --- |
+| Explizit `BACKUP_RETENTION_VERIFIED=false` | 256 | 256.000 | 128 MiB | Keine; nur Vorschau |
+| `true`, fehlender oder anderer Wert im Client | 64 | 64.000 | 64 MiB | Unveränderte bestehende Gates; unbekannte Schalterwerte werden bereits vom Retention-Einstieg abgewiesen |
+
+Weiterhin höchstens 1.000 Objekte und 1 MiB pro Seite. Seiten-/Objekt-/Byte-
+Überlauf, zyklische Cursor, doppelte Objektpfade, falsche Metadaten oder fremde
+Präfixe brechen geschlossen ab. Fehlerdiagnosen nennen nur feste Kategorien,
+Budgets und Zähler, keine Objektpfade, Providertexte oder signierte URLs.
+Kein Rückfall auf ein Teilinventar und keine automatische Umschaltung eines
+Löschlaufs auf die Vorschau. Die Retention-Policy (Schutzpunkte, neuester Punkt,
+Legacy- und Fremdobjekte), Manifest-/Hashprüfung und frische Inventur vor
+Löschungen bleiben erhalten. Die größere Vorschau ist keine Freigabe zur späteren
+Löschung über 64.000 Objekten; das wäre eine separate geprüfte Änderung.
+
+Regressionsnachweise: `bridge.test.ts` liest 64.001/128.000/256.000 eindeutige
+synthetische Objekte vollständig, erhält den Abbruch für echte Löschläufe und
+prüft Überlauf, Duplikate, Cursor-Schleifen und Seitengröße. `retention.test.ts`
+prüft die Byte-/Seiten-/Objektgrenzen sowie einen großen bestehenden Backup-
+Dry-Run mit Löschkandidaten im Plan, aber exakt null Löschaufrufen.
+
+Für die reale Nachprüfung nach regulärer Integration der Clientkorrektur das
+vorhandene geschützte Verfahren verwenden; kein erneuter Datenbank-/Medienexport
+und kein Restore:
+
+```powershell
+gh workflow run ap94-acceptance.yml --repo justphilgud/pubquiz-web --ref main `
+  -f mode=retention-dry-run `
+  -f retention_backup_key=production/acceptance/run-46815399715-1 `
+  -f retention_manifest_sha256=a17f2cf29da03c7d5b7fdd9a4fa2eae403ed1a4cf7ed3f7323cc78e59dc467bf `
+  -f backup_type=manual -f protect_backup=true -f restore_after_backup=false
+```
+
+Der unveränderliche Nachweis `external-import-backup-evidence` aus dem ursprünglichen
+Lauf (Artefakt-ID `15575840666`) bestätigt Manifest, Readback und Integrität.
+Der ursprüngliche Gesamtworkflow bleibt wegen der Retention rot und wird nicht
+nachträglich als erfolgreich bezeichnet. Ein neuer grüner Dry-Run ergänzt diesen
+Nachweis; er ersetzt weder den eigentlichen Backupnachweis noch die geschützten
+Release-Freigaben. Ist inzwischen ein neueres gültiges Backup vorhanden, bleibt
+`RETENTION_CURRENT_BACKUP_NOT_LATEST` verbindlich; nicht automatisch umdeklarieren.
+Bis zur tatsächlich erfolgreichen realen Nachprüfung ist diese betriebliche
+Abnahme ausdrücklich offen.
+
 Notfallstopp: den jeweiligen Schalter in `operations-backup` auf `false` setzen.
 Das deaktiviert den nächsten Schedule beziehungsweise jede echte Retention, ohne
 ein Backup oder den Store zu verändern.

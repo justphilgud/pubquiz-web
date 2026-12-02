@@ -4,10 +4,27 @@ import { backupMetadataFromEnvironment, validateBackupMetadata, type BackupMetad
 import type { AcceptanceManifest } from "./acceptance-backup";
 import { RESTORE_TARGET } from "./acceptance-policy";
 import type { InventoryObject } from "./bridge/lib/contract";
-import { applyRetentionPlan, createRetentionPlan, retentionClientKey } from "./retention";
+import { applyRetentionPlan, createRetentionPlan, retentionAfterBackup, retentionClientKey } from "./retention";
+import { BridgeClient } from "./bridge-client";
+import { inventoryLimitReason, retentionInventoryBudget } from "./retention-inventory";
+import { STORE_HOST } from "./bridge/lib/contract";
 import { sha256 } from "./snapshot";
 
 const now = Date.UTC(2026, 8, 17, 12);
+
+test("inventory budgets preserve deletion limits and bound dry-run pages, objects and aggregate response bytes", () => {
+  const execution = retentionInventoryBudget("true"), dry = retentionInventoryBudget("false");
+  assert.deepEqual(execution, {mode: "execution", maximumPages: 64, maximumObjects: 64_000, maximumBytes: 64 * 1024 * 1024});
+  assert.deepEqual(dry, {mode: "dry-run", maximumPages: 256, maximumObjects: 256_000, maximumBytes: 128 * 1024 * 1024});
+  for (const value of [undefined, "", "FALSE", "0"]) assert.deepEqual(retentionInventoryBudget(value), execution);
+  for (const budget of [execution, dry]) {
+    const boundary = {pages: budget.maximumPages, objects: budget.maximumObjects, bytes: budget.maximumBytes};
+    assert.equal(inventoryLimitReason(boundary, budget), null);
+    assert.equal(inventoryLimitReason({...boundary, pages: boundary.pages + 1}, budget), "PAGE_BOUND");
+    assert.equal(inventoryLimitReason({...boundary, objects: boundary.objects + 1}, budget), "OBJECT_BOUND");
+    assert.equal(inventoryLimitReason({...boundary, bytes: boundary.bytes + 1}, budget), "BYTE_BOUND");
+  }
+});
 
 function backup(run: number, ageDays: number, metadata: BackupMetadata | null) {
   const key = `production/acceptance/run-${run}-1`;
@@ -111,4 +128,26 @@ test("standalone retention may reuse an existing backup only in forced dry-run m
   assert.equal(retentionClientKey({ ...runtime, AP96_RETENTION_REUSE_EXISTING: "true" }, existingKey), runtimeKey);
   assert.throws(() => retentionClientKey({ ...runtime, AP96_RETENTION_REUSE_EXISTING: "true", BACKUP_RETENTION_VERIFIED: "true" }, existingKey),
     /RETENTION_REUSE_MUST_BE_DRY_RUN/);
+});
+
+test("large standalone dry-run retains foreign objects and never calls deletion even when its plan includes old backups", async t => {
+  const current = backup(910, 0, {type: "pre-deployment", protected: true, trigger: "workflow_dispatch"});
+  const old = backup(909, 90, {type: "scheduled", protected: false, trigger: "schedule"});
+  const foreign = Array.from({length: 65_000}, (_, i) => ({pathname: `production/acceptance/unknown-${i}.bin`,
+    size: 1, uploadedAt: "2026-01-01T00:00:00Z", etag: `foreign-${i}`}));
+  const inventory = [...current.objects, ...old.objects, ...foreign];
+  let inventoryCalls = 0;
+  t.mock.method(BridgeClient.prototype, "retentionInventory", async () => {inventoryCalls++; return inventory;});
+  t.mock.method(BridgeClient.prototype, "retentionReadManifest", async (key: string) => {
+    assert.ok(key === current.key || key === old.key);
+    return key === current.key ? current.bytes : old.bytes;
+  });
+  const remove = t.mock.method(BridgeClient.prototype, "retentionDelete", async () => {assert.fail("dry-run must never delete");});
+  const result = await retentionAfterBackup({AP94_BRIDGE_ORIGIN: "https://pubquiz-backup-operations.vercel.app",
+    AP94_TRANSPORT_MODE: "acceptance", AP94_OIDC_TRANSPORT_ACCEPTED: "true", GITHUB_RUN_ID: "999", GITHUB_RUN_ATTEMPT: "1",
+    BACKUP_PRIVATE_BLOB_HOST: STORE_HOST, BACKUP_RETENTION_VERIFIED: "false", AP96_RETENTION_REUSE_EXISTING: "true"}, current.key, sha256(current.bytes));
+  assert.equal(result.dryRun, true); assert.equal(result.deletedObjects, 0); assert.equal(inventoryCalls, 1);
+  assert.equal(remove.mock.callCount(), 0); assert.equal(result.plan.foreignObjects.length, foreign.length);
+  assert.equal(result.plan.decisions.find(item => item.key === current.key)?.action, "keep");
+  assert.equal(result.plan.decisions.find(item => item.key === old.key)?.action, "delete");
 });

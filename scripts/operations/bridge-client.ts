@@ -1,10 +1,11 @@
 import { createHash } from "node:crypto";
 import { parseStoreIdFromDelegationToken } from "@vercel/blob";
-import { AUDIENCE, INVENTORY_MAX_PAGES, INVENTORY_PAGE_LIMIT, INVENTORY_TOTAL_LIMIT, inventoryCursor, objectRule, runKey, storedBackupKey, STORE_HOST, STORE_ID, TTL_MS, type AccessRequest, type Grant, type InventoryObject, type Mode, type ObjectKind } from "./bridge/lib/contract";
+import { AUDIENCE, INVENTORY_PAGE_LIMIT, inventoryCursor, objectRule, runKey, storedBackupKey, STORE_HOST, STORE_ID, TTL_MS, type AccessRequest, type Grant, type InventoryObject, type Mode, type ObjectKind } from "./bridge/lib/contract";
 import { OperationsError, requireCondition } from "./guards";
 import { defaultUploadRetryRuntime, safeUploadResponse, uploadWithBoundedRetry, type UploadRetryRuntime } from "./upload-retry";
 import { GithubOidcTokenProvider, type OidcDiagnostics } from "./oidc-token";
 import { isRetryablePrivateReadbackStatus, MAX_PRIVATE_READBACK_ATTEMPTS, privateReadbackRetryDelay } from "./readback-retry";
+import { inventoryLimitReason, retentionInventoryBudget } from "./retention-inventory";
 type Env = Readonly<Record<string, string | undefined>>;
 export type UploadPosition = { index: number; total: number };
 
@@ -140,17 +141,26 @@ export class BridgeClient {
   async retentionInventory(): Promise<InventoryObject[]> {
     try {
       requireCondition(this.role === "backup" && this.mode === "acceptance", "RETENTION_CONTEXT_REJECTED");
-      const inventory: InventoryObject[] = []; const cursors = new Set<string>(); let cursor: string | undefined; let pages = 0;
+      const inventory: InventoryObject[] = []; const cursors = new Set<string>(); const paths = new Set<string>();
+      const budget = retentionInventoryBudget(this.env.BACKUP_RETENTION_VERIFIED);
+      let cursor: string | undefined; let pages = 0; let bytes = 0;
       const inspect: (value: unknown, reason: string) => asserts value = (value, reason) => {
         if (!value) console.error(JSON.stringify({event: "backup-inventory-rejected", reason, pages, objects: inventory.length,
-          maximumPages: INVENTORY_MAX_PAGES, maximumObjects: INVENTORY_TOTAL_LIMIT}));
+          bytes, mode: budget.mode, maximumPages: budget.maximumPages, maximumObjects: budget.maximumObjects,
+          maximumBytes: budget.maximumBytes}));
         requireCondition(value, "INVENTORY_RESPONSE_INVALID");
       };
       do {
-        pages += 1; inspect(pages <= INVENTORY_MAX_PAGES, "PAGE_BOUND");
+        pages += 1;
+        let reason = inventoryLimitReason({pages, objects: inventory.length, bytes}, budget);
+        inspect(reason === null, reason ?? "PAGE_BOUND");
         const response = await this.access({ operation: "backup-inventory", store: STORE_ID, ...(cursor ? { cursor } : {}) });
         requireCondition(response.ok, response.status === 403 ? "BRIDGE_ACCESS_REJECTED" : "BRIDGE_UNAVAILABLE");
-        const result = JSON.parse((await limitedResponse(response, 1024 * 1024)).toString()) as Record<string, unknown>;
+        const payload = await limitedResponse(response, 1024 * 1024);
+        bytes += payload.length;
+        reason = inventoryLimitReason({pages, objects: inventory.length, bytes}, budget);
+        inspect(reason === null, reason ?? "BYTE_BOUND");
+        const result = JSON.parse(payload.toString()) as Record<string, unknown>;
         inspect(Object.keys(result).sort().join() === "complete,cursor,objects" && typeof result.complete === "boolean" &&
           Array.isArray(result.objects) && result.objects.length <= INVENTORY_PAGE_LIMIT &&
           (result.cursor === null || inventoryCursor(result.cursor)) &&
@@ -163,9 +173,12 @@ export class BridgeClient {
             typeof object.size === "number" && Number.isSafeInteger(object.size) && object.size > 0 &&
             typeof object.uploadedAt === "string" && Number.isFinite(Date.parse(object.uploadedAt)) &&
             typeof object.etag === "string" && /^[\x21-\x7e]{1,200}$/.test(object.etag), "OBJECT_METADATA");
+          inspect(!paths.has(object.pathname), "DUPLICATE_OBJECT");
+          paths.add(object.pathname);
           return object as InventoryObject;
         }));
-        inspect(inventory.length <= INVENTORY_TOTAL_LIMIT, "OBJECT_BOUND");
+        reason = inventoryLimitReason({pages, objects: inventory.length, bytes}, budget);
+        inspect(reason === null, reason ?? "OBJECT_BOUND");
         if (result.complete) cursor = undefined;
         else {
           const next = result.cursor as string;
