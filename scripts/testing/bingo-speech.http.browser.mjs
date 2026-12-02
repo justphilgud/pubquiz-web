@@ -49,6 +49,13 @@ try{
  const runtime=await evaluate(s,"fetch('/api/admin/monitoring',{cache:'no-store'}).then(r=>r.json())");assert.equal(runtime.release,fixture.sha);assert.equal(runtime.environment,'preview');assert.equal(runtime.db.ok,true);
  const click=async text=>evaluate(s,`(()=>{const b=[...document.querySelectorAll('button')].find(e=>e.textContent.trim()===${JSON.stringify(text)});if(!b)throw Error('Missing button');b.click()})()`);
  const rows=()=>evaluate(s,'document.querySelectorAll("table tbody tr").length');
+ async function reloadMatching(){
+  // Page.reload acknowledges scheduling, not the next document's readiness.
+  const marker=randomUUID();await evaluate(s,`window.__matchingReload=${JSON.stringify(marker)}`);
+  await call('Page.reload',{},s);
+  await until(()=>evaluate(s,`window.__matchingReload!==${JSON.stringify(marker)}&&document.readyState==='complete'&&document.querySelectorAll('table tbody tr').length===75&&[...document.querySelectorAll('summary')].filter(e=>e.textContent==='Vorlesen prüfen').length===30`),'new complete matching document');
+ }
+
  assert.equal(await rows(),75);assert.equal(await evaluate(s,'document.querySelectorAll("summary").length'),75);
  const before=await evaluate(s,'[...document.querySelectorAll(`input[aria-label^="Eigener Kartentext Kugel"]`)].map(e=>e.value)');
  await click('Noch offen');await until(async()=>await rows()===0,'no open riddles');await click('Vollständig');await until(async()=>await rows()===75,'75 ready riddles');await click('Alle');
@@ -65,15 +72,14 @@ try{
  const after=await evaluate(s,'[...document.querySelectorAll(`input[aria-label^="Eigener Kartentext Kugel"]`)].map(e=>e.value)');assert.deepEqual(after,before);
  await evaluate(s,`(()=>{const e=[...document.querySelectorAll('label')].find(e=>e.textContent.startsWith('Motto')).querySelector('input');Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(e,${JSON.stringify(acceptanceMotto)});e.dispatchEvent(new Event('input',{bubbles:true}))})()`);
  await click('Zuordnungssatz speichern');await until(()=>evaluate(s,'document.body.innerText.includes("Keine ungespeicherten Änderungen")'),'save');
- await call('Page.reload',{},s);await until(()=>evaluate(s,'document.body.innerText.includes("75 von 75 vollständig")'),'reload');
+ await reloadMatching();
  assert.equal(await evaluate(s,`[...document.querySelectorAll('label')].find(e=>e.textContent.startsWith('Motto')).querySelector('input').value`),acceptanceMotto);
  assert.equal(await evaluate(s,'[...document.querySelectorAll("summary")].filter(e=>e.textContent==="Vorlesen prüfen").length'),30);
  for(const [width,height] of [[1366,1000],[390,844]]){await call('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:width<500},s);await delay(150);assert.equal(await evaluate(s,'document.documentElement.scrollWidth<=innerWidth'),true);const shot=await call('Page.captureScreenshot',{format:'png',captureBeyondViewport:false},s);fs.writeFileSync(`${out}/matching-${width}.png`,Buffer.from(shot.data,'base64'));}
  if(process.env.DEPLOYMENT_BRANCH==='codex/bingo-matching-hydration'){
   report.hydrationZones=[];
   for(const timeZone of ['Europe/Berlin','America/Los_Angeles','Asia/Tokyo']){
-   await call('Emulation.setTimezoneOverride',{timezoneId:timeZone},s);await call('Page.reload',{},s);
-   await until(()=>evaluate(s,'document.body.innerText.includes("75 von 75 vollständig")'),'cross-zone reload');await delay(600);
+   await call('Emulation.setTimezoneOverride',{timezoneId:timeZone},s);await reloadMatching();await delay(600);
    assert.equal(await evaluate(s,'Intl.DateTimeFormat().resolvedOptions().timeZone'),timeZone);
    const labels=await evaluate(s,`[...document.querySelectorAll('select option')].filter(e=>e.textContent.includes('Film und Musik QA')).map(e=>e.textContent)`);
    assert.ok(labels.length>0);if(report.hydrationZones.length)assert.deepEqual(labels,report.hydrationZones[0].labels);

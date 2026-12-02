@@ -18,7 +18,21 @@ und `onRecoverableError` sichern die Erkennung ab. Aktionen sind in dieser rein
 synthetischen Fixture schreibgesperrt.
 
 Bestehende Matching-Bearbeitungs-, Filter- und Druckschutztests bleiben aktiv.
-Typecheck und ESLint bestanden. Gehostete Preview und CI: noch ausstehend.
+Typecheck und ESLint bestanden. Die erste vollständige CI für `c53e3fd5`
+bestand alle 26 Checks (Lauf `46967511934`). Die gehostete Preview dieses Stands
+lud in Europe/Berlin ohne Browserfehler. Der erste Abnahmelauf `46969331317`
+stoppte bei einer zu frühen DOM-Abfrage nach `Page.reload`: Dieser CDP-Aufruf
+bestätigt die Planung, nicht den Aufbau des neuen Dokuments. Der Harness wartet
+nun ausdrücklich auf ein neues Dokument, `readyState=complete`, 75 Tabellenzeilen
+und dieselben erwarteten 30 Vorlese-Vorschauen. Die fachlichen Assertions bleiben
+erhalten.
+
+Die abschließenden Lauf-IDs, der exakte Preview-Commit, der direkte Preview-Link
+und die gehosteten Ergebnisse werden im Abschnitt „Abnahme“ von
+[PR #213](https://github.com/justphilgud/pubquiz-web/pull/213) dokumentiert.
+Dort liegen auch die Screenshots und das unveränderliche Workflow-Artefakt.
+So ist der tatsächlich gehostete Anwendungsstand eindeutig bezeichnet, ohne für
+reine Ergebnisprosa weitere Anwendungsversionen zu deployen.
 
 ## Preview-Plan und Grenzen
 
