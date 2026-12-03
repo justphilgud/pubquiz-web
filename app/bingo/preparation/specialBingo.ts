@@ -22,7 +22,7 @@ export function specialEntryError(entry:MatchingEntry):string|null {
   if(entry.presentation.source.kind==='VIDEO')return 'Sonderbingo verwendet Audioaufnahmen oder Bilder.';
   const variant=entry.presentation.source.variant,kind=entry.presentation.source.kind;
   if(entry.answerType){
-    if(['music_original_audio','music_reverse_audio'].includes(variant)&&entry.answerType!=='ARTIST')return 'Musik vorwärts/rückwärts sucht Künstler oder Band.';
+    if(['music_original_audio','music_reverse_audio'].includes(variant)&&!['ARTIST','SONG'].includes(entry.answerType))return 'Musik vorwärts/rückwärts: Künstler/Band oder Songtitel ausdrücklich auswählen.';
     if(variant==='music_bitcrush_audio'&&entry.answerType!=='SONG')return '8-Bit-Musik sucht den Songtitel.';
     if(kind==='IMAGE'&&entry.answerType!=='PERSON')return 'Pixelbilder suchen Person oder Figur.';
     if(variant==='lyrics_tts_audio'&&!['SONG','FILM'].includes(entry.answerType))return 'Vorleseaufnahme: Songtitel oder Filmtitel wählen.';

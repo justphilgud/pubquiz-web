@@ -7,7 +7,7 @@ export type CompletenessFilter = 'ALL' | 'OPEN' | 'COMPLETE';
 export function matchingCompleteness(entries: MatchingEntry[], special: boolean) {
   const errors = matchingErrors(entries);
   const complete = new Set(entries.filter(entry => entry.number <= 75 &&
-    !errors.has(entry.number) && (!special || !specialEntryError(entry))).map(entry => entry.number));
+    !entry.plannedQuestion && !errors.has(entry.number) && (!special || !specialEntryError(entry))).map(entry => entry.number));
   return {complete, count: complete.size, open: 75 - complete.size};
 }
 

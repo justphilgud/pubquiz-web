@@ -79,6 +79,7 @@ export type QuestionTemplateData =
     }
   | {
       kind: "TRANSLATION_READ_ALOUD";
+      speechSource?: "ORIGINAL" | "TRANSLATION";
       originalText: string;
       sourceLanguage: string;
       targetLanguage: string;

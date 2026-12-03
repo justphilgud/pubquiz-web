@@ -1,4 +1,5 @@
 import {DEFAULT_SPEECH_VOICE,DEFAULT_SPEECH_SPEED} from "../speechDefaults";
+import {selectedSpeech} from '../speechSelection';
 import { defaultPairs, parsePairs, PAIRS_MAX } from "./pairsTemplate";
 import { defaultFacts, factsResponse, parseFacts, factsAnswers } from "./factsTemplate";
 import type {
@@ -118,7 +119,9 @@ export type QuestionTemplateValidationIssue = {
     | "ESTIMATE_UNIT_REQUIRED"
     | "GOOGLE_PLACE_AVERAGE_RATING_INVALID"
     | "GOOGLE_PLACE_REVIEW_COUNT_INVALID"
-    | "POLL_SCALE_INVALID";
+    | "POLL_SCALE_INVALID"
+    | "SPEECH_TEXT_REQUIRED"
+    | "SPEECH_CONFIG_INVALID";
   field:
     | "templateUnit"
     | "templatePlaceAverageRating"
@@ -172,6 +175,12 @@ export function getQuestionTemplateValidationIssue(
   value: unknown,
   templateId: string | null,
 ): QuestionTemplateValidationIssue | null {
+  if(templateId===questionTemplateIds.translationReadAloud){
+    const data=parseQuestionTemplateData(value,templateId,false);
+    if(data?.kind!=='TRANSLATION_READ_ALOUD')return {code:'SPEECH_CONFIG_INVALID',field:'answers',message:'Die Vorlesequelle oder Stimmeinstellungen sind ungültig.'};
+    if(!selectedSpeech(data).text.trim())return {code:'SPEECH_TEXT_REQUIRED',field:'answers',message:data.speechSource==='ORIGINAL'?'Der zum Vorlesen ausgewählte Originaltext fehlt.':'Der zum Vorlesen ausgewählte Übersetzungstext fehlt.'};
+    if(parseQuestionTemplateData(value,templateId,true)===null)return {code:'SPEECH_CONFIG_INVALID',field:'answers',message:'Bitte die Sprache und Einstellungen der ausgewählten Vorlesequelle prüfen.'};
+  }
   const response = factsResponse(templateId);
   if (templateId === questionTemplateIds.pairs && !parsePairs(value, true)) return {
     code: "PAIRS_INVALID", field: "answers",
@@ -302,7 +311,8 @@ export function parseQuestionTemplateData(
       : null;
   } else if (value.kind === "TRANSLATION_READ_ALOUD") {
     const legacyVoice = text(value.voice) ?? "default";
-    parsed = [value.originalText, value.sourceLanguage, value.targetLanguage, value.translation].every((entry) => text(entry) !== null) &&
+    parsed = [value.originalText??'', value.sourceLanguage, value.targetLanguage, value.translation??''].every((entry) => text(entry) !== null) &&
+      (value.speechSource===undefined||value.speechSource==='ORIGINAL'||value.speechSource==='TRANSLATION') &&
       (value.voiceProvider === undefined || value.voiceProvider === "BROWSER") &&
       (value.voiceId === undefined || text(value.voiceId) !== null) &&
       (value.voiceStyle === undefined || text(value.voiceStyle) !== null) &&
@@ -310,10 +320,11 @@ export function parseQuestionTemplateData(
       typeof value.speed === "number" && Number.isFinite(value.speed) && value.speed >= 0.5 && value.speed <= 2
       ? {
           kind: value.kind,
-          originalText: text(value.originalText)!,
+          originalText: text(value.originalText??'')!,
+          ...(value.speechSource?{speechSource:value.speechSource as 'ORIGINAL'|'TRANSLATION'}:{}),
           sourceLanguage: text(value.sourceLanguage)!,
           targetLanguage: text(value.targetLanguage)!,
-          translation: text(value.translation)!,
+          translation: text(value.translation??'')!,
           voiceProvider: "BROWSER",
           voiceId: text(value.voiceId) ?? legacyVoice,
           voiceStyle: text(value.voiceStyle) ?? "",
@@ -429,11 +440,9 @@ export function parseQuestionTemplateData(
   if (parsed.kind === "ESTIMATE" && (parsed.correctValue === null || !parsed.unit.trim())) return null;
   if (parsed.kind === "ORDERING" && (parsed.items.length < 2 || parsed.items.some((item) => !item.text.trim()) || new Set(parsed.items.map((item) => item.id)).size !== parsed.items.length)) return null;
   if (parsed.kind === "TRANSLATION_READ_ALOUD" && (
-    !parsed.originalText.trim() ||
-    !parsed.translation.trim() ||
-    !QUESTION_LANGUAGE_CODES.some((code) => code === parsed.sourceLanguage) ||
-    !QUESTION_LANGUAGE_CODES.some((code) => code === parsed.targetLanguage) ||
-    parsed.sourceLanguage === parsed.targetLanguage
+    !selectedSpeech(parsed).text.trim() ||
+    !QUESTION_LANGUAGE_CODES.some((code) => code === selectedSpeech(parsed).language) ||
+    parsed.speechSource!=='ORIGINAL'&&parsed.sourceLanguage===parsed.targetLanguage
   )) return null;
   if (parsed.kind === "ANAGRAM" && (!parsed.name.trim() || !isExactAnagram(parsed.name, parsed.selectedSolution))) return null;
   if (parsed.kind === "GOOGLE_REVIEWS" && (!parsed.placeName.trim() || parsed.reviews.length === 0 || parsed.reviews.some((review) => !review.text.trim()))) return null;

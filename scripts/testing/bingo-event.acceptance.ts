@@ -115,4 +115,27 @@ export async function exerciseBingoEvent(db:Client,api:typeof EventApi,creation:
  }
  console.info('V3.1 PostgreSQL series CAS, management-only product denial, atomic rollback and start/deactivation race: PASS');
  console.info("V3.1 PostgreSQL atomic creation, independent calls/retries, stale contexts, historical correction, four rounds and immutable bindings: PASS");
+ // Negative card check -> explicit manual decision -> regular ticket, durable journal and retry/CAS.
+ const manualView=()=>api.readEventModeration(1,game.id,restarted.runId);
+ const manualBefore=(await manualView()).live!,manualCard=manualBefore.cards[0];
+ const manualCards=(await db.query('SELECT to_jsonb(c) AS data FROM pubquiz.bingo_cards c ORDER BY id')).rows;
+ const negativeRequest={gameId:game.id,runId:restarted.runId,requestId:randomUUID(),revision:manualBefore.revision,command:{kind:'checkAndRecord' as const,cardId:manualCard.id,context:manualBefore.callContext,raffleVersion:2 as const}};
+ await api.commandEventRun(1,negativeRequest);
+ const negative=(await manualView()).live!,proof=structuredClone(negative.state.checks![0]);assert.equal(proof.original.lines.length,0);
+ const recognize={gameId:game.id,runId:restarted.runId,requestId:randomUUID(),revision:negative.revision,command:{kind:'decideCheck' as const,checkId:negativeRequest.requestId,action:'CONFIRM' as const,manualStage:'BINGO' as const,reason:'Olaf als Snowman nachvollziehbar'}};
+ await assert.rejects(api.commandEventRun(5,recognize));
+ const decisionRace=await Promise.allSettled([api.commandEventRun(1,recognize),api.commandEventRun(1,{...recognize,requestId:randomUUID()})]);assert.equal(decisionRace.filter(r=>r.status==='fulfilled').length,1);
+ // The winning race may use either request ID. Retrying its exact input is idempotent.
+ const acceptedEvent=(await db.query("SELECT request_id FROM pubquiz.bingo_live_events WHERE run_id=$1 AND command->'input'->'command'->>'manualStage'='BINGO'",[restarted.runId])).rows[0];
+ await api.commandEventRun(1,{...recognize,requestId:acceptedEvent.request_id});
+ const recognized=(await manualView()).live!;
+ const publicManual=await api.readEventAudience(1,recognized.audienceKey);assert.equal(publicManual.claims.find(c=>c.id===negativeRequest.requestId)?.action,'CONFIRM');
+ assert.deepEqual(recognized.state.checks![0],proof);assert.deepEqual(recognized.state.run.rounds[0].draws,manualBefore.state.run.rounds[0].draws);
+ assert.equal(recognized.state.run.rounds[0].claims[0].decisions.at(-1)?.method,'MANUAL');assert.equal(recognized.state.tickets!.length,1);assert.equal(recognized.state.tickets![0].line,null);
+ await assert.rejects(api.commandEventRun(1,{...recognize,requestId:randomUUID(),revision:recognized.revision}),/ALREADY_CONFIRMED/);
+ await api.commandEventRun(1,{gameId:game.id,runId:restarted.runId,requestId:randomUUID(),revision:recognized.revision,command:{kind:'undoCheck',checkId:negativeRequest.requestId}});
+ assert.equal((await manualView()).live!.raffle.entries[0].valid,false);
+ assert.deepEqual((await db.query('SELECT to_jsonb(c) AS data FROM pubquiz.bingo_cards c ORDER BY id')).rows,manualCards);
+ console.info('Manual negative decision: server authorization, competing CAS, exact retry, journal reload, unchanged cards and undo PASS');
+
 }

@@ -7,6 +7,7 @@ import { countdownRemainingSeconds } from "@/app/quiz/blockCountdown";
 import { questionPhaseMedia } from "./questionPhaseMedia";
 import { getPresentationSlideMedia } from "./presentationSlideMetadata";
 import { SynchronizedSpeech } from "./SynchronizedSpeech";
+import {selectedSpeech} from '@/app/fragen/editor/speechSelection';
 import { mediaRemainingSeconds, formatMediaRemaining, introResumePosition } from "./mediaCountdown";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import QRCode from "react-qr-code";
@@ -1000,7 +1001,8 @@ function renderFrageSlide(slide: Extract<Slide, { typ: "frage" }>) {
   }
 
   if (templateData?.kind === "TRANSLATION_READ_ALOUD") {
-    const preparedAudio = questionPhaseMedia("uebersetzt_vorgelesen", frage.medien, "QUESTION").find(medium => isAudio(medium.datei));
+    const speech=selectedSpeech(templateData);
+    const preparedAudio = templateData.speechSource==='ORIGINAL'?undefined:questionPhaseMedia("uebersetzt_vorgelesen", frage.medien, "QUESTION").find(medium => isAudio(medium.datei));
     return (
       <div data-presentation-layout={layoutVariant} className="presentation-question-card flex h-full flex-col items-center justify-center rounded-[1.5rem] border-4 border-cyan-300 bg-slate-950/80 p-10 text-center shadow-[8px_8px_0_#ff00aa]">
         <h2 className="text-5xl font-black leading-tight text-white">{frage.frage}</h2>
@@ -1013,8 +1015,8 @@ function renderFrageSlide(slide: Extract<Slide, { typ: "frage" }>) {
           <SynchronizedMedia kind="audio" src={getMediumUrl(preparedAudio.datei)}
             command={playbackCommand} commandId={playbackCommandId} renderMode={renderMode}
             allowPublicActivation={false} onPlaybackBlocked={onMediaPlaybackBlocked} /> :
-          <SynchronizedSpeech key={`${frage.quiz_fragen_id}:${templateData.translation}`} text={templateData.translation}
-            language={templateData.targetLanguage} voiceId={templateData.voiceId} speed={templateData.speed}
+          <SynchronizedSpeech key={`${frage.quiz_fragen_id}:${speech.text}`} text={speech.text}
+            language={speech.language} voiceId={templateData.voiceId} speed={templateData.speed}
             command={playbackCommand} commandId={playbackCommandId} onPlaybackBlocked={onMediaPlaybackBlocked} />)}
       </div>
     );

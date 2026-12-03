@@ -3,6 +3,7 @@ import {compile} from '@tailwindcss/node';
 import {Scanner} from '@tailwindcss/oxide';
 import assert from "node:assert/strict";
 import test from "node:test";
+import {syntheticBingoAudio} from '../../../scripts/testing/synthetic-bingo-audio';
 import { build } from "esbuild";
 import { createServer } from "node:http";
 import { spawn } from "node:child_process";
@@ -23,18 +24,23 @@ const label=n=>document.querySelector('[aria-label="Eigener Kartentext Kugel '+n
 const choose=(caption,value)=>{const e=[...document.querySelectorAll('label')].find(e=>e.firstChild?.textContent===caption)?.querySelector('select');check(e,'missing '+caption);Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value').set.call(e,String(value));e.dispatchEvent(new Event('change',{bubbles:true}));};
 async function run(){
  await wait(()=>!!document.querySelector('[draggable=true]'));
+ const balls=()=>[...document.querySelectorAll('tr[data-matching-number]')].map(e=>e.querySelector('strong').textContent);
+ check(JSON.stringify(balls())===JSON.stringify(Array.from({length:75},(_,i)=>String(i+1))),'75 Bingo numbers must be unpadded');
+ click('1–90');await wait(()=>balls().length===90);check(balls()[75]==='76'&&balls()[89]==='90','90 Bingo numbers must be unpadded');
+ click('1–75');await wait(()=>balls().length===75);check(window.qa.calls===0,'range display wrote data');
+ check([...document.querySelectorAll('[aria-label="Zahlenzuordnung ändern"] option')].every(e=>/^[1-9][0-9]? ·/.test(e.textContent)),'padded source or target label');
  const dt=new DataTransfer(),handle=document.querySelector('[aria-label="Zuordnung Kugel 12 verschieben"]'),row=document.querySelector('[data-matching-number="38"]');
  handle.dispatchEvent(new DragEvent('dragstart',{bubbles:true,dataTransfer:dt}));await wait(()=>dt.getData('text/plain')==='12');
  row.dispatchEvent(new DragEvent('dragover',{bubbles:true,cancelable:true,dataTransfer:dt}));row.dispatchEvent(new DragEvent('drop',{bubbles:true,cancelable:true,dataTransfer:dt}));
  await wait(()=>label(38)==='Term 12');check(label(12)==='Term 38','partial swap');check(window.qa.calls===0,'automatic write');
  click('Letzte Umordnung');await wait(()=>label(12)==='Term 12');check(label(38)==='Term 38','undo lost target');
- choose('Von Kugel',12);choose('Auf Kugel',75);await wait(()=>document.body.innerText.includes('Verschieben 012'));
- click('Verschieben 012');await wait(()=>label(75)==='Term 12');check(!label(12),'source not cleared');
+ choose('Von Kugel',12);choose('Auf Kugel',75);await wait(()=>document.body.innerText.includes('Verschieben 12'));
+ click('Verschieben 12');await wait(()=>label(75)==='Term 12');check(!label(12),'source not cleared');
  click('Tabellenänderungen verwerfen');await wait(()=>label(12)==='Term 12');check(window.qa.calls===0,'discard wrote');
- choose('Von Kugel',12);choose('Auf Kugel',38);await wait(()=>document.body.innerText.includes('Tauschen 012'));
- click('Tauschen 012');await wait(()=>label(38)==='Term 12');document.querySelector('form').requestSubmit();await wait(()=>window.qa.calls===1);await wait(()=>document.body.innerText.includes('Neue Zuordnungsfassung gespeichert'));
+ choose('Von Kugel',12);choose('Auf Kugel',38);await wait(()=>document.body.innerText.includes('Tauschen 12'));
+ click('Tauschen 12');await wait(()=>label(38)==='Term 12');document.querySelector('form').requestSubmit();await wait(()=>window.qa.calls===1);await wait(()=>document.body.innerText.includes('Neue Zuordnungsfassung gespeichert'));
  data.revision++;data.printed=true;render();await wait(()=>document.body.innerText.includes('Zum Umordnen zuerst duplizieren'));
- check(!document.querySelector('[draggable=true]'),'printed drag enabled');check(![...document.querySelectorAll('button')].some(b=>b.textContent.includes('Tauschen 012')),'printed keyboard enabled');
+ check(!document.querySelector('[draggable=true]'),'printed drag enabled');check(![...document.querySelectorAll('button')].some(b=>b.textContent.includes('Tauschen 12')),'printed keyboard enabled');
  document.getElementById('result').textContent='PASS';
 }run().catch(e=>document.getElementById('result').textContent='FAIL '+e.message);
 `;
@@ -42,7 +48,7 @@ async function run(){
  api.onResolve({filter:/^next\/navigation$/},()=>({path:'navigation',namespace:'fixture'}));
  api.onResolve({filter:/^next\/link$/},()=>({path:'link',namespace:'fixture'}));
  api.onResolve({filter:/^\.\/actions$/},()=>({path:'actions',namespace:'fixture'}));
- api.onLoad({filter:/.*/,namespace:'fixture'},({path})=>({contents:path==='navigation'?"export const useRouter=()=>({refresh(){}})":path==='link'?"import React from 'react';export default function Link(props){return React.createElement('a',props)}":`export async function saveMatching(input){window.qa.calls++;if(window.qa.mode==='throw')throw Error('network');return window.qa.mode==='success'?{success:true}:{success:false,message:'Synthetischer Speicherfehler'};}export async function getMatchingSource(){return {success:false}};export async function getMatchingTemplates(){return {success:true,items:[]}};export async function findMatchingSources(){return {success:true,items:[],more:false}};`,loader:'js',resolveDir:process.cwd()}));
+ api.onLoad({filter:/.*/,namespace:'fixture'},({path})=>({contents:path==='navigation'?"export const useRouter=()=>({refresh(){}})":path==='link'?"import React from 'react';export default function Link(props){return React.createElement('a',props)}":`export async function saveMatching(input){window.qa.calls++;if(window.qa.mode==='throw')throw Error('network');return window.qa.mode==='success'?{success:true}:{success:false,message:'Synthetischer Speicherfehler'};}export async function getPlannedMatchingSource(){return {success:false}};export async function getMatchingSource(){return {success:false}};export async function getMatchingTemplates(){return {success:true,items:[]}};export async function findMatchingSources(){return {success:true,items:[],more:false}};`,loader:'js',resolveDir:process.cwd()}));
  }}],define:{'process.env.NODE_ENV':'"production"','process.env':'{}'}});
   const compiler=await compile(readFileSync('app/globals.css','utf8'),{base:resolve('app'),onDependency(){}});
   const scanner=new Scanner({sources:[{base:process.cwd(),pattern:'{app,components}/**/*.{ts,tsx}',negated:false}]});
@@ -93,4 +99,18 @@ async function run(){
     // Fresh, test-owned directory under tmpdir, never a user browser profile.
     rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
   }
+});
+
+// An empty or near-instant WAV cannot validate a human music preview.
+test('Preview tones have valid audible PCM and an actual reversed variant',()=>{
+ const forward=syntheticBingoAudio('original'),reverse=syntheticBingoAudio('reverse');
+ for(const mode of ['original','reverse','eight-bit'] as const){
+  const wav=syntheticBingoAudio(mode);assert.equal(wav.toString('ascii',0,4),'RIFF');assert.equal(wav.readUInt32LE(4),wav.length-8);
+  assert.equal(wav.toString('ascii',8,16),'WAVEfmt ');assert.equal(wav.readUInt16LE(20),1);assert.equal(wav.readUInt16LE(22),1);assert.equal(wav.readUInt16LE(34),16);
+  const size=wav.readUInt32LE(40);assert.equal(size,wav.length-44);assert.equal(size/wav.readUInt32LE(28),3);
+  let energy=0,peak=0;for(let i=44;i<wav.length;i+=2){const sample=wav.readInt16LE(i)/32768;energy+=sample*sample;peak=Math.max(peak,Math.abs(sample));}
+  assert.ok(Math.sqrt(energy/(size/2))>.1,'non-silent signal');assert.ok(peak>.2&&peak<.5,'bounded audible amplitude');
+ }
+ for(let i=44;i<forward.length;i+=2)assert.equal(reverse.readInt16LE(i),forward.readInt16LE(forward.length-2-(i-44)));
+ assert.notDeepEqual(syntheticBingoAudio('eight-bit'),forward);
 });

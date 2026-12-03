@@ -5,7 +5,7 @@ import {matchingEligibleWhere,matchingMediaWhere,matchingTemplateWhere,matchingS
 import type {Prisma} from '@/app/generated/prisma/client';
 import {prisma} from '@/app/lib/prisma';
 import {getActorPermissions} from '@/app/roles/roleAssignments.server';
-import {canViewScopedQuestion,isQuestionEligibleForQuiz} from '@/app/fragen/editor/questionScopePolicy';
+import {canViewScopedQuestion,canEditScopedQuestion,isQuestionScopeCompatibleWithQuiz,isQuestionEligibleForQuiz} from '@/app/fragen/editor/questionScopePolicy';
 import {mapQuestionAccessContext} from '@/app/fragen/editor/questionAccess.server';
 import {createQuestionMediaDraftFromStoredMedia,getQuestionMediaTypeFromName} from '@/app/fragen/editor/questionMedia';
 import {preparationContext} from '../preparation/access.server';
@@ -48,18 +48,35 @@ export async function authorizedSources(tx:Prisma.TransactionClient,userId:numbe
  }
  return result;
 }
-export async function searchMatchingSources(userId:number,gameId:string,input:{search:string;template:string;templateCode?:string;kind:string;page:number}){
+/** Planning never grants approval or media access; it requires current editorial rights. */
+export async function authorizedPlannedSources(tx:Prisma.TransactionClient,userId:number,seriesId:number,questionIds:readonly number[]){
+ const ids=[...new Set(questionIds)];
+ if(ids.length>90||ids.some(id=>!Number.isSafeInteger(id)||id<1))throw new MatchingError('Ungültige Fragenvormerkung.');
+ const result=new Map<number,{row:SourceRow;view:ReturnType<typeof projectMatchingSource>}>();
+ if(!ids.length)return result;
+ const [rows,actor]=await Promise.all([tx.fragen.findMany({where:{fragen_id:{in:ids}},select:sourceSelect}),getActorPermissions(userId,tx)]);
+ const now=new Date();
+ for(const id of ids){
+  const q=rows.find(q=>q.fragen_id===id);
+  if(!q||q.ist_archiviert||q.gueltig_bis&&q.gueltig_bis<now||!canEditScopedQuestion(actor,mapQuestionAccessContext(q))||!isQuestionScopeCompatibleWithQuiz({scope:q.geltungsbereich,eventSeriesIds:q.eventreihen.map(e=>e.eventreihe_id),quizEventSeriesId:seriesId}))throw new MatchingError('Vorgemerkte Frage nicht gefunden oder nicht redaktionell berechtigt.');
+  result.set(id,{row:q,view:projectMatchingSource(q)});
+ }
+ return result;
+}
+export async function searchMatchingSources(userId:number,gameId:string,input:{search:string;template:string;templateCode?:string;kind:string;page:number;planning?:boolean}){
+ if(input.planning!==undefined&&typeof input.planning!=='boolean')throw new MatchingError('Ungültige Fragenvormerkung.');
  if((input.templateCode!==undefined&&(typeof input.templateCode!=='string'||input.templateCode.length>100))||typeof input.search!=='string'||input.search.length>120||typeof input.template!=='string'||input.template.length>100||!['','AUDIO','IMAGE','VIDEO','SPEECH'].includes(input.kind)||!Number.isInteger(input.page)||input.page<1||input.page>10000)throw new MatchingError('Ungültige Quellensuche.');
  return prisma.$transaction(async tx=>{
   const {game}=await preparationContext(tx,userId,gameId),actor=await getActorPermissions(userId,tx);
-  const filters:Prisma.fragenWhereInput[]=[matchingEligibleWhere(actor,game.eventreihe_id,new Date())];
+  const eligible=matchingEligibleWhere(actor,game.eventreihe_id,new Date());
+  const filters:Prisma.fragenWhereInput[]=[input.planning?{...eligible,freigegeben:undefined}:eligible];
   if(input.templateCode)filters.push(matchingTemplateWhere(input.templateCode));
   if(input.kind==='SPEECH')filters.push({template_config_json:{path:['templateData','kind'],equals:'TRANSLATION_READ_ALOUD'}});
-  else if(input.kind)filters.push(matchingMediaWhere(input.kind as 'IMAGE'|'AUDIO'|'VIDEO'));
+  else if(input.kind&&!input.planning)filters.push(matchingMediaWhere(input.kind as 'IMAGE'|'AUDIO'|'VIDEO'));
   if(input.template)filters.push({OR:[{source_vorlage:{name:{contains:input.template,mode:'insensitive'}}},{source_vorlage_id:null,vorlage:{name:{contains:input.template,mode:'insensitive'}}}]});
   const rows=await tx.fragen.findMany({where:{AND:filters,frage:{contains:input.search,mode:'insensitive'}},
    select:{...matchingSourceMetadataSelect,frage:true,antwortfelder:{orderBy:{sortierung:'asc' as const},select:{antwortfeld_id:true,label:true,loesungen:{where:{ist_akzeptiert:true},orderBy:{sortierung:'asc' as const},select:{loesung_text:true}}}},antworten:{where:{ist_richtig:true},select:{antwort_id:true,antwort:true}}},orderBy:{fragen_id:'asc'},skip:(input.page-1)*20,take:21});
-  const visible=rows.slice(0,20).filter(q=>canViewScopedQuestion(actor,mapQuestionAccessContext(q)))
+  const visible=rows.slice(0,20).filter(q=>input.planning?canEditScopedQuestion(actor,mapQuestionAccessContext(q)):canViewScopedQuestion(actor,mapQuestionAccessContext(q)))
    .map(q=>({id:q.fragen_id,title:q.frage,template:matchingTemplateOption(q).name,answerPreview:[...new Set(matchingAnswers(q.antwortfelder.map(f=>({id:f.antwortfeld_id,label:f.label,solutions:f.loesungen.map(s=>s.loesung_text)})),q.antworten.map(a=>({id:a.antwort_id,text:a.antwort}))).filter(a=>!a.key.startsWith('combine:')).map(a=>a.text))]}));
   return {items:visible,more:rows.length>20,seriesId:game.eventreihe_id};
  },{isolationLevel:'RepeatableRead'});
@@ -68,7 +85,8 @@ export type MatchingSourceResult=Awaited<ReturnType<typeof searchMatchingSources
 export type MatchingSourceView=ReturnType<typeof projectMatchingSource>;
 
 /** Explicit dialog load, paged metadata only; never media, answers or a polling dependency. */
-export async function listMatchingTemplates(userId:number,gameId:string){
+export async function listMatchingTemplates(userId:number,gameId:string,planning=false){
+ if(typeof planning!=='boolean')throw new MatchingError('Ungültige Fragenvormerkung.');
  return prisma.$transaction(async tx=>{
   const {game}=await preparationContext(tx,userId,gameId);
   const actor=await getActorPermissions(userId,tx);
@@ -77,11 +95,11 @@ export async function listMatchingTemplates(userId:number,gameId:string){
   let after=0;
   for(;;){
    const rows=await tx.fragen.findMany({
-    where:{AND:[{fragen_id:{gt:after}},matchingEligibleWhere(actor,game.eventreihe_id,now)]},
+    where:{AND:[{fragen_id:{gt:after}},{...matchingEligibleWhere(actor,game.eventreihe_id,now),...(planning?{freigegeben:undefined}:{})}]},
     select:matchingSourceMetadataSelect,
     orderBy:{fragen_id:'asc'},take:200});
    for(const row of rows){
-    if(!canViewScopedQuestion(actor,mapQuestionAccessContext(row)))continue;
+    if(planning?!canEditScopedQuestion(actor,mapQuestionAccessContext(row)):!canViewScopedQuestion(actor,mapQuestionAccessContext(row)))continue;
     const option=matchingTemplateOption(row);options.set(option.code,option);
    }
    if(rows.length<200)break;

@@ -156,6 +156,8 @@ export const enQuestionEditorMessages = {
   save: { saving: "Saving …", saveQuestion: "Save question", saveDraft: "Save draft", saveDraftAndNew: "Save draft & new question", submit: "Submit for review", approve: "Approve question", saveAndApprove: "Save and approve" },
   review: { statuses: { DRAFT: "Draft", IN_REVIEW: "In review", CHANGES_REQUESTED: "Changes requested", APPROVED: "Approved" }, quality: "Quality review", blockers: "Blocking criteria", warnings: "Warnings" },
   quality: {
+    SPEECH_TEXT_REQUIRED: "The selected reading text is missing. Check the reading source.",
+    SPEECH_CONFIG_INVALID: "The reading source or voice settings are invalid.",
     PAIRS_INVALID: "Enter complete pairs with unique terms on each side.",
     FACTS_INVALID: "Bitte pflege 2 bis 7 nicht leere Fakten und eine gültige Lösungskonfiguration.",
     QUESTION_TEXT_REQUIRED: "Question text is missing", TEMPLATE_MEDIA_REQUIRED: "{label} is missing or cannot be used", MEDIA_SLOT_REQUIRED: "{label} is missing or cannot be used", MEDIA_SLOT_TYPE_MISMATCH: "{label} has the wrong media type", MEDIA_SLOT_CONFLICT: "{label} has a conflicting assignment", MEDIA_SLOT_TOO_MANY_ITEMS: "{label} contains too many media items", MEDIA_UPLOAD_IN_PROGRESS: "The upload for {label} is still running", MEDIA_UPLOAD_FAILED: "The upload for {label} failed", MEDIA_OWNER_INVALID: "{label} has no unique owner", CORRECT_ANSWER_REQUIRED: "No completed correct answer is available", POLL_OPTIONS_REQUIRED: "At least two completed poll options are required", POLL_SCALE_INVALID: "Scale, step and labels must be complete and valid", ANSWER_MEDIA_REQUIRED: "Both FaceMorph answer images are required",

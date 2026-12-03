@@ -3,7 +3,7 @@
 ## Zweck und verbindlicher Vertrag
 
 `bingo_round_templates` ist die führende Definition einschließlich 90 gespeicherter
-Positionen (gespielt werden 001–075), Kartenbegriffe, Quellen und Wiedergabeparameter.
+Positionen (gespielt werden 1–75), Kartenbegriffe, Quellen und Wiedergabeparameter.
 Dieser Vertrag ersetzt ausdrücklich die frühere unabhängige Vorlagenkopie aus
 `bingo-matching.md`. Zuordnungen sind Referenzen, keine zweite redaktionelle Quelle.
 
@@ -30,7 +30,11 @@ Medienablage pro Reihe ist kein Zuordnungsziel, kein öffentlicher Termin und ke
 Eintrag der Abendübersicht. Bestehende Quellenkontexte bleiben erhalten.
 
 Schreibvorgänge prüfen aktuelle Rechte, Revisionen und Zielzugehörigkeit. Belegte
-Runden werden nicht überschrieben; beim Abendwechsel wird die Rundenauswahl geleert.
+Runden werden nicht überschrieben. Neuer Standard: direkte Mehrfachcheckboxen in
+Content-Übersicht und Detailansicht; die frühere Rundenauswahl entfällt dort.
+Abendverweise erscheinen automatisch unter dem Outro in „Nicht im Ablauf“.
+Ausdrückliche Platzierung/Reihenfolge/Rücknahme mit DnD oder Positionsauswahl
+beschreibt [Binglöckchen-Vorbereitung](bingloeckchen-preparation.md).
 Zusätzliche Spiel-Sperren werden mit NOWAIT genommen, damit die bestehende
 Spiel→Reihen-Sperrreihenfolge nicht durch blockierendes Warten umgekehrt wird.
 Konflikte rollen vollständig zurück und behalten den Browserentwurf.

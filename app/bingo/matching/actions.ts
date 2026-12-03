@@ -7,7 +7,7 @@ import {searchMatchingSources,listMatchingTemplates} from './source.server';
 import {writeMatching,readRetainedAnswers} from './repository.server';
 import {prisma} from '@/app/lib/prisma';
 import {preparationContext} from '../preparation/access.server';
-import {authorizedSource} from './source.server';
+import {authorizedSource,authorizedPlannedSources} from './source.server';
 import {matchingMediaRows} from './source.server';
 import {matchingMediaAvailable} from './media.server';
 export async function getMatchingSource(gameId:string,questionId:number,assetId?:string){
@@ -18,7 +18,12 @@ export async function getMatchingSource(gameId:string,questionId:number,assetId?
   const media=checked.filter(m=>m.available).map(m=>m.medium);return {success:true as const,item:{...source.view,media,browserSpeechOnly:source.view.browserSpeechOnly}};
  }catch{return {success:false as const};}
 }
-export async function findMatchingSources(gameId:string,input:{search:string;template:string;templateCode?:string;kind:string;page:number}){
+export async function getPlannedMatchingSource(gameId:string,questionId:number){
+ const {actor}=await requireActor();
+ try{const item=await prisma.$transaction(async tx=>{const {game}=await preparationContext(tx,actor.userId,gameId);return (await authorizedPlannedSources(tx,actor.userId,game.eventreihe_id,[questionId])).get(questionId)!.view;});return {success:true as const,item:{...item,media:[],speech:null}};}
+ catch{return {success:false as const};}
+}
+export async function findMatchingSources(gameId:string,input:{search:string;template:string;templateCode?:string;kind:string;page:number;planning?:boolean}){
  const {actor}=await requireActor();
  try{return {success:true as const,...await searchMatchingSources(actor.userId,gameId,input)};}catch{return {success:false as const,message:'Quellen konnten nicht geladen werden. Bitte aktuelle Rechte und Filter prüfen.'};}
 }
@@ -27,8 +32,8 @@ export async function saveMatching(input:{gameId:string;roundId:string;revision:
  catch(e){return {success:false as const,message:e instanceof MatchingError||e instanceof BingoPreparationError?e.message:'Nicht gespeichert. Bitte aktuelle Rechte, Medien und Angaben prüfen. Deine Eingaben bleiben erhalten.'};}
 }
 
-export async function getMatchingTemplates(gameId:string){
+export async function getMatchingTemplates(gameId:string,planning=false){
  const {actor}=await requireActor();
- try{return {success:true as const,items:await listMatchingTemplates(actor.userId,gameId)};}
+ try{return {success:true as const,items:await listMatchingTemplates(actor.userId,gameId,planning)};}
  catch{return {success:false as const,message:'Vorlagen konnten nicht geladen werden. Bitte erneut versuchen.'};}
 }

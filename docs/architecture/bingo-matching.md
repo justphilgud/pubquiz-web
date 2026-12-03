@@ -1,5 +1,10 @@
 # Bingo-Matching: Zuordnung, Druck und Präsentation
 
+Erweiterung 03.12.2026: Neue Vorlesequellen übernehmen gemäß
+ausdrücklicher Auswahl Original oder Übersetzung; Altbestand ohne Auswahl bleibt
+bei Übersetzung. Nur gewählter Text ist Pflicht. Gespeicherte Bingo-Sprechfassungen
+werden nicht rückwirkend verändert. [Vorlesequelle und Grenzen](bingloeckchen-preparation.md).
+
 Nachtrag 02.12.2026: Die gehostete Preview wies beim gemeinsamen Speichern von
 30 verschiedenen Vorlesequellen ein Transaktionszeitlimit nach. Die Validierung
 lädt deshalb Quellen, Berechtigungsmetadaten und gespeicherte Assets gebündelt je
@@ -17,8 +22,9 @@ Texte, fremder Assets und veralteter Revisionen.
 
 `SPEECH` erweitert V2 additiv neben `TEXT` und `MEDIA`. Der Quellenwähler bietet
 bei vorhandenen `TRANSLATION_READ_ALOUD`-Fragen „Vorlesen übernehmen“ an. Er
-übernimmt ausschließlich `templateData.translation` samt Sprache, Stimme und Tempo;
-kein Fragentitel, Lösungstext, Originaltext oder neu erzeugter Beschreibungstext.
+übernimmt den ausdrücklich gewählten Original-/Übersetzungstext samt Sprache, Stimme und Tempo
+(ohne Auswahl weiterhin Übersetzung).
+Kein Fragentitel, Lösungstext, ungewählter Text oder neu erzeugter Beschreibungstext.
 Leerraum und Zeilenumbrüche bleiben exakt erhalten. Die Quelle muss weiterhin
 freigegeben, gültig und nach Quiz- sowie Bingo-Rechten sichtbar sein. Entwürfe
 werden nicht automatisch freigegeben. Ein eigener Suchfilter „Vorlesen“ lädt keine
@@ -439,3 +445,20 @@ Für zentrale Themen-Definitionen gelten jetzt [Referenzen, Duplizieren, Umordne
 und Archivierung](bingo-central-content.md). Die frühere unabhängige
 Vorlagenkopie gilt nur als historischer Altbestand; neue zentrale Zuordnungen
 sind kontrolliert materialisierte Referenzen mit unveränderlichen Laufzeitfassungen.
+
+## Bingozahlen und Medienprüfung (03.12.2026)
+
+Die Zahlenanzeige im Editor, in Quelle/Ziel und Umordnungsmeldungen verwendet
+`entry.number` ohne führende Nullen: 1–75 beziehungsweise im sichtbaren Bereich
+1–90. Dateinamen wie `001.mp3` sind davon unabhängig und bleiben unverändert.
+Der Bereichswechsel filtert nur die Ansicht; er ändert weder Spielmodus noch
+Karten, Zahlenbelegung, Begriffe oder Prüfcodes. 76–90 bleiben im 75er-Spiel inaktiv.
+Regression: `MatchingEditor.central.browser.test.ts` prüft beide Bereiche, die
+Verschiebeoptionen und dass der Wechsel nicht speichert.
+
+Die isolierte Abnahme nutzt drei Sekunden lange synthetische Testtöne für
+Original-, Rückwärts- und 8-Bit-Slots, ausdrücklich im Vorlagennamen bezeichnet.
+Der Test erzeugt neue Assets; alte unveränderliche Fassungen bleiben erhalten.
+Die gehostete Prüfung spielt alle 30 Audios ab, prüft HTTP-Erfolg, Dauer,
+fortschreitende Spielzeit und hörbaren PCM-Pegel nach echter Browser-Decodierung.
+Dies bestätigt die technische Wiedergabe, nicht die Erkennung echter Songs.

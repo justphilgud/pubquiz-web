@@ -9,11 +9,44 @@ import {parseTermSet,type TermSet} from '../preparation/termSet';
 import {samePrintedCardTerms} from '../preparation/cardTerms';
 import {canonical,sha256} from '../preparation/printSnapshot';
 import {MatchingError} from '../preparation/matching';
-import {authorizedSources} from '../matching/source.server';
+import {authorizedSources,authorizedPlannedSources} from '../matching/source.server';
 import {contentAccess} from './access.server';
-import {newContentQuestionIds} from './questionReferences';
+import {newContentQuestionIds,plannedContentQuestionIds} from './questionReferences';
 import type {RoundTemplate} from './repository.server';
+import {membershipRevision} from './eveningMembership';
 type Tx=Prisma.TransactionClient;
+
+/** Evening membership is independent of placement. Never implicitly unbind printed/history rounds. */
+export async function setContentEvening(userId:number,input:{templateId:string;templateRevision:number;gameId:string;selected:boolean;expectedLinks:string}) {
+ assertUuid(input.templateId);assertUuid(input.gameId);
+ if(typeof input.selected!=='boolean'||typeof input.expectedLinks!=='string')throw new MatchingError('Ungültige Abendzuordnung.');
+ return prisma.$transaction(async tx=>{
+  const template=await tx.bingo_round_templates.findUniqueOrThrow({where:{id:input.templateId}});
+  await contentAccess(tx,userId,template.eventreihe_id,true);
+  await tx.$queryRaw`SELECT id FROM pubquiz.game_drafts WHERE id=${input.gameId}::uuid FOR UPDATE NOWAIT`;
+  const {game,series}=await preparationContext(tx,userId,input.gameId,true);
+  const fresh=await tx.bingo_round_templates.findUniqueOrThrow({where:{id:template.id}});
+  if(fresh.revision!==input.templateRevision)throw new MatchingError('Content inzwischen geändert. Bitte neu laden.');
+  const links=await tx.bingo_content_assignments.findMany({where:{game_id:game.id,template_id:template.id,detached_at:null}});
+  if(membershipRevision(links.map(l=>({id:l.id,revision:l.revision,roundId:l.round_id})))!==input.expectedLinks)throw new MatchingError('Abendzuordnung inzwischen geändert. Bitte neu laden.');
+  if(input.selected) {
+   if(game.archived_at||game.is_content_workspace||series.ist_archiviert)throw new MatchingError('Archivierte Abende sind keine neuen Zuordnungsziele.');
+   if(!links.length)await tx.bingo_content_assignments.create({data:{id:randomUUID(),template_id:template.id,game_id:game.id,template_revision:fresh.revision}});
+  } else {
+   for(const link of links)if(link.round_id){const state=await contentRoundState(tx,link.round_id);const round=await tx.bingo_rounds.findUniqueOrThrow({where:{id:link.round_id}});const planned=await tx.bingo_event_round_plan.count({where:{round_id:link.round_id}});if(state.printed||state.historical||planned||round.issued_count!==null||await tx.bingo_issuance_changes.count({where:{round_id:link.round_id}}))throw new MatchingError('Gedruckte, geplante oder historische Runden bleiben zugeordnet. Keine Karten oder Inhalte verändert.');}
+   for(const link of links){
+    if(link.round_id){
+     await tx.bingo_content_assignments.updateMany({where:{round_id:link.round_id},data:{round_id:null,detached_at:new Date(),revision:{increment:1}}});
+     await tx.bingo_rounds.delete({where:{id:link.round_id}});
+    }else await tx.bingo_content_assignments.update({where:{id:link.id},data:{detached_at:new Date(),revision:{increment:1}}});
+   }
+   const rounds=await tx.bingo_rounds.findMany({where:{game_id:game.id},orderBy:{position:'asc'}}),max=Math.max(0,...rounds.map(r=>r.position));
+   for(const [index,round] of rounds.entries())await tx.bingo_rounds.update({where:{id:round.id},data:{position:max+index+1}});
+   for(const [index,round] of rounds.entries())await tx.bingo_rounds.update({where:{id:round.id},data:{position:index+1}});
+  }
+  await tx.bingo_preparations.update({where:{game_id:game.id},data:{revision:{increment:1}}});
+ },{timeout:30000});
+}
 export type ContentLink={id:string;template_id:string;game_id:string;round_id:string|null;revision:number;template_revision:number;detached_at:Date|null};
 
 export async function contentRoundState(tx:Tx,roundId:string){
@@ -36,6 +69,7 @@ async function transferScope(tx:Tx,userId:number,seriesId:number,config:TermSet|
  if(config?.version!==2)return;
  const fresh=newContentQuestionIds(config,previous);
  const allowed=await authorizedSources(tx,userId,seriesId,fresh);
+ await authorizedPlannedSources(tx,userId,seriesId,plannedContentQuestionIds(config));
  if(fresh.some(id=>!allowed.has(id)))throw new MatchingError('Eine neue Quizquelle ist für die Ziel-Eventreihe nicht freigegeben. Keine Zuordnung geändert.');
 }
 

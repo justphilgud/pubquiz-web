@@ -338,7 +338,7 @@ immer Navigation, Folienzeit, Vorschau und vorhandene Freigabe-/Auswertungssteue
 | `wahr_falsch` | Beide Möglichkeiten neutral | Konfigurierter Wahrheitswert und Erklärung | Einfachauswahl; bestehende Reihenfolge erhalten |
 | `schaetzfrage` | Frage und Einheit, kein Zielwert | Gespeicherter Wert, Einheit und Erklärung | Numerische Eingabe; bestehende Toleranz-/Bewertungsregel |
 | `reihenfolge` | Quizspezifisch gemischte Items | Kanonische gespeicherte Reihenfolge und Erläuterungen | Sortierinteraktion; Draft/Submission und Reihenfolgenvertrag |
-| `uebersetzt_vorgelesen` | Übersetzter Vorlesetext/Audio gemäß Sprachschutz | Gespeichertes Original und zulässige Erklärung | Freie Antwort; Moderations-/Vorschauaudio startet nicht automatisch |
+| `uebersetzt_vorgelesen` | Ausgewählter Original-/Übersetzungstext gemäß Sprachschutz; Altbestand standardmäßig Übersetzung | Gespeichertes Original, soweit vorhanden, und zulässige Erklärung | Freie Antwort; Moderations-/Vorschauaudio startet nicht automatisch |
 | `anagramm` | Generiertes Anagramm; gesuchter Name verborgen | Gespeicherter Name | Bestehende Textantwort |
 | `google_rezensionen` | Rezensionen; Autor/Rating gemäß Freigabekonfiguration | Ort und gespeicherte Auflösungsdaten | Text; Quellen-/Attributionspflichten erhalten |
 | `umfrage_einfach` | Frage und Optionen | Freigegebenes Ergebnis, keine erfundene richtige Lösung | Einfachabstimmung, vorhandene Publikationssteuerung |

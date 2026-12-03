@@ -1,0 +1,46 @@
+{
+  "scope": "Production, read-only inventory; no changes",
+  "role": "pubquiz_backup_reader",
+  "rows": [
+    {
+      "checked_at": "2026-12-03T16:26:43.140Z",
+      "kind": "CENTRAL",
+      "id": "120d79f4-6888-4c1a-bc83-2418dca84fd0",
+      "revision": 2,
+      "active_entries": 75,
+      "text_entries": 75,
+      "media_entries": 0,
+      "speech_entries": 0
+    },
+    {
+      "checked_at": "2026-12-03T16:26:43.140Z",
+      "kind": "CENTRAL",
+      "id": "a1383c87-8885-4d09-ba2b-fefb318d9561",
+      "revision": 2,
+      "active_entries": 75,
+      "text_entries": 75,
+      "media_entries": 0,
+      "speech_entries": 0
+    },
+    {
+      "checked_at": "2026-12-03T16:26:43.140Z",
+      "kind": "ROUND",
+      "id": "1c18198b-77f6-4272-9822-2adf4a981fe5",
+      "revision": null,
+      "active_entries": 75,
+      "text_entries": 75,
+      "media_entries": 0,
+      "speech_entries": 0
+    },
+    {
+      "checked_at": "2026-12-03T16:26:43.140Z",
+      "kind": "ROUND",
+      "id": "a4261527-d397-458b-b39b-4306feef0daf",
+      "revision": null,
+      "active_entries": 75,
+      "text_entries": 0,
+      "media_entries": 45,
+      "speech_entries": 30
+    }
+  ]
+}

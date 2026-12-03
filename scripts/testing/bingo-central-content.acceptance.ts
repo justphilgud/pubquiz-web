@@ -14,6 +14,7 @@ import type {PrismaClient} from '@/app/generated/prisma/client';
 import {initialMatchingEntries,type MatchingSet} from '@/app/bingo/preparation/matching';
 import {moveMatchingEntry} from '@/app/bingo/content/moveEntry';
 import {evaluateCard} from '@/app/bingo/core/cards';
+import {membershipRevision} from '@/app/bingo/content/eveningMembership';
 
 type Api=typeof Prep&{sources:typeof Sources;eventRun:typeof Event;games:typeof Games;content:typeof Content;links:typeof Links;archive:typeof Archive;creation:typeof Creation;matching:typeof Matching};
 /** All rows are generated in the existing disposable local/CI database. */
@@ -53,6 +54,30 @@ export async function exerciseCentralContent(db:Client,api:Api,prisma:PrismaClie
  await api.matching.writeMatching(1,{gameId:copied.gameId,roundId:copied.roundId,templateId:copy.id,revision:copied.revision,config:moved});
  copied=await api.content.readContentMatching(1,copy.id);assert.deepEqual(copied.current,moved);
  assert.deepEqual((await api.content.readContentMatching(1,created.id)).current,editor.current);
+ // New checkbox membership and atomic movement through the unplaced area.
+ const flow=await create();
+ const membership={templateId:copy.id,templateRevision:copied.revision,gameId:flow.id,selected:true,expectedLinks:''};
+ await api.links.setContentEvening(1,membership);
+ let flowPrep=await api.readPreparation(1,flow.id);
+ assert.ok(flowPrep.contentReferences?.some(c=>c.id===copy.id));
+ assert.ok((await api.content.readRoundContent(1)).assignments.some(a=>a.templateId===copy.id&&a.gameId===flow.id));
+ await assert.rejects(api.links.setContentEvening(1,{...membership,selected:false}),/inzwischen geändert/);
+ await assert.rejects(api.links.setContentEvening(5,membership));
+ const move=async(position:number|null)=>{
+  flowPrep=await api.readPreparation(1,flow.id);
+  return api.writePreparation(1,{gameId:flow.id,expectedSeriesId:10,revision:flowPrep.revision,operation:'placeContent',templateId:copy.id,position});
+ };
+ await move(1);flowPrep=await api.readPreparation(1,flow.id);
+ const inserted=flowPrep.rounds[0];assert.equal(inserted.contentTemplateId,copy.id);
+ assert.ok(!flowPrep.contentReferences?.some(c=>c.id===copy.id));
+ assert.deepEqual(inserted.terms,copied.current);
+ await move(3);assert.equal((await api.readPreparation(1,flow.id)).rounds[2].id,inserted.id);
+ await move(null);flowPrep=await api.readPreparation(1,flow.id);
+ assert.equal(flowPrep.rounds.length,2);assert.ok(flowPrep.contentReferences?.some(c=>c.id===copy.id));
+ const memberLinks=(await api.links.readContentAssignments(1,copy.id)).links.filter(l=>l.gameId===flow.id);
+ await api.links.setContentEvening(1,{...membership,selected:false,expectedLinks:membershipRevision(memberLinks)});
+ assert.ok(!(await api.readPreparation(1,flow.id)).contentReferences?.some(c=>c.id===copy.id));
+ await assert.rejects(move(1),/zuerst diesem Abend/);
  const assignments=await api.links.readContentAssignments(1,created.id),old=assignments.links.find(l=>l.id===first.id)!;
  await api.links.saveContentAssignment(1,{templateId:created.id,templateRevision:editor.revision,id:old.id,revision:old.revision,gameId:a.id,roundId:prepA.rounds[1].id});
  assert.equal((await api.readPreparation(1,a.id)).rounds[0].terms,null);

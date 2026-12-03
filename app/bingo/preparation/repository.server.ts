@@ -1,4 +1,4 @@
-import {attachCentralContent} from '../content/links.server';
+import {attachCentralContent,contentRoundState} from '../content/links.server';
 import {samePrintedCardTerms} from './cardTerms';
 import {allocateCardCodes} from './numericCardCode.server';
 import {MAX_BINGO_ROUNDS,roundColor} from "../roundColors";
@@ -48,6 +48,40 @@ export async function writePreparation(userId: number, input: unknown) {
     }
     let result: { seriesId?: string; jobId?:string;roundLabel?:string;roundTarget?:number; repeated?: boolean } = {};
     switch (command.operation) {
+      case 'placeContent': {
+        const [active]=await tx.$queryRaw<{n:number}[]>`SELECT count(*)::int n FROM pubquiz.bingo_live_runs WHERE game_id=${game.id}::uuid AND status IN ('RUNNING','PAUSED')`;
+        if(active.n)throw new BingoPreparationError('Der Ablauf eines laufenden oder pausierten Abends bleibt unverändert. Vorgemerkten Content nach Ende des Durchlaufs einordnen.');
+        const links=await tx.bingo_content_assignments.findMany({where:{game_id:game.id,template_id:command.templateId,detached_at:null}});
+        if(!links.length)throw new BingoPreparationError('Content zuerst diesem Abend zuordnen.');
+        const placed=links.filter(l=>l.round_id!==null);
+        if(placed.length>1)throw new BingoPreparationError('Dieser Content ist mehrfach im Ablauf. Bitte die konkreten Rundenzuordnungen prüfen.');
+        let movingId=placed[0]?.round_id;
+        if(command.position===null){
+          if(!movingId)break;
+          const current=await tx.bingo_rounds.findUniqueOrThrow({where:{id:movingId}}),state=await contentRoundState(tx,movingId);
+          const planned=await tx.bingo_event_round_plan.count({where:{round_id:movingId}});
+          if(state.printed||state.historical||planned||current.issued_count!==null||await tx.bingo_issuance_changes.count({where:{round_id:movingId}}))throw new BingoPreparationError('Gedruckte Karten, Planung und Historie schützen diese Runde. Zurücknehmen ist gesperrt.');
+          await tx.bingo_content_assignments.updateMany({where:{round_id:movingId},data:{round_id:null,detached_at:new Date(),revision:{increment:1}}});
+          await tx.bingo_rounds.delete({where:{id:movingId}});
+          if(!links.some(l=>l.round_id===null))await tx.bingo_content_assignments.create({data:{id:randomUUID(),template_id:command.templateId,game_id:game.id,template_revision:placed[0].template_revision}});
+        }else if(!movingId){
+          if(await tx.bingo_rounds.count({where:{game_id:game.id}})>=MAX_BINGO_ROUNDS)throw new BingoPreparationError('Höchstens zehn Runden pro Bingoabend.');
+          const template=await instantiateRoundTemplate(tx,userId,game.id,command.templateId,game.eventreihe_id);
+          const max=(await tx.bingo_rounds.aggregate({where:{game_id:game.id},_max:{position:true}}))._max.position??0;
+          movingId=randomUUID();
+          await tx.bingo_rounds.create({data:{id:movingId,game_id:game.id,position:max+1,label:template.label,planned_draws:template.target}});
+          await attachCentralContent(tx,userId,game.id,movingId,command.templateId);
+        }
+        const rounds=await tx.bingo_rounds.findMany({where:{game_id:game.id},orderBy:{position:'asc'}});
+        const ids=rounds.map(r=>r.id).filter(id=>id!==movingId||command.position===null);
+        if(command.position!==null)ids.splice(Math.min(command.position-1,ids.length),0,movingId!);
+        const wildcard=await tx.bingo_wildcard_series.findFirst({where:{game_id:game.id,scope:'FINAL'}});
+        if(wildcard&&ids.at(-1)!==wildcard.round_id)throw new BingoPreparationError('Die Runde mit den Wildcards muss die letzte Runde bleiben.');
+        const max=Math.max(0,...rounds.map(r=>r.position));
+        for(const [index,id] of ids.entries())await tx.bingo_rounds.update({where:{id},data:{position:max+index+1}});
+        for(const [index,id] of ids.entries())await tx.bingo_rounds.update({where:{id},data:{position:index+1}});
+        break;
+      }
       case 'generateEvening': {
         const rounds=await tx.bingo_rounds.findMany({where:{game_id:game.id},orderBy:{position:'asc'},include:{series:{include:{series:{select:{id:true,code:true,card_count:true,origin_round_id:true}}}}}});
         if(!rounds.length)throw new BingoPreparationError('Bitte zuerst Runden konfigurieren.');

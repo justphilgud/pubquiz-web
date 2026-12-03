@@ -217,7 +217,7 @@ test("presentation acknowledges committed targets without focus or animation fra
     for(let i=0;i<100 && !await evaluate("document.body.textContent.includes('Dateidauer')");i++)await delay(50);
     const text=await evaluate<string>('document.body.textContent');
     assert.match(text,/Fragetext.*geschätzte Vorlesedauer.*0:04/);
-    assert.match(text,/Übersetzung.*geschätzte Vorlesedauer.*0:08/);
+    assert.match(text,/Vorlesetext.*geschätzte Vorlesedauer.*0:08/);
     assert.match(text,/Audiodatei: 0:02 Min\. \(Dateidauer\)/);
     await evaluate('window.balance();document.querySelector("button").click()');await delay(100);
     const distribution=await evaluate<string>('document.body.textContent');

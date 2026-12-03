@@ -10,7 +10,7 @@ export type EventCall = Call & { roundId: string; recordedAt: number };
 export type BingoPlayback = {id:string;drawId:string;action:'PLAY'|'PAUSE'|'REPLAY';at:number;sequence:number;restartId:string|null;position:number};
 export type EventRunState = { presentation?: 'INTRO'|'ROUND_TITLE'|'PLAY'; selectedRoundId?:string; tickets?:readonly RaffleTicket[]; pendingTickets?:readonly PendingTicket[]; stageChecks?:readonly string[]; checks?: readonly CardCheck[]; playback?:BingoPlayback; revealed?:readonly string[]; version: 2; contextRevision:number; run: BingoRun; calls: readonly EventCall[]; frozen: readonly FrozenRound[] };
 export type EventCommand = {kind:'beginIntro'} | {kind:'showRoundTitle'} | {kind:'beginRound'} | {kind:'checkAndRecord';cardId:string;context:string;raffleVersion?:2} | {kind:'undoCheck';checkId:string} | Exclude<LiveCommand, { kind: "call" } | { kind: "correct" }> |
-  { kind: "call"; stage: Stage; context: string } | {kind:"check";cardId:string;context:string} | {kind:"decideCheck";checkId:string;action:"CONFIRM"|"REJECT"|"REVOKE";reason:string} | {kind:"reveal";drawId:string} |
+  { kind: "call"; stage: Stage; context: string } | {kind:"check";cardId:string;context:string} | {kind:"decideCheck";checkId:string;action:"CONFIRM"|"REJECT"|"REVOKE";reason:string;manualStage?:Stage} | {kind:"reveal";drawId:string} |
   {kind:'playback';drawId:string;action:'PLAY'|'PAUSE'|'REPLAY'} |
   { kind: "correct"; drawId: string; number: number; reason: string } |
   {kind:"navigateRound";roundId:string;preparationRevision:number} | {kind:"showRound";roundId:string;preparationRevision:number} | { kind: "closeRound" } | { kind: "startRound"; roundId: string; preparationRevision:number } | {kind:"appendRound";label:string;target:number;preparationRevision:number};
@@ -20,7 +20,7 @@ export function parseEventCommand(value: unknown): EventCommand {
   const r = value as Record<string, unknown>;
   if(['beginIntro','showRoundTitle','beginRound'].includes(String(r.kind))){if(Object.keys(r).join()!=='kind')throw Error('INVALID_COMMAND');return r as EventCommand;}
   if(r.kind==='undoCheck'){assertUuid(r.checkId);if(Object.keys(r).sort().join()!=='checkId,kind')throw Error('INVALID_COMMAND');return r as EventCommand;}
-  if(r.kind==='decideCheck'){assertUuid(r.checkId);if(Object.keys(r).sort().join()!=='action,checkId,kind,reason')throw Error('INVALID_COMMAND');parseLiveCommand({kind:'decide',callId:r.checkId,action:r.action,reason:r.reason});return r as EventCommand;}
+  if(r.kind==='decideCheck'){assertUuid(r.checkId);if(Object.keys(r).sort().join()!==('action,checkId,kind'+(Object.hasOwn(r,'manualStage')?',manualStage':'')+',reason'))throw Error('INVALID_COMMAND');if(Object.hasOwn(r,'manualStage')&&(r.action!=='CONFIRM'||!['BINGO','DOUBLE','TRIPLE'].includes(String(r.manualStage))))throw Error('INVALID_COMMAND');parseLiveCommand({kind:'decide',callId:r.checkId,action:r.action,reason:r.reason});return r as EventCommand;}
   if(r.kind==='check'||r.kind==='checkAndRecord') {assertUuid(r.cardId);if(Object.keys(r).sort().join()!==('cardId,context,kind'+(r.kind==='checkAndRecord'&&Object.hasOwn(r,'raffleVersion')?',raffleVersion':''))||Object.hasOwn(r,'raffleVersion')&&r.raffleVersion!==2||typeof r.context!=='string'||! /^[a-f0-9]{64}$/.test(r.context))throw Error('INVALID_CALL_CONTEXT');return r as EventCommand;}
   if(r.kind==='playback'){assertUuid(r.drawId);if(Object.keys(r).sort().join()!=='action,drawId,kind'||!['PLAY','PAUSE','REPLAY'].includes(String(r.action)))throw Error('INVALID_COMMAND');return r as EventCommand;}
   if(r.kind==='reveal'){assertUuid(r.drawId);if(Object.keys(r).sort().join()!=='drawId,kind')throw Error('INVALID_COMMAND');return r as EventCommand;}
@@ -131,12 +131,14 @@ function applyEventRunEventInner(state: EventRunState, event: EventRunEvent, car
     const check=state.checks?.find(check=>check.id===c.checkId&&check.roundId===round.id),card=cards.find(card=>card.id===check?.cardId);
     if(!check||!card)throw Error('CARD_OR_CALL_NOT_FOUND');
     const evaluation=evaluateCard(card.cells,round.draws.slice(0,check.throughPosition).map(d=>d.number));
-    const stage=evaluation.stages.at(-1)??'BINGO';
+    const stage=c.manualStage??evaluation.stages.at(-1)??'BINGO';
     const directIds=new Set(state.checks?.map(item=>item.id));
     const directRound={...round,claims:round.claims.filter(claim=>directIds.has(claim.id))};
     const existing=directRound.claims.find(claim=>claim.id===check.id);
+    if(c.manualStage&&existing&&isConfirmed(existing)&&!existing.needsReview)throw Error('ALREADY_CONFIRMED');
     const withClaim=existing?directRound:recordClaim({...directRound,draws:check.draws},check.id,card,stage);
-    const next=decideClaim({...withClaim,draws:round.draws},check.id,card,{id:event.id,action:c.action,reason:c.reason});
+    if(c.manualStage&&existing&&existing.stage!==c.manualStage)throw Error('CALL_STAGE_CHANGED');
+    const next=decideClaim({...withClaim,draws:round.draws},check.id,card,{id:event.id,action:c.action,reason:c.reason,...(c.manualStage?{method:'MANUAL' as const}:{})});
     const merged={...next,claims:[...round.claims.map(claim=>next.claims.find(item=>item.id===claim.id)??claim),...next.claims.filter(claim=>!round.claims.some(item=>item.id===claim.id))]};
     return {...replace(merged),calls:state.calls.some(call=>call.id===check.id)?state.calls:[...state.calls,{id:check.id,roundId:round.id,recordedAt:check.at,stage,throughPosition:check.throughPosition,draws:check.draws,cardId:card.id}]};
   }
@@ -167,7 +169,7 @@ function applyEventRunEventInner(state: EventRunState, event: EventRunEvent, car
     const corrected=correctDraw(round,c.drawId,c.number,{id:event.id,reason:c.reason},cards,{allowEmptyReason:true}).round;
     const claims=corrected.claims.map(claim=>{
       const card=cards.find(card=>card.id===claim.cardId);
-      const lost=card&&isConfirmed(claim)&&(state.tickets??[]).some(ticket=>ticket.roundId===round.id&&ticket.claimIds.includes(claim.id)&&(ticket.stage?evaluateClaim(corrected,claim,card).lines.length<({BINGO:1,DOUBLE:2,TRIPLE:3}[ticket.stage]):!evaluateClaim(corrected,claim,card).lines.includes(ticket.line)));
+      const lost=card&&isConfirmed(claim)&&(state.tickets??[]).some(ticket=>ticket.roundId===round.id&&ticket.claimIds.includes(claim.id)&&(ticket.stage?evaluateClaim(corrected,claim,card).lines.length<({BINGO:1,DOUBLE:2,TRIPLE:3}[ticket.stage]):(ticket.line===null||!evaluateClaim(corrected,claim,card).lines.includes(ticket.line))));
       return lost?{...claim,needsReview:true}:claim;
     });
     return {...replace({...corrected,claims}),...(state.revealed?{revealed:state.revealed.filter(id=>id!==c.drawId)}:{})};
@@ -180,7 +182,7 @@ function applyEventRunEventInner(state: EventRunState, event: EventRunEvent, car
 export function applyEventRunEvent(state:EventRunState,event:EventRunEvent,cards:readonly BingoCard[]):EventRunState {
  const next=applyEventRunEventInner(state,event,cards);
  let tickets=next.tickets,pendingTickets=next.pendingTickets;
- const stageChecks=event.command.kind==='checkAndRecord'&&event.command.raffleVersion===2?[...(state.stageChecks??[]),event.id]:state.stageChecks;
+ const stageChecks=event.command.kind==='checkAndRecord'&&event.command.raffleVersion===2?[...(state.stageChecks??[]),event.id]:event.command.kind==='decideCheck'&&event.command.manualStage?[...new Set([...(state.stageChecks??[]),event.command.checkId])]:state.stageChecks;
  if(event.command.kind==='checkAndRecord'){const round=currentEventRound(next),claim=round.claims.find(c=>c.id===event.id),card=cards.find(c=>c.id===claim?.cardId);if(card){if(event.command.raffleVersion===2){const allocated=registerStageTicket(tickets??[],pendingTickets??[],round,event.id,card);tickets=allocated.tickets;pendingTickets=allocated.pending;}else tickets=registerTickets(tickets??[],round,event.id,card);}}
  if((event.command.kind==="decideCheck"||event.command.kind==="decide")&&event.command.action==="CONFIRM"){const id=event.command.kind==="decideCheck"?event.command.checkId:event.command.callId;const round=currentEventRound(next),claim=round.claims.find(c=>c.id===id),card=cards.find(c=>c.id===claim?.cardId);if(card){if(stageChecks?.includes(id)){const allocated=registerStageTicket(tickets??[],pendingTickets??[],round,id,card);tickets=allocated.tickets;pendingTickets=allocated.pending;}else tickets=registerTickets(tickets??[],round,id,card);}}
  const clear=['draw','closeRound','startRound','navigateRound','showRound','end'].includes(event.command.kind)||event.command.kind==='correct'&&currentEventRound(state).draws.at(-1)?.id===event.command.drawId;
