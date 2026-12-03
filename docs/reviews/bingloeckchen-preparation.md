@@ -72,3 +72,30 @@ kein vollständiger Wiedergabenachweis aller45Dateien oder30Systemstimmenausgabe
 Druck-Snapshot-Fassungen der beiden Runden abgeglichen:0Abweichungen. Für die17neuen
 normalen Musikfragen ist der Registry-Pflichtslot `question_audio` vorgesehen,
 für033`music_reverse_audio`. Die Dateien bleiben erwartete Nutzerzulieferung.
+
+## Tatsächliche Medienprüfung am 03.12.2026 (nur lesend)
+
+[Einzelnachweis](assets/bingloeckchen-preparation/medienpruefung-film-musik.json):
+Alle 30 gespeicherten Audio-Clips in der aktuellen Production-Matching-Tabelle
+über native Browsersteuerung angespielt: `readyState=4`, fortgeschrittene Spielzeit,
+gültige Dauer, kein Medienfehler. Alle 15 Pixelbilder geöffnet und vollständig geladen.
+Das prüft die tatsächlichen Bestandsdateien; keine neu erzeugten Ersatzdateien.
+Eine vollständige gehörmäßige Identifikation jedes Lieds ist damit nicht behauptet.
+
+Alle 30 Vorlesequellen über ihre echte „Vorlesen probehören“-Aktion geprüft:
+Kugel 31 und 61–75 (16 Quellen) melden „Text wird vorgelesen“. Kugeln 32–45
+(14 Quellen) melden: gespeicherte Stimme `Google Nederlands` auf diesem Gerät
+nicht verfügbar. Das bleibt eine ausdrücklich offene Geräteprüfung für den Abend;
+keine Stimme, Texte oder Quellrevisionen wurden geändert, kein stiller Fallback.
+Abschließender UI-Status: „Keine ungespeicherten Änderungen“.
+
+Zusatzprüfung lokaler Quelldateien: Eine neu generierte Rückwärtsdatei (mindestens
+Kugel 12) ist nicht byteidentisch mit dem gespeicherten Asset. Das ist kein belegter
+Defekt der gespeicherten Datei. Die obige frische Wiedergabeprüfung verwendet daher
+direkt die tatsächlichen gespeicherten Dateien, nicht lokale Neuberechnungen.
+
+Aktueller lokaler PostgreSQL-Lauf: PASS (163 s), einschließlich unveränderter Karten,
+manueller Anerkennung und regulärer Publikumsrückmeldung. Separater Browsertest
+für Templateauswahl PASS. PDF-Leistungstest PASS: 720 Karten 14,8 s; 840 Karten
+16,9 s, jeweils innerhalb des bestehenden 60-Sekunden-Budgets. Neue CI und die
+gehostete Preview-Abnahme bleiben für den abschließenden Stand erforderlich.

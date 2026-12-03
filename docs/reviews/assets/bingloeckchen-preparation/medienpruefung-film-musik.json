@@ -1,0 +1,454 @@
+{
+  "date": "2026-12-03",
+  "productionCommit": "055e86054ee85eb9db202935886beb19058848a3",
+  "scope": "Read-only authenticated Production matching UI, own browser tab; native media and speech controls; nothing saved",
+  "audio": [
+    {
+      "ball": 1,
+      "readyState": 4,
+      "currentTimeGreaterThanZero": true,
+      "durationSeconds": 20.079979,
+      "mediaError": null
+    },
+    {
+      "ball": 2,
+      "readyState": 4,
+      "currentTimeGreaterThanZero": true,
+      "durationSeconds": 20.95,
+      "mediaError": null
+    },
+    {
+      "ball": 3,
+      "readyState": 4,
+      "currentTimeGreaterThanZero": true,
+      "durationSeconds": 20.57,
+      "mediaError": null
+    },
+    {
+      "ball": 4,
+      "readyState": 4,
+      "currentTimeGreaterThanZero": true,
+      "durationSeconds": 21.06,
+      "mediaError": null
+    },
+    {
+      "ball": 5,
+      "readyState": 4,
+      "currentTimeGreaterThanZero": true,
+      "durationSeconds": 20.719979,
+      "mediaError": null
+    },
+    {
+      "ball": 6,
+      "readyState": 4,
+      "currentTimeGreaterThanZero": true,
+      "durationSeconds": 22.04,
+      "mediaError": null
+    },
+    {
+      "ball": 7,
+      "readyState": 4,
+      "currentTimeGreaterThanZero": true,
+      "durationSeconds": 23.829979,
+      "mediaError": null
+    },
+    {
+      "ball": 8,
+      "readyState": 4,
+      "currentTimeGreaterThanZero": true,
+      "durationSeconds": 22.12,
+      "mediaError": null
+    },
+    {
+      "ball": 9,
+      "readyState": 4,
+      "currentTimeGreaterThanZero": true,
+      "durationSeconds": 20.39,
+      "mediaError": null
+    },
+    {
+      "ball": 10,
+      "readyState": 4,
+      "currentTimeGreaterThanZero": true,
+      "durationSeconds": 15.468396,
+      "mediaError": null
+    },
+    {
+      "ball": 11,
+      "readyState": 4,
+      "currentTimeGreaterThanZero": true,
+      "durationSeconds": 19.84,
+      "mediaError": null
+    },
+    {
+      "ball": 12,
+      "readyState": 4,
+      "currentTimeGreaterThanZero": true,
+      "durationSeconds": 23.378792,
+      "mediaError": null
+    },
+    {
+      "ball": 13,
+      "readyState": 4,
+      "currentTimeGreaterThanZero": true,
+      "durationSeconds": 14.959396,
+      "mediaError": null
+    },
+    {
+      "ball": 14,
+      "readyState": 4,
+      "currentTimeGreaterThanZero": true,
+      "durationSeconds": 21.66,
+      "mediaError": null
+    },
+    {
+      "ball": 15,
+      "readyState": 4,
+      "currentTimeGreaterThanZero": true,
+      "durationSeconds": 20.45,
+      "mediaError": null
+    },
+    {
+      "ball": 16,
+      "readyState": 4,
+      "currentTimeGreaterThanZero": true,
+      "durationSeconds": 21.568104,
+      "mediaError": null
+    },
+    {
+      "ball": 17,
+      "readyState": 4,
+      "currentTimeGreaterThanZero": true,
+      "durationSeconds": 21.531813,
+      "mediaError": null
+    },
+    {
+      "ball": 18,
+      "readyState": 4,
+      "currentTimeGreaterThanZero": true,
+      "durationSeconds": 21.667313,
+      "mediaError": null
+    },
+    {
+      "ball": 19,
+      "readyState": 4,
+      "currentTimeGreaterThanZero": true,
+      "durationSeconds": 8.834771,
+      "mediaError": null
+    },
+    {
+      "ball": 20,
+      "readyState": 4,
+      "currentTimeGreaterThanZero": true,
+      "durationSeconds": 20.856979,
+      "mediaError": null
+    },
+    {
+      "ball": 21,
+      "readyState": 4,
+      "currentTimeGreaterThanZero": true,
+      "durationSeconds": 19.309979,
+      "mediaError": null
+    },
+    {
+      "ball": 22,
+      "readyState": 4,
+      "currentTimeGreaterThanZero": true,
+      "durationSeconds": 20.558479,
+      "mediaError": null
+    },
+    {
+      "ball": 23,
+      "readyState": 4,
+      "currentTimeGreaterThanZero": true,
+      "durationSeconds": 20.883375,
+      "mediaError": null
+    },
+    {
+      "ball": 24,
+      "readyState": 4,
+      "currentTimeGreaterThanZero": true,
+      "durationSeconds": 19.62,
+      "mediaError": null
+    },
+    {
+      "ball": 25,
+      "readyState": 4,
+      "currentTimeGreaterThanZero": true,
+      "durationSeconds": 19.075417,
+      "mediaError": null
+    },
+    {
+      "ball": 26,
+      "readyState": 4,
+      "currentTimeGreaterThanZero": true,
+      "durationSeconds": 22.309188,
+      "mediaError": null
+    },
+    {
+      "ball": 27,
+      "readyState": 4,
+      "currentTimeGreaterThanZero": true,
+      "durationSeconds": 22.414375,
+      "mediaError": null
+    },
+    {
+      "ball": 28,
+      "readyState": 4,
+      "currentTimeGreaterThanZero": true,
+      "durationSeconds": 24.282229,
+      "mediaError": null
+    },
+    {
+      "ball": 29,
+      "readyState": 4,
+      "currentTimeGreaterThanZero": true,
+      "durationSeconds": 21.26,
+      "mediaError": null
+    },
+    {
+      "ball": 30,
+      "readyState": 4,
+      "currentTimeGreaterThanZero": true,
+      "durationSeconds": 22.59,
+      "mediaError": null
+    }
+  ],
+  "images": [
+    {
+      "ball": 46,
+      "complete": true,
+      "naturalWidth": 960
+    },
+    {
+      "ball": 47,
+      "complete": true,
+      "naturalWidth": 960
+    },
+    {
+      "ball": 48,
+      "complete": true,
+      "naturalWidth": 960
+    },
+    {
+      "ball": 49,
+      "complete": true,
+      "naturalWidth": 960
+    },
+    {
+      "ball": 50,
+      "complete": true,
+      "naturalWidth": 960
+    },
+    {
+      "ball": 51,
+      "complete": true,
+      "naturalWidth": 960
+    },
+    {
+      "ball": 52,
+      "complete": true,
+      "naturalWidth": 960
+    },
+    {
+      "ball": 53,
+      "complete": true,
+      "naturalWidth": 960
+    },
+    {
+      "ball": 54,
+      "complete": true,
+      "naturalWidth": 960
+    },
+    {
+      "ball": 55,
+      "complete": true,
+      "naturalWidth": 960
+    },
+    {
+      "ball": 56,
+      "complete": true,
+      "naturalWidth": 960
+    },
+    {
+      "ball": 57,
+      "complete": true,
+      "naturalWidth": 960
+    },
+    {
+      "ball": 58,
+      "complete": true,
+      "naturalWidth": 960
+    },
+    {
+      "ball": 59,
+      "complete": true,
+      "naturalWidth": 960
+    },
+    {
+      "ball": 60,
+      "complete": true,
+      "naturalWidth": 960
+    }
+  ],
+  "speech": [
+    {
+      "ball": 31,
+      "status": "PLAYING",
+      "voice": "default"
+    },
+    {
+      "ball": 32,
+      "status": "VOICE_UNAVAILABLE",
+      "voice": "Google Nederlands"
+    },
+    {
+      "ball": 33,
+      "status": "VOICE_UNAVAILABLE",
+      "voice": "Google Nederlands"
+    },
+    {
+      "ball": 34,
+      "status": "VOICE_UNAVAILABLE",
+      "voice": "Google Nederlands"
+    },
+    {
+      "ball": 35,
+      "status": "VOICE_UNAVAILABLE",
+      "voice": "Google Nederlands"
+    },
+    {
+      "ball": 36,
+      "status": "VOICE_UNAVAILABLE",
+      "voice": "Google Nederlands"
+    },
+    {
+      "ball": 37,
+      "status": "VOICE_UNAVAILABLE",
+      "voice": "Google Nederlands"
+    },
+    {
+      "ball": 38,
+      "status": "VOICE_UNAVAILABLE",
+      "voice": "Google Nederlands"
+    },
+    {
+      "ball": 39,
+      "status": "VOICE_UNAVAILABLE",
+      "voice": "Google Nederlands"
+    },
+    {
+      "ball": 40,
+      "status": "VOICE_UNAVAILABLE",
+      "voice": "Google Nederlands"
+    },
+    {
+      "ball": 41,
+      "status": "VOICE_UNAVAILABLE",
+      "voice": "Google Nederlands"
+    },
+    {
+      "ball": 42,
+      "status": "VOICE_UNAVAILABLE",
+      "voice": "Google Nederlands"
+    },
+    {
+      "ball": 43,
+      "status": "VOICE_UNAVAILABLE",
+      "voice": "Google Nederlands"
+    },
+    {
+      "ball": 44,
+      "status": "VOICE_UNAVAILABLE",
+      "voice": "Google Nederlands"
+    },
+    {
+      "ball": 45,
+      "status": "VOICE_UNAVAILABLE",
+      "voice": "Google Nederlands"
+    },
+    {
+      "ball": 61,
+      "status": "PLAYING",
+      "voice": "default"
+    },
+    {
+      "ball": 62,
+      "status": "PLAYING",
+      "voice": "default"
+    },
+    {
+      "ball": 63,
+      "status": "PLAYING",
+      "voice": "default"
+    },
+    {
+      "ball": 64,
+      "status": "PLAYING",
+      "voice": "default"
+    },
+    {
+      "ball": 65,
+      "status": "PLAYING",
+      "voice": "default"
+    },
+    {
+      "ball": 66,
+      "status": "PLAYING",
+      "voice": "default"
+    },
+    {
+      "ball": 67,
+      "status": "PLAYING",
+      "voice": "default"
+    },
+    {
+      "ball": 68,
+      "status": "PLAYING",
+      "voice": "default"
+    },
+    {
+      "ball": 69,
+      "status": "PLAYING",
+      "voice": "default"
+    },
+    {
+      "ball": 70,
+      "status": "PLAYING",
+      "voice": "default"
+    },
+    {
+      "ball": 71,
+      "status": "PLAYING",
+      "voice": "default"
+    },
+    {
+      "ball": 72,
+      "status": "PLAYING",
+      "voice": "default"
+    },
+    {
+      "ball": 73,
+      "status": "PLAYING",
+      "voice": "default"
+    },
+    {
+      "ball": 74,
+      "status": "PLAYING",
+      "voice": "default"
+    },
+    {
+      "ball": 75,
+      "status": "PLAYING",
+      "voice": "default"
+    }
+  ],
+  "limits": [
+    "Playback progress and decoder/loading verified; not a human listening assessment of every song.",
+    "Fourteen stored voices unavailable on this browser; no silent fallback or source edit. Check exact voice on event device.",
+    "Christmas media not supplied.",
+    "Regenerated local reverse bytes differ for at least ball 12. Fresh native playback checks used actual stored files instead; no claim that regenerated bytes equal all stored bytes."
+  ],
+  "productionWrites": 0,
+  "dirtyState": "Keine ungespeicherten Änderungen"
+}

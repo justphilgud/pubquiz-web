@@ -79,7 +79,7 @@ export async function exerciseBingloeckchenBrowser({call,evaluate,until,click,s,
  };
  await membership(fixture.copyId,fixture.retainedEveningTitle,true);
  // Second membership in a running evening is allowed; it must stay outside its frozen flow.
- const currentEvening=await evaluate(s,`(()=>{const root=${article(fixture.templateId)};const label=[...root.querySelectorAll('label')].find(l=>l.textContent.includes('Central content · synthetische Abnahme'));return label.textContent.trim()})()`);
+ const currentEvening=fixture.gameTitle;assert.equal(typeof currentEvening,'string');
  await membership(fixture.copyId,currentEvening,true);
  await membership(fixture.copyId,fixture.secondGameTitle,false);
  await shot('multiple-evening-checkboxes');
@@ -89,9 +89,22 @@ export async function exerciseBingloeckchenBrowser({call,evaluate,until,click,s,
  await navigate('/bingo/'+fixture.gameId+'/vorbereitung');await until(()=>evaluate(s,'document.querySelector("[aria-label=\"Vorgemerkter Themen-Content\"]")?.textContent.includes("Film und Musik · umordnen QA")'),'running evening waiting content visible');
  assert.equal(await evaluate(s,'document.querySelector("[aria-label=\"Film und Musik · umordnen QA einordnen\"]").disabled'),true);
  await navigate('/bingo/content');await until(()=>evaluate(s,'!!document.querySelector("[aria-label^=\"Bearbeiten:\"]")'),'Bingo icons reloaded');
- await evaluate(s,`document.querySelector('[aria-label^="Bearbeiten:"]').click()`);assert.equal(await evaluate(s,'document.body.innerText.includes("Name und Einstellungen bearbeiten")'),true);
- await navigate('/quiz');await until(()=>evaluate(s,'!!document.querySelector("button[aria-label=\"Quiz kopieren\"]")'),'Quiz copy icon');await shot('quiz-overview-icons');
- await evaluate(s,'document.querySelector("button[aria-label=\"Quiz kopieren\"]").click()');await until(()=>evaluate(s,'!!document.querySelector("dialog[open]")'),'Quiz copy dialog');
- report.checks.push('AP1 icons rendered on all three surfaces; AP2/AP6 75 pending Christmas references and 18 independent variants; AP3 overview multi-checkboxes/Bingo-Test visibility, deselection removes unused placement, protected historical membership denied, running flow cannot be reordered; AP4 negative check -> justified manual ticket -> reload; AP5 actual server approval/rejection, persistent feedback, selected Original text/lang passed to browser speech adapter');
+ await evaluate(s,`${article(fixture.copyId)}.querySelector('[aria-label^="Bearbeiten:"]').click()`);assert.equal(await evaluate(s,'document.body.innerText.includes("Name und Einstellungen bearbeiten")'),true);
+ await click('Abbrechen');
+ await evaluate(s,`${article(fixture.copyId)}.querySelector('[aria-label^="Duplizieren:"]').click()`);
+ const duplicateName='UI-Kopie · '+fixture.gameId.slice(0,8);
+ await set('article input[maxlength="80"]',duplicateName);await click('Kopie erstellen');
+ await until(()=>evaluate(s,`location.pathname.startsWith('/bingo/content/')&&!location.pathname.endsWith(${JSON.stringify(fixture.copyId)})&&document.querySelectorAll('table tbody tr').length===75&&document.body.innerText.includes(${JSON.stringify(duplicateName)})`),'Bingo UI copy persisted');await shot('bingo-copy-created');
+ await navigate('/content?contentType=QUESTION&q='+encodeURIComponent(fixture.speechQuestionTitle));
+ await until(()=>evaluate(s,`!!document.querySelector('[data-content-key="QUESTION:${fixture.speechQuestionId}"] button[aria-label^="Duplizieren:"]')`),'question copy icon');
+ await evaluate(s,`document.querySelector('[data-content-key="QUESTION:${fixture.speechQuestionId}"] button[aria-label^="Duplizieren:"]').click()`);
+ await until(()=>evaluate(s,`location.pathname.startsWith('/content/questions/')&&location.pathname!='/content/questions/${fixture.speechQuestionId}'&&[...document.querySelectorAll('label')].some(l=>l.textContent.startsWith('Vorlesequelle'))`),'question UI copy created');await shot('question-copy-created');
+ await navigate('/quiz?eventreiheId='+fixture.publicSeriesId);await until(()=>evaluate(s,'!!document.querySelector("button[aria-label=\"Quiz kopieren\"]")'),'Quiz copy icon');await shot('quiz-overview-icons');
+ const quizArticle=`document.querySelector('a[href^="/quiz/${fixture.publicQuizId}?"]').closest('article')`;
+ await evaluate(s,`${quizArticle}.querySelector('button[aria-label="Quiz kopieren"]').click()`);await until(()=>evaluate(s,'!!document.querySelector("dialog[open]")'),'Quiz copy dialog');
+ const quizCopyName='Quiz-Kopie QA '+fixture.gameId.slice(0,8);
+ await set('dialog[open] input:not([type=date])',quizCopyName);await set('dialog[open] input[type=date]',fixture.publicDate);await click('Kopie anlegen');
+ await until(()=>evaluate(s,`location.pathname.startsWith('/quiz/')&&Number.isInteger(Number(location.pathname.slice(6)))&&location.pathname!='/quiz/${fixture.publicQuizId}'&&document.body.innerText.includes(${JSON.stringify(quizCopyName)})`),'Quiz UI copy persisted');await shot('quiz-copy-created');
+ report.checks.push('AP1 icons rendered on all three surfaces, actual independent Bingo/question/Quiz copies created through UI; AP2/AP6 75 pending Christmas references and 18 independent variants; AP3 overview multi-checkboxes/Bingo-Test visibility, deselection removes unused placement, protected historical membership denied, running flow cannot be reordered; AP4 negative check -> justified manual ticket -> reload; AP5 actual server approval/rejection, persistent feedback, selected Original text/lang passed to browser speech adapter');
  report.speechLimit='Deterministic browser adapter records actual speak input; audible pronunciation and system voice remain a device acceptance item.';
 }
