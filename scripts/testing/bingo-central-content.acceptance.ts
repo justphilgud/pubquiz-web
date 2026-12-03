@@ -7,11 +7,12 @@ import type * as Links from '@/app/bingo/content/links.server';
 import type * as Archive from '@/app/bingo/content/archive.server';
 import type * as Creation from '@/app/bingo/eventCreation.server';
 import type * as Games from '@/app/games/gameDraftRepository.server';
+import type * as Event from '@/app/bingo/live/eventRepository.server';
 import type * as Matching from '@/app/bingo/matching/repository.server';
 import {moveMatchingEntry} from '@/app/bingo/content/moveEntry';
 import {evaluateCard} from '@/app/bingo/core/cards';
 
-type Api=typeof Prep&{games:typeof Games;content:typeof Content;links:typeof Links;archive:typeof Archive;creation:typeof Creation;matching:typeof Matching};
+type Api=typeof Prep&{eventRun:typeof Event;games:typeof Games;content:typeof Content;links:typeof Links;archive:typeof Archive;creation:typeof Creation;matching:typeof Matching};
 /** All rows are generated in the existing disposable local/CI database. */
 export async function exerciseCentralContent(db:Client,api:Api){
  const cards=async()=>(await db.query('SELECT to_jsonb(c) AS data FROM pubquiz.bingo_cards c ORDER BY id')).rows;
@@ -74,5 +75,14 @@ export async function exerciseCentralContent(db:Client,api:Api){
  assert.deepEqual(await historical(),beforeHistory);
  const cells=beforeCards[0].data.cells;
  assert.equal(evaluateCard(cells,[]).lines.length,0);assert.equal(evaluateCard(cells,Array.from({length:75},(_,i)=>i+1)).lines.length,12);
+ const running=await create(),runningPrep=await api.readPreparation(1,running.id);
+ await api.writePreparation(1,{operation:'generate',gameId:running.id,expectedSeriesId:10,revision:runningPrep.revision,roundId:runningPrep.rounds[0].id,count:12,requestId:randomUUID()});
+ const prepared=await api.readPreparation(1,running.id);
+ const run=await api.eventRun.startEventRun(1,{gameId:running.id,requestId:randomUUID(),expectedSeriesId:10,preparationRevision:prepared.revision});
+ const gameAt=(await api.games.readGameDraft(1,'BINGO',running.id)).game.updatedAt;
+ await assert.rejects(api.archive.archiveBingoGame(1,{gameId:running.id,updatedAt:gameAt,archived:true}),/laufenden oder pausierten/);
+ const live=(await api.eventRun.readEventModeration(1,running.id,run.runId)).live!;
+ await api.eventRun.commandEventRun(1,{gameId:running.id,runId:run.runId,requestId:randomUUID(),revision:live.revision,command:{kind:'end'}});
+ await api.archive.archiveBingoGame(1,{gameId:running.id,updatedAt:gameAt,archived:true});
  console.info('Central content: hidden workspace, shared revisions, multiple/abend-only assignments, CAS/rights, independent idempotent duplication, full-entry moves, archive/restore and complete existing card/history equality PASS');
 }

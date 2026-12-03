@@ -299,6 +299,10 @@ Die bestehende Website-Quelle wurde für diesen Auftrag aus Sites-Commit
 unveröffentlichte Integrationspatch liegt in
 `docs/operations/website-bingo-integration.patch`. Er erweitert die vorhandene
 `PublicEvents`-Komponente und deren Parser statt eine zweite Terminliste anzulegen.
-TypeScript der Website-Quelle wurde geprüft. Kein Push/Deploy der externen Website
-ist Bestandteil der Backend-Preview-Freigabe; Patchübernahme und Website-Build/
-Veröffentlichung erfolgen erst nach Backend-Abnahme und eigener Freigabe.
+TypeScript, Parser-/Paginierungsprüfung und der statische Website-Build sind grün.
+Der Quellstand `9a1cb6bd087470cb416181a85fee17bbac3774fe` wurde als
+unveröffentlichte Sites-Version 44 gesichert (Version-ID
+`appgprj_6ad5d03a33248191995cffd177d41cc9~appgver_90fe137234ec8191a2ef05ce0f5a32ba`).
+Es wurde kein Website-Deployment ausgelöst. Die produktive Website und ihre
+Zugriffseinstellungen bleiben unverändert. Veröffentlichung erst nach Backend-
+Abnahme und eigener Production-Freigabe.

@@ -30,7 +30,7 @@ try{
  phase='SELECT_UNUSED_SYNTHETIC_CODE_MONTH';
  // Repeated acceptance runs must not exhaust the nine-evenings-per-month contract.
  // Read only allocation counts; never delete existing fixtures or change code limits.
- const [available]=await prisma.$queryRaw<{date:string}[]>`WITH used AS (SELECT year,month,count(*) n FROM pubquiz.bingo_code_evenings GROUP BY year,month) SELECT to_char(make_date(y.year,m.month,1),'YYYY-MM-DD') AS date FROM generate_series(2030,2099) y(year) CROSS JOIN generate_series(1,12) m(month) LEFT JOIN used u ON u.year=y.year AND u.month=m.month WHERE coalesce(u.n,0)<9 ORDER BY y.year,m.month LIMIT 1`;
+ const [available]=await prisma.$queryRaw<{date:string}[]>`WITH used AS (SELECT year,month,count(*) n FROM pubquiz.bingo_code_evenings GROUP BY year,month) SELECT to_char(make_date(y.year,m.month,1),'YYYY-MM-DD') AS date FROM generate_series(2030,2099) y(year) CROSS JOIN generate_series(1,12) m(month) LEFT JOIN used u ON u.year=y.year AND u.month=m.month WHERE coalesce(u.n,0)<=6 ORDER BY y.year,m.month LIMIT 1`;
  assert.ok(available,'NO_SYNTHETIC_CODE_MONTH_AVAILABLE');
  phase='CREATE_EVENT';
  const game=await api.createBingoEvent(user.id,{seriesId,title:'Central content · synthetische Abnahme '+randomUUID().slice(0,8),date:available.date,time:'',roundCount:1,requestId:randomUUID()});
@@ -98,7 +98,8 @@ try{
  await api.links.saveContentAssignment(user.id,{templateId:created.id,templateRevision:3,gameId:second.id,roundId:secondPrep.rounds[0].id});
  await api.links.saveContentAssignment(user.id,{templateId:created.id,templateRevision:3,gameId:second.id,roundId:null});
  phase='EXPLICIT_PUBLIC_SYNTHETIC_EVENTS';
- const publicSeries=await prisma.eventreihen.create({data:{name:'Internal QA series',slug:'central-qa-'+randomUUID(),oeffentlicher_name:'Öffentliche Kalender-QA',ist_oeffentlich:true,interne_bemerkung:'PRIVATE_CALENDAR_MARKER',eventarten:{create:[{eventart:'BINGO',ist_freigeschaltet:true},{eventart:'QUIZ',ist_freigeschaltet:true}]}}});
+ const publicSeriesId=(await prisma.eventreihen.aggregate({_max:{eventreihe_id:true}}))._max.eventreihe_id!+1;
+ const publicSeries=await prisma.eventreihen.create({data:{eventreihe_id:publicSeriesId,name:'Internal QA series',slug:'central-qa-'+randomUUID(),oeffentlicher_name:'Öffentliche Kalender-QA',ist_oeffentlich:true,interne_bemerkung:'PRIVATE_CALENDAR_MARKER',eventarten:{create:[{eventart:'BINGO',ist_freigeschaltet:true},{eventart:'QUIZ',ist_freigeschaltet:true}]}}});
  await prisma.benutzer_reihenrollen.create({data:{benutzer_id:user.id,eventreihe_id:publicSeries.eventreihe_id,rolle:'EVENT_MANAGER',zugewiesen_von_user_id:user.id}});
  const publicGame=await api.createBingoEvent(user.id,{seriesId:publicSeries.eventreihe_id,title:'PRIVATE_GAME_TITLE',date:available.date,time:'19:00',roundCount:1,requestId:randomUUID()});
  const publication=await api.programme.readPublicSettings(user.id,publicGame.id);
