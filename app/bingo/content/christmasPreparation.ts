@@ -11,6 +11,6 @@ export function planChristmasQuestions(current:MatchingSet,source:readonly Chris
   const row=source.find(r=>r.workingNumber===workingNumber)!;
   const entry=current.entries.find(e=>e.number===row.ball);if(!entry||entry.keepNumber)throw Error(`Kugel ${row.ball}: Gedruckter Kartenbegriff fehlt.`);
   const reverse=workingNumber===33;
-  return {...row,printed:printedMatchingText(entry),previousQuestionId:row.questionId,templateCode:reverse?'musik_rueckwaerts':'musik',variant:reverse?'music_reverse_audio':'music_original_audio',questionText:reverse?'Wie heißt dieser rückwärts abgespielte Weihnachtssong?':'Wie heißt dieser Weihnachtssong?',answerType:'SONG' as const,requiresIndependentQuestion:true as const,mediaStatus:'AWAITING_USER_UPLOAD' as const};
+  return {...row,printed:printedMatchingText(entry),previousQuestionId:row.questionId,templateCode:reverse?'musik_rueckwaerts':'musik',variant:reverse?'music_reverse_audio':'question_audio',questionText:reverse?'Wie heißt dieser rückwärts abgespielte Weihnachtssong?':'Wie heißt dieser Weihnachtssong?',answerType:'SONG' as const,requiresIndependentQuestion:true as const,mediaStatus:'AWAITING_USER_UPLOAD' as const};
  });
 }

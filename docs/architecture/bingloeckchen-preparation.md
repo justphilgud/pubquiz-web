@@ -143,3 +143,11 @@ exaktem Membership-CAS-Abgleich erhalten. Platzierte zusätzliche Ziele bleiben
 blockiert und benötigen einen eigenen Konfliktplan. Receipt/Rollback prüfen alle
 beibehaltenen Verweise unverändert; deren Zeilen werden nicht umgeschrieben.
 Produktive Ausführung bleibt bis fachlicher Freigabe und verifiziertem Backup gesperrt.
+
+AP6-Registry-Abgleich: Die17neuen normalen Musikfragen nutzen den tatsächlichen
+Pflichtslot `question_audio` der Vorlage `musik`. Nur033verwendet
+`music_reverse_audio` in `musik_rueckwaerts`; dort Original/Rückwärtsdatei und
+Aufnahmerichtung vor Generierung prüfen. Kein optionaler Slot wird fälschlich als
+Pflichtupload geplant. Registry-Regression prüft jeden geplanten Slot.
+Alle150gedruckten Labels wurden einzeln gegen jede erhaltene Print-Snapshot-Fassung
+lesend abgeglichen, ohne Konflikt. Das ist zusätzlich zum geordneten840Kartenhash.

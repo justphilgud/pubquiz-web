@@ -67,3 +67,8 @@ Lesende Browser-Stichprobe auf der aktuellen Production-Ansicht:75von75vorhanden
 Originalaufnahme Kugel1 readyState4 und fortschreitende Wiedergabe ohne Fehler,
 alle15Pixelbilder vollständig geladen. Keine Daten gespeichert. Dies ist noch
 kein vollständiger Wiedergabenachweis aller45Dateien oder30Systemstimmenausgaben.
+
+150-Zeilen-Nachtrag: Alle150Begriffe wurden zusätzlich einzeln mit allen erhaltenen
+Druck-Snapshot-Fassungen der beiden Runden abgeglichen:0Abweichungen. Für die17neuen
+normalen Musikfragen ist der Registry-Pflichtslot `question_audio` vorgesehen,
+für033`music_reverse_audio`. Die Dateien bleiben erwartete Nutzerzulieferung.

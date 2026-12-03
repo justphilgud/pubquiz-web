@@ -31,7 +31,7 @@ export async function exerciseBingloeckchenBrowser({call,evaluate,until,click,s,
  await until(()=>evaluate(s,'document.querySelectorAll("table tbody tr").length===75&&document.body.innerText.includes("0 von 75 vollständig")'),'75 pending Christmas questions');
  assert.deepEqual(await evaluate(s,'[...document.querySelectorAll("table tbody tr")].map(r=>Number(r.querySelector("th")?.textContent?.trim()||r.querySelector("td")?.textContent?.match(/\d+/)?.[0]))'),Array.from({length:75},(_,i)=>i+1));
  assert.equal(await evaluate(s,'document.querySelectorAll("table audio,table video,table img").length'),0);
- assert.equal(fixture.christmasPlan.length,18);assert.equal(fixture.christmasPlan.filter(p=>p.variant==='music_original_audio').length,17);assert.equal(fixture.christmasPlan.find(p=>p.variant==='music_reverse_audio').workingNumber,33);
+ assert.equal(fixture.christmasPlan.length,18);assert.equal(fixture.christmasPlan.filter(p=>p.variant==='question_audio').length,17);assert.equal(fixture.christmasPlan.find(p=>p.variant==='music_reverse_audio').workingNumber,33);
  await shot('christmas-pending-75');
  await evaluate(s,'document.querySelector("[aria-label=\"Kugel 27: Aus Quizbestand auswählen\"]").click()');
  await until(()=>evaluate(s,'!!document.querySelector("[role=dialog]")'),'planning picker');
@@ -49,6 +49,7 @@ export async function exerciseBingloeckchenBrowser({call,evaluate,until,click,s,
  await until(()=>evaluate(s,'document.querySelector("#card-checks").innerText.includes("Manuell anerkannt")&&document.querySelector("#card-checks").innerText.includes("Lose 1")'),'manual ticket');
  await shot('manual-negative-accepted');await call('Page.reload',{},s);
  await until(()=>evaluate(s,'document.readyState==="complete"&&document.querySelector("#card-checks")?.innerText.includes("Manuell anerkannt")'),'manual persisted');
+ await navigate('/bingo/'+fixture.gameId+'/praesentation');await until(()=>evaluate(s,'document.body.innerText.includes("Bingo bestätigt")'),'manual decision in regular audience feedback');await shot('manual-audience-confirmed');
  // AP5: real result-list approval error persists; original-only approval and editor source persist.
  await navigate('/content?contentType=QUESTION&q='+encodeURIComponent(fixture.missingTextQuestionTitle));
  await until(()=>evaluate(s,`!!document.querySelector('[data-content-key="QUESTION:${fixture.missingTextQuestionId}"]')`),'missing text row');

@@ -129,6 +129,7 @@ export async function exerciseBingoEvent(db:Client,api:typeof EventApi,creation:
  const acceptedEvent=(await db.query("SELECT request_id FROM pubquiz.bingo_live_events WHERE run_id=$1 AND command->'input'->'command'->>'manualStage'='BINGO'",[restarted.runId])).rows[0];
  await api.commandEventRun(1,{...recognize,requestId:acceptedEvent.request_id});
  const recognized=(await manualView()).live!;
+ const publicManual=await api.readEventAudience(1,recognized.audienceKey);assert.equal(publicManual.claims.find(c=>c.id===negativeRequest.requestId)?.action,'CONFIRM');
  assert.deepEqual(recognized.state.checks![0],proof);assert.deepEqual(recognized.state.run.rounds[0].draws,manualBefore.state.run.rounds[0].draws);
  assert.equal(recognized.state.run.rounds[0].claims[0].decisions.at(-1)?.method,'MANUAL');assert.equal(recognized.state.tickets!.length,1);assert.equal(recognized.state.tickets![0].line,null);
  await assert.rejects(api.commandEventRun(1,{...recognize,requestId:randomUUID(),revision:recognized.revision}),/ALREADY_CONFIRMED/);

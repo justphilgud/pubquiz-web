@@ -50,7 +50,13 @@ export async function prepareBingloeckchenFixture(api:Api,prisma:PrismaClient,us
  const cardHash=sha256(canonical(await prisma.bingo_cards.findMany({where:{series:{game_id:gameId}},orderBy:{id:'asc'}})));
  const prep=await prisma.bingo_preparations.findUniqueOrThrow({where:{game_id:gameId}});
  const started=await api.eventRun.startEventRun(userId,{gameId,expectedSeriesId:seriesId,preparationRevision:prep.revision,requestId:randomUUID()});
- const live=(await api.eventRun.readEventModeration(userId,gameId,started.runId)).live!,card=live.cards[0],checkId=randomUUID();
+ let live=(await api.eventRun.readEventModeration(userId,gameId,started.runId)).live!;
+ for(const kind of ['showRoundTitle','beginRound'] as const){
+  if(kind==='showRoundTitle'&&live.state.presentation!=='INTRO'||kind==='beginRound'&&live.state.presentation!=='ROUND_TITLE')continue;
+  await api.eventRun.commandEventRun(userId,{gameId,runId:started.runId,requestId:randomUUID(),revision:live.revision,command:{kind}});
+  live=(await api.eventRun.readEventModeration(userId,gameId,started.runId)).live!;
+ }
+ const card=live.cards[0],checkId=randomUUID();
  await api.eventRun.commandEventRun(userId,{gameId,runId:started.runId,requestId:checkId,revision:live.revision,command:{kind:'checkAndRecord',cardId:card.id,context:live.callContext,raffleVersion:2}});
  const negative=(await api.eventRun.readEventModeration(userId,gameId,started.runId)).live!;assert.equal(negative.state.checks![0].original.lines.length,0);
  return {christmasTemplateId:created.id,christmasQuestions:questions,christmasPlan:plan.map(p=>({ball:p.ball,workingNumber:p.workingNumber,template:p.templateCode,variant:p.variant})),speechQuestionId:speechQuestion.fragen_id,speechQuestionTitle:speechQuestion.frage,missingTextQuestionId:missingText.fragen_id,missingTextQuestionTitle:missingText.frage,manualRunId:started.runId,manualCheckId:checkId,manualCardId:card.id,manualCardCode:card.shortCode??card.code,cardHash};
