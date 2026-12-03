@@ -4,9 +4,8 @@ import path from 'node:path';
 import os from 'node:os';
 import {spawn} from 'node:child_process';
 import {randomUUID} from 'node:crypto';
-import {PreviewInterceptions} from './preview-interceptions.ts';
 import {waitForChromeEndpoint} from './chrome-endpoint.ts';
-import {PreviewRendererCancellations,rendererFetchObserverScript} from './preview-renderer-cancellations.ts';
+import {startPreviewHeaderProxy} from './preview-header-proxy.ts';
 
 assert.equal(process.env.DEPLOYMENT_ENV,'preview');assert.ok(['codex/bingo-central-content','codex/bingloeckchen-preparation'].includes(process.env.DEPLOYMENT_BRANCH));
 const origin=process.env.BINGO_EVENING_PREVIEW_URL;
@@ -22,34 +21,24 @@ if(!bypass){
 assert.ok(bypass);
 const chrome=[process.env.CHROME_BIN,'C:/Program Files/Google/Chrome/Application/chrome.exe','/usr/bin/google-chrome','/usr/bin/chromium'].find(p=>p&&fs.existsSync(p));assert.ok(chrome);
 const profile=fs.mkdtempSync(path.join(os.tmpdir(),'bingo-live-'));
-const browser=spawn(chrome,['--headless=new','--no-sandbox','--disable-gpu','--no-first-run','--disable-background-timer-throttling','--disable-renderer-backgrounding',`--user-data-dir=${profile}`,'--remote-debugging-port=0','about:blank'],{stdio:'ignore',windowsHide:true,env:{...process.env,VERCEL_TOKEN:'',VERCEL_AUTOMATION_BYPASS_SECRET:'',DATABASE_URL:'',BINGO_EVENING_ACCOUNTS:''}});
-let ws,id=0,closing=false,phase='LOGIN',moderatorSession;const pending=new Map(),errors=[],delay=ms=>new Promise(r=>setTimeout(r,ms));
+const transport=await startPreviewHeaderProxy(origin,bypass,profile).catch(()=>{
+ assert.equal(path.dirname(profile),path.resolve(os.tmpdir()));assert.ok(path.basename(profile).startsWith('bingo-live-'));
+ fs.rmSync(profile,{recursive:true,force:true,maxRetries:10,retryDelay:100});throw Error('PREVIEW_HEADER_PROXY_SETUP_FAILED');
+});
+const browser=spawn(chrome,['--headless=new','--no-sandbox','--disable-gpu','--no-first-run','--disable-background-timer-throttling','--disable-renderer-backgrounding',...transport.browserArgs,`--user-data-dir=${profile}`,'--remote-debugging-port=0','about:blank'],{stdio:'ignore',windowsHide:true,env:{...process.env,VERCEL_TOKEN:'',VERCEL_AUTOMATION_BYPASS_SECRET:'',DATABASE_URL:'',BINGO_EVENING_ACCOUNTS:''}});
+let ws,id=0,phase='LOGIN',moderatorSession;const pending=new Map(),errors=[],delay=ms=>new Promise(r=>setTimeout(r,ms));
 const call=(method,params={},sessionId,timeoutMs=150000)=>new Promise((resolve,reject)=>{const key=++id,timer=setTimeout(()=>{pending.delete(key);reject(Error(`CDP timeout ${method}`));},timeoutMs);pending.set(key,{resolve:r=>{clearTimeout(timer);resolve(r);},reject:e=>{clearTimeout(timer);reject(e);}});ws.send(JSON.stringify({id:key,method,params,sessionId}));});
 const evaluate=async(s,expression)=>{const r=await call('Runtime.evaluate',{expression,awaitPromise:true,returnByValue:true},s);if(r.exceptionDetails)throw Error(r.exceptionDetails.exception?.description??r.exceptionDetails.text);return r.result?.value;};
 async function until(check,label){const end=Date.now()+60000;while(Date.now()<end){try{if(await check())return;}catch(error){if(!/Execution context was destroyed|Cannot find context|Inspected target navigated/.test(error.message))throw error;}await delay(150);}throw Error(`Timeout ${label}`);}
-const interceptions=new PreviewInterceptions(),interceptionCommands=new Set(),acceptanceMotto='Vorlesen QA '+randomUUID().slice(0,8);
-const rendererCancellations=new PreviewRendererCancellations(origin),rendererBinding='__bingoPreviewFetchObservation';
-const networkStarts=new Map(),networkFailures=[],continuationFailures=[],frameNavigations=[];
+const acceptanceMotto='Vorlesen QA '+randomUUID().slice(0,8);
 const report={origin,sha:fixture.sha,gameId:fixture.gameId,checks:[],downloads:[]};
 try{
  const endpoint=await waitForChromeEndpoint(path.join(profile,'DevToolsActivePort'),{exited:()=>browser.exitCode!==null||browser.signalCode!==null});
  ws=new WebSocket(endpoint);await new Promise((r,j)=>{ws.onopen=r;ws.onerror=j;});
- ws.onmessage=e=>{const m=JSON.parse(String(e.data)),session=m.sessionId??'';
- if(m.method==='Runtime.executionContextCreated'){const c=m.params.context;if(c.auxData?.isDefault&&c.auxData.frameId)rendererCancellations.contextCreated(session,c.id,c.auxData.frameId);return;}
- if(m.method==='Runtime.executionContextDestroyed'){rendererCancellations.contextDestroyed(session,m.params.executionContextId);return;}
- if(m.method==='Runtime.executionContextsCleared'){rendererCancellations.contextsCleared(session);return;}
- if(m.method==='Runtime.bindingCalled'&&m.params.name===rendererBinding){if(!rendererCancellations.binding(session,m.params.executionContextId,m.params.payload))errors.push('Invalid renderer transport observation');return;}
- if(m.method==='Network.requestWillBeSent'){const p=m.params;networkStarts.set(JSON.stringify([session,p.requestId]),{loaderId:p.loaderId,frameId:p.frameId,path:new URL(p.request.url).pathname,type:p.type});return;}
- if(m.method==='Page.frameNavigated'){const p=m.params.frame;frameNavigations.push({session,frameId:p.id,loaderId:p.loaderId,path:new URL(p.url).pathname});return;}
- if(m.method==='Network.loadingFailed'){const p=m.params;networkFailures.push({session,networkId:p.requestId,canceled:p.canceled===true,error:p.errorText});interceptions.canceledRequest(session,p.requestId,p.canceled===true);return;}if(m.method==='Fetch.requestPaused'){
-  const q=m.params;const headers=Object.entries(q.request.headers).map(([name,value])=>({name,value:String(value)}));headers.push({name:'x-vercel-protection-bypass',value:bypass});
-  rendererCancellations.requestPaused(session,q.requestId,q.networkId,q.frameId,q.request.url,q.request.method,q.resourceType,headers.find(h=>h.name.toLowerCase()==='referer')?.value);
-  const started=networkStarts.get(JSON.stringify([session,q.networkId]));
-  const command=call('Fetch.continueRequest',{requestId:q.requestId,headers},m.sessionId).catch(error=>{if(!closing){rendererCancellations.failedContinuation(session,q.requestId);interceptions.failedContinuation(session,q.networkId,error.message,q.requestId);continuationFailures.push({session,networkId:q.networkId,fetchId:q.requestId,frameId:q.frameId,type:q.resourceType,path:new URL(q.request.url).pathname,started,message:error.message});}}).finally(()=>interceptionCommands.delete(command));interceptionCommands.add(command);return;
- }if(m.method==='Page.javascriptDialogOpening'){void call('Page.handleJavaScriptDialog',{accept:true},m.sessionId);return;}if(m.method==='Runtime.exceptionThrown'){const e=m.params.exceptionDetails;errors.push({phase,text:e.text,description:e.exception?.description??null,url:e.url??null,stack:e.stackTrace?.callFrames.slice(0,8).map(f=>({url:f.url,functionName:f.functionName,lineNumber:f.lineNumber}))??[]});}if(!m.id)return;const p=pending.get(m.id);pending.delete(m.id);if(m.error)p?.reject(Error(m.error.message));else p?.resolve(m.result??{});};
+ ws.onmessage=e=>{const m=JSON.parse(String(e.data));
+ if(m.method==='Page.javascriptDialogOpening'){void call('Page.handleJavaScriptDialog',{accept:true},m.sessionId);return;}if(m.method==='Runtime.exceptionThrown'){const e=m.params.exceptionDetails;errors.push({phase,text:e.text,description:e.exception?.description??null,url:e.url??null,stack:e.stackTrace?.callFrames.slice(0,8).map(f=>({url:f.url,functionName:f.functionName,lineNumber:f.lineNumber}))??[]});}if(!m.id)return;const p=pending.get(m.id);pending.delete(m.id);if(m.error)p?.reject(Error(m.error.message));else p?.resolve(m.result??{});};
  const target=await call('Target.createTarget',{url:'about:blank'}),s=(await call('Target.attachToTarget',{targetId:target.targetId,flatten:true})).sessionId;moderatorSession=s;
- await call('Page.enable',{},s);await call('Runtime.enable',{},s);await call('Network.enable',{},s);await call('Emulation.setTimezoneOverride',{timezoneId:process.env.DEPLOYMENT_BRANCH==='codex/bingo-matching-hydration'?'Europe/Berlin':'UTC'},s);await call('Fetch.enable',{patterns:[{urlPattern:origin+'/*',requestStage:'Request'}]},s);
- await call('Runtime.addBinding',{name:rendererBinding},s);await call('Page.addScriptToEvaluateOnNewDocument',{source:rendererFetchObserverScript(origin,rendererBinding)},s);
+ await call('Page.enable',{},s);await call('Runtime.enable',{},s);await call('Network.enable',{},s);await call('Emulation.setTimezoneOverride',{timezoneId:process.env.DEPLOYMENT_BRANCH==='codex/bingo-matching-hydration'?'Europe/Berlin':'UTC'},s);
  await call('Emulation.setDeviceMetricsOverride',{width:1366,height:1000,deviceScaleFactor:1,mobile:false},s);
  const speechTitle=fixture.records.find(record=>record.number===31).title;assert.equal(typeof speechTitle,'string');
  const matchingPath=`/bingo/content/${fixture.templateId}`;
@@ -155,18 +144,16 @@ try{
  await call('Page.navigate',{url:origin+'/veranstaltungen?format=BINGO'},s);await until(()=>evaluate(s,'document.body?.innerText.includes("Kalender dauerhaft abonnieren")'),'public bingo page');const publicShot=await call('Page.captureScreenshot',{format:'png',captureBeyondViewport:false},s);fs.writeFileSync(`${out}/public-calendar.png`,Buffer.from(publicShot.data,'base64'));
  report.checks.push('Hosted central multiple assignments, approved 038 consolidation, protected printed original, complete independent copy swap/undo/save/reload, explicit placement, public legacy/Bingo/all ICS and JSON privacy');
  report.checks.push('exact Preview runtime; 75 complete including 30 speech sources; open/complete filters; actual authorized speech picker/apply/save/reload; frozen printed labels; synthetic fixture verifies cards and print snapshot unchanged; responsive 1366/390');
- // Network cancellation can be delivered after the failed Fetch continuation.
- // Require independent Network or exact renderer-lifecycle evidence; unpaired expiry fails.
- const observationDeadline=Date.now()+2000;
- do{await Promise.all([...interceptionCommands]);await delay(100);report.interceptionDiagnostics=interceptions.result(rendererCancellations.proofs());}while(report.interceptionDiagnostics.unexpected.length&&Date.now()<observationDeadline);
- report.transportEvidence={continuationFailures,networkFailures:networkFailures.filter(n=>continuationFailures.some(f=>f.session===n.session&&f.networkId===n.networkId)),frameNavigations,renderer:rendererCancellations.diagnostics()};
- errors.push(...report.interceptionDiagnostics.unexpected);assert.deepEqual(errors,[]);report.status='PASS';
+ assert.deepEqual(transport.state.errors,[]);assert.equal(transport.state.denied,0);assert.deepEqual(errors,[]);report.status='PASS';
 }catch(error){
  report.status='FAIL';report.error=error.message;report.phase=phase;
  if(moderatorSession){try{report.visibleText=await evaluate(moderatorSession,'document.body?.innerText.slice(0,6000)');report.controls=await evaluate(moderatorSession,'({selects:[...document.querySelectorAll("select")].map(e=>({label:e.closest("label")?.firstChild?.textContent,value:e.value})),buttons:[...document.querySelectorAll("button")].slice(0,35).map(e=>({text:e.textContent,disabled:e.disabled}))})');const failure=await call('Page.captureScreenshot',{format:'png',captureBeyondViewport:false,fromSurface:false},moderatorSession,15000);fs.writeFileSync(`${out}/failure.png`,Buffer.from(failure.data,'base64'));}catch{report.diagnosticsUnavailable=true;}}
  throw error;
 }
 finally{
- closing=true;report.interceptionDiagnostics??=interceptions.result(rendererCancellations.proofs());report.transportEvidence??={continuationFailures,networkFailures:networkFailures.filter(n=>continuationFailures.some(f=>f.session===n.session&&f.networkId===n.networkId)),frameNavigations,renderer:rendererCancellations.diagnostics()};report.browserErrors=errors;fs.writeFileSync(`${out}/report.json`,JSON.stringify(report,null,2));ws?.close();browser.kill();if(browser.exitCode===null)await new Promise(r=>browser.once('exit',r));
+ ws?.close();browser.kill();if(browser.exitCode===null)await new Promise(r=>browser.once('exit',r));await transport.close();
+ report.transportEvidence={mode:'fixed-origin-loopback-header-proxy',...transport.state};report.browserErrors=errors;
+ if(report.status==='PASS'&&(transport.state.errors.length||transport.state.denied)){report.status='FAIL';report.error='PREVIEW_TRANSPORT_FAILURE';process.exitCode=1;}
+ fs.writeFileSync(`${out}/report.json`,JSON.stringify(report,null,2));
  assert.equal(path.dirname(profile),path.resolve(os.tmpdir()));assert.ok(path.basename(profile).startsWith('bingo-live-'));fs.rmSync(profile,{recursive:true,force:true,maxRetries:10,retryDelay:100});
 }

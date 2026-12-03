@@ -171,4 +171,24 @@ Die Mehrfach-Abendauswahl bleibt auch bei vielen Abenden kompakt: maximal 20 rem
 
 Die Vorbereitung deaktiviert Griffe und Einordnung bis zur bestehenden Client-Bereitschaft. Server-Markup allein ist keine bedienbare Drag-and-drop-Oberfläche. Die gehostete Prüfung wartet auf aktivierte Steuerelemente und auf die clientseitig montierten DnD-Bedienhinweise; serverseitige CAS-/Rechte-/Schutzprüfungen bleiben unabhängig davon Pflicht.
 
-Die isolierte Browserabnahme trennt Anwendungsfehler von belegten CDP-Interception-Abläufen. Vorhandene Netzwerk-ID: unverändert nur passender Network-Abbruch in derselben Sitzung. Fehlende optionale Netzwerk-ID: eindeutiger Renderer-GET derselben Sitzung und desselben Frames, exakter Hash inklusive Query und Referer, enges Zeitfenster; zusätzlich echte Abort-Ablehnung oder Entfernung und Ersatz des besitzenden Hauptkontexts. Lebende Kontexte, fertige Antworten, echte Fehler und Mehrdeutigkeit bleiben Fehler. Der Beobachter verändert weder Request-Argumente noch Antwort-/Fehleridentitäten und ist nur im Abnahmebrowser installiert. Regressionen: preview-renderer-cancellations.test.ts und bingo-live-preview-fixture.test.ts.
+Die isolierte Browserabnahme verwendet einen ausschließlich auf die freigegebene
+Preview-Origin begrenzten HTTPS-Header-Proxy an 127.0.0.1. Der Browser behält die
+wirkliche HTTPS-Origin, Cookies, CSP, Anwendungscode und normales Prefetching.
+Nur ein kurzlebiger lokaler Zertifikat-SPKI-Pin wird im eigenen Testprofil vertraut;
+keine globale Zertifikatsausnahme oder System-CA. Die ausgehende Verbindung zu
+Vercel validiert TLS unverändert (rejectUnauthorized=true, exakter Servername).
+Host, Origin, SNI und Methoden werden begrenzt; kein CONNECT oder offener Proxy.
+Der genehmigte Bypass wird nur für diesen festen Zielhost per Header ergänzt und
+niemals an Drittanbieter gesendet oder protokolliert. Bodies, komprimierte Streams,
+Cookies und Redirects werden erhalten. Schlüsseldateien leben nur im temporären
+Testprofil und werden kontrolliert entfernt.
+
+CDP steuert weiterhin die UI und erfasst Runtime-Fehler, pausiert aber keine
+Netzwerkanfragen mehr. Die zuvor uneindeutigen Invalid-InterceptionId-Meldungen
+werden nicht ignoriert; die verursachenden Interception-Befehle entfallen. Echte
+Upstreamfehler, 5xx und unerwartete Proxy-Ziele lassen die Abnahme scheitern.
+Nur unabhängig beobachtetes vorzeitiges Schließen der Browserverbindung erklärt
+den gezielten Abbruch ihres eigenen Upstreamrequests. Der bestehende strikte
+PreviewInterceptions-Vertrag für andere Testwerkzeuge bleibt unverändert.
+Regression: preview-header-proxy.test.ts (Native-Node-CLI, Zielgrenzen, Bodies,
+Cookies, Redirects, komprimierte Bytes, echte Fehler und Browserabbruch).
