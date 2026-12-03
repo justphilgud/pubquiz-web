@@ -9,12 +9,15 @@ import type * as Creation from '@/app/bingo/eventCreation.server';
 import type * as Games from '@/app/games/gameDraftRepository.server';
 import type * as Event from '@/app/bingo/live/eventRepository.server';
 import type * as Matching from '@/app/bingo/matching/repository.server';
+import type * as Sources from '@/app/bingo/matching/source.server';
+import type {PrismaClient} from '@/app/generated/prisma/client';
+import {initialMatchingEntries,type MatchingSet} from '@/app/bingo/preparation/matching';
 import {moveMatchingEntry} from '@/app/bingo/content/moveEntry';
 import {evaluateCard} from '@/app/bingo/core/cards';
 
-type Api=typeof Prep&{eventRun:typeof Event;games:typeof Games;content:typeof Content;links:typeof Links;archive:typeof Archive;creation:typeof Creation;matching:typeof Matching};
+type Api=typeof Prep&{sources:typeof Sources;eventRun:typeof Event;games:typeof Games;content:typeof Content;links:typeof Links;archive:typeof Archive;creation:typeof Creation;matching:typeof Matching};
 /** All rows are generated in the existing disposable local/CI database. */
-export async function exerciseCentralContent(db:Client,api:Api){
+export async function exerciseCentralContent(db:Client,api:Api,prisma:PrismaClient){
  const cards=async()=>(await db.query('SELECT to_jsonb(c) AS data FROM pubquiz.bingo_cards c ORDER BY id')).rows;
  const historical=async()=>(await db.query('SELECT to_jsonb(r) AS data FROM pubquiz.bingo_event_rounds r ORDER BY run_id,round_id')).rows;
  const beforeCards=await cards(),beforeHistory=await historical();
@@ -84,5 +87,22 @@ export async function exerciseCentralContent(db:Client,api:Api){
  const live=(await api.eventRun.readEventModeration(1,running.id,run.runId)).live!;
  await api.eventRun.commandEventRun(1,{gameId:running.id,runId:run.runId,requestId:randomUUID(),revision:live.revision,command:{kind:'end'}});
  await api.archive.archiveBingoGame(1,{gameId:running.id,updatedAt:gameAt,archived:true});
+ const question=await prisma.fragen.create({data:{fragen_id:((await prisma.fragen.aggregate({_max:{fragen_id:true}}))._max.fragen_id??0)+1,frage:'Synthetic cross-series revision',freigegeben:true,review_status:'APPROVED',geltungsbereich:'GLOBAL',template_config_json:{templateData:{kind:'TRANSLATION_READ_ALOUD',translation:'Synthetic first version',targetLanguage:'nl',voiceId:'default',speed:1.2}}}});
+ const getSource=()=>prisma.$transaction(tx=>api.sources.authorizedSource(tx,1,10,question.fragen_id));
+ const source=await getSource();assert.ok(source.view.speech);
+ const scoped=await api.content.saveRoundTemplate(1,{seriesId:10,name:'Revision permission QA',target:25,config:null});
+ const scopedEditor=await api.content.readContentMatching(1,scoped.id);
+ const scopedConfig:MatchingSet={version:2,name:'Revision permission QA',publication:'HIDDEN',entries:initialMatchingEntries(null)};
+ scopedConfig.entries[0]={number:1,text:'Synthetic scope',sameText:false,keepNumber:false,answerKey:'custom',presentation:{kind:'SPEECH',source:{questionId:question.fragen_id,revision:source.view.revision,speech:source.view.speech}}};
+ await api.matching.writeMatching(1,{gameId:scopedEditor.gameId,roundId:scopedEditor.roundId,templateId:scoped.id,revision:0,config:scopedConfig});
+ const otherSeries=await api.creation.createBingoEvent(1,{seriesId:20,title:'Cross-series synthetic target',date:'2030-07-01',time:'19:00',roundCount:1,requestId:randomUUID()});
+ const otherRound=(await api.readPreparation(1,otherSeries.id)).rounds[0];
+ await api.links.saveContentAssignment(1,{templateId:scoped.id,templateRevision:1,gameId:otherSeries.id,roundId:otherRound.id});
+ await prisma.fragen.update({where:{fragen_id:question.fragen_id},data:{geltungsbereich:'EVENT_SERIES',eventreihen:{create:{eventreihe_id:10}}}});
+ const changedSource=await getSource();assert.ok(changedSource.view.speech);assert.notEqual(changedSource.view.revision,source.view.revision);
+ const revised=structuredClone(scopedConfig);revised.entries[0].presentation={kind:'SPEECH',source:{questionId:question.fragen_id,revision:changedSource.view.revision,speech:changedSource.view.speech}};
+ await assert.rejects(api.matching.writeMatching(1,{gameId:scopedEditor.gameId,roundId:scopedEditor.roundId,templateId:scoped.id,revision:1,config:revised}),/nicht für diese Eventreihe berechtigt/);
+ assert.deepEqual((await api.content.readContentMatching(1,scoped.id)).current,scopedConfig);
+ assert.deepEqual((await api.readPreparation(1,otherSeries.id)).rounds[0].terms,scopedConfig,'a denied source revision rolls back every materialization and the central definition');
  console.info('Central content: hidden workspace, shared revisions, multiple/abend-only assignments, CAS/rights, independent idempotent duplication, full-entry moves, archive/restore and complete existing card/history equality PASS');
 }

@@ -22,7 +22,8 @@ und gestartete Runden behalten ihre eingefrorene Fassung. Immutable Term-Sets un
 Assets bleiben erhalten. Medien werden referenziert, nicht je Ziel kopiert.
 Assetzugriff benötigt aktuelle Zielabend-Berechtigung und entweder eigenen
 Asset-Kontext oder eine vorhandene unveränderliche Zielabendfassung mit genau
-jener Asset-ID. Neue Quellen in einer anderen Reihe benötigen deren Freigabe.
+jener Asset-ID. Neue Quellen in einer anderen Reihe benötigen deren Freigabe. Dabei zählt die
+vollständige Quellrevision: dieselbe Fragen-ID autorisiert keine neue Fassung.
 
 Neue Definitionen brauchen keinen echten Abend: eine verborgene technische
 Medienablage pro Reihe ist kein Zuordnungsziel, kein öffentlicher Termin und kein

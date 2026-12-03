@@ -335,7 +335,7 @@ test("AP2 additive empty/populated migration and actual PostgreSQL policies, con
   await exerciseBingoEvening(db,runtime.exports as Parameters<typeof exerciseBingoEvening>[1]);
   await exerciseCardSet(db,runtime.exports as Parameters<typeof exerciseCardSet>[1]);
   await exerciseLiveModeration(runtime.exports as Parameters<typeof exerciseLiveModeration>[0]);
-  await exerciseCentralContent(db,runtime.exports as Parameters<typeof exerciseCentralContent>[1]);
+  await exerciseCentralContent(db,runtime.exports as Parameters<typeof exerciseCentralContent>[1],prisma);
   const withMatching=await snapshot();compareSnapshots(withMatching,await snapshot());
   await verifyBingoRestore(target,withMatching);
   console.info('Matching full populated snapshot and isolated restore integrity PASS');

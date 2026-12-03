@@ -11,6 +11,7 @@ import {canonical,sha256} from '../preparation/printSnapshot';
 import {MatchingError} from '../preparation/matching';
 import {authorizedSources} from '../matching/source.server';
 import {contentAccess} from './access.server';
+import {newContentQuestionIds} from './questionReferences';
 import type {RoundTemplate} from './repository.server';
 type Tx=Prisma.TransactionClient;
 export type ContentLink={id:string;template_id:string;game_id:string;round_id:string|null;revision:number;template_revision:number;detached_at:Date|null};
@@ -33,8 +34,7 @@ export async function retainCentralRevision(tx:Tx,gameId:string,config:TermSet|n
 }
 async function transferScope(tx:Tx,userId:number,seriesId:number,config:TermSet|null,previous:TermSet|null=null){
  if(config?.version!==2)return;
- const ids=(set:TermSet|null)=>set?.version===2?set.entries.flatMap(e=>e.presentation.kind==='SPEECH'?[e.presentation.source.questionId]:e.presentation.kind==='MEDIA'&&e.presentation.source?[e.presentation.source.questionId]:[]):[];
- const old=new Set(ids(previous)),fresh=[...new Set(ids(config))].filter(id=>!old.has(id));
+ const fresh=newContentQuestionIds(config,previous);
  const allowed=await authorizedSources(tx,userId,seriesId,fresh);
  if(fresh.some(id=>!allowed.has(id)))throw new MatchingError('Eine neue Quizquelle ist für die Ziel-Eventreihe nicht freigegeben. Keine Zuordnung geändert.');
 }
