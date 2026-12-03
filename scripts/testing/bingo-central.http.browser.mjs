@@ -27,13 +27,18 @@ const call=(method,params={},sessionId,timeoutMs=150000)=>new Promise((resolve,r
 const evaluate=async(s,expression)=>{const r=await call('Runtime.evaluate',{expression,awaitPromise:true,returnByValue:true},s);if(r.exceptionDetails)throw Error(r.exceptionDetails.exception?.description??r.exceptionDetails.text);return r.result?.value;};
 async function until(check,label){const end=Date.now()+60000;while(Date.now()<end){try{if(await check())return;}catch(error){if(!/Execution context was destroyed|Cannot find context|Inspected target navigated/.test(error.message))throw error;}await delay(150);}throw Error(`Timeout ${label}`);}
 const interceptions=new PreviewInterceptions(),interceptionCommands=new Set(),acceptanceMotto='Vorlesen QA '+randomUUID().slice(0,8);
+const networkStarts=new Map(),networkFailures=[],continuationFailures=[],frameNavigations=[];
 const report={origin,sha:fixture.sha,gameId:fixture.gameId,checks:[],downloads:[]};
 try{
  const endpoint=await waitForChromeEndpoint(path.join(profile,'DevToolsActivePort'),{exited:()=>browser.exitCode!==null||browser.signalCode!==null});
  ws=new WebSocket(endpoint);await new Promise((r,j)=>{ws.onopen=r;ws.onerror=j;});
- ws.onmessage=e=>{const m=JSON.parse(String(e.data));if(m.method==='Network.loadingFailed'){interceptions.canceledRequest(m.sessionId??'',m.params.requestId,m.params.canceled===true);return;}if(m.method==='Fetch.requestPaused'){
+ ws.onmessage=e=>{const m=JSON.parse(String(e.data)),session=m.sessionId??'';
+ if(m.method==='Network.requestWillBeSent'){const p=m.params;networkStarts.set(JSON.stringify([session,p.requestId]),{loaderId:p.loaderId,frameId:p.frameId,path:new URL(p.request.url).pathname,type:p.type});return;}
+ if(m.method==='Page.frameNavigated'){const p=m.params.frame;frameNavigations.push({session,frameId:p.id,loaderId:p.loaderId,path:new URL(p.url).pathname});return;}
+ if(m.method==='Network.loadingFailed'){const p=m.params;networkFailures.push({session,networkId:p.requestId,canceled:p.canceled===true,error:p.errorText});interceptions.canceledRequest(session,p.requestId,p.canceled===true);return;}if(m.method==='Fetch.requestPaused'){
   const q=m.params;const headers=Object.entries(q.request.headers).map(([name,value])=>({name,value:String(value)}));headers.push({name:'x-vercel-protection-bypass',value:bypass});
-  const command=call('Fetch.continueRequest',{requestId:q.requestId,headers},m.sessionId).catch(error=>{if(!closing)interceptions.failedContinuation(m.sessionId??'',q.networkId,error.message);}).finally(()=>interceptionCommands.delete(command));interceptionCommands.add(command);return;
+  const started=networkStarts.get(JSON.stringify([session,q.networkId]));
+  const command=call('Fetch.continueRequest',{requestId:q.requestId,headers},m.sessionId).catch(error=>{if(!closing){interceptions.failedContinuation(session,q.networkId,error.message);continuationFailures.push({session,networkId:q.networkId,fetchId:q.requestId,frameId:q.frameId,type:q.resourceType,path:new URL(q.request.url).pathname,started,message:error.message});}}).finally(()=>interceptionCommands.delete(command));interceptionCommands.add(command);return;
  }if(m.method==='Page.javascriptDialogOpening'){void call('Page.handleJavaScriptDialog',{accept:true},m.sessionId);return;}if(m.method==='Runtime.exceptionThrown'){const e=m.params.exceptionDetails;errors.push({phase,text:e.text,description:e.exception?.description??null,url:e.url??null,stack:e.stackTrace?.callFrames.slice(0,8).map(f=>({url:f.url,functionName:f.functionName,lineNumber:f.lineNumber}))??[]});}if(!m.id)return;const p=pending.get(m.id);pending.delete(m.id);if(m.error)p?.reject(Error(m.error.message));else p?.resolve(m.result??{});};
  const target=await call('Target.createTarget',{url:'about:blank'}),s=(await call('Target.attachToTarget',{targetId:target.targetId,flatten:true})).sessionId;moderatorSession=s;
  await call('Page.enable',{},s);await call('Runtime.enable',{},s);await call('Network.enable',{},s);await call('Emulation.setTimezoneOverride',{timezoneId:process.env.DEPLOYMENT_BRANCH==='codex/bingo-matching-hydration'?'Europe/Berlin':'UTC'},s);await call('Fetch.enable',{patterns:[{urlPattern:origin+'/*',requestStage:'Request'}]},s);
@@ -142,7 +147,12 @@ try{
  await call('Page.navigate',{url:origin+'/veranstaltungen?format=BINGO'},s);await until(()=>evaluate(s,'document.body?.innerText.includes("Kalender dauerhaft abonnieren")'),'public bingo page');const publicShot=await call('Page.captureScreenshot',{format:'png',captureBeyondViewport:false},s);fs.writeFileSync(`${out}/public-calendar.png`,Buffer.from(publicShot.data,'base64'));
  report.checks.push('Hosted central multiple assignments, approved 038 consolidation, protected printed original, complete independent copy swap/undo/save/reload, explicit placement, public legacy/Bingo/all ICS and JSON privacy');
  report.checks.push('exact Preview runtime; 75 complete including 30 speech sources; open/complete filters; actual authorized speech picker/apply/save/reload; frozen printed labels; synthetic fixture verifies cards and print snapshot unchanged; responsive 1366/390');
- await Promise.all([...interceptionCommands]);await delay(100);report.interceptionDiagnostics=interceptions.result();errors.push(...report.interceptionDiagnostics.unexpected);assert.deepEqual(errors,[]);report.status='PASS';
+ // Network cancellation can be delivered after the failed Fetch continuation.
+ // Keep the exact existing correlation rule; never ignore an unpaired expiry.
+ const observationDeadline=Date.now()+2000;
+ do{await Promise.all([...interceptionCommands]);await delay(100);report.interceptionDiagnostics=interceptions.result();}while(report.interceptionDiagnostics.unexpected.length&&Date.now()<observationDeadline);
+ report.transportEvidence={continuationFailures,networkFailures:networkFailures.filter(n=>continuationFailures.some(f=>f.session===n.session&&f.networkId===n.networkId)),frameNavigations};
+ errors.push(...report.interceptionDiagnostics.unexpected);assert.deepEqual(errors,[]);report.status='PASS';
 }catch(error){
  report.status='FAIL';report.error=error.message;report.phase=phase;
  if(moderatorSession){try{report.visibleText=await evaluate(moderatorSession,'document.body?.innerText.slice(0,6000)');report.controls=await evaluate(moderatorSession,'({selects:[...document.querySelectorAll("select")].map(e=>({label:e.closest("label")?.firstChild?.textContent,value:e.value})),buttons:[...document.querySelectorAll("button")].slice(0,35).map(e=>({text:e.textContent,disabled:e.disabled}))})');const failure=await call('Page.captureScreenshot',{format:'png',captureBeyondViewport:false,fromSurface:false},moderatorSession,15000);fs.writeFileSync(`${out}/failure.png`,Buffer.from(failure.data,'base64'));}catch{report.diagnosticsUnavailable=true;}}

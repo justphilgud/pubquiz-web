@@ -87,7 +87,8 @@ export async function exerciseBingloeckchenBrowser({call,evaluate,until,click,s,
  const currentEvening=fixture.gameTitle;assert.equal(typeof currentEvening,'string');
  await membership(fixture.copyId,currentEvening,true);
  await membership(fixture.copyId,fixture.secondGameTitle,false);
- await evaluate(s,`${article(fixture.copyId)}.querySelector('details[open] fieldset').scrollIntoView({block:'center'})`);await shot('multiple-evening-checkboxes');
+ assert.ok(await evaluate(s,`${article(fixture.copyId)}.querySelector('details[open] fieldset').getBoundingClientRect().height<=322`),'evening choices remain a bounded scrollable list');
+ await evaluate(s,`${article(fixture.copyId)}.querySelector('details[open] input:checked').closest('label').scrollIntoView({block:'center'})`);await shot('multiple-evening-checkboxes');
  await evaluate(s,`(()=>{const root=${article(fixture.templateId)},details=[...root.querySelectorAll('details')].find(d=>d.querySelector('summary')?.textContent.startsWith('Bingoabende'));if(!details.open)details.querySelector('summary').click();[...root.querySelectorAll('label')].find(l=>l.textContent.trim()===${JSON.stringify(currentEvening)}).querySelector('input').click()})()`);
  await until(()=>evaluate(s,`${article(fixture.templateId)}.textContent.includes('Gedruckte, geplante oder historische Runden bleiben zugeordnet')`),'printed/history membership denied');
  await navigate('/bingo/'+fixture.retainedEveningId+'/vorbereitung');await until(()=>evaluate(s,`document.querySelector('[aria-label="Vorgemerkter Themen-Content"]')?.textContent.includes("Film und Musik · umordnen QA")`),'Bingo-Test waiting content visible');await evaluate(s,`document.querySelector('[aria-label="Outro"]').scrollIntoView({block:'start'})`);await shot('bingo-test-under-outro');

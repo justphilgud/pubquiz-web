@@ -166,3 +166,5 @@ Aufnahmerichtung vor Generierung prüfen. Kein optionaler Slot wird fälschlich 
 Pflichtupload geplant. Registry-Regression prüft jeden geplanten Slot.
 Alle150gedruckten Labels wurden einzeln gegen jede erhaltene Print-Snapshot-Fassung
 lesend abgeglichen, ohne Konflikt. Das ist zusätzlich zum geordneten840Kartenhash.
+
+Die Mehrfach-Abendauswahl bleibt auch bei vielen Abenden kompakt: maximal 20 rem hoch, intern vertikal scrollbar, weiterhin native Checkboxen mit sichtbarem bestätigtem Häkchenstatus. Keine zusätzliche Datenquelle oder geänderte Rechteprüfung.
