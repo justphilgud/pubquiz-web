@@ -30,11 +30,11 @@ export async function exerciseBingloeckchenBrowser({call,evaluate,until,click,s,
  // AP2/6: all 75 actual ball positions, explicit pending source, no invented media/ready claim.
  await navigate('/bingo/content/'+fixture.christmasTemplateId);
  await until(()=>evaluate(s,'document.querySelectorAll("table tbody tr").length===75&&document.body.innerText.includes("0 von 75 vollständig")'),'75 pending Christmas questions');
- assert.deepEqual(await evaluate(s,'[...document.querySelectorAll("table tbody tr")].map(r=>Number(r.querySelector("th")?.textContent?.trim()||r.querySelector("td")?.textContent?.match(/\d+/)?.[0]))'),Array.from({length:75},(_,i)=>i+1));
+ assert.deepEqual(await evaluate(s,'[...document.querySelectorAll("table tbody tr")].map(r=>Number(r.querySelector("th")?.textContent?.trim()||r.querySelector("td")?.textContent?.match(/[0-9]+/)?.[0]))'),Array.from({length:75},(_,i)=>i+1));
  assert.equal(await evaluate(s,'document.querySelectorAll("table audio,table video,table img").length'),0);
  assert.equal(fixture.christmasPlan.length,18);assert.equal(fixture.christmasPlan.filter(p=>p.variant==='question_audio').length,17);assert.equal(fixture.christmasPlan.find(p=>p.variant==='music_reverse_audio').workingNumber,33);
  await shot('christmas-pending-75');
- await evaluate(s,'document.querySelector("[aria-label=\"Kugel 27: Aus Quizbestand auswählen\"]").click()');
+ await evaluate(s,`document.querySelector('[aria-label="Kugel 27: Aus Quizbestand auswählen"]').click()`);
  await until(()=>evaluate(s,'!!document.querySelector("[role=dialog]")'),'planning picker');
  await evaluate(s,`[...document.querySelectorAll('[role=dialog] label')].find(l=>l.textContent.includes('Frage vormerken')).querySelector('input').click()`);
  await until(()=>evaluate(s,`document.querySelector('[role=dialog]').textContent.includes('Nur redaktionell bearbeitbare Fragen')`),'planning scope');
@@ -67,7 +67,7 @@ export async function exerciseBingloeckchenBrowser({call,evaluate,until,click,s,
  await click('Audio-Vorschau abspielen');assert.deepEqual(await evaluate(s,'window.__spoken'),[{text:'Ein deutscher Filmtext. Genau dieser Text wird vorgelesen.',lang:'de'}]);
  await shot('speech-original-only');
  // AP1: original Quiz/Bingo/content icon sizes and copy/edit affordances.
- await navigate('/bingo/content');await until(()=>evaluate(s,'!!document.querySelector("[aria-label^=\"Bearbeiten:\"]")'),'Bingo action icons');
+ await navigate('/bingo/content');await until(()=>evaluate(s,`!!document.querySelector('[aria-label^="Bearbeiten:"]')`),'Bingo action icons');
  const bingoIcons=await evaluate(s,`['Bearbeiten:','Duplizieren:'].map(label=>{const e=[...document.querySelectorAll('button')].find(b=>b.getAttribute('aria-label')?.startsWith(label));const svg=e.querySelector('svg'),r=svg.getBoundingClientRect();return {size:[r.width,r.height],label:!!e.title}})`);assert.ok(bingoIcons.every(i=>i.size[0]===20&&i.size[1]===20&&i.label));await shot('bingo-content-icons');
  const article=id=>`document.querySelector('article a[href="/bingo/content/${id}"]').closest('article')`;
  const membership=async(id,title,selected)=>{
@@ -86,10 +86,10 @@ export async function exerciseBingloeckchenBrowser({call,evaluate,until,click,s,
  await shot('multiple-evening-checkboxes');
  await evaluate(s,`(()=>{const root=${article(fixture.templateId)},details=[...root.querySelectorAll('details')].find(d=>d.querySelector('summary')?.textContent.startsWith('Bingoabende'));if(!details.open)details.querySelector('summary').click();[...root.querySelectorAll('label')].find(l=>l.textContent.trim()===${JSON.stringify(currentEvening)}).querySelector('input').click()})()`);
  await until(()=>evaluate(s,`${article(fixture.templateId)}.textContent.includes('Gedruckte, geplante oder historische Runden bleiben zugeordnet')`),'printed/history membership denied');
- await navigate('/bingo/'+fixture.retainedEveningId+'/vorbereitung');await until(()=>evaluate(s,'document.querySelector("[aria-label=\"Vorgemerkter Themen-Content\"]")?.textContent.includes("Film und Musik · umordnen QA")'),'Bingo-Test waiting content visible');await shot('bingo-test-under-outro');
- await navigate('/bingo/'+fixture.gameId+'/vorbereitung');await until(()=>evaluate(s,'document.querySelector("[aria-label=\"Vorgemerkter Themen-Content\"]")?.textContent.includes("Film und Musik · umordnen QA")'),'running evening waiting content visible');
- assert.equal(await evaluate(s,'document.querySelector("[aria-label=\"Film und Musik · umordnen QA einordnen\"]").disabled'),true);
- await navigate('/bingo/content');await until(()=>evaluate(s,'!!document.querySelector("[aria-label^=\"Bearbeiten:\"]")'),'Bingo icons reloaded');
+ await navigate('/bingo/'+fixture.retainedEveningId+'/vorbereitung');await until(()=>evaluate(s,`document.querySelector('[aria-label="Vorgemerkter Themen-Content"]')?.textContent.includes("Film und Musik · umordnen QA")`),'Bingo-Test waiting content visible');await shot('bingo-test-under-outro');
+ await navigate('/bingo/'+fixture.gameId+'/vorbereitung');await until(()=>evaluate(s,`document.querySelector('[aria-label="Vorgemerkter Themen-Content"]')?.textContent.includes("Film und Musik · umordnen QA")`),'running evening waiting content visible');
+ assert.equal(await evaluate(s,`document.querySelector('[aria-label="Film und Musik · umordnen QA einordnen"]').disabled`),true);
+ await navigate('/bingo/content');await until(()=>evaluate(s,`!!document.querySelector('[aria-label^="Bearbeiten:"]')`),'Bingo icons reloaded');
  await evaluate(s,`${article(fixture.copyId)}.querySelector('[aria-label^="Bearbeiten:"]').click()`);assert.equal(await evaluate(s,'document.body.innerText.includes("Name und Einstellungen bearbeiten")'),true);
  await click('Abbrechen');
  await evaluate(s,`${article(fixture.copyId)}.querySelector('[aria-label^="Duplizieren:"]').click()`);
@@ -100,7 +100,7 @@ export async function exerciseBingloeckchenBrowser({call,evaluate,until,click,s,
  await until(()=>evaluate(s,`!!document.querySelector('[data-content-key="QUESTION:${fixture.speechQuestionId}"] button[aria-label^="Duplizieren:"]')`),'question copy icon');
  await evaluate(s,`document.querySelector('[data-content-key="QUESTION:${fixture.speechQuestionId}"] button[aria-label^="Duplizieren:"]').click()`);
  await until(()=>evaluate(s,`location.pathname.startsWith('/content/questions/')&&location.pathname!='/content/questions/${fixture.speechQuestionId}'&&[...document.querySelectorAll('label')].some(l=>l.textContent.startsWith('Vorlesequelle'))`),'question UI copy created');await shot('question-copy-created');
- await navigate('/quiz?eventreiheId='+fixture.publicSeriesId);await until(()=>evaluate(s,'!!document.querySelector("button[aria-label=\"Quiz kopieren\"]")'),'Quiz copy icon');await shot('quiz-overview-icons');
+ await navigate('/quiz?eventreiheId='+fixture.publicSeriesId);await until(()=>evaluate(s,`!!document.querySelector('button[aria-label="Quiz kopieren"]')`),'Quiz copy icon');await shot('quiz-overview-icons');
  const quizArticle=`document.querySelector('a[href^="/quiz/${fixture.publicQuizId}?"]').closest('article')`;
  await evaluate(s,`${quizArticle}.querySelector('button[aria-label="Quiz kopieren"]').click()`);await until(()=>evaluate(s,'!!document.querySelector("dialog[open]")'),'Quiz copy dialog');
  const quizCopyName='Quiz-Kopie QA '+fixture.gameId.slice(0,8);
