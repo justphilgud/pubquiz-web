@@ -21,7 +21,7 @@ export default function QuestionDurationPreview({ value }: { value: ReturnType<t
   if (!value) return null;
   return <div className="mt-2 flex flex-col gap-1 text-xs text-slate-600" aria-label="Vorlese- und Audiodauer">
     {value.questionSeconds !== null && <span>Fragetext · geschätzte Vorlesedauer: ca. {formatReadingDuration(value.questionSeconds)}</span>}
-    {value.translationSeconds !== null && <span>Übersetzung · geschätzte Vorlesedauer: ca. {formatReadingDuration(value.translationSeconds)}</span>}
+    {value.translationSeconds !== null && <span>Vorlesetext · geschätzte Vorlesedauer: ca. {formatReadingDuration(value.translationSeconds)}</span>}
     {value.audioUrls.map(a => <AudioDuration key={a.url} {...a} />)}
   </div>;
 }
