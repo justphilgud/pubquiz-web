@@ -34,7 +34,8 @@ export async function exerciseBingloeckchenBrowser({call,evaluate,until,click,s,
  assert.deepEqual(await evaluate(s,'[...document.querySelectorAll("table tbody tr")].map(r=>Number(r.querySelector("th")?.textContent?.trim()||r.querySelector("td")?.textContent?.match(/[0-9]+/)?.[0]))'),Array.from({length:75},(_,i)=>i+1));
  assert.equal(await evaluate(s,'document.querySelectorAll("table audio,table video,table img").length'),0);
  assert.equal(fixture.christmasPlan.length,18);assert.equal(fixture.christmasPlan.filter(p=>p.variant==='question_audio').length,17);assert.equal(fixture.christmasPlan.find(p=>p.variant==='music_reverse_audio').workingNumber,33);
- await shot('christmas-pending-75');
+ await evaluate(s,`document.querySelector('table').scrollIntoView({block:'start'})`);await shot('christmas-pending-75');
+ await evaluate(s,`document.querySelector('[aria-label="Kugel 27: Aus Quizbestand auswählen"]').closest('tr').scrollIntoView({block:'center'})`);await shot('christmas-converted-027');
  await evaluate(s,`document.querySelector('[aria-label="Kugel 27: Aus Quizbestand auswählen"]').click()`);
  await until(()=>evaluate(s,'!!document.querySelector("[role=dialog]")'),'planning picker');
  await evaluate(s,`[...document.querySelectorAll('[role=dialog] label')].find(l=>l.textContent.includes('Frage vormerken')).querySelector('input').click()`);
@@ -85,7 +86,7 @@ export async function exerciseBingloeckchenBrowser({call,evaluate,until,click,s,
  const currentEvening=fixture.gameTitle;assert.equal(typeof currentEvening,'string');
  await membership(fixture.copyId,currentEvening,true);
  await membership(fixture.copyId,fixture.secondGameTitle,false);
- await shot('multiple-evening-checkboxes');
+ await evaluate(s,`${article(fixture.copyId)}.querySelector('details[open] fieldset').scrollIntoView({block:'center'})`);await shot('multiple-evening-checkboxes');
  await evaluate(s,`(()=>{const root=${article(fixture.templateId)},details=[...root.querySelectorAll('details')].find(d=>d.querySelector('summary')?.textContent.startsWith('Bingoabende'));if(!details.open)details.querySelector('summary').click();[...root.querySelectorAll('label')].find(l=>l.textContent.trim()===${JSON.stringify(currentEvening)}).querySelector('input').click()})()`);
  await until(()=>evaluate(s,`${article(fixture.templateId)}.textContent.includes('Gedruckte, geplante oder historische Runden bleiben zugeordnet')`),'printed/history membership denied');
  await navigate('/bingo/'+fixture.retainedEveningId+'/vorbereitung');await until(()=>evaluate(s,`document.querySelector('[aria-label="Vorgemerkter Themen-Content"]')?.textContent.includes("Film und Musik · umordnen QA")`),'Bingo-Test waiting content visible');await evaluate(s,`document.querySelector('[aria-label="Outro"]').scrollIntoView({block:'start'})`);await shot('bingo-test-under-outro');
