@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
 export async function exerciseContentFlowDrag({call,evaluate,until,s,report}){
- await call('Emulation.setDeviceMetricsOverride',{width:1366,height:3000,deviceScaleFactor:1,mobile:false},s);
+ const flowHeight=await evaluate(s,'Math.min(16000,Math.max(3000,document.documentElement.scrollHeight))');
+ await call('Emulation.setDeviceMetricsOverride',{width:1366,height:flowHeight,deviceScaleFactor:1,mobile:false},s);
  const drag=async(fromExpression,toExpression)=>{
   const points=await evaluate(s,`(()=>{window.scrollTo(0,0);const a=${fromExpression},b=${toExpression};if(!a||!b)throw Error('Missing drag endpoint');const p=a.getBoundingClientRect(),q=b.getBoundingClientRect();return {from:{x:p.x+p.width/2,y:p.y+p.height/2},to:{x:q.x+q.width/2,y:q.y+q.height/2}}})()`);
   await call('Input.dispatchMouseEvent',{type:'mouseMoved',...points.from},s);await call('Input.dispatchMouseEvent',{type:'mousePressed',...points.from,button:'left',clickCount:1},s);

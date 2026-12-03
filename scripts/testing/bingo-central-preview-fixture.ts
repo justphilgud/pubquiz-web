@@ -32,7 +32,8 @@ try{
  phase='SELECT_UNUSED_SYNTHETIC_CODE_MONTH';
  // Repeated acceptance runs must not exhaust the nine-evenings-per-month contract.
  // Read only allocation counts; never delete existing fixtures or change code limits.
- const [available]=await prisma.$queryRaw<{date:string}[]>`WITH used AS (SELECT year,month,count(*) n FROM pubquiz.bingo_code_evenings GROUP BY year,month) SELECT to_char(make_date(y.year,m.month,1),'YYYY-MM-DD') AS date FROM generate_series(2030,2099) y(year) CROSS JOIN generate_series(1,12) m(month) LEFT JOIN used u ON u.year=y.year AND u.month=m.month WHERE coalesce(u.n,0)<=6 ORDER BY y.year,m.month LIMIT 1`;
+ const neededEvenings=branch==='codex/bingloeckchen-preparation'?4:3;
+ const [available]=await prisma.$queryRaw<{date:string}[]>`WITH used AS (SELECT year,month,count(*) n FROM pubquiz.bingo_code_evenings GROUP BY year,month) SELECT to_char(make_date(y.year,m.month,1),'YYYY-MM-DD') AS date FROM generate_series(2030,2099) y(year) CROSS JOIN generate_series(1,12) m(month) LEFT JOIN used u ON u.year=y.year AND u.month=m.month WHERE coalesce(u.n,0)<=${9-neededEvenings} ORDER BY y.year,m.month LIMIT 1`;
  assert.ok(available,'NO_SYNTHETIC_CODE_MONTH_AVAILABLE');
  phase='CREATE_EVENT';
  const game=await api.createBingoEvent(user.id,{seriesId,title:'Central content · synthetische Abnahme '+randomUUID().slice(0,8),date:available.date,time:'',roundCount:1,requestId:randomUUID()});
