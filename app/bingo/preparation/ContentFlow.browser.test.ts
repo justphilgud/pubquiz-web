@@ -38,7 +38,7 @@ test('wrapped content grip drops on the pointed round, returns below Outro and i
   const evaluate=async(expression:string)=>{const r=await call('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true},s);assert.equal(r.exceptionDetails,undefined);return r.result?.value;};
   const until=async(expression:string)=>{for(let i=0;i<100;i++){if(await evaluate(expression))return;await new Promise(r=>setTimeout(r,25));}throw Error('Timeout '+expression);};
   await call('Emulation.setDeviceMetricsOverride',{width:900,height:2000,deviceScaleFactor:1,mobile:false},s);
-  await until('!!document.querySelector("select")');
+  await until('!!document.querySelector("select")&&!!document.getElementById(document.querySelector("select").closest("div").querySelector("button").getAttribute("aria-describedby"))');
   const pending=`document.querySelector('select').closest('div').querySelector('button')`;
   const drag=async(from:string,to:string)=>{
    await evaluate("new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))).then(()=>Promise.all(document.getAnimations().filter(a=>a.playState==='running'&&Number.isFinite(a.effect?.getComputedTiming().endTime)).map(a=>a.finished.catch(()=>{}))))");

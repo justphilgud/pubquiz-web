@@ -159,6 +159,6 @@ try{
  throw error;
 }
 finally{
- closing=true;report.browserErrors=errors;fs.writeFileSync(`${out}/report.json`,JSON.stringify(report,null,2));ws?.close();browser.kill();if(browser.exitCode===null)await new Promise(r=>browser.once('exit',r));
+ closing=true;report.interceptionDiagnostics??=interceptions.result();report.transportEvidence??={continuationFailures,networkFailures:networkFailures.filter(n=>continuationFailures.some(f=>f.session===n.session&&f.networkId===n.networkId)),frameNavigations};report.browserErrors=errors;fs.writeFileSync(`${out}/report.json`,JSON.stringify(report,null,2));ws?.close();browser.kill();if(browser.exitCode===null)await new Promise(r=>browser.once('exit',r));
  assert.equal(path.dirname(profile),path.resolve(os.tmpdir()));assert.ok(path.basename(profile).startsWith('bingo-live-'));fs.rmSync(profile,{recursive:true,force:true,maxRetries:10,retryDelay:100});
 }

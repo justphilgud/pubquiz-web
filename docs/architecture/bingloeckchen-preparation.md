@@ -168,3 +168,5 @@ Alle150gedruckten Labels wurden einzeln gegen jede erhaltene Print-Snapshot-Fass
 lesend abgeglichen, ohne Konflikt. Das ist zusätzlich zum geordneten840Kartenhash.
 
 Die Mehrfach-Abendauswahl bleibt auch bei vielen Abenden kompakt: maximal 20 rem hoch, intern vertikal scrollbar, weiterhin native Checkboxen mit sichtbarem bestätigtem Häkchenstatus. Keine zusätzliche Datenquelle oder geänderte Rechteprüfung.
+
+Die Vorbereitung deaktiviert Griffe und Einordnung bis zur bestehenden Client-Bereitschaft. Server-Markup allein ist keine bedienbare Drag-and-drop-Oberfläche. Die gehostete Prüfung wartet auf aktivierte Steuerelemente und auf die clientseitig montierten DnD-Bedienhinweise; serverseitige CAS-/Rechte-/Schutzprüfungen bleiben unabhängig davon Pflicht.

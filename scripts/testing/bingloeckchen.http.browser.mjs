@@ -13,7 +13,8 @@ export async function exerciseContentFlowDrag({call,evaluate,until,s,report}){
   await call('Input.dispatchMouseEvent',{type:'mouseReleased',...points.to,button:'left',clickCount:1},s);
  };
  const pending=`document.querySelector('[aria-label="Film und Musik · umordnen QA einordnen"]')`;
- await until(()=>evaluate(s,`${pending}&&!(${pending}).disabled`),'pending drag handle ready');
+ await until(()=>evaluate(s,`(()=>{const select=${pending},handle=select?.closest('div').querySelector('button');return !!select&&!select.disabled&&!!handle&&!handle.disabled&&!!document.getElementById(handle.getAttribute('aria-describedby'))})()`),'hydrated pending drag handle and DnD instructions ready');
+ report.dragReadiness=await evaluate(s,`(()=>{const handle=${pending}.closest('div').querySelector('button');return {disabled:handle.disabled,instructionsMounted:!!document.getElementById(handle.getAttribute('aria-describedby'))}})()`);
  await drag(`${pending}.closest('div').querySelector('button')`,`document.querySelector('[data-round-id]')`);
  await until(()=>evaluate(s,`!${pending}&&document.querySelectorAll('[data-round-id]').length===3`),'pointer drag into flow');
  const placed=`[...document.querySelectorAll('[data-round-id]')].find(e=>e.textContent.includes('Film und Musik · umordnen QA'))`;
