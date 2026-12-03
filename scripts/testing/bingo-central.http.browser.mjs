@@ -43,11 +43,16 @@ try{
  await call('Page.navigate',{url:origin+'/login?callbackUrl='+encodeURIComponent(matchingPath)},s);await until(()=>evaluate(s,'!!document.querySelector("[name=email]")&&document.readyState==="complete"'),'login');
  assert.equal(await evaluate(s,'location.origin'),origin);
  await evaluate(s,`(()=>{const set=(name,value)=>{const e=document.querySelector('[name='+name+']');Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(e,value);e.dispatchEvent(new Event('input',{bubbles:true}));};set('email',${JSON.stringify(account.email)});set('password',${JSON.stringify(account.password)});document.querySelector('button[type=submit]').click();})()`);
- await until(()=>evaluate(s,'document.body.innerText.includes("75 von 75 vollständig")'),'authenticated matching');
+ await until(()=>evaluate(s,'document.body?.innerText.includes("75 von 75 vollständig")'),'authenticated matching');
  phase='SPEECH_MATCHING';
  report.browserCapabilities=await evaluate(s,`({timeZone:Intl.DateTimeFormat().resolvedOptions().timeZone,speechSupported:typeof window.speechSynthesis?.speak==='function'&&typeof SpeechSynthesisUtterance==='function',voiceLanguages:[...new Set((window.speechSynthesis?.getVoices()??[]).map(v=>v.lang))]})`);
  const runtime=await evaluate(s,"fetch('/api/admin/monitoring',{cache:'no-store'}).then(r=>r.json())");assert.equal(runtime.release,fixture.sha);assert.equal(runtime.environment,'preview');assert.equal(runtime.db.ok,true);
- const click=async text=>evaluate(s,`(()=>{const b=[...document.querySelectorAll('button')].find(e=>e.textContent.trim()===${JSON.stringify(text)});if(!b)throw Error('Missing button');b.click()})()`);
+ const click=async text=>{
+  const find=`[...document.querySelectorAll('button')].find(e=>e.textContent.trim()===${JSON.stringify(text)})`;
+  await until(()=>evaluate(s,`document.readyState==='complete'&&!!(${find})&&!(${find}).disabled`),'interactive '+text);
+  const point=await evaluate(s,`(()=>{const b=${find};b.scrollIntoView({block:'center'});const r=b.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}})()`);
+  await call('Input.dispatchMouseEvent',{type:'mousePressed',...point,button:'left',clickCount:1},s);await call('Input.dispatchMouseEvent',{type:'mouseReleased',...point,button:'left',clickCount:1},s);
+ };
  const rows=()=>evaluate(s,'document.querySelectorAll("table tbody tr").length');
  async function reloadMatching(){
   // Page.reload acknowledges scheduling, not the next document's readiness.
@@ -64,14 +69,14 @@ try{
  await evaluate(s,`(()=>{const e=[...document.querySelectorAll('[role=dialog] input')].find(e=>e.maxLength===120);Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(e,${JSON.stringify(speechTitle)});e.dispatchEvent(new Event('input',{bubbles:true}))})()`);
  await until(()=>evaluate(s,`[...document.querySelectorAll('[role=dialog] button')].some(b=>b.textContent.includes(${JSON.stringify(speechTitle)}))`),'speech source');
  await evaluate(s,`[...document.querySelectorAll('[role=dialog] button')].find(b=>b.textContent.includes(${JSON.stringify(speechTitle)})).click()`);
- await until(()=>evaluate(s,`document.body.innerText.includes('Vorlesen übernehmen')`),'speech option');
+ await until(()=>evaluate(s,`document.body?.innerText.includes('Vorlesen übernehmen')`),'speech option');
  assert.equal(await evaluate(s,'document.querySelectorAll("[role=dialog] audio").length'),0);
  await evaluate(s,`(()=>{const labels=[...document.querySelectorAll('[role=dialog] label')];const e=labels.find(e=>e.textContent.startsWith('Bingokarte')).querySelector('select');e.value='custom';e.dispatchEvent(new Event('change',{bubbles:true}))})()`);
  const shot=await call('Page.captureScreenshot',{format:'png',captureBeyondViewport:false},s);fs.writeFileSync(`${out}/speech-picker.png`,Buffer.from(shot.data,'base64'));
  await click('Vorlesen übernehmen');await until(()=>evaluate(s,'!document.querySelector("[role=dialog]")'),'speech applied');
  const after=await evaluate(s,'[...document.querySelectorAll(`input[aria-label^="Eigener Kartentext Kugel"]`)].map(e=>e.value)');assert.deepEqual(after,before);
  await evaluate(s,`(()=>{const e=[...document.querySelectorAll('label')].find(e=>e.textContent.startsWith('Motto')).querySelector('input');Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(e,${JSON.stringify(acceptanceMotto)});e.dispatchEvent(new Event('input',{bubbles:true}))})()`);
- await click('Zuordnungssatz speichern');await until(()=>evaluate(s,'document.body.innerText.includes("Keine ungespeicherten Änderungen")'),'save');
+ await click('Zuordnungssatz speichern');await until(()=>evaluate(s,'document.body?.innerText.includes("Keine ungespeicherten Änderungen")'),'save');
  await reloadMatching();
  assert.equal(await evaluate(s,`[...document.querySelectorAll('label')].find(e=>e.textContent.startsWith('Motto')).querySelector('input').value`),acceptanceMotto);
  assert.equal(await evaluate(s,'[...document.querySelectorAll("summary")].filter(e=>e.textContent==="Vorlesen prüfen").length'),30);
@@ -89,19 +94,19 @@ try{
  phase='CENTRAL_COPY_AND_ASSIGNMENT';
  const choose=async(caption,value)=>evaluate(s,`(()=>{const e=[...document.querySelectorAll('label')].find(e=>e.firstChild?.textContent===${JSON.stringify(caption)})?.querySelector('select');if(!e)throw Error('Missing select');Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value').set.call(e,${JSON.stringify(value)});e.dispatchEvent(new Event('change',{bubbles:true}))})()`);
  await call('Emulation.setDeviceMetricsOverride',{width:1366,height:1000,deviceScaleFactor:1,mobile:false},s);
- await call('Page.navigate',{url:origin+'/bingo/content/'+fixture.copyId},s);await until(()=>evaluate(s,'document.body.innerText.includes("Zahlenzuordnung ändern")&&!!document.querySelector("[draggable=true]")'),'independent duplicate editor');
- await choose('Von Kugel','12');await choose('Auf Kugel','38');
+ await call('Page.navigate',{url:origin+'/bingo/content/'+fixture.copyId},s);await until(()=>evaluate(s,'document.readyState==="complete"&&document.querySelectorAll("table tbody tr").length===75&&document.body?.innerText.includes("Zahlenzuordnung ändern")&&!!document.querySelector("[draggable=true]")'),'independent duplicate editor');
+ await until(async()=>{await choose('Von Kugel','12');return evaluate(s,'document.readyState==="complete"&&[...document.querySelectorAll("button")].some(b=>b.textContent.startsWith("Tauschen 012"))');},'hydrated source selection');await choose('Auf Kugel','38');
  await until(()=>evaluate(s,'[...document.querySelectorAll("button")].some(b=>b.textContent.startsWith("Tauschen 012"))'),'target swap');
  await evaluate(s,'[...document.querySelectorAll("button")].find(b=>b.textContent.startsWith("Tauschen 012")).click()');
- await until(()=>evaluate(s,'document.body.innerText.includes("noch nicht gespeichert")'),'unsaved swap');
+ await until(()=>evaluate(s,'document.body?.innerText.includes("noch nicht gespeichert")'),'unsaved swap');
  const moved=await evaluate(s,'[...document.querySelectorAll(`input[aria-label^="Eigener Kartentext Kugel"]`)].map(e=>e.value)');
  assert.equal(moved[11],before[37]);assert.equal(moved[37],before[11]);
  await click('Letzte Umordnung rückgängig');await until(()=>evaluate(s,'document.querySelector(`[aria-label="Eigener Kartentext Kugel 12"]`).value==='+JSON.stringify(before[11])),'hosted undo');
- await evaluate(s,'[...document.querySelectorAll("button")].find(b=>b.textContent.startsWith("Tauschen 012")).click()');await click('Zuordnungssatz speichern');await until(()=>evaluate(s,'document.body.innerText.includes("Keine ungespeicherten Änderungen")'),'copy saved');
+ await evaluate(s,'[...document.querySelectorAll("button")].find(b=>b.textContent.startsWith("Tauschen 012")).click()');await click('Zuordnungssatz speichern');await until(()=>evaluate(s,'document.body?.innerText.includes("Keine ungespeicherten Änderungen")'),'copy saved');
  await reloadMatching();assert.equal(await evaluate(s,'document.querySelector(`[aria-label="Eigener Kartentext Kugel 12"]`).value'),before[37]);
- await choose('Bingoabend',fixture.secondGameId);await until(()=>evaluate(s,`!!document.querySelector('option[value="${fixture.secondEmptyRoundId}"]')`),'target round options');await choose('Runde',fixture.secondEmptyRoundId);await click('Zuordnung speichern');await until(()=>evaluate(s,'document.body.innerText.includes("Zuordnung gespeichert")'),'copy placement saved');
+ await choose('Bingoabend',fixture.secondGameId);await until(()=>evaluate(s,`!!document.querySelector('option[value="${fixture.secondEmptyRoundId}"]')`),'target round options');await choose('Runde',fixture.secondEmptyRoundId);await click('Zuordnung speichern');await until(()=>evaluate(s,'document.body?.innerText.includes("Zuordnung gespeichert")'),'copy placement saved');
  const copyShot=await call('Page.captureScreenshot',{format:'png',captureBeyondViewport:false},s);fs.writeFileSync(`${out}/central-copy-assignment.png`,Buffer.from(copyShot.data,'base64'));
- await call('Page.navigate',{url:origin+'/bingo/content/'+fixture.templateId},s);await until(()=>evaluate(s,'document.body.innerText.includes("75 von 75 vollständig")&&document.body.innerText.includes("Zum Umordnen zuerst duplizieren")'),'protected original');
+ await call('Page.navigate',{url:origin+'/bingo/content/'+fixture.templateId},s);await until(()=>evaluate(s,'document.readyState==="complete"&&document.querySelectorAll("table tbody tr").length===75&&document.body?.innerText.includes("75 von 75 vollständig")&&document.body?.innerText.includes("Zum Umordnen zuerst duplizieren")'),'protected original');
  assert.deepEqual(await evaluate(s,'[...document.querySelectorAll(`input[aria-label^="Eigener Kartentext Kugel"]`)].map(e=>e.value)'),before);
  phase='PUBLIC_CALENDAR_ENDPOINTS';
  const feeds=await evaluate(s,`Promise.all(['/calendar/public.ics','/calendar/bingo.ics','/calendar/all.ics'].map(async path=>{const r=await fetch(path,{cache:'no-store'});return {path,status:r.status,type:r.headers.get('Content-Type'),valid:(await r.text()).includes('BEGIN:VCALENDAR')}}))`);for(const feed of feeds){assert.equal(feed.status,200);assert.equal(feed.valid,true);}report.feeds=feeds;
@@ -109,20 +114,26 @@ try{
  phase='PUBLICATION_AND_ARCHIVE';
  const publicEntries=()=>evaluate(s,`fetch('/api/public/events?format=BINGO&series=${fixture.publicSeriesId}',{cache:'no-store'}).then(r=>r.json()).then(d=>d.events)`);
  const publicUid=(await publicEntries())[0].uid;
- await call('Page.navigate',{url:origin+'/bingo/'+fixture.publicGameId+'?section=settings'},s);await until(()=>evaluate(s,'document.body.innerText.includes("Öffentlicher Veranstaltungskalender")'),'public settings');
- const checkbox=async caption=>evaluate(s,`(()=>{const e=[...document.querySelectorAll('label')].find(e=>e.textContent.includes(${JSON.stringify(caption)}))?.querySelector('input[type=checkbox]');if(!e)throw Error('Missing checkbox');e.click()})()`);
+ await call('Page.navigate',{url:origin+'/bingo/'+fixture.publicGameId+'?section=settings'},s);await until(()=>evaluate(s,'document.body?.innerText.includes("Öffentlicher Veranstaltungskalender")'),'public settings');
+ const checkbox=async caption=>{
+  const find=`[...document.querySelectorAll('label')].find(e=>e.textContent.includes(${JSON.stringify(caption)}))?.querySelector('input[type=checkbox]')`;
+  await until(()=>evaluate(s,`document.readyState==='complete'&&!!(${find})&&!(${find}).matches(':disabled')`),'interactive public checkbox');
+  const point=await evaluate(s,`(()=>{const e=${find};e.scrollIntoView({block:'center'});const r=e.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}})()`);
+  await call('Input.dispatchMouseEvent',{type:'mousePressed',...point,button:'left',clickCount:1},s);await call('Input.dispatchMouseEvent',{type:'mouseReleased',...point,button:'left',clickCount:1},s);
+  await until(()=>evaluate(s,'[...document.querySelectorAll("button")].some(b=>b.textContent==="Kalenderangaben speichern"&&!b.disabled)'),'public draft became interactive');
+ };
  await checkbox('Termin als abgesagt');await click('Kalenderangaben speichern');await until(async()=>!!(await publicEntries())[0]?.cancelled,'cancellation feed');assert.equal((await publicEntries())[0].uid,publicUid);
  await checkbox('Diesen Bingo-Termin öffentlich');await click('Kalenderangaben speichern');await until(async()=>(await publicEntries()).length===0,'private feed');
  await checkbox('Diesen Bingo-Termin öffentlich');await click('Kalenderangaben speichern');await until(async()=>(await publicEntries()).length===1,'republished feed');
- await call('Page.navigate',{url:origin+'/bingo?series='+fixture.publicSeriesId},s);await until(()=>evaluate(s,'document.body.innerText.includes("PRIVATE_GAME_TITLE")'),'public fixture overview');await click('Archivieren');await until(async()=>(await publicEntries()).length===0,'archived feed omitted');
+ await call('Page.navigate',{url:origin+'/bingo?series='+fixture.publicSeriesId},s);await until(()=>evaluate(s,'document.body?.innerText.includes("PRIVATE_GAME_TITLE")'),'public fixture overview');await click('Archivieren');await until(async()=>(await publicEntries()).length===0,'archived feed omitted');
  await call('Page.navigate',{url:origin+'/bingo?series='+fixture.publicSeriesId+'&archived=1'},s);await until(()=>evaluate(s,'[...document.querySelectorAll("button")].some(b=>b.textContent==="Wiederherstellen")'),'archive view');await click('Wiederherstellen');await until(async()=>(await publicEntries()).length===1,'restored feed');assert.equal((await publicEntries())[0].uid,publicUid);assert.equal((await publicEntries())[0].cancelled,true);
- await call('Page.navigate',{url:origin+'/veranstaltungen?format=BINGO'},s);await until(()=>evaluate(s,'document.body.innerText.includes("Kalender dauerhaft abonnieren")'),'public bingo page');const publicShot=await call('Page.captureScreenshot',{format:'png',captureBeyondViewport:false},s);fs.writeFileSync(`${out}/public-calendar.png`,Buffer.from(publicShot.data,'base64'));
+ await call('Page.navigate',{url:origin+'/veranstaltungen?format=BINGO'},s);await until(()=>evaluate(s,'document.body?.innerText.includes("Kalender dauerhaft abonnieren")'),'public bingo page');const publicShot=await call('Page.captureScreenshot',{format:'png',captureBeyondViewport:false},s);fs.writeFileSync(`${out}/public-calendar.png`,Buffer.from(publicShot.data,'base64'));
  report.checks.push('Hosted central multiple assignments, approved 038 consolidation, protected printed original, complete independent copy swap/undo/save/reload, explicit placement, public legacy/Bingo/all ICS and JSON privacy');
  report.checks.push('exact Preview runtime; 75 complete including 30 speech sources; open/complete filters; actual authorized speech picker/apply/save/reload; frozen printed labels; synthetic fixture verifies cards and print snapshot unchanged; responsive 1366/390');
  await Promise.all([...interceptionCommands]);await delay(100);report.interceptionDiagnostics=interceptions.result();errors.push(...report.interceptionDiagnostics.unexpected);assert.deepEqual(errors,[]);report.status='PASS';
 }catch(error){
  report.status='FAIL';report.error=error.message;report.phase=phase;
- if(moderatorSession){try{report.visibleText=await evaluate(moderatorSession,'document.body.innerText.slice(0,6000)');const failure=await call('Page.captureScreenshot',{format:'png',captureBeyondViewport:false,fromSurface:false},moderatorSession,15000);fs.writeFileSync(`${out}/failure.png`,Buffer.from(failure.data,'base64'));}catch{report.diagnosticsUnavailable=true;}}
+ if(moderatorSession){try{report.visibleText=await evaluate(moderatorSession,'document.body?.innerText.slice(0,6000)');report.controls=await evaluate(moderatorSession,'({selects:[...document.querySelectorAll("select")].map(e=>({label:e.closest("label")?.firstChild?.textContent,value:e.value})),buttons:[...document.querySelectorAll("button")].slice(0,35).map(e=>({text:e.textContent,disabled:e.disabled}))})');const failure=await call('Page.captureScreenshot',{format:'png',captureBeyondViewport:false,fromSurface:false},moderatorSession,15000);fs.writeFileSync(`${out}/failure.png`,Buffer.from(failure.data,'base64'));}catch{report.diagnosticsUnavailable=true;}}
  throw error;
 }
 finally{
