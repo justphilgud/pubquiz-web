@@ -27,6 +27,12 @@ Echte PostgreSQL-Mitgliedschaft/Placement-Tests sind grün. Gehostete Browserabn
 des Bingo-Test-Falls steht noch aus.
 Matching-internes Drag-and-drop bleibt unverändert.
 
+Auch der direkte Einstieg `/bingo/[gameId]/vorbereitung` lädt nach der bestehenden
+Vorbereitungs-Berechtigungsprüfung den vorhandenen Rahmenzustand und übergibt ihn
+an dieselbe `PreparationPanel`-Komponente wie der Haupteditor. Intro/Outro bleiben
+fixiert; „Nicht im Ablauf“ folgt dem tatsächlichen Outro. Die gehostete Prüfung
+kontrolliert diese DOM-Reihenfolge vor dem echten Ziehen mit dem Mauszeiger.
+
 ## Datenvorbereitung (AP2/AP6)
 
 Lesende Basis `055e8605`: Film und Musik besitzt 45 Medien-/30 Vorlesequellen;

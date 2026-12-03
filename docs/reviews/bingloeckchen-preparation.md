@@ -1,101 +1,67 @@
-# Binglöckchen-Vorbereitung – technischer Prüfstand
+# Binglöckchen: Vorbereitung und Preview-Abnahme
 
-Stand 03.12.2026. **In Umsetzung; gehostete Preview-Abnahme noch offen.**
-Basis und derzeitige Production: `055e86054ee85eb9db202935886beb19058848a3`.
-Alle sechs AP in einem Feature-PR, NO_DELTA-Plan im selben PR. Kein Merge oder
-Production-Deployment; produktive Konsolidierung/Fragenanlage nicht ausgeführt.
+Stand: 03.12.2026. **Umsetzung vorhanden; gehostete Bedienabnahme noch offen.**
 
-| AP | Implementiert / lokal nachgewiesen | Noch zu prüfen |
+[PR #215](https://github.com/justphilgud/pubquiz-web/pull/215) enthält alle sechs Arbeitspakete. Basis und unveränderte Production: `055e86054ee85eb9db202935886beb19058848a3`. Release-Plan im Feature-PR, Typ `NO_DELTA`; keine neue Migration oder Abhängigkeit. Kein Merge, Production-Deployment oder produktiver Datenabgleich im Rahmen der Preview-Vorbereitung.
+
+## Soll, Umsetzung und Abnahme
+
+| AP | Implementiertes Verhalten | Nachweis / verbleibende Prüfung |
 |---|---|---|
-| 1 | Gemeinsame Edit-/Copy-Icons, bestehende Handler | Vergleich aller3 Ansichten und Aktionen gehostet |
-| 2 | 150 Quellenzeilen lesend geprüft, Film45MEDIA/30SPEECH, zentral75TEXT; CAS-Konsolidierung mit Erhalt des Bingo-Test-Verweises | Gehostete Konsolidierung/Wiedergabe und Produktionsfreigabe getrennt |
-| 3 | Mehrfach-Abendcheckboxen, unter Outro, atomare Platzierung/Reihenfolge/Rücknahme; echte PG-Tests | Gehostete Checkbox-/DnD-/Schutzprüfung |
-| 4 | Begründete manuelle Anerkennung, ursprünglicher negativer Befund, reguläres Los, kein Fake-Linienbeweis; echte PG-Rechte/Race/Retry/Reload/Undo | Sichtbarer Gewinnerablauf gehostet |
-| 5 | Original/Übersetzung persistierbar, nur ausgewählter Text Pflicht, de/de möglich; reine Speech ohne Pixelprüfung | Gehostete Freigabe/Fehler/Preview, lokale Systemstimme |
-| 6 | Strikter18er-Plan:17vorwärts/033rückwärts; unabhängige Draft-Referenzen ohne Medienattrappen | Isolierte75er-Fragenvorbereitung gehostet; echte Uploads später |
+| 1 | Gemeinsame Stift-/Kopieraktionen mit bestehenden Quizgrößen, Farben und zugänglichen Beschriftungen; bestehende Handler bleiben zuständig. | TypeScript und ESLint grün; Vergleichsscreenshots aller drei Ansichten und tatsächliche Aktionen gehostet noch offen. |
+| 2 | Medienbestand aus der Veranstaltungsrunde übernehmen; zentrale Definition und bestehende Abendverweise erhalten; exakte Revisions-/Inhaltsprüfung. | Alle 150 Quellenzeilen und Druckbegriffe lesend abgeglichen. Film und Musik: 45 Medien-/30 Vorlesequellen in der Runde, zentral bisher 75 Texte. Isolierte Konsolidierung, Wiederholung und direkter Rückweg erfolgreich. Gehostete Bedienabnahme offen; produktive Konsolidierung nicht ausgeführt. |
+| 3 | Mehrfach-Abendcheckboxen in Übersicht und Detail; Content unter Outro vormerken; bewusst per Drag-and-drop oder Positionsauswahl einordnen und zurücknehmen. | Echte PostgreSQL-Tests für Zuordnung, Platzierung, Reihenfolge, CAS und Berechtigungen grün. Gehostete Bedienprüfung und Screenshots offen. |
+| 4 | Negativen Bingo-Ruf mit Pflichtbegründung manuell anerkennen; Originalbefund erhalten, reguläres Stufenlos, Schutz vor Doppelbestätigung und Rücknahme. | Logik- und PostgreSQL-Tests einschließlich konkurrierender Änderung, Wiederholung, Reload und Rücknahme grün. Moderator-/Publikumsablauf gehostet offen. |
+| 5 | Original oder Übersetzung auswählen; nur ausgewählten Text verlangen; deutsche Originalbeschreibung ohne Übersetzung; passender dauerhafter Freigabefehler. | Template-, Validierungs-, Render- und Vorlesetests grün. Gehostete Ergebnislisten-/Editorprüfung offen. Systemstimme und hörbare Aussprache zusätzlich auf Veranstaltungsgerät prüfen. |
+| 6 | 18 unabhängige Weihnachtsvarianten: 17 vorwärts, nur Arbeitsnummer 033 rückwärts. Gedruckte Begriffe, Kugeln und alte Fragen erhalten. | Synthetische Einrichtung erzeugt 75 vorgemerkte Entwürfe mit 18 unabhängigen Varianten und ohne Weihnachtsmedien. Registry-Pflichtslots geprüft. Tatsächliche Uploads und Wiedergabe bleiben erwartete Zulieferung. |
 
-## Karten und Quellen
+Eine Vormerkung ist keine Medienquelle und macht eine Runde nicht spielbereit. Nach Upload und regulärer Freigabe muss die neue Medienfassung ausdrücklich übernommen werden. Laufende und historische Fassungen bleiben eingefroren.
 
-Alle840 vollständigen Kartenzeilen unverändert, geordnet nach ID:
-`21f02c9f9d1a4cb2fd82dfaf3ab3e0ae5a1de436abeea639140f21911560d3ff`.
-Algorithmus SHA256(UTF8(string_agg(row_to_json(card)::text,'' ORDER BY card.id))).
-Keine Karten neu erzeugt und keine produktiven Bewertungen verändert.
+## Bestandsprüfung und Karten
 
-[150-Zeilen-Abgleich](assets/bingloeckchen-preparation/zuordnung-150.csv) enthält
-Kugel, Arbeitsnummer, vollständige/gedruckte Lösung, Frage-ID, tatsächliche effektive
-Vorlage, gewünschte Änderung, Medien-ID/Slot/Dateiname und offenen Status.
-Dateinamen sind Metadaten; die Liste behauptet keine erfolgte Wiedergabe.
-Die Vorlage8bit ist eine bestehende dynamische Vorlage; die technische Musikbasis
-wird nicht als tatsächliche Vorlage ausgegeben.
+Der konkrete „Bingo-Test“-Fall ist nachvollzogen: Die zentrale Definition „Film und Musik“ hat einen gespeicherten Abendverweis ohne `round_id`. Es gibt keinen Nachweis einer Löschung. Die neue Vorbereitung zeigt diesen Content unter Outro in „Nicht im Ablauf“, bevor er bewusst eingeordnet wird.
 
-Die im Auftrag genannte `(1).xlsx` fehlt lokal. Vorhandene ältere Excel wurde nur
-als Vergleichsquelle verwendet (SHA256
-`1851010daf626154c3f25603f3385974bb3ad8208159234d51c4d19f161b844c`).
-Beide Blätter beginnen bei Arbeitsnummer1.10 bereits freigegebene Kurzbegriffe
-bleiben exakt erhalten. Die ausdrückliche18er-Tabelle im aktuellen Auftrag ist
-für AP6 verbindlich; keine Änderung anderer Rätsel.
+Alle **840 vollständigen Kartenzeilen** wurden geordnet nach ID lesend geprüft. Erneut bestätigter SHA-256:
 
-## Prüfungen
+`21f02c9f9d1a4cb2fd82dfaf3ab3e0ae5a1de436abeea639140f21911560d3ff`
 
-- TypeScript: grün (wird vor letztem Commit erneut geprüft).
-- ESLint geänderter TS/TSX-Dateien: grün (vor letztem Commit erneut prüfen).
-- Vollständige lokale echte PostgreSQL-Bingo-Prüfung:153,3s PASS, einschließlich
-  neuer Membership/Placement-, Pending-Source- und Manual-Decision-Szenarien.
-- Gezielt16 Template-/Quellen-/Planning-Tests PASS.
-- Lokale vollständige Bingo-Suite84/87PASS:3 bestehende Chrome-Testprofile scheiterten
-  beim Aufräumen unter Windows mit EPERM. Kein fachlicher Testfehler daraus abgeleitet;
-  Die5 betroffenen Matching-/Kartenprüfungs-Browserregressionen liefen anschließend
-  nacheinander vollständig grün; die isolierte CI/Preview-Prüfung steht noch aus. Fehlende neue Mock-Exports wurden korrigiert.
+Algorithmus: `SHA256(UTF8(string_agg(row_to_json(card)::text,'' ORDER BY card.id)))`. Zusätzlich wurden alle 150 gedruckten Begriffe einzeln gegen jede erhaltene Druck-Snapshot-Fassung der beiden Runden verglichen: **keine Abweichung**. Keine Karten neu erzeugt; keine produktiven Bewertungen oder Zuordnungen geändert.
 
-## Offene Grenzen und Freigabe
+Die [150-Zeilen-Zuordnungsliste](assets/bingloeckchen-preparation/zuordnung-150.csv) enthält Runde, Kugel, Arbeitsnummer, vollständige Lösung, Druckbegriff, Produktions-Frage-ID, tatsächliche Vorlage, geplante Variante, Medien-ID, Slot, Datei und Prüfstatus. Bestehende IDs werden nicht durch synthetische Preview-IDs ersetzt. Die aktuelle 8-Bit-Vorlage ist eine dynamische Vorlage; die technische Musikbasis wird nicht als ihre tatsächliche Vorlage ausgegeben.
 
-Weihnachtsmedien sind erwartete Zulieferung. Keine Ersatzdateien oder fiktiven
-Referenzen; bis Upload, Freigabe und Wiedergabe bleibt diese Runde nicht spielbereit.
-Synthetische Preview-Dateien prüfen Technik und ersetzen nicht echte Medienabnahme.
-Vorlesestimme/Aussprache muss auf dem Veranstaltungsgerät geprüft werden.
+Die im Auftrag genannte `Bingloeckchen_150_Raetsel(1).xlsx` wurde lokal nicht gefunden. Die vorhandene ältere Datei dient nur als Vergleichsquelle, SHA-256: `1851010daf626154c3f25603f3385974bb3ad8208159234d51c4d19f161b844c`. Beide Blätter beginnen bei Arbeitsnummer 1. Die zehn bereits freigegebenen Kurzbegriffe bleiben erhalten; die ausdrückliche 18er-Tabelle im aktuellen Auftrag ist für AP6 verbindlich.
 
-Preview-Link und Screenshots werden nach tatsächlicher gehosteter Prüfung ergänzt.
-Die fachliche Abnahme obliegt dem Nutzer. Vor produktiven Datenänderungen sind
-zusätzlich ausdrückliche Freigabe und verifiziertes Backup erforderlich.
+## Tatsächliche Film-und-Musik-Medien
 
-CI-Nachtrag: Der historische Central-Content-Plantest las fälschlich den neuen
-Feature-Plan. Er ist jetzt an den tatsächlich veröffentlichten Plan aus055e8605
-gebunden; seine Delta-/Schema-/Rückwegprüfungen bleiben unverändert. Gezielte
-45Plan-/Workflowtests grün.
+[Einzelnachweis der lesenden Browserprüfung](assets/bingloeckchen-preparation/medienpruefung-film-musik.json):
 
-Lesende Browser-Stichprobe auf der aktuellen Production-Ansicht:75von75vorhanden,
-Originalaufnahme Kugel1 readyState4 und fortschreitende Wiedergabe ohne Fehler,
-alle15Pixelbilder vollständig geladen. Keine Daten gespeichert. Dies ist noch
-kein vollständiger Wiedergabenachweis aller45Dateien oder30Systemstimmenausgaben.
+- Alle 30 gespeicherten Audio-Clips über native Browsersteuerung angespielt: `readyState=4`, fortgeschrittene Spielzeit, gültige Dauer, kein Medienfehler.
+- Alle 15 Pixelbilder geöffnet und vollständig geladen.
+- Alle 30 Vorlesequellen über „Vorlesen probehören“ geprüft. Kugel 31 und 61–75 (16 Quellen) melden „Text wird vorgelesen“. Kugeln 32–45 (14 Quellen) melden, dass die gespeicherte Stimme `Google Nederlands` auf diesem Gerät fehlt.
+- Abschließender UI-Status: „Keine ungespeicherten Änderungen“. Keine Stimme, Texte oder Quellrevisionen geändert; kein stiller Stimmfallback.
 
-150-Zeilen-Nachtrag: Alle150Begriffe wurden zusätzlich einzeln mit allen erhaltenen
-Druck-Snapshot-Fassungen der beiden Runden abgeglichen:0Abweichungen. Für die17neuen
-normalen Musikfragen ist der Registry-Pflichtslot `question_audio` vorgesehen,
-für033`music_reverse_audio`. Die Dateien bleiben erwartete Nutzerzulieferung.
+Dies belegt die technische Wiedergabe der tatsächlichen Bestandsdateien, keine vollständige gehörmäßige Identifikation jedes Lieds. Eine lokal neu generierte Rückwärtsdatei war bei Kugel 12 nicht byteidentisch mit dem gespeicherten Asset; das belegt keinen Defekt. Für die Abnahme wurden deshalb die tatsächlichen gespeicherten Dateien verwendet.
 
-## Tatsächliche Medienprüfung am 03.12.2026 (nur lesend)
+## Prüfprotokoll und Preview
 
-[Einzelnachweis](assets/bingloeckchen-preparation/medienpruefung-film-musik.json):
-Alle 30 gespeicherten Audio-Clips in der aktuellen Production-Matching-Tabelle
-über native Browsersteuerung angespielt: `readyState=4`, fortgeschrittene Spielzeit,
-gültige Dauer, kein Medienfehler. Alle 15 Pixelbilder geöffnet und vollständig geladen.
-Das prüft die tatsächlichen Bestandsdateien; keine neu erzeugten Ersatzdateien.
-Eine vollständige gehörmäßige Identifikation jedes Lieds ist damit nicht behauptet.
+- TypeScript und ESLint der geänderten Dateien: grün.
+- Vollständige lokale PostgreSQL-Bingo-Prüfung: PASS, 163 Sekunden; umfasst unveränderte Karten, manuelle Anerkennung und reguläre Publikumsrückmeldung.
+- Gezielte Quellen-/Planungstests: 16 PASS; Release-/Workflowtests: 45 PASS; Vorlese-/Template-/Renderingregressionen: 118 PASS.
+- Die unter Windows beim Aufräumen gescheiterten Chrome-Profile wurden einzeln erneut geprüft; die betroffenen Browserregressionen sind grün.
+- PDF-Leistungstest: 720 Karten in 14,8 Sekunden, 840 Karten in 16,9 Sekunden, jeweils innerhalb des bestehenden 60-Sekunden-Budgets.
+- CI für `361147ab41ca876a38cc38645d7423f82b0bdf89`: vollständig grün.
+- CI für `167ea85745ba8eea5fe505b76cf2a9bc9d455e72`: Bingo-Suite 87/87 und Datenbank-/Browserjob grün; ein bestehender Design-Browsertest las eine noch unvollständige Chrome-DevTools-Datei. Nur der fehlgeschlagene Job wurde erneut ausgeführt; die vollständige CI ist jetzt grün (Lauf 47120459058, Versuch 2).
 
-Alle 30 Vorlesequellen über ihre echte „Vorlesen probehören“-Aktion geprüft:
-Kugel 31 und 61–75 (16 Quellen) melden „Text wird vorgelesen“. Kugeln 32–45
-(14 Quellen) melden: gespeicherte Stimme `Google Nederlands` auf diesem Gerät
-nicht verfügbar. Das bleibt eine ausdrücklich offene Geräteprüfung für den Abend;
-keine Stimme, Texte oder Quellrevisionen wurden geändert, kein stiller Fallback.
-Abschließender UI-Status: „Keine ungespeicherten Änderungen“.
+Die erste gehostete Einrichtung deckte fehlende Standardvorlagen in der synthetischen Review-Datenbank auf. Die vier vorhandenen kanonischen Vorlagen wurden dort ergänzt; bestehende Zeilen und Migrationen unverändert. Die Einrichtung ist im Prüfskript reproduzierbar. Anschließend bestand die vollständige synthetische Einrichtung. Der Browsertest zählte danach ein zusätzliches Abendauswahl-`details` als Matching-Zeile; die Assertion ist nun auf die Tabelle begrenzt und muss gehostet erneut laufen.
 
-Zusatzprüfung lokaler Quelldateien: Eine neu generierte Rückwärtsdatei (mindestens
-Kugel 12) ist nicht byteidentisch mit dem gespeicherten Asset. Das ist kein belegter
-Defekt der gespeicherten Datei. Die obige frische Wiedergabeprüfung verwendet daher
-direkt die tatsächlichen gespeicherten Dateien, nicht lokale Neuberechnungen.
+**Die bisherigen Preview-Läufe sind keine bestandene Bedienabnahme.** Finaler Preview-Link, Prüflauf und aussagekräftige Screenshots werden erst nach erfolgreicher gehosteter Prüfung eingetragen.
 
-Aktueller lokaler PostgreSQL-Lauf: PASS (163 s), einschließlich unveränderter Karten,
-manueller Anerkennung und regulärer Publikumsrückmeldung. Separater Browsertest
-für Templateauswahl PASS. PDF-Leistungstest PASS: 720 Karten 14,8 s; 840 Karten
-16,9 s, jeweils innerhalb des bestehenden 60-Sekunden-Budgets. Neue CI und die
-gehostete Preview-Abnahme bleiben für den abschließenden Stand erforderlich.
+## Grenzen und Freigabe
+
+Weihnachtsmedien sind erwartete Zulieferung. Für die 17 normalen Musikfragen ist der Registry-Pflichtslot `question_audio` vorgesehen, für 033 `music_reverse_audio`. Aufnahme und Dateirichtung vor Verarbeitung prüfen, damit 033 nicht doppelt umgekehrt wird. Keine Ersatzdateien oder fiktiven Medienreferenzen. Bis Upload, regulärer Freigabe und Wiedergabetest ist diese Runde **nicht vollständig spielbereit**.
+
+Die 14 nicht verfügbaren niederländischen Stimmen und die Aussprache müssen auf dem Veranstaltungsgerät geprüft werden. Der deterministische Browsertest kann Text und Sprache an der Vorleseschnittstelle prüfen, ersetzt kein Hören.
+
+Die fachliche Abnahme obliegt dem Nutzer. Produktive Konsolidierung und Fragenvorbereitung erfordern danach ausdrückliche Freigabe und ein verifiziertes Backup. Der vorhandene direkte Rückweg wurde isoliert geprüft; nach weiteren Änderungen an den Daten ist ein neuer Konflikt-/Rückwegabgleich nötig. Ältere Software versteht neue manuelle Journalentscheidungen und Vormerkungen nicht vollständig; Rückwege nach erster Nutzung benötigen einen geprüften Adapter. Keine improvisierte Löschung oder Wiederherstellung.
+
+Preview-Nachtrag: Lauf 47123672456 auf 167ea857 hat die Einrichtung und die Bedienabläufe bis zum letzten Quiz-Kopierdialog durchlaufen, ohne Browserfehler. Der sichtbare Knopf war aktiviert; der Test suchte fälschlich auch in geschlossenen Dialogen. Die Knopfauswahl ist nun auf sichtbare Elemente begrenzt. Die direkte Vorbereitungsseite erhält außerdem denselben lesend geladenen Intro-/Outro-Stand wie der Haupteditor; die nächste Prüfung kontrolliert Content ausdrücklich hinter dem sichtbaren Outro. Fehler- und Icon-Screenshots werden gezielt auf die relevanten Elemente gescrollt. Vollständige gehostete Abnahme bleibt bis zum erneuten Lauf offen.

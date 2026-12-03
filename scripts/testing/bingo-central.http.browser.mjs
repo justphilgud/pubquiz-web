@@ -48,7 +48,9 @@ try{
  report.browserCapabilities=await evaluate(s,`({timeZone:Intl.DateTimeFormat().resolvedOptions().timeZone,speechSupported:typeof window.speechSynthesis?.speak==='function'&&typeof SpeechSynthesisUtterance==='function',voiceLanguages:[...new Set((window.speechSynthesis?.getVoices()??[]).map(v=>v.lang))]})`);
  const runtime=await evaluate(s,"fetch('/api/admin/monitoring',{cache:'no-store'}).then(r=>r.json())");assert.equal(runtime.release,fixture.sha);assert.equal(runtime.environment,'preview');assert.equal(runtime.db.ok,true);
  const click=async text=>{
-  const find=`[...document.querySelectorAll('button')].find(e=>e.textContent.trim()===${JSON.stringify(text)})`;
+  // Every Quiz card keeps its own closed dialog in the DOM. Only a visible
+  // button can be the user's intended target; hidden copies may be disabled.
+  const find=`[...document.querySelectorAll('button')].find(e=>e.textContent.trim()===${JSON.stringify(text)}&&e.getClientRects().length>0)`;
   await until(()=>evaluate(s,`document.readyState==='complete'&&!!(${find})&&!(${find}).disabled`),'interactive '+text);
   const point=await evaluate(s,`(()=>{const b=${find};b.scrollIntoView({block:'center'});const r=b.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}})()`);
   await call('Input.dispatchMouseEvent',{type:'mousePressed',...point,button:'left',clickCount:1},s);await call('Input.dispatchMouseEvent',{type:'mouseReleased',...point,button:'left',clickCount:1},s);
