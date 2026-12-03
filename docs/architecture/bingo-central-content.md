@@ -95,6 +95,11 @@ Fremdschlüssel/Checks und begrenzte Unique-Indizes; kein Backfill. Feature-Plan
 Bestehende geschützte CI-/Environment-Freigaben bleiben erhalten.
 Die Preview-Konfiguration meldet bei Fehlern nur feste Prüfschrittkennungen und
 HTTP-Statuscodes; Assertion-Werte und Secret-Inhalte werden nie protokolliert.
+Für exakt `codex/bingo-central-content` ist seit 03.12.2026 ein neues zufälliges,
+branchbezogenes Preview-AUTH_SECRET ausdrücklich genehmigt. Die administrative
+Konfiguration erzeugt es einmalig aus 48 kryptografischen Zufallsbytes, speichert
+es als sensitive ausschließlich für Preview und erhält es bei Wiederaufrufen.
+Andere Secrets werden dafür weder gelesen noch entschlüsselt oder rotiert.
 Vor Nutzung ist ein DDL-Rückweg möglich; bei Zuordnungen, Veröffentlichung,
 Archivierung, technischen Ablagen oder Duplikaten blockiert der geprüfte Rückweg.
 Keine Nutzerdaten zur Erzwingung eines Rollbacks löschen. Ein späterer Rückweg

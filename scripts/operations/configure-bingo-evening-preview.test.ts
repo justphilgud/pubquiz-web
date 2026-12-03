@@ -1,6 +1,22 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { eveningPreviewVariables, safePreviewConfigurationFailure } from "./configure-bingo-evening-preview";
+import { centralPreviewAuthVariable, eveningPreviewVariables, safePreviewConfigurationFailure } from "./configure-bingo-evening-preview";
+
+test('approved new identity is branch-only, random and idempotent without reading other secrets', () => {
+  const branch = 'codex/bingo-central-content';
+  const unrelated = [{key:'AUTH_SECRET',target:['preview','production'],type:'sensitive'}];
+  const auth = centralPreviewAuthVariable(branch, unrelated);
+  assert.ok(auth);
+  assert.deepEqual({ ...auth, value:'redacted' }, {key:'AUTH_SECRET', value:'redacted',type:'sensitive',target:['preview'],gitBranch:branch});
+  assert.match(auth.value,/^[A-Za-z0-9_-]{64}$/);
+  assert.notEqual(centralPreviewAuthVariable(branch, [])?.value, auth.value);
+  assert.equal(centralPreviewAuthVariable(branch, [...unrelated,auth], () => { throw Error('Must not rotate'); }), null);
+  assert.throws(() => centralPreviewAuthVariable('main', []));
+  assert.throws(() => centralPreviewAuthVariable(branch, [{...auth,target:['production','preview']}]));
+  assert.throws(() => centralPreviewAuthVariable(branch, [{...auth,type:'plain'}]));
+  assert.throws(() => centralPreviewAuthVariable(branch, [auth,auth]));
+  assert.throws(() => centralPreviewAuthVariable(branch, [], () => 'weak'));
+});
 
 test('Preview configuration diagnostics expose fixed stages and HTTP status, never error values', () => {
   assert.match(safePreviewConfigurationFailure(new Error('PREVIEW_CONFIGURATION_HTTP_403')), /code=PREVIEW_CONFIGURATION_HTTP_403/);

@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { randomBytes } from "node:crypto";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { checkVercelGitPreview, type GitPreviewDeploymentInput } from "../deploy-vercel-git-preview";
@@ -14,6 +15,21 @@ export function safePreviewConfigurationFailure(error: unknown) {
   const code = error instanceof Error && /^PREVIEW_CONFIGURATION_HTTP_[0-9]{3}$/.test(error.message)
     ? error.message : "VALIDATION_FAILED";
   return `BINGO_EVENING_PREVIEW_CONFIGURATION_FAILED stage=${configurationStage} code=${code}; no deployment performed.`;
+}
+
+export function centralPreviewAuthVariable(branch: string, metadata: Variable[], create = () => randomBytes(48).toString('base64url')) {
+  assert.equal(branch, 'codex/bingo-central-content');
+  const existing = metadata.filter(v => v.key === 'AUTH_SECRET' && v.gitBranch === branch);
+  assert.ok(existing.length <= 1, 'PREVIEW_AUTH_AMBIGUOUS');
+  if (existing.length) {
+    assert.deepEqual(existing[0].target, ['preview']);
+    assert.ok(existing[0].type === 'sensitive' || existing[0].type === 'encrypted' && existing[0].visibility === 'secret');
+    return null; // Preserve this branch's existing identity without decrypting or rotating it.
+  }
+  // Explicitly approved for this exact branch on 2026-12-03. No shared or Production secret is read.
+  const value = create();
+  assert.ok(/^[A-Za-z0-9_-]{64}$/.test(value), 'PREVIEW_AUTH_RANDOM_VALUE_INVALID');
+  return { key: 'AUTH_SECRET', value, type: 'sensitive', target: ['preview'], gitBranch: branch };
 }
 
 export function eveningPreviewVariables(environment: Record<string, string | undefined>) {
@@ -69,17 +85,9 @@ async function main() {
   configurationStage = "READ_ENVIRONMENT_METADATA";
   const before = await read();
   if(central){
-    // Reuse only the approved synthetic Preview identity; never read Production secrets.
-    configurationStage = "SELECT_PREVIEW_ONLY_AUTH_REFERENCE";
-    const candidates=before.filter(v=>v.key==='AUTH_SECRET'&&JSON.stringify(v.target)===JSON.stringify(['preview'])&&v.gitBranch==='codex/bingo-matching-hydration');
-    const shared=before.filter(v=>v.key==='AUTH_SECRET'&&JSON.stringify(v.target)===JSON.stringify(['preview'])&&!v.gitBranch);
-    const source=candidates.length===1?candidates:shared;
-    assert.equal(source.length,1,'ISOLATED_PREVIEW_AUTH_REFERENCE_UNVERIFIED');assert.ok(source[0].id);
-    configurationStage = "READ_SELECTED_PREVIEW_AUTH";
-    const existing=await request(`https://api.vercel.com/v1/projects/${project}/env/${source[0].id}?teamId=${team}&decrypt=true`);
-    configurationStage = "VALIDATE_SELECTED_PREVIEW_AUTH";
-    assert.equal(typeof existing.value,'string');assert.ok(existing.value.length>=32);
-    variables.push({key:'AUTH_SECRET',value:existing.value,type:'sensitive',target:['preview'],gitBranch:review.branch});
+    configurationStage = "ENSURE_EXACT_BRANCH_AUTH";
+    const auth = centralPreviewAuthVariable(review.branch, before);
+    if (auth) variables.push(auth);
   }
   configurationStage = "VALIDATE_EXACT_TARGET";
   for (const variable of before.filter(own)) assert.deepEqual(variable.target, ["preview"]);
