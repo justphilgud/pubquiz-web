@@ -87,7 +87,7 @@ test("additive draft migration and real repository authorization on isolated Pos
   assert.equal(bingo.status,"DRAFT");
   const columns = (await db.query(COLUMN_SQL)).rows[0].coalesce as Column[];
   auditColumns(columns);
-  assert.equal(columns.filter(c=>c.schema==="pubquiz"&&c.table==="game_drafts").length,11,"backup column inventory must include every new column, including print overrides");
+  assert.equal(columns.filter(c=>c.schema==="pubquiz"&&c.table==="game_drafts").length,13,"backup column inventory must include every new column, including print overrides");
   const catalog = (await db.query(CATALOG_SQL)).rows[0].json_build_object as {constraints:{table:string;type:string}[]};
   // PostgreSQL 18 adds separate NOT NULL catalog rows; column inventory checks nullability.
   assert.equal(catalog.constraints.filter(c=>c.table==="game_drafts"&&c.type!=="n").length,7,"backup catalog must cover new constraints, including the print-only Bingo gate");

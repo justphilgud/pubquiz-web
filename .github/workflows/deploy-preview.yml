@@ -437,6 +437,25 @@ jobs:
           path: .artifacts/bingo-speech-preview/
           if-no-files-found: error
           retention-days: 14
+      - name: Prepare isolated central-content acceptance fixture
+        if: github.ref == 'refs/heads/codex/bingo-central-content'
+        env:
+          BINGO_EVENING_ACCOUNTS: ${{ secrets.BINGO_EVENING_ACCOUNTS }}
+        run: node --import tsx scripts/testing/bingo-central-preview-fixture.ts
+      - name: Hosted central-content and calendar acceptance
+        if: github.ref == 'refs/heads/codex/bingo-central-content'
+        env:
+          BINGO_EVENING_PREVIEW_URL: ${{ steps.deploy.outputs.url }}
+          BINGO_EVENING_ACCOUNTS: ${{ secrets.BINGO_EVENING_ACCOUNTS }}
+        run: node scripts/testing/bingo-central.http.browser.mjs
+      - name: Upload central-content acceptance evidence
+        if: always() && github.ref == 'refs/heads/codex/bingo-central-content'
+        uses: actions/upload-artifact@v4
+        with:
+          name: bingo-central-acceptance
+          path: .artifacts/bingo-central-preview/
+          if-no-files-found: error
+          retention-days: 14
       - name: Synthetic winner-round acceptance
         if: github.ref == 'refs/heads/codex/bingo-winner-round'
         env:

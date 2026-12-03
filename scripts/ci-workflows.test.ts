@@ -289,7 +289,7 @@ test('Matching UX Preview cannot run the shared migration job and retains all ex
 
  test('Bingo colors uses only its approved isolated migration and exact branch', () => {
   const job = preview.slice(preview.indexOf('  isolated-preview:'));
-  assert.ok(job.includes("(github.ref == 'refs/heads/codex/bingo-evening-dramaturgy' || github.ref == 'refs/heads/codex/bingo-presentation-colors' || github.ref == 'refs/heads/codex/bingo-moderation-hydration' || github.ref == 'refs/heads/codex/sonderbingo' || github.ref == 'refs/heads/codex/bingo-pdf-numeric-wildcards' || github.ref == 'refs/heads/codex/bingo-print-clarity' || github.ref == 'refs/heads/codex/bingo-live-moderation' || github.ref == 'refs/heads/codex/bingo-winner-round' || github.ref == 'refs/heads/codex/bingo-ui-media-import' || github.ref == 'refs/heads/codex/bingo-text-speech' || github.ref == 'refs/heads/codex/bingo-matching-hydration')"));
+  assert.ok(job.includes("(github.ref == 'refs/heads/codex/bingo-evening-dramaturgy' || github.ref == 'refs/heads/codex/bingo-presentation-colors' || github.ref == 'refs/heads/codex/bingo-moderation-hydration' || github.ref == 'refs/heads/codex/sonderbingo' || github.ref == 'refs/heads/codex/bingo-pdf-numeric-wildcards' || github.ref == 'refs/heads/codex/bingo-print-clarity' || github.ref == 'refs/heads/codex/bingo-live-moderation' || github.ref == 'refs/heads/codex/bingo-winner-round' || github.ref == 'refs/heads/codex/bingo-ui-media-import' || github.ref == 'refs/heads/codex/bingo-text-speech' || github.ref == 'refs/heads/codex/bingo-matching-hydration' || github.ref == 'refs/heads/codex/bingo-central-content')"));
   assert.ok(preview.includes("github.ref != 'refs/heads/codex/bingo-presentation-colors' &&"));
   assert.ok(job.indexOf('scripts/verify-preview-ci.ts') < job.indexOf('scripts/operations/apply-bingo-color-preview.ts'));
   assert.ok(job.includes("if: github.ref == 'refs/heads/codex/bingo-presentation-colors'"));
@@ -360,4 +360,13 @@ test('matching hydration Preview remains exact-branch isolated and reuses synthe
  assert.ok(job.indexOf('verify-evidence')<job.indexOf('scripts/deploy-vercel-git-preview.ts'));
  assert.ok(job.includes('scripts/testing/bingo-speech-preview-fixture.ts'));
  assert.ok(job.includes('scripts/testing/bingo-speech.http.browser.mjs'));
+});
+
+
+test('central-content Preview has an exact isolated additive migration and cannot enter shared migration',()=>{
+ const general=preview.slice(preview.indexOf('  deploy-preview:'),preview.indexOf('  isolated-preview:'));
+ assert.ok(general.includes("github.ref != 'refs/heads/codex/bingo-central-content' &&"));
+ assert.ok(preview.includes("github.ref == 'refs/heads/codex/bingo-central-content'"));
+ assert.ok(preview.includes('node --import tsx scripts/operations/apply-bingo-central-content-preview.ts'));
+ assert.ok(preview.includes('node scripts/verify-preview-ci.ts'));
 });

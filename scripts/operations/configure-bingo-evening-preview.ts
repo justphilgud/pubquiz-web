@@ -56,19 +56,30 @@ async function main() {
     const response = await request(base + "&decrypt=false");
     return Array.isArray(response) ? response : response.envs;
   };
-  const own = (variable: Variable) => variable.gitBranch === review.branch && keys.includes(variable.key);
+  const central=review.branch==='codex/bingo-central-content';
+  const own = (variable: Variable) => variable.gitBranch === review.branch && (keys.includes(variable.key)||central&&variable.key==='AUTH_SECRET');
   const before = await read();
+  if(central){
+    // Reuse only the approved synthetic Preview identity; never read Production secrets.
+    const candidates=before.filter(v=>v.key==='AUTH_SECRET'&&JSON.stringify(v.target)===JSON.stringify(['preview'])&&v.gitBranch==='codex/bingo-matching-hydration');
+    const shared=before.filter(v=>v.key==='AUTH_SECRET'&&JSON.stringify(v.target)===JSON.stringify(['preview'])&&!v.gitBranch);
+    const source=candidates.length===1?candidates:shared;
+    assert.equal(source.length,1,'ISOLATED_PREVIEW_AUTH_REFERENCE_UNVERIFIED');assert.ok(source[0].id);
+    const existing=await request(`https://api.vercel.com/v1/projects/${project}/env/${source[0].id}?teamId=${team}&decrypt=true`);
+    assert.equal(typeof existing.value,'string');assert.ok(existing.value.length>=32);
+    variables.push({key:'AUTH_SECRET',value:existing.value,type:'sensitive',target:['preview'],gitBranch:review.branch});
+  }
   for (const variable of before.filter(own)) assert.deepEqual(variable.target, ["preview"]);
   const result = await request(base + "&upsert=true", variables);
   assert.equal(result.failed?.length ?? 0, 0, "PREVIEW_CONFIGURATION_PARTIAL_FAILURE");
   const after = await read();
   const snapshot = (values: Variable[]) => values.filter(v => !own(v)).sort((a, b) => String(a.id).localeCompare(String(b.id)));
   assert.deepEqual(snapshot(after), snapshot(before), "UNRELATED_ENVIRONMENT_METADATA_CHANGED");
-  for (const key of keys) {
+  for (const key of [...keys,...(central?['AUTH_SECRET']:[])]) {
     const matches = after.filter(v => own(v) && v.key === key);
     assert.equal(matches.length, 1);
     assert.deepEqual(matches[0].target, ["preview"]);
-    assert.ok(key === "DATABASE_URL"
+    assert.ok(key === "DATABASE_URL"||key==='AUTH_SECRET'
       ? matches[0].type === "sensitive" || (matches[0].type === "encrypted" && matches[0].visibility === "secret")
       : matches[0].type === "encrypted");
   }
