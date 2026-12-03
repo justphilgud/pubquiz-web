@@ -1,6 +1,16 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { eveningPreviewVariables } from "./configure-bingo-evening-preview";
+import { eveningPreviewVariables, safePreviewConfigurationFailure } from "./configure-bingo-evening-preview";
+
+test('Preview configuration diagnostics expose fixed stages and HTTP status, never error values', () => {
+  assert.match(safePreviewConfigurationFailure(new Error('PREVIEW_CONFIGURATION_HTTP_403')), /code=PREVIEW_CONFIGURATION_HTTP_403/);
+  for (const error of [new Error('secret-value database-url'), new assert.AssertionError({ actual: 'secret-value', expected: 'other-secret' }), 'secret-value']) {
+    const message = safePreviewConfigurationFailure(error);
+    assert.match(message, /stage=VALIDATE_INPUT code=VALIDATION_FAILED/);
+    assert.ok(!message.includes('secret-value'));
+    assert.ok(!message.includes('other-secret'));
+  }
+});
 
 const environment = {
   DEPLOYMENT_BRANCH: 'codex/bingo-evening-dramaturgy', DEPLOYMENT_ENV: 'preview', DEPLOYMENT_EVENT: 'workflow_dispatch',

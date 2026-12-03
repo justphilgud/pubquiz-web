@@ -93,6 +93,8 @@ Keine Bereinigung wird automatisch beim Upgrade ausgeführt.
 Fremdschlüssel/Checks und begrenzte Unique-Indizes; kein Backfill. Feature-Plan
 `BINGO_CENTRAL_CONTENT` im selben PR bindet exakte Basis, SQL und Modellhash.
 Bestehende geschützte CI-/Environment-Freigaben bleiben erhalten.
+Die Preview-Konfiguration meldet bei Fehlern nur feste Prüfschrittkennungen und
+HTTP-Statuscodes; Assertion-Werte und Secret-Inhalte werden nie protokolliert.
 Vor Nutzung ist ein DDL-Rückweg möglich; bei Zuordnungen, Veröffentlichung,
 Archivierung, technischen Ablagen oder Duplikaten blockiert der geprüfte Rückweg.
 Keine Nutzerdaten zur Erzwingung eines Rollbacks löschen. Ein späterer Rückweg
