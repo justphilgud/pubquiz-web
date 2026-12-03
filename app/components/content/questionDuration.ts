@@ -1,4 +1,5 @@
 import { estimateReadingDuration } from "@/app/fragen/editor/readingDuration";
+import {selectedSpeech} from '@/app/fragen/editor/speechSelection';
 import { parseQuestionTemplateConfigDraft } from "@/app/fragen/editor/pixelTemplateConfig";
 import { questionTemplateIds as T, resolveCanonicalQuestionTemplateId } from "@/app/fragen/editor/templates/questionTemplateRegistry";
 
@@ -9,7 +10,7 @@ export function questionDurationPreview(templateId: string | null, question: str
   const translation = data?.kind === "TRANSLATION_READ_ALOUD" ? data : null;
   return {
     questionSeconds: id === T.translationReadAloud && question.trim() ? estimateReadingDuration(question).seconds : null,
-    translationSeconds: translation?.translation.trim() ? estimateReadingDuration(translation.translation, translation.speed).seconds : null,
+    translationSeconds: translation&&selectedSpeech(translation).text.trim() ? estimateReadingDuration(selectedSpeech(translation).text, translation.speed).seconds : null,
     audioUrls: media.filter(m => m.slot_key?.includes("audio") || /\.(mp3|wav|ogg|m4a|aac|flac|webm)(?:[?#]|$)/i.test(m.datei))
       .map(m => ({ url: /^https?:\/\//.test(m.datei) || m.datei.startsWith("/") ? m.datei : `/medien/${m.datei}`, label: m.slot_key === "lyrics_tts_audio" ? "Vorlese-Audiodatei" : "Audiodatei" })),
   };

@@ -30,7 +30,11 @@ Medienablage pro Reihe ist kein Zuordnungsziel, kein öffentlicher Termin und ke
 Eintrag der Abendübersicht. Bestehende Quellenkontexte bleiben erhalten.
 
 Schreibvorgänge prüfen aktuelle Rechte, Revisionen und Zielzugehörigkeit. Belegte
-Runden werden nicht überschrieben; beim Abendwechsel wird die Rundenauswahl geleert.
+Runden werden nicht überschrieben. Neuer Standard: direkte Mehrfachcheckboxen in
+Content-Übersicht und Detailansicht; die frühere Rundenauswahl entfällt dort.
+Abendverweise erscheinen automatisch unter dem Outro in „Nicht im Ablauf“.
+Ausdrückliche Platzierung/Reihenfolge/Rücknahme mit DnD oder Positionsauswahl
+beschreibt [Binglöckchen-Vorbereitung](bingloeckchen-preparation.md).
 Zusätzliche Spiel-Sperren werden mit NOWAIT genommen, damit die bestehende
 Spiel→Reihen-Sperrreihenfolge nicht durch blockierendes Warten umgekehrt wird.
 Konflikte rollen vollständig zurück und behalten den Browserentwurf.

@@ -343,18 +343,20 @@ function contentFieldsForDefinition(
   if (definition.editorKind === "TRANSLATION_READ_ALOUD") {
     return [
       prompt,
+      // Conditional requirement is enforced by the structured template validator.
+      {key:'speechSource',type:'STRING',cardinality:'OPTIONAL',requiredAt:'NEVER',ownership:'CONTENT_ITEM'},
       {
         key: "originalText",
         type: "RICH_TEXT",
-        cardinality: "ONE",
-        requiredAt: "ON_APPROVE",
+        cardinality: "OPTIONAL",
+        requiredAt: "NEVER",
         ownership: "CONTENT_ITEM",
       },
       {
         key: "translation",
         type: "RICH_TEXT",
-        cardinality: "ONE",
-        requiredAt: "ON_APPROVE",
+        cardinality: "OPTIONAL",
+        requiredAt: "NEVER",
         ownership: "CONTENT_ITEM",
       },
       solution,

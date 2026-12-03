@@ -13,7 +13,7 @@ test('thirty speech sources and forty-five retained media use bounded reads, ret
  const calls:{ids?:readonly number[];assetReads:number;retainedReads:number;authorizations:number}={assetReads:0,retainedReads:0,authorizations:0};
  let denied=false;
  const fixture={sources:async(ids:readonly number[])=>{calls.authorizations++;calls.ids=ids;if(denied)throw Error('fresh permission denied');return new Map(ids.map(id=>[id,{view:{revision:'b'.repeat(64),speech,answers:[]}}]));}};
- const mocks:Record<string,string>={'server-only':'','./source.server':'export const authorizedSources=async(tx,user,series,ids)=>fixture.sources(ids);'};
+ const mocks:Record<string,string>={'server-only':'','./source.server':'export const authorizedPlannedSources=async()=>new Map();export const authorizedSources=async(tx,user,series,ids)=>fixture.sources(ids);'};
  const bundle=await build({entryPoints:['app/bingo/matching/validation.server.ts'],bundle:true,write:false,platform:'node',format:'cjs',packages:'external',plugins:[{name:'validation-fixture',setup(api){api.onResolve({filter:/.*/},a=>Object.hasOwn(mocks,a.path)?{path:a.path,namespace:'fixture'}:undefined);api.onLoad({filter:/.*/,namespace:'fixture'},a=>({contents:mocks[a.path],loader:'js'}));}}]});
  const runtime={exports:{}};new Function('require','module','exports','fixture',bundle.outputFiles[0].text)(createRequire(import.meta.url),runtime,runtime.exports,fixture);
  const api=runtime.exports as typeof import('./validation.server');

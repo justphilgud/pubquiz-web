@@ -18,7 +18,8 @@ export async function readRoundContent(userId:number) {
     const choices=(await gameSeriesForActor(tx,userId,'BINGO')).filter(c=>c.canWrite);
     const rows=choices.length?await tx.$queryRaw<RoundTemplate[]>`SELECT id,eventreihe_id,name,planned_draws,config,source_game_id,revision,created_at FROM pubquiz.bingo_round_templates WHERE eventreihe_id=ANY(${choices.map(c=>c.id)}::int[]) ORDER BY created_at DESC,id`:[];
     const games=await tx.game_drafts.findMany({where:{eventart:'BINGO',is_content_workspace:false,archived_at:null,eventreihe_id:{in:choices.filter(c=>!c.isArchived).map(c=>c.id)}},select:{id:true,titel:true,eventreihe_id:true},orderBy:{created_at:'desc'}});
-    return {choices,games,templates:rows.map(r=>({...r,config:r.config===null?null:parseTermSet(r.config),createdAt:r.created_at.toISOString()}))};
+    const assignments=await tx.bingo_content_assignments.findMany({where:{template_id:{in:rows.map(r=>r.id)},detached_at:null,game:{eventreihe_id:{in:choices.map(c=>c.id)}}},select:{id:true,revision:true,game_id:true,round_id:true,template_id:true,game:{select:{titel:true,archived_at:true,eventreihe:{select:{ist_archiviert:true}}}}}});
+    return {choices,games,assignments:assignments.map(a=>({id:a.id,revision:a.revision,gameId:a.game_id,roundId:a.round_id,templateId:a.template_id,title:a.game.titel,archived:!!a.game.archived_at||a.game.eventreihe.ist_archiviert})),templates:rows.map(r=>({...r,config:r.config===null?null:parseTermSet(r.config),createdAt:r.created_at.toISOString()}))};
   });
 }
 async function sourceWorkspace(tx:Tx,seriesId:number){

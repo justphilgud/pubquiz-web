@@ -1,6 +1,7 @@
 "use client";
 
 import {DEFAULT_SPEECH_VOICE} from "../speechDefaults";
+import {selectedSpeech} from '../speechSelection';
 import { useState, type ComponentType } from "react";
 import { PairsEditor } from "./PairsEditor";
 import { FactsTemplateEditor } from "./FactsTemplateEditor";
@@ -54,7 +55,7 @@ type Props = {
 type EditorProps = Omit<Props, "kind">;
 const inputClass = "min-h-11 w-full rounded-xl border border-slate-300 px-3 py-2";
 
-function previewSpeech(text: string, speed: number, voiceId = "default") {
+function previewSpeech(text: string, speed: number, voiceId = "default", language = "") {
   if (!text.trim()) return;
   if (!("speechSynthesis" in window)) return "Dieser Browser unterstützt keine Sprachausgabe.";
   const voice = resolveSpeechVoice(voiceId);
@@ -63,6 +64,7 @@ function previewSpeech(text: string, speed: number, voiceId = "default") {
   const utterance = new SpeechSynthesisUtterance(text);
   utterance.rate = speed;
   utterance.voice = voice;
+  if(language)utterance.lang=language;
   if (voiceId === DEFAULT_SPEECH_VOICE) utterance.lang = voice!.lang;
   window.speechSynthesis.speak(utterance);
 }
@@ -173,12 +175,13 @@ const languageNames: Record<(typeof QUESTION_LANGUAGE_CODES)[number], string> = 
 
 function TranslationEditor(props: EditorProps) {
   const [previewError,setPreviewError]=useState<string|null>(null);
-  const targetLanguage = props.data?.kind === "TRANSLATION_READ_ALOUD" ? props.data.targetLanguage : "";
+  const targetLanguage = props.data?.kind === "TRANSLATION_READ_ALOUD" ? selectedSpeech(props.data).language : "";
   const voiceGroups = useSpeechVoices(targetLanguage);
   if (props.data?.kind !== "TRANSLATION_READ_ALOUD") return null;
   const data = props.data;
   const voices = [...voiceGroups.matching, ...voiceGroups.others];
-  const reading = estimateReadingDuration(data.translation, data.speed);
+  const speech=selectedSpeech(data);
+  const reading = estimateReadingDuration(speech.text, data.speed);
   const selectedVoice = data.voiceId === DEFAULT_SPEECH_VOICE || voices.some((voice) => voice.id === data.voiceId)
     ? data.voiceId
     : "default";
@@ -188,6 +191,7 @@ function TranslationEditor(props: EditorProps) {
   };
   return <section className="grid gap-4 rounded-2xl border border-slate-200 bg-white p-4 sm:grid-cols-2">
     <h2 className="font-semibold sm:col-span-2">Übersetzt vorgelesen</h2>
+    <label className="text-sm font-medium sm:col-span-2">Vorlesequelle<select className={`${inputClass} mt-1`} value={data.speechSource??'TRANSLATION'} disabled={props.disabled} onChange={e=>commit(props,{...data,speechSource:e.target.value as 'ORIGINAL'|'TRANSLATION'})}><option value="TRANSLATION">Übersetzung vorlesen</option><option value="ORIGINAL">Originaltext vorlesen</option></select><span>Nur der ausgewählte Text ist Pflicht. Der andere Text kann leer bleiben; nichts wird automatisch übersetzt oder kopiert.</span></label>
     <label className="text-sm font-medium sm:col-span-2">Original
       <textarea className={`${inputClass} mt-1`} maxLength={TRANSLATION_TEXT_MAX_LENGTH} value={data.originalText} disabled={props.disabled}
         onChange={(event) => commit(props, { ...data, originalText: event.target.value })} />
@@ -201,13 +205,13 @@ function TranslationEditor(props: EditorProps) {
     <label className="text-sm font-medium">Ausgangssprache
       <select className={`${inputClass} mt-1`} value={data.sourceLanguage} disabled={props.disabled}
         onChange={(event) => commit(props, { ...data, sourceLanguage: event.target.value })}>
-        {QUESTION_LANGUAGE_CODES.map((code) => <option key={code} value={code} disabled={code === data.targetLanguage}>{languageNames[code]}</option>)}
+        {QUESTION_LANGUAGE_CODES.map((code) => <option key={code} value={code} disabled={data.speechSource!=='ORIGINAL'&&code===data.targetLanguage}>{languageNames[code]}</option>)}
       </select>
     </label>
     <label className="text-sm font-medium">Zielsprache
       <select className={`${inputClass} mt-1`} value={data.targetLanguage} disabled={props.disabled}
         onChange={(event) => commit(props, { ...data, targetLanguage: event.target.value, voiceId: "default" })}>
-        {QUESTION_LANGUAGE_CODES.map((code) => <option key={code} value={code} disabled={code === data.sourceLanguage}>{languageNames[code]}</option>)}
+        {QUESTION_LANGUAGE_CODES.map((code) => <option key={code} value={code} disabled={data.speechSource!=='ORIGINAL'&&code===data.sourceLanguage}>{languageNames[code]}</option>)}
       </select>
     </label>
     <label className="text-sm font-medium">Stimme
@@ -230,11 +234,11 @@ function TranslationEditor(props: EditorProps) {
         onChange={(event) => commit(props, { ...data, speed: Number(event.target.value) })} />
       <span className="flex justify-between text-xs text-slate-500"><span>langsam</span><span>normal</span><span>schnell</span></span>
     </label>
-    <button type="button" className="min-h-11 rounded-xl border border-slate-300 px-3" disabled={props.disabled || !data.translation.trim()}
-      onClick={() => setPreviewError(previewSpeech(data.translation, data.speed, selectedVoice) ?? null)}>Audio-Vorschau abspielen</button>
+    <button type="button" className="min-h-11 rounded-xl border border-slate-300 px-3" disabled={props.disabled || !speech.text.trim()}
+      onClick={() => setPreviewError(previewSpeech(speech.text, data.speed, selectedVoice,speech.language) ?? null)}>Audio-Vorschau abspielen</button>
     {previewError && <p role="alert" className="sm:col-span-2">{previewError}</p>}
     <div role="status" aria-live="polite" className="rounded-xl bg-slate-50 p-3 text-sm sm:col-span-2">
-      <p className="font-semibold">Geschätzte Vorlesedauer: {reading.words ? `ca. ${formatReadingDuration(reading.seconds)}` : "Noch kein Übersetzungstext"}</p>
+      <p className="font-semibold">Geschätzte Vorlesedauer: {reading.words ? `ca. ${formatReadingDuration(reading.seconds)}` : "Noch kein Vorlesetext"}</p>
       <p className="mt-1 text-xs text-slate-600">Orientierung mit 150 Wörtern pro Minute bei 1×; die gewählte Geschwindigkeit fließt ein. Stimme und Pausen können abweichen. Der Text bleibt unverändert.</p>
     </div>
     <label className="text-sm font-medium sm:col-span-2">Gesuchte Lösung

@@ -510,7 +510,7 @@ export function validateQuestion(payload: SaveQuestionPayload, requireCompleteCo
     specificTemplateIssue &&
     (
       requiresCompleteQuestion ||
-      !["ESTIMATE_UNIT_REQUIRED", "POLL_SCALE_INVALID"].includes(
+      !["ESTIMATE_UNIT_REQUIRED", "POLL_SCALE_INVALID", "SPEECH_TEXT_REQUIRED"].includes(
         specificTemplateIssue.code,
       )
     )

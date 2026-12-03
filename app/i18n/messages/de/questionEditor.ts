@@ -292,6 +292,8 @@ export const deQuestionEditorMessages = {
     openDraftActions: "Entwurf-Aktionen öffnen", requestChanges: "Zur Überarbeitung zurückgeben",
   },
   quality: {
+    SPEECH_TEXT_REQUIRED: "Der zum Vorlesen ausgewählte Text fehlt. Prüfe die Vorlesequelle.",
+    SPEECH_CONFIG_INVALID: "Die Vorlesequelle oder Stimmeinstellungen sind ungültig.",
     PAIRS_INVALID: "Bitte gib vollständige Paare mit eindeutigen Begriffen auf jeder Seite ein.",
     FACTS_INVALID: "Bitte pflege 2 bis 7 nicht leere Fakten und eine gültige Lösungskonfiguration.",
     QUESTION_TEXT_REQUIRED: "Fragetext fehlt", TEMPLATE_MEDIA_REQUIRED: "{label} fehlt oder ist nicht verwendbar", MEDIA_SLOT_REQUIRED: "{label} fehlt oder ist nicht verwendbar", MEDIA_SLOT_TYPE_MISMATCH: "{label} besitzt den falschen Medientyp", MEDIA_SLOT_CONFLICT: "{label} ist widersprüchlich zugeordnet", MEDIA_SLOT_TOO_MANY_ITEMS: "{label} enthält zu viele Medien", MEDIA_UPLOAD_IN_PROGRESS: "Der Upload für {label} läuft noch", MEDIA_UPLOAD_FAILED: "Der Upload für {label} ist fehlgeschlagen", MEDIA_OWNER_INVALID: "{label} besitzt keine eindeutige Zuordnung", CORRECT_ANSWER_REQUIRED: "Keine ausgefüllte richtige Antwort vorhanden", POLL_OPTIONS_REQUIRED: "Mindestens zwei ausgefüllte Umfrageoptionen sind erforderlich", POLL_SCALE_INVALID: "Skala, Schrittweite und Beschriftungen müssen vollständig und gültig sein", ANSWER_MEDIA_REQUIRED: "Für FaceMorph sind beide Antwortbilder erforderlich",

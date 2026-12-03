@@ -289,7 +289,7 @@ test('Matching UX Preview cannot run the shared migration job and retains all ex
 
  test('Bingo colors uses only its approved isolated migration and exact branch', () => {
   const job = preview.slice(preview.indexOf('  isolated-preview:'));
-  assert.ok(job.includes("(github.ref == 'refs/heads/codex/bingo-evening-dramaturgy' || github.ref == 'refs/heads/codex/bingo-presentation-colors' || github.ref == 'refs/heads/codex/bingo-moderation-hydration' || github.ref == 'refs/heads/codex/sonderbingo' || github.ref == 'refs/heads/codex/bingo-pdf-numeric-wildcards' || github.ref == 'refs/heads/codex/bingo-print-clarity' || github.ref == 'refs/heads/codex/bingo-live-moderation' || github.ref == 'refs/heads/codex/bingo-winner-round' || github.ref == 'refs/heads/codex/bingo-ui-media-import' || github.ref == 'refs/heads/codex/bingo-text-speech' || github.ref == 'refs/heads/codex/bingo-matching-hydration' || github.ref == 'refs/heads/codex/bingo-central-content')"));
+  assert.ok(job.includes("(github.ref == 'refs/heads/codex/bingo-evening-dramaturgy' || github.ref == 'refs/heads/codex/bingo-presentation-colors' || github.ref == 'refs/heads/codex/bingo-moderation-hydration' || github.ref == 'refs/heads/codex/sonderbingo' || github.ref == 'refs/heads/codex/bingo-pdf-numeric-wildcards' || github.ref == 'refs/heads/codex/bingo-print-clarity' || github.ref == 'refs/heads/codex/bingo-live-moderation' || github.ref == 'refs/heads/codex/bingo-winner-round' || github.ref == 'refs/heads/codex/bingo-ui-media-import' || github.ref == 'refs/heads/codex/bingo-text-speech' || github.ref == 'refs/heads/codex/bingo-matching-hydration' || github.ref == 'refs/heads/codex/bingo-central-content' || github.ref == 'refs/heads/codex/bingloeckchen-preparation')"));
   assert.ok(preview.includes("github.ref != 'refs/heads/codex/bingo-presentation-colors' &&"));
   assert.ok(job.indexOf('scripts/verify-preview-ci.ts') < job.indexOf('scripts/operations/apply-bingo-color-preview.ts'));
   assert.ok(job.includes("if: github.ref == 'refs/heads/codex/bingo-presentation-colors'"));
@@ -369,4 +369,15 @@ test('central-content Preview has an exact isolated additive migration and canno
  assert.ok(preview.includes("github.ref == 'refs/heads/codex/bingo-central-content'"));
  assert.ok(preview.includes('node --import tsx scripts/operations/apply-bingo-central-content-preview.ts'));
  assert.ok(preview.includes('node scripts/verify-preview-ci.ts'));
+});
+
+test('Binglöckchen preparation is exact isolated Preview only with no new migration step',()=>{
+ const general=preview.split('  isolated-preview:')[0],job=preview.split('  isolated-preview:')[1];
+ assert.ok(general.includes("github.ref != 'refs/heads/codex/bingloeckchen-preparation' &&"));
+ assert.ok(job.includes("github.ref == 'refs/heads/codex/bingloeckchen-preparation'"));
+ assert.ok(job.includes('scripts/testing/bingo-central-preview-fixture.ts'));
+ assert.ok(job.includes('scripts/testing/bingo-central.http.browser.mjs'));
+ const migration=job.split('- name: Apply exact additive central-content migration only to approved isolated Preview')[1].split('- name: Administrative')[0];
+ assert.ok(migration.includes("if: github.ref == 'refs/heads/codex/bingo-central-content'"));
+ assert.ok(!migration.includes('codex/bingloeckchen-preparation'));
 });

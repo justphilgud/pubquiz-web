@@ -8,3 +8,6 @@ export function newContentQuestionIds(config:TermSet|null,previous:TermSet|null)
  const retained=new Set(references(previous).map(key));
  return [...new Set(references(config).filter(s=>!retained.has(key(s))).map(s=>s.questionId))];
 }
+export function plannedContentQuestionIds(config:TermSet|null){
+ return config?.version===2?[...new Set(config.entries.flatMap(e=>e.plannedQuestion?[e.plannedQuestion.questionId]:[]))]:[];
+}

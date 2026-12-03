@@ -77,6 +77,8 @@ export async function writeMatching(userId:number,input:{gameId:string;roundId:s
 }
 /** Freeze only an immutable small reference; no full mapping/assets in runtime polling. */
 export async function frozenMatching(tx:Tx,gameId:string,config:MatchingSet):Promise<{matching:FrozenMatching}>{
+ const pending=config.entries.find(e=>e.number<=75&&e.plannedQuestion);
+ if(pending)throw new MatchingError(`Kugel ${pending.number}: Frage ist nur vorgemerkt. Freigabe und spielbare Medienzuordnung fehlen noch.`);
  if(config.special){
   const assets=new Map<string,number>();
   for(const entry of config.entries.filter(e=>e.number<=75)){

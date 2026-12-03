@@ -53,8 +53,8 @@ export function parseQuestionTemplateConfigDraft(
   if (memeCaptionLayout === null) return null;
   if (config.pixelMode !== undefined && config.pixelMode !== "CHALLENGE" && config.pixelMode !== "STAGED") return null;
   const pixelMode = config.pixelMode as "CHALLENGE" | "STAGED" | undefined;
-  const durations = config.stageDurationsSeconds;
-  const pixelQuestionOptions = config.createPixelQuestionByAnswer;
+  const durations = templateId === questionTemplateIds.translationReadAloud ? undefined : config.stageDurationsSeconds;
+  const pixelQuestionOptions = templateId === questionTemplateIds.translationReadAloud ? undefined : config.createPixelQuestionByAnswer;
   const templateData = parseQuestionTemplateData(
     config.templateData,
     templateId,
@@ -140,7 +140,7 @@ export function normalizeQuestionTemplateConfig(
   const draft = parseQuestionTemplateConfigDraft(value, templateId);
   if (!draft) return null;
   const values = Object.values(draft.stageDurationsSeconds);
-  if (!values.every((entry) => Number.isInteger(entry) && entry >= PIXEL_STAGE_DURATION_MIN_SECONDS && entry <= PIXEL_STAGE_DURATION_MAX_SECONDS)) {
+  if (templateId!==questionTemplateIds.translationReadAloud && !values.every((entry) => Number.isInteger(entry) && entry >= PIXEL_STAGE_DURATION_MIN_SECONDS && entry <= PIXEL_STAGE_DURATION_MAX_SECONDS)) {
     return null;
   }
   const templateData = parseQuestionTemplateData(

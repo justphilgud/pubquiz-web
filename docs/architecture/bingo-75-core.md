@@ -1,5 +1,10 @@
 # Bingo v0.5 – AP1: isolierter 75er-Regelkern
 
+Erweiterung 03.12.2026 (Binglöckchen, in Umsetzung): Eine ausdrückliche manuelle
+Bestätigung mit `method: MANUAL` und Begründung darf geometrisch ungedeckte Rufe
+anerkennen. Der automatische Befund bleibt unverändert. Ohne diese ausdrückliche
+Methode bleibt CONFIRM strikt geometrisch. [Vertrag und Tests](bingloeckchen-preparation.md).
+
 ## Zweck und Architekturentscheidung
 
 `app/bingo/core/{cards,round,run}.ts` implementiert ausschließlich synchrone, reine

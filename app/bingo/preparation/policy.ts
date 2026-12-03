@@ -15,6 +15,7 @@ export class BingoPreparationError extends Error {
 export const denied = () => new BingoPreparationError("Bingo nicht gefunden oder kein Zugriff. Bitte Rechte und Freischaltung prüfen.");
 type Base = { gameId: string; expectedSeriesId: number; revision: number };
 export type BingoCommand = Base & (
+  | {operation:'placeContent';templateId:string;position:number|null}
   | {operation:"reorderRounds";roundIds:string[]}
   | { operation: "createRound"; templateId?: string }
   | { operation: "applyTemplate"; roundId:string; templateId:string|null }
@@ -38,6 +39,7 @@ export function parseCommand(input: unknown): BingoCommand {
   const base: Base = { gameId: uuid(r.gameId), expectedSeriesId: integer(r.expectedSeriesId, 1, 2147483647, "series"), revision: integer(r.revision, 0, 2147483646, "revision") };
   let result: BingoCommand;
   switch (r.operation) {
+    case 'placeContent': result={...base,operation:r.operation,templateId:uuid(r.templateId),position:r.position===null?null:integer(r.position,1,10,'position')};break;
     case 'reorderRounds':
       if(!Array.isArray(r.roundIds)||!r.roundIds.length||r.roundIds.length>1000||new Set(r.roundIds).size!==r.roundIds.length)throw denied();
       result={...base,operation:r.operation,roundIds:r.roundIds.map(uuid)};break;

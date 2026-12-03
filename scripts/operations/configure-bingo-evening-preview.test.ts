@@ -64,3 +64,10 @@ test('only explicitly approved Bingo review branches may reuse the isolated Bing
   assert.throws(()=>eveningPreviewVariables({...approved,DEPLOYMENT_BRANCH:branch+'-other'}));
  }
 });
+
+test('Binglöckchen preparation has its own exact Preview identity and database overrides',()=>{
+ const branch='codex/bingloeckchen-preparation';
+ const auth=centralPreviewAuthVariable(branch,[]);assert.ok(auth);assert.equal(auth.gitBranch,branch);assert.deepEqual(auth.target,['preview']);
+ for(const v of eveningPreviewVariables({...environment,DEPLOYMENT_BRANCH:branch,DEPLOYMENT_REF:'refs/heads/'+branch}))assert.equal(v.gitBranch,branch);
+ assert.throws(()=>centralPreviewAuthVariable('codex/bingloeckchen-other',[]));
+});

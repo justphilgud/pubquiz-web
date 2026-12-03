@@ -1,6 +1,8 @@
 "use client";
 
+import {PencilSquareIcon} from "@heroicons/react/24/outline";
 import Link from "next/link";
+import {EventContentActionButton} from "@/app/events/EventContentActionButton";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { approveContentQuestion, cloneContent, setContentArchived } from "./actions";
@@ -25,12 +27,12 @@ export default function ContentActions({ item, quizzes, returnTo, onNavigate, on
   function runArchive() { const reason = item.contentType === "QUESTION" && !item.archived ? window.prompt("Archivierungsgrund") ?? "" : ""; if (item.contentType === "QUESTION" && !item.archived && !reason) return; startTransition(async () => { const result = await setContentArchived(item.contentType, item.id, !item.archived, reason); setMessage(result.message); if (result.success) window.location.reload(); }); }
   return <div className="mt-5 space-y-3">
     <div className="flex flex-wrap gap-2">
-      <Link href={returnTo ? `${item.editHref}?returnTo=${encodeURIComponent(returnTo)}` : item.editHref} onClick={onNavigate} className="inline-flex min-h-11 items-center rounded-xl bg-slate-950 px-4 text-sm font-semibold text-white">Bearbeiten</Link>
+      <Link href={returnTo ? `${item.editHref}?returnTo=${encodeURIComponent(returnTo)}` : item.editHref} onClick={onNavigate} aria-label={`Bearbeiten: ${item.title}`} title="Bearbeiten" className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl bg-slate-900 p-2 text-white"><PencilSquareIcon aria-hidden="true" className="h-5 w-5"/></Link>
       {item.canApprove && <button type="button" disabled={pending} onClick={approve} className="min-h-11 rounded-xl bg-emerald-700 px-4 text-sm font-semibold text-white disabled:opacity-50">Freigeben</button>}
-      {item.canClone && <button type="button" disabled={pending} onClick={runClone} className="min-h-11 rounded-xl border border-slate-300 px-3 text-sm font-semibold disabled:opacity-50">Klonen</button>}
+      {item.canClone && <EventContentActionButton kind="copy" label={`Duplizieren: ${item.title}`} disabled={pending} onClick={runClone}/>}
       {item.canArchive && <button type="button" disabled={pending} onClick={runArchive} className="min-h-11 rounded-xl border border-slate-300 px-3 text-sm font-semibold disabled:opacity-50">{item.archived ? "Reaktivieren" : "Archivieren"}</button>}
     </div>
     <ContentQuizAssignment contentType={item.contentType} contentId={item.id} quizzes={quizzes} assignedQuizIds={item.quizUsages.map((usage) => usage.quizId)} assignableQuizIds={item.assignableQuizIds} disabled={item.archived || pending} />
-    {message && <p role="status" className="text-xs font-semibold text-slate-700">{message}</p>}
+    {message && <p role="status" aria-live="polite" className="text-sm font-semibold text-slate-700">{message}</p>}
   </div>;
 }

@@ -97,7 +97,7 @@ test("shared controls cover segmented boolean, sortable order and browser voices
   assert.match(editor, /voiceId/);
   assert.match(
     editor,
-    /previewSpeech\(data\.translation, data\.speed, selectedVoice\)/,
+    /previewSpeech\(speech\.text, data\.speed, selectedVoice,speech\.language\)/,
   );
   assert.match(answerRenderer, /interaction\.unit/);
   assert.match(presentation, /Google-Nutzer/);

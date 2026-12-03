@@ -7,7 +7,7 @@ import {randomUUID} from 'node:crypto';
 import {PreviewInterceptions} from './preview-interceptions.ts';
 import {waitForChromeEndpoint} from './chrome-endpoint.ts';
 
-assert.equal(process.env.DEPLOYMENT_ENV,'preview');assert.ok(['codex/bingo-central-content'].includes(process.env.DEPLOYMENT_BRANCH));
+assert.equal(process.env.DEPLOYMENT_ENV,'preview');assert.ok(['codex/bingo-central-content','codex/bingloeckchen-preparation'].includes(process.env.DEPLOYMENT_BRANCH));
 const origin=process.env.BINGO_EVENING_PREVIEW_URL;
 assert.match(origin??'',/^https:\/\/pubquiz-[a-z0-9]+-just-phil-gud\.vercel\.app$/);
 const out='.artifacts/bingo-central-preview',fixture=JSON.parse(fs.readFileSync(`${out}/fixture.json`,'utf8')),account=JSON.parse(process.env.BINGO_EVENING_ACCOUNTS);
@@ -104,10 +104,19 @@ try{
  await click('Letzte Umordnung rückgängig');await until(()=>evaluate(s,'document.querySelector(`[aria-label="Eigener Kartentext Kugel 12"]`).value==='+JSON.stringify(before[11])),'hosted undo');
  await evaluate(s,'[...document.querySelectorAll("button")].find(b=>b.textContent.startsWith("Tauschen 012")).click()');await click('Zuordnungssatz speichern');await until(()=>evaluate(s,'document.body?.innerText.includes("Keine ungespeicherten Änderungen")'),'copy saved');
  await reloadMatching();assert.equal(await evaluate(s,'document.querySelector(`[aria-label="Eigener Kartentext Kugel 12"]`).value'),before[37]);
- await choose('Bingoabend',fixture.secondGameId);await until(()=>evaluate(s,`!!document.querySelector('option[value="${fixture.secondEmptyRoundId}"]')`),'target round options');await choose('Runde',fixture.secondEmptyRoundId);await click('Zuordnung speichern');await until(()=>evaluate(s,'document.body?.innerText.includes("Zuordnung gespeichert")'),'copy placement saved');
+ // The same checkbox component is used in the overview and matching detail.
+ await evaluate(s,`(()=>{const section=document.querySelector('[aria-label="Bingo-Zuordnungen"]');section.querySelector('summary').click();const label=[...section.querySelectorAll('label')].find(l=>l.textContent.includes(${JSON.stringify(fixture.secondGameTitle)}));if(!label)throw Error('Missing evening');label.querySelector('input').click();})()`);
+ await until(()=>evaluate(s,'document.body?.innerText.includes("Nicht im Ablauf“ vorgemerkt")'),'checkbox membership saved');
+ await call('Page.navigate',{url:origin+'/bingo/'+fixture.secondGameId+'/vorbereitung'},s);
+ await until(()=>evaluate(s,`!!document.querySelector('[aria-label="${'Film und Musik · umordnen QA'} einordnen"]')`),'assigned content under outro');
+ assert.ok(await evaluate(s,`(()=>{const waiting=document.querySelector('[aria-label="Vorgemerkter Themen-Content"]');return waiting&&waiting.textContent.includes('Nicht im Ablauf')})()`));
+ await evaluate(s,`(()=>{const e=document.querySelector('[aria-label="Film und Musik · umordnen QA einordnen"]');e.value='2';e.dispatchEvent(new Event('change',{bubbles:true}));})()`);
+ await until(()=>evaluate(s,'![...document.querySelectorAll("select")].some(e=>e.getAttribute("aria-label")==="Film und Musik · umordnen QA einordnen")'),'explicit placement saved');
+ await call('Page.reload',{},s);await until(()=>evaluate(s,'document.readyState==="complete"&&document.body?.innerText.includes("Film und Musik · umordnen QA")'),'placed reload');
  const copyShot=await call('Page.captureScreenshot',{format:'png',captureBeyondViewport:false},s);fs.writeFileSync(`${out}/central-copy-assignment.png`,Buffer.from(copyShot.data,'base64'));
  await call('Page.navigate',{url:origin+'/bingo/content/'+fixture.templateId},s);await until(()=>evaluate(s,'document.readyState==="complete"&&document.querySelectorAll("table tbody tr").length===75&&document.body?.innerText.includes("75 von 75 vollständig")&&document.body?.innerText.includes("Zum Umordnen zuerst duplizieren")'),'protected original');
  assert.deepEqual(await evaluate(s,'[...document.querySelectorAll(`input[aria-label^="Eigener Kartentext Kugel"]`)].map(e=>e.value)'),before);
+ if(process.env.DEPLOYMENT_BRANCH==='codex/bingloeckchen-preparation'){phase='BINGLOECKCHEN_AP_ACCEPTANCE';const {exerciseBingloeckchenBrowser}=await import('./bingloeckchen.http.browser.mjs');await exerciseBingloeckchenBrowser({call,evaluate,until,click,s,origin,fixture,out,report});}
  phase='PUBLIC_CALENDAR_ENDPOINTS';
  const feeds=await evaluate(s,`Promise.all(['/calendar/public.ics','/calendar/bingo.ics','/calendar/all.ics'].map(async path=>{const r=await fetch(path,{cache:'no-store'});return {path,status:r.status,type:r.headers.get('Content-Type'),valid:(await r.text()).includes('BEGIN:VCALENDAR')}}))`);for(const feed of feeds){assert.equal(feed.status,200);assert.equal(feed.valid,true);}report.feeds=feeds;
  const publicJson=await evaluate(s,"fetch('/api/public/events?format=ALL',{cache:'no-store'}).then(async r=>({status:r.status,data:await r.json()}))");assert.equal(publicJson.status,200);assert.ok(Array.isArray(publicJson.data.events));assert.ok(!JSON.stringify(publicJson.data).includes('Synthetischer Text'));assert.ok(!JSON.stringify(publicJson.data).includes('PRIVATE_'));assert.ok(publicJson.data.events.some(e=>e.id===fixture.publicGameId&&e.format==='BINGO'));assert.ok(publicJson.data.events.some(e=>e.seriesId===fixture.publicSeriesId&&e.format==='QUIZ'));const calendarEntries=publicJson.data.events.filter(e=>e.seriesId===fixture.publicSeriesId);assert.equal(new Set(calendarEntries.map(e=>e.uid)).size,calendarEntries.length);

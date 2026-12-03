@@ -1,0 +1,677 @@
+[
+  {
+    "ball": 1,
+    "workingNumber": 1,
+    "questionId": 1842,
+    "solution": "Chris Rea",
+    "printed": "Chris Rea",
+    "currentTemplate": "musik_rueckwaerts",
+    "desiredTemplate": "musik_rueckwaerts"
+  },
+  {
+    "ball": 2,
+    "workingNumber": 2,
+    "questionId": 1843,
+    "solution": "Melanie Thornton",
+    "printed": "Melanie Thornton",
+    "currentTemplate": "musik_rueckwaerts",
+    "desiredTemplate": "musik_rueckwaerts"
+  },
+  {
+    "ball": 3,
+    "workingNumber": 3,
+    "questionId": 1844,
+    "solution": "Sarah Connor",
+    "printed": "Sarah Connor",
+    "currentTemplate": "musik_rueckwaerts",
+    "desiredTemplate": "musik_rueckwaerts"
+  },
+  {
+    "ball": 4,
+    "workingNumber": 4,
+    "questionId": 1845,
+    "solution": "Queen",
+    "printed": "Queen",
+    "currentTemplate": "musik_rueckwaerts",
+    "desiredTemplate": "musik_rueckwaerts"
+  },
+  {
+    "ball": 5,
+    "workingNumber": 5,
+    "questionId": 1846,
+    "solution": "Coldplay",
+    "printed": "Coldplay",
+    "currentTemplate": "musik_rueckwaerts",
+    "desiredTemplate": "musik_rueckwaerts"
+  },
+  {
+    "ball": 6,
+    "workingNumber": 6,
+    "questionId": 1847,
+    "solution": "Ariana Grande",
+    "printed": "Ariana Grande",
+    "currentTemplate": "musik_rueckwaerts",
+    "desiredTemplate": "musik_rueckwaerts"
+  },
+  {
+    "ball": 7,
+    "workingNumber": 7,
+    "questionId": 1848,
+    "solution": "Sido",
+    "printed": "Sido",
+    "currentTemplate": "musik_rueckwaerts",
+    "desiredTemplate": "musik_rueckwaerts"
+  },
+  {
+    "ball": 8,
+    "workingNumber": 8,
+    "questionId": 1849,
+    "solution": "The Darkness",
+    "printed": "The Darkness",
+    "currentTemplate": "musik_rueckwaerts",
+    "desiredTemplate": "musik_rueckwaerts"
+  },
+  {
+    "ball": 9,
+    "workingNumber": 9,
+    "questionId": 1850,
+    "solution": "Die Roten Rosen",
+    "printed": "Die Roten Rosen",
+    "currentTemplate": "musik_rueckwaerts",
+    "desiredTemplate": "musik_rueckwaerts"
+  },
+  {
+    "ball": 10,
+    "workingNumber": 10,
+    "questionId": 1851,
+    "solution": "Robbie Williams",
+    "printed": "Robbie Williams",
+    "currentTemplate": "musik_rueckwaerts",
+    "desiredTemplate": "musik_rueckwaerts"
+  },
+  {
+    "ball": 11,
+    "workingNumber": 11,
+    "questionId": 1852,
+    "solution": "Rolf Zuckowski",
+    "printed": "Rolf Zuckowski",
+    "currentTemplate": "musik_rueckwaerts",
+    "desiredTemplate": "musik_rueckwaerts"
+  },
+  {
+    "ball": 12,
+    "workingNumber": 12,
+    "questionId": 1853,
+    "solution": "José Feliciano",
+    "printed": "José Feliciano",
+    "currentTemplate": "musik_rueckwaerts",
+    "desiredTemplate": "musik_rueckwaerts"
+  },
+  {
+    "ball": 13,
+    "workingNumber": 13,
+    "questionId": 1854,
+    "solution": "Shakin’ Stevens",
+    "printed": "Shakin’ Stevens",
+    "currentTemplate": "musik_rueckwaerts",
+    "desiredTemplate": "musik_rueckwaerts"
+  },
+  {
+    "ball": 14,
+    "workingNumber": 14,
+    "questionId": 1855,
+    "solution": "Paul McCartney",
+    "printed": "Paul McCartney",
+    "currentTemplate": "musik_rueckwaerts",
+    "desiredTemplate": "musik_rueckwaerts"
+  },
+  {
+    "ball": 15,
+    "workingNumber": 15,
+    "questionId": 1856,
+    "solution": "Boney M.",
+    "printed": "Boney M.",
+    "currentTemplate": "musik_rueckwaerts",
+    "desiredTemplate": "musik_rueckwaerts"
+  },
+  {
+    "ball": 16,
+    "workingNumber": 16,
+    "questionId": 1857,
+    "solution": "Bobby Helms",
+    "printed": "Bobby Helms",
+    "currentTemplate": "musik_rueckwaerts",
+    "desiredTemplate": "musik_rueckwaerts"
+  },
+  {
+    "ball": 17,
+    "workingNumber": 17,
+    "questionId": 1858,
+    "solution": "Elvis Presley",
+    "printed": "Elvis Presley",
+    "currentTemplate": "musik_rueckwaerts",
+    "desiredTemplate": "musik_rueckwaerts"
+  },
+  {
+    "ball": 18,
+    "workingNumber": 18,
+    "questionId": 1859,
+    "solution": "Britney Spears",
+    "printed": "Britney Spears",
+    "currentTemplate": "musik_rueckwaerts",
+    "desiredTemplate": "musik_rueckwaerts"
+  },
+  {
+    "ball": 19,
+    "workingNumber": 19,
+    "questionId": 1860,
+    "solution": "Bryan Adams",
+    "printed": "Bryan Adams",
+    "currentTemplate": "musik_rueckwaerts",
+    "desiredTemplate": "musik_rueckwaerts"
+  },
+  {
+    "ball": 20,
+    "workingNumber": 20,
+    "questionId": 1861,
+    "solution": "The Pogues",
+    "printed": "The Pogues",
+    "currentTemplate": "musik_rueckwaerts",
+    "desiredTemplate": "musik_rueckwaerts"
+  },
+  {
+    "ball": 21,
+    "workingNumber": 21,
+    "questionId": 1862,
+    "solution": "Last Christmas",
+    "printed": "Last Christmas",
+    "currentTemplate": "dynamic_58391516-ff5b-4694-995f-f5b8d58d0785",
+    "desiredTemplate": "dynamic_58391516-ff5b-4694-995f-f5b8d58d0785"
+  },
+  {
+    "ball": 22,
+    "workingNumber": 22,
+    "questionId": 1863,
+    "solution": "All I Want for Christmas Is You",
+    "printed": "All I Want for Christmas",
+    "currentTemplate": "dynamic_58391516-ff5b-4694-995f-f5b8d58d0785",
+    "desiredTemplate": "dynamic_58391516-ff5b-4694-995f-f5b8d58d0785"
+  },
+  {
+    "ball": 23,
+    "workingNumber": 23,
+    "questionId": 1864,
+    "solution": "Let It Snow",
+    "printed": "Let It Snow",
+    "currentTemplate": "dynamic_58391516-ff5b-4694-995f-f5b8d58d0785",
+    "desiredTemplate": "dynamic_58391516-ff5b-4694-995f-f5b8d58d0785"
+  },
+  {
+    "ball": 24,
+    "workingNumber": 24,
+    "questionId": 1865,
+    "solution": "Rockin’ Around the Christmas Tree",
+    "printed": "Rockin’ Around",
+    "currentTemplate": "dynamic_58391516-ff5b-4694-995f-f5b8d58d0785",
+    "desiredTemplate": "dynamic_58391516-ff5b-4694-995f-f5b8d58d0785"
+  },
+  {
+    "ball": 25,
+    "workingNumber": 25,
+    "questionId": 1866,
+    "solution": "White Christmas",
+    "printed": "White Christmas",
+    "currentTemplate": "dynamic_58391516-ff5b-4694-995f-f5b8d58d0785",
+    "desiredTemplate": "dynamic_58391516-ff5b-4694-995f-f5b8d58d0785"
+  },
+  {
+    "ball": 26,
+    "workingNumber": 26,
+    "questionId": 1867,
+    "solution": "Jingle Bells",
+    "printed": "Jingle Bells",
+    "currentTemplate": "dynamic_58391516-ff5b-4694-995f-f5b8d58d0785",
+    "desiredTemplate": "dynamic_58391516-ff5b-4694-995f-f5b8d58d0785"
+  },
+  {
+    "ball": 27,
+    "workingNumber": 27,
+    "questionId": 1868,
+    "solution": "Do They Know It's Christmas?",
+    "printed": "Do They Know It's Christmas?",
+    "currentTemplate": "dynamic_58391516-ff5b-4694-995f-f5b8d58d0785",
+    "desiredTemplate": "musik"
+  },
+  {
+    "ball": 28,
+    "workingNumber": 28,
+    "questionId": 1869,
+    "solution": "Happy Xmas (War Is Over)",
+    "printed": "Happy Xmas (War Is Over)",
+    "currentTemplate": "dynamic_58391516-ff5b-4694-995f-f5b8d58d0785",
+    "desiredTemplate": "musik"
+  },
+  {
+    "ball": 29,
+    "workingNumber": 29,
+    "questionId": 1870,
+    "solution": "Santa Claus Is Coming to Town",
+    "printed": "Santa Claus Is Coming to Town",
+    "currentTemplate": "dynamic_58391516-ff5b-4694-995f-f5b8d58d0785",
+    "desiredTemplate": "musik"
+  },
+  {
+    "ball": 30,
+    "workingNumber": 30,
+    "questionId": 1871,
+    "solution": "Winter Wonderland",
+    "printed": "Winter Wonderland",
+    "currentTemplate": "dynamic_58391516-ff5b-4694-995f-f5b8d58d0785",
+    "desiredTemplate": "dynamic_58391516-ff5b-4694-995f-f5b8d58d0785"
+  },
+  {
+    "ball": 31,
+    "workingNumber": 31,
+    "questionId": 1872,
+    "solution": "Santa Baby",
+    "printed": "Santa Baby",
+    "currentTemplate": "uebersetzt_vorgelesen",
+    "desiredTemplate": "musik"
+  },
+  {
+    "ball": 32,
+    "workingNumber": 32,
+    "questionId": 1873,
+    "solution": "Snowman",
+    "printed": "Snowman",
+    "currentTemplate": "uebersetzt_vorgelesen",
+    "desiredTemplate": "musik"
+  },
+  {
+    "ball": 33,
+    "workingNumber": 33,
+    "questionId": 1874,
+    "solution": "Mistletoe",
+    "printed": "Mistletoe",
+    "currentTemplate": "uebersetzt_vorgelesen",
+    "desiredTemplate": "musik_rueckwaerts"
+  },
+  {
+    "ball": 34,
+    "workingNumber": 34,
+    "questionId": 1875,
+    "solution": "Underneath the Tree",
+    "printed": "Underneath the Tree",
+    "currentTemplate": "uebersetzt_vorgelesen",
+    "desiredTemplate": "musik"
+  },
+  {
+    "ball": 35,
+    "workingNumber": 35,
+    "questionId": 1876,
+    "solution": "Christmas Tree Farm",
+    "printed": "Christmas Tree Farm",
+    "currentTemplate": "uebersetzt_vorgelesen",
+    "desiredTemplate": "musik"
+  },
+  {
+    "ball": 36,
+    "workingNumber": 36,
+    "questionId": 1877,
+    "solution": "The Power of Love",
+    "printed": "The Power of Love",
+    "currentTemplate": "uebersetzt_vorgelesen",
+    "desiredTemplate": "musik"
+  },
+  {
+    "ball": 37,
+    "workingNumber": 37,
+    "questionId": 1878,
+    "solution": "Step into Christmas",
+    "printed": "Step into Christmas",
+    "currentTemplate": "uebersetzt_vorgelesen",
+    "desiredTemplate": "musik"
+  },
+  {
+    "ball": 38,
+    "workingNumber": 38,
+    "questionId": 1879,
+    "solution": "Lonely This Christmas",
+    "printed": "Lonely This Christmas",
+    "currentTemplate": "uebersetzt_vorgelesen",
+    "desiredTemplate": "musik"
+  },
+  {
+    "ball": 39,
+    "workingNumber": 39,
+    "questionId": 1880,
+    "solution": "Shake Up Christmas",
+    "printed": "Shake Up Christmas",
+    "currentTemplate": "uebersetzt_vorgelesen",
+    "desiredTemplate": "musik"
+  },
+  {
+    "ball": 40,
+    "workingNumber": 40,
+    "questionId": 1881,
+    "solution": "It's Beginning to Look a Lot Like Christmas",
+    "printed": "Beginning to Look Like Xmas",
+    "currentTemplate": "uebersetzt_vorgelesen",
+    "desiredTemplate": "musik"
+  },
+  {
+    "ball": 41,
+    "workingNumber": 41,
+    "questionId": 1882,
+    "solution": "I Wish It Could Be Christmas Everyday",
+    "printed": "Christmas Everyday",
+    "currentTemplate": "uebersetzt_vorgelesen",
+    "desiredTemplate": "musik"
+  },
+  {
+    "ball": 42,
+    "workingNumber": 42,
+    "questionId": 1883,
+    "solution": "It's the Most Wonderful Time of the Year",
+    "printed": "Most Wonderful Time",
+    "currentTemplate": "uebersetzt_vorgelesen",
+    "desiredTemplate": "musik"
+  },
+  {
+    "ball": 43,
+    "workingNumber": 43,
+    "questionId": 1884,
+    "solution": "I Saw Mommy Kissing Santa Claus",
+    "printed": "Mommy Kissing Santa Claus",
+    "currentTemplate": "uebersetzt_vorgelesen",
+    "desiredTemplate": "musik"
+  },
+  {
+    "ball": 44,
+    "workingNumber": 44,
+    "questionId": 1885,
+    "solution": "Little Drummer Boy",
+    "printed": "Little Drummer Boy",
+    "currentTemplate": "uebersetzt_vorgelesen",
+    "desiredTemplate": "musik"
+  },
+  {
+    "ball": 45,
+    "workingNumber": 45,
+    "questionId": 1886,
+    "solution": "Happy New Year",
+    "printed": "Happy New Year",
+    "currentTemplate": "uebersetzt_vorgelesen",
+    "desiredTemplate": "musik"
+  },
+  {
+    "ball": 46,
+    "workingNumber": 46,
+    "questionId": 1887,
+    "solution": "Kevin McCallister",
+    "printed": "Kevin McCallister",
+    "currentTemplate": "pixelbild",
+    "desiredTemplate": "pixelbild"
+  },
+  {
+    "ball": 47,
+    "workingNumber": 47,
+    "questionId": 1888,
+    "solution": "Grinch",
+    "printed": "Grinch",
+    "currentTemplate": "pixelbild",
+    "desiredTemplate": "pixelbild"
+  },
+  {
+    "ball": 48,
+    "workingNumber": 48,
+    "questionId": 1889,
+    "solution": "Rudolph",
+    "printed": "Rudolph",
+    "currentTemplate": "pixelbild",
+    "desiredTemplate": "pixelbild"
+  },
+  {
+    "ball": 49,
+    "workingNumber": 49,
+    "questionId": 1890,
+    "solution": "Nikolaus",
+    "printed": "Nikolaus",
+    "currentTemplate": "pixelbild",
+    "desiredTemplate": "pixelbild"
+  },
+  {
+    "ball": 50,
+    "workingNumber": 50,
+    "questionId": 1891,
+    "solution": "Christkind",
+    "printed": "Christkind",
+    "currentTemplate": "pixelbild",
+    "desiredTemplate": "pixelbild"
+  },
+  {
+    "ball": 51,
+    "workingNumber": 51,
+    "questionId": 1892,
+    "solution": "Krampus",
+    "printed": "Krampus",
+    "currentTemplate": "pixelbild",
+    "desiredTemplate": "pixelbild"
+  },
+  {
+    "ball": 52,
+    "workingNumber": 52,
+    "questionId": 1893,
+    "solution": "Ebenezer Scrooge",
+    "printed": "Ebenezer Scrooge",
+    "currentTemplate": "pixelbild",
+    "desiredTemplate": "pixelbild"
+  },
+  {
+    "ball": 53,
+    "workingNumber": 53,
+    "questionId": 1894,
+    "solution": "Buddy der Weihnachtself",
+    "printed": "Buddy der Weihnachtself",
+    "currentTemplate": "pixelbild",
+    "desiredTemplate": "pixelbild"
+  },
+  {
+    "ball": 54,
+    "workingNumber": 54,
+    "questionId": 1895,
+    "solution": "Olaf",
+    "printed": "Olaf",
+    "currentTemplate": "pixelbild",
+    "desiredTemplate": "pixelbild"
+  },
+  {
+    "ball": 55,
+    "workingNumber": 55,
+    "questionId": 1896,
+    "solution": "Clark Griswold",
+    "printed": "Clark Griswold",
+    "currentTemplate": "pixelbild",
+    "desiredTemplate": "pixelbild"
+  },
+  {
+    "ball": 56,
+    "workingNumber": 56,
+    "questionId": 1897,
+    "solution": "Jack Skellington",
+    "printed": "Jack Skellington",
+    "currentTemplate": "pixelbild",
+    "desiredTemplate": "pixelbild"
+  },
+  {
+    "ball": 57,
+    "workingNumber": 57,
+    "questionId": 1898,
+    "solution": "Der kleine Lord",
+    "printed": "Der kleine Lord",
+    "currentTemplate": "pixelbild",
+    "desiredTemplate": "pixelbild"
+  },
+  {
+    "ball": 58,
+    "workingNumber": 58,
+    "questionId": 1899,
+    "solution": "Aschenbrödel",
+    "printed": "Aschenbrödel",
+    "currentTemplate": "pixelbild",
+    "desiredTemplate": "pixelbild"
+  },
+  {
+    "ball": 59,
+    "workingNumber": 59,
+    "questionId": 1900,
+    "solution": "Lebkuchenmann",
+    "printed": "Lebkuchenmann",
+    "currentTemplate": "pixelbild",
+    "desiredTemplate": "pixelbild"
+  },
+  {
+    "ball": 60,
+    "workingNumber": 60,
+    "questionId": 1901,
+    "solution": "Nussknacker",
+    "printed": "Nussknacker",
+    "currentTemplate": "pixelbild",
+    "desiredTemplate": "pixelbild"
+  },
+  {
+    "ball": 61,
+    "workingNumber": 61,
+    "questionId": 1902,
+    "solution": "Stirb langsam",
+    "printed": "Stirb langsam",
+    "currentTemplate": "uebersetzt_vorgelesen",
+    "desiredTemplate": "uebersetzt_vorgelesen"
+  },
+  {
+    "ball": 62,
+    "workingNumber": 62,
+    "questionId": 1903,
+    "solution": "Tatsächlich… Liebe",
+    "printed": "Tatsächlich… Liebe",
+    "currentTemplate": "uebersetzt_vorgelesen",
+    "desiredTemplate": "uebersetzt_vorgelesen"
+  },
+  {
+    "ball": 63,
+    "workingNumber": 63,
+    "questionId": 1904,
+    "solution": "Der Polarexpress",
+    "printed": "Der Polarexpress",
+    "currentTemplate": "uebersetzt_vorgelesen",
+    "desiredTemplate": "uebersetzt_vorgelesen"
+  },
+  {
+    "ball": 64,
+    "workingNumber": 64,
+    "questionId": 1905,
+    "solution": "Liebe braucht keine Ferien",
+    "printed": "Liebe braucht keine Ferien",
+    "currentTemplate": "uebersetzt_vorgelesen",
+    "desiredTemplate": "uebersetzt_vorgelesen"
+  },
+  {
+    "ball": 65,
+    "workingNumber": 65,
+    "questionId": 1906,
+    "solution": "Santa Clause – Eine schöne Bescherung",
+    "printed": "Santa Clause – Bescherung",
+    "currentTemplate": "uebersetzt_vorgelesen",
+    "desiredTemplate": "uebersetzt_vorgelesen"
+  },
+  {
+    "ball": 66,
+    "workingNumber": 66,
+    "questionId": 1907,
+    "solution": "Versprochen ist versprochen",
+    "printed": "Versprochen ist verspr.",
+    "currentTemplate": "uebersetzt_vorgelesen",
+    "desiredTemplate": "uebersetzt_vorgelesen"
+  },
+  {
+    "ball": 67,
+    "workingNumber": 67,
+    "questionId": 1908,
+    "solution": "Gremlins – Kleine Monster",
+    "printed": "Gremlins – Kleine Monster",
+    "currentTemplate": "uebersetzt_vorgelesen",
+    "desiredTemplate": "uebersetzt_vorgelesen"
+  },
+  {
+    "ball": 68,
+    "workingNumber": 68,
+    "questionId": 1909,
+    "solution": "Die Glücksritter",
+    "printed": "Die Glücksritter",
+    "currentTemplate": "uebersetzt_vorgelesen",
+    "desiredTemplate": "uebersetzt_vorgelesen"
+  },
+  {
+    "ball": 69,
+    "workingNumber": 69,
+    "questionId": 1910,
+    "solution": "Bad Santa",
+    "printed": "Bad Santa",
+    "currentTemplate": "uebersetzt_vorgelesen",
+    "desiredTemplate": "uebersetzt_vorgelesen"
+  },
+  {
+    "ball": 70,
+    "workingNumber": 70,
+    "questionId": 1911,
+    "solution": "Klaus",
+    "printed": "Klaus",
+    "currentTemplate": "uebersetzt_vorgelesen",
+    "desiredTemplate": "uebersetzt_vorgelesen"
+  },
+  {
+    "ball": 71,
+    "workingNumber": 71,
+    "questionId": 1912,
+    "solution": "Edward mit den Scherenhänden",
+    "printed": "Edward Scissorhands",
+    "currentTemplate": "uebersetzt_vorgelesen",
+    "desiredTemplate": "uebersetzt_vorgelesen"
+  },
+  {
+    "ball": 72,
+    "workingNumber": 72,
+    "questionId": 1913,
+    "solution": "Das Wunder von Manhattan",
+    "printed": "Das Wunder von Manhattan",
+    "currentTemplate": "uebersetzt_vorgelesen",
+    "desiredTemplate": "uebersetzt_vorgelesen"
+  },
+  {
+    "ball": 73,
+    "workingNumber": 73,
+    "questionId": 1914,
+    "solution": "Die Feuerzangenbowle",
+    "printed": "Die Feuerzangenbowle",
+    "currentTemplate": "uebersetzt_vorgelesen",
+    "desiredTemplate": "uebersetzt_vorgelesen"
+  },
+  {
+    "ball": 74,
+    "workingNumber": 74,
+    "questionId": 1915,
+    "solution": "Ist das Leben nicht schön?",
+    "printed": "Ist das Leben nicht schön?",
+    "currentTemplate": "uebersetzt_vorgelesen",
+    "desiredTemplate": "uebersetzt_vorgelesen"
+  },
+  {
+    "ball": 75,
+    "workingNumber": 75,
+    "questionId": 1916,
+    "solution": "The Christmas Chronicles",
+    "printed": "The Christmas Chronicles",
+    "currentTemplate": "uebersetzt_vorgelesen",
+    "desiredTemplate": "uebersetzt_vorgelesen"
+  }
+]

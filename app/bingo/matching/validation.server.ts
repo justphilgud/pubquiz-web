@@ -3,7 +3,7 @@ import type {Prisma} from '@/app/generated/prisma/client';
 import {MatchingError,type MatchingSet,type MatchingEntry,type MatchingSource,type SourceAnswer} from '../preparation/matching';
 import {specialAnswerError} from '../preparation/specialBingo';
 import {canonical} from '../preparation/printSnapshot';
-import {authorizedSources} from './source.server';
+import {authorizedSources,authorizedPlannedSources} from './source.server';
 
 type Asset={id:string;questionId:number;mediaId:number;revision:string;kind:MatchingSource['kind'];variant:string;answers:SourceAnswer[]};
 /** Bounded metadata only. Never fetch media bytes or cache authorization across transactions. */
@@ -16,10 +16,16 @@ export async function prepareMatchingValidation(tx:Prisma.TransactionClient,user
  ]);
  const retainedSpeech=new Set(retained.map(r=>canonical(r.presentation)));
  const ids=draft.entries.flatMap(e=>e.presentation.kind==='SPEECH'&&!retainedSpeech.has(canonical(e.presentation))?[e.presentation.source.questionId]:e.presentation.kind==='MEDIA'&&e.presentation.source&&!e.presentation.source.assetId?[e.presentation.source.questionId]:[]);
- return {assets:new Map(assets.map(a=>[a.id.toLowerCase(),a])),retainedSpeech,sources:await authorizedSources(tx,userId,seriesId,ids)};
+ return {assets:new Map(assets.map(a=>[a.id.toLowerCase(),a])),retainedSpeech,sources:await authorizedSources(tx,userId,seriesId,ids),planned:await authorizedPlannedSources(tx,userId,seriesId,draft.entries.flatMap(e=>e.plannedQuestion?[e.plannedQuestion.questionId]:[]))};
 }
 /** Preserve every per-entry identity, revision and answer check after batched reads. */
 export function validateMatchingEntry(entry:MatchingEntry,special:boolean,validation:Awaited<ReturnType<typeof prepareMatchingValidation>>){
+ if(entry.plannedQuestion){
+  const q=validation.planned.get(entry.plannedQuestion.questionId);
+  if(!q||q.view.revision!==entry.plannedQuestion.revision)throw new MatchingError(`Kugel ${entry.number}: Vorgemerkte Frage geändert. Bitte erneut auswählen.`);
+  if(entry.answerKey!=='custom'&&!q.view.answers.some(a=>a.key===entry.answerKey&&a.text===entry.text))throw new MatchingError(`Kugel ${entry.number}: Kartenantwort passt nicht zur vorgemerkten Frage.`);
+  return;
+ }
  if(entry.presentation.kind==='TEXT')return;
  if(entry.presentation.kind==='SPEECH'){
   if(validation.retainedSpeech.has(canonical(entry.presentation)))return;

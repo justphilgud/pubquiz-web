@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { DocumentDuplicateIcon } from "@heroicons/react/24/outline";
+import {EventContentActionButton} from '@/app/events/EventContentActionButton';
 import { copyQuiz } from "./actions";
 
 export function QuizCopyDialog({
@@ -46,15 +46,10 @@ export function QuizCopyDialog({
 
   return (
     <>
-      <button
-        type="button"
-        title="Quiz kopieren"
+      <EventContentActionButton
+        kind="copy" label="Quiz kopieren"
         onClick={() => dialogRef.current?.showModal()}
-        className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-slate-300 bg-white p-2 text-slate-700 shadow-sm transition hover:bg-slate-50"
-      >
-        <DocumentDuplicateIcon className="h-5 w-5" />
-        <span className="sr-only">Quiz kopieren</span>
-      </button>
+      />
 
       <dialog
         ref={dialogRef}

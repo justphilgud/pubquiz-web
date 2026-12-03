@@ -3,7 +3,7 @@
 import {SpeechPreview} from '../live/BingoSpeech';
 import {useEffect,useRef,useState} from 'react';
 import {Modal,Button,Input,Select} from '@/components/ui';
-import {findMatchingSources,getMatchingSource,getMatchingTemplates} from './actions';
+import {findMatchingSources,getMatchingSource,getPlannedMatchingSource,getMatchingTemplates} from './actions';
 import type {MatchingSourceResult,MatchingSourceView} from './source.server';
 import MatchingTemplateSelect from './MatchingTemplateSelect';
 import type {MatchingTemplateOption} from './templateOptions';
@@ -17,26 +17,27 @@ export function MatchingPreview({kind,url}:{kind:string;url:string}){
 type SearchState='loading'|'ready'|'error';
 const sourceError='Quelle konnte nicht geladen werden. Bitte erneut auswählen und aktuelle Rechte prüfen.';
 export default function SourcePicker({gameId,entry,onClose,onApply}:{gameId:string;entry:MatchingEntry;onClose:()=>void;onApply:(entry:MatchingEntry,answers:SourceAnswer[])=>void}){
- const [filters,setFilters]=useState({search:'',template:'',kind:'',page:1,refresh:0});
+ const [filters,setFilters]=useState({search:'',template:'',kind:'',page:1,refresh:0,planning:false});
  const [items,setItems]=useState<MatchingSourceResult[]>([]),[more,setMore]=useState(false),[searchState,setSearchState]=useState<SearchState>('loading'),[searchError,setSearchError]=useState('');
  const [templates,setTemplates]=useState<MatchingTemplateOption[]>([]),[templateState,setTemplateState]=useState<SearchState>('loading'),[templateError,setTemplateError]=useState(''),[templateRetry,setTemplateRetry]=useState(0);
  const [question,setQuestion]=useState<MatchingSourceView|null>(null),[mediaId,setMediaId]=useState(''),[answerKey,setAnswerKey]=useState(entry.answerKey),[own,setOwn]=useState(entry.text),[sourcePending,setSourcePending]=useState(false),[message,setMessage]=useState('');
  const [searchLane]=useState(createMatchingRequestLane),[sourceLane]=useState(createMatchingRequestLane),[templateLane]=useState(createMatchingRequestLane);
  const applying=useRef(false);
  useEffect(()=>{
-  const timer=setTimeout(()=>templateLane.request(()=>getMatchingTemplates(gameId),result=>{
+  const timer=setTimeout(()=>templateLane.request(()=>getMatchingTemplates(gameId,filters.planning),result=>{
    if(result.success){setTemplates(result.items);setTemplateState('ready');}else{setTemplateError(result.message);setTemplateState('error');}
   },()=>{setTemplateError('Vorlagen konnten nicht geladen werden. Bitte erneut versuchen.');setTemplateState('error');}),0);
   return()=>{clearTimeout(timer);templateLane.invalidate();};
- },[gameId,templateRetry,templateLane]);
+ },[gameId,templateRetry,templateLane,filters.planning]);
  useEffect(()=>{
-  const timer=setTimeout(()=>searchLane.request(()=>findMatchingSources(gameId,{search:filters.search,template:'',templateCode:filters.template,kind:filters.kind,page:filters.page}),result=>{
+  const timer=setTimeout(()=>searchLane.request(()=>findMatchingSources(gameId,{search:filters.search,template:'',templateCode:filters.template,kind:filters.kind,page:filters.page,planning:filters.planning}),result=>{
    if(result.success){setItems(result.items);setMore(result.more);setSearchState('ready');}else{setSearchError(result.message);setSearchState('error');}
   },()=>{setSearchError('Quellen konnten nicht geladen werden. Bitte erneut versuchen.');setSearchState('error');}),250);
   return()=>{clearTimeout(timer);searchLane.invalidate();};
  },[gameId,filters,searchLane]);
  useEffect(()=>()=>sourceLane.invalidate(),[sourceLane]);
  function changeFilters(change:Partial<typeof filters>){
+  if(change.planning!==undefined&&change.planning!==filters.planning){templateLane.invalidate();setTemplates([]);setTemplateState('loading');}
   searchLane.invalidate();sourceLane.invalidate();applying.current=false;setSourcePending(false);setQuestion(null);setMessage('');setItems([]);setMore(false);setSearchError('');setSearchState('loading');
   setFilters(old=>({...old,page:1,...change}));
  }
@@ -44,13 +45,13 @@ export default function SourcePicker({gameId,entry,onClose,onApply}:{gameId:stri
  function choose(id:number){
   if(applying.current)return;
   setSourcePending(true);setQuestion(null);setMessage('');
-  sourceLane.request(()=>getMatchingSource(gameId,id),result=>{
+  sourceLane.request(()=>filters.planning?getPlannedMatchingSource(gameId,id):getMatchingSource(gameId,id),result=>{
    setSourcePending(false);
    if(!result.success||!('id' in result.item)){setMessage(sourceError);return;}
    const available=result.item;setQuestion(available);setMediaId(available.media.length===1?String(available.media[0].id):'');
    const same=entry.presentation.kind==='MEDIA'&&entry.presentation.source?.questionId===id&&entry.presentation.source.revision===available.revision;
    setAnswerKey(same&&available.answers.some(a=>a.key===entry.answerKey)?entry.answerKey:available.answers.length===1?available.answers[0].key:'');
-   setMessage(available.media.length||available.speech?'':'Für diese Quelle ist keine ladbare Mediendatei vorhanden.');
+   setMessage(filters.planning||available.media.length||available.speech?'':'Für diese Quelle ist keine ladbare Mediendatei vorhanden.');
   },()=>{setSourcePending(false);setMessage(sourceError);});
  }
  function applySpeech(){
@@ -63,6 +64,15 @@ export default function SourcePicker({gameId,entry,onClose,onApply}:{gameId:stri
   },()=>{applying.current=false;setSourcePending(false);setMessage(sourceError);});
  }
  const medium=question?.media.find(m=>m.id===Number(mediaId)),answer=question?.answers.find(a=>a.key===answerKey),text=answerKey==='custom'?own:answer?.text??'';
+ function applyPlan(){
+  if(applying.current||!question||!text.trim()||!answerKey)return;
+  applying.current=true;setSourcePending(true);
+  sourceLane.request(()=>getPlannedMatchingSource(gameId,question.id),result=>{
+   applying.current=false;setSourcePending(false);
+   if(!result.success||result.item.revision!==question.revision){setMessage('Vorgemerkte Frage geändert oder nicht mehr berechtigt. Bitte erneut auswählen.');return;}
+   onApply({...entry,keepNumber:false,sameText:false,text,answerKey,presentation:{kind:'MEDIA',source:null},plannedQuestion:{questionId:question.id,revision:question.revision}},result.item.answers);
+  },()=>{applying.current=false;setSourcePending(false);setMessage(sourceError);});
+ }
  function apply(){
   if(applying.current||!question||!medium||!answerKey||!text.trim())return;
   applying.current=true;setSourcePending(true);setMessage('');
@@ -77,13 +87,14 @@ export default function SourcePicker({gameId,entry,onClose,onApply}:{gameId:stri
  }
  return <Modal className={styles.picker} open title={`Kugel ${entry.number}: Aus Quizbestand auswählen`} onClose={close}>
   <form className={styles.sourceFilters} onSubmit={e=>{e.preventDefault();changeFilters({refresh:filters.refresh+1});}}>
+   <label><input type="checkbox" checked={filters.planning} onChange={e=>changeFilters({planning:e.target.checked,template:'',kind:''})}/> Frage vormerken – Medien später ergänzen</label>
    <label>Frage suchen<Input value={filters.search} onChange={e=>changeFilters({search:e.target.value})} maxLength={120}/></label>
    <MatchingTemplateSelect options={templates} value={filters.template} onChange={template=>changeFilters({template})} disabled={templateState!=='ready'}/>
    {templateState==='loading'&&<p role="status">Vorlagen werden geladen …</p>}
    {templateState==='error'&&<div role="alert"><p>{templateError}</p><Button type="button" variant="secondary" onClick={()=>{setTemplateState('loading');setTemplateError('');setTemplateRetry(n=>n+1);}}>Vorlagen erneut laden</Button></div>}
    {templateState==='ready'&&!templates.length&&<p>Keine Vorlagen aus passenden berechtigten Quellen vorhanden.</p>}
    <label>Medientyp<Select value={filters.kind} onChange={e=>changeFilters({kind:e.target.value})}><option value="">Alle Medien</option><option value="AUDIO">Audio</option><option value="IMAGE">Bild</option><option value="VIDEO">Video</option><option value="SPEECH">Vorlesen</option></Select></label>
-   <p className={styles.sourceHint}>Nur freigegebene globale Quellen und Quellen dieser Eventreihe mit deinem aktuellen Quiz-Zugriff.</p>
+   <p className={styles.sourceHint}>{filters.planning?'Nur redaktionell bearbeitbare Fragen. Vormerken erteilt keine Freigabe und macht die Runde nicht spielbereit.':'Nur freigegebene globale Quellen und Quellen dieser Eventreihe mit deinem aktuellen Quiz-Zugriff.'}</p>
    <Button type="submit">Suchen</Button>
   </form>
   <div className={styles.sourceResults} aria-busy={searchState==='loading'}>
@@ -96,7 +107,7 @@ export default function SourcePicker({gameId,entry,onClose,onApply}:{gameId:stri
   {sourcePending&&<p role="status">Quelle wird geprüft …</p>}
   {question&&<section className={styles.sourceDetails}>
    <h3>{question.title}</h3><p className={styles.sourceHint}>{question.template}</p>
-   <label>Medium und Variante<Select value={mediaId} disabled={sourcePending} onChange={e=>setMediaId(e.target.value)}><option value="">Medium auswählen …</option>{question.media.map(m=><option key={m.id} value={m.id}>{matchingVariantLabel(m.variant)} · {m.kind}</option>)}</Select></label>
+   {!filters.planning&&<label>Medium und Variante<Select value={mediaId} disabled={sourcePending} onChange={e=>setMediaId(e.target.value)}><option value="">Medium auswählen …</option>{question.media.map(m=><option key={m.id} value={m.id}>{matchingVariantLabel(m.variant)} · {m.kind}</option>)}</Select></label>}
    {medium&&<p>Gewählte Variante: <strong>{matchingVariantLabel(medium.variant)}</strong></p>}
    {question.browserSpeechOnly&&!question.speech&&<p>Keine gespeicherte Audioaufnahme vorhanden. Browser-Sprachausgabe ist keine Audiodatei und wird nicht übernommen.</p>}
    {medium&&<MatchingPreview key={`${question.id}:${medium.id}`} kind={medium.kind} url={`/api/bingo/matching/${gameId}/source/${question.id}/${medium.id}`}/>}
@@ -105,7 +116,8 @@ export default function SourcePicker({gameId,entry,onClose,onApply}:{gameId:stri
    {answerKey==='custom'&&<label>Eigener Text<Input value={own} disabled={sourcePending} maxLength={120} onChange={e=>setOwn(e.target.value)}/></label>}
    <p>Gedruckt: <strong>{text||'Bitte Kartenantwort auswählen'}</strong></p>
    {question.speech&&<Button type="button" disabled={sourcePending||!text.trim()||!answerKey} onClick={applySpeech}>Vorlesen übernehmen</Button>}
-   <Button type="button" disabled={sourcePending||!medium||!text.trim()||!answerKey} onClick={apply}>Zuordnung übernehmen</Button>
+   {filters.planning&&<Button type="button" disabled={sourcePending||!text.trim()||!answerKey} onClick={applyPlan}>Frage vormerken</Button>}
+   <Button type="button" disabled={filters.planning||sourcePending||!medium||!text.trim()||!answerKey} onClick={apply}>Zuordnung übernehmen</Button>
   </section>}
   {message&&<p role="alert" className={styles.sourceMessage}>{message}</p>}
  </Modal>;

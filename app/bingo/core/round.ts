@@ -1,7 +1,7 @@
 import { evaluateCard, requireId, requireNumber, type BingoCard, type CardEvaluation, type Stage } from "./cards";
 
 export type Draw = Readonly<{ id: string; position: number; number: number }>;
-export type Decision = Readonly<{ id: string; action: "CONFIRM" | "REJECT" | "REVOKE"; reason: string }>;
+export type Decision = Readonly<{ id: string; action: "CONFIRM" | "REJECT" | "REVOKE"; reason: string; method?:'MANUAL' }>;
 export type Claim = Readonly<{
   id: string; cardId: string; roundId: string; stage: Stage; throughPosition: number;
   originalEvaluation: CardEvaluation; decisions: readonly Decision[]; needsReview: boolean;
@@ -69,6 +69,8 @@ export function isConfirmed(claim: Claim): boolean {
 /** Geometric decision only. Issuance/participation eligibility must be checked by the later service. */
 export function decideClaim(round: BingoRound, claimId: string, card: BingoCard, decision: Decision, options: Readonly<{allowEmptyReason?: boolean}> = {}): BingoRound {
   requireId(decision.id);
+  if(decision.method!==undefined&&(decision.method!=='MANUAL'||decision.action!=='CONFIRM'))throw new Error('INVALID_DECISION');
+  if(decision.method==='MANUAL')requireId(decision.reason);
   if (!(options.allowEmptyReason && decision.reason === '')) requireId(decision.reason);
   if (!["CONFIRM", "REJECT", "REVOKE"].includes(decision.action)) throw new Error("INVALID_DECISION");
   if (round.claims.some(c => c.decisions.some(d => d.id === decision.id))) throw new Error("DUPLICATE_DECISION_ID");
@@ -76,7 +78,7 @@ export function decideClaim(round: BingoRound, claimId: string, card: BingoCard,
   if (!claim) throw new Error("CLAIM_NOT_FOUND");
   const evaluation = evaluateClaim(round, claim, card);
   if (decision.action === "CONFIRM") {
-    if (!evaluation.stages.includes(claim.stage)) throw new Error("CLAIM_NOT_COVERED");
+    if (decision.method!=='MANUAL'&&!evaluation.stages.includes(claim.stage)) throw new Error("CLAIM_NOT_COVERED");
     if (round.claims.some(c => c.id !== claim.id && c.cardId === claim.cardId && c.stage === claim.stage && isConfirmed(c))) throw new Error("ALREADY_CONFIRMED");
   } else if (decision.action === "REVOKE") {
     if (!isConfirmed(claim)) throw new Error("CLAIM_NOT_CONFIRMED");

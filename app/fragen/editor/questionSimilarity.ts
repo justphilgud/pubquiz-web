@@ -104,7 +104,7 @@ export function getQuestionDuplicateFingerprint(input: QuestionDuplicateInput): 
       return question ? encode(question, data.correctAnswer) : "";
     case "TRANSLATION_READ_ALOUD":
       return solutions.length ? encode(exactText(data.originalText), exactText(data.translation),
-        data.sourceLanguage, data.targetLanguage, solutions) : "";
+        data.sourceLanguage, data.targetLanguage, data.speechSource??'TRANSLATION', solutions) : "";
     case "ANAGRAM":
       return encode(exactText(data.name), exactText(data.selectedSolution));
     case "GOOGLE_REVIEWS":
