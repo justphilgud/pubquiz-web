@@ -1,3 +1,4 @@
+import {PHIL_GUD} from '@/app/branding/philGud';
 import {waitForChromeEndpoint} from "../../../scripts/testing/chrome-endpoint";
 import {compile} from '@tailwindcss/node';
 import {Scanner} from '@tailwindcss/oxide';
@@ -11,11 +12,12 @@ import { join, resolve } from "node:path";
 import { tmpdir } from "node:os";
 test("Bingo calendar renders two decodable persistent subscriptions",async()=>{
  const chrome=[process.env.CHROME_BIN,"/usr/bin/google-chrome","/usr/bin/chromium","C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe"].find(p=>p&&existsSync(p));assert.ok(chrome,"Chrome required");
+ const origin=process.env.BINGO_CALENDAR_TEST_ORIGIN??'https://preview.example';assert.match(origin,/^https:\/\/[a-z0-9.-]+$/);const out=process.env.BINGO_CALENDAR_TEST_ORIGIN?'.artifacts/bingo-central-preview':'.artifacts/bingo-central-content';
  const source=`
 import React from 'react';import {createRoot} from 'react-dom/client';import {flushSync} from 'react-dom';
 import jsQR from 'jsqr';
 import Calendar from './app/rendering/ceremony/BingoCalendarSlide';
-flushSync(()=>createRoot(document.getElementById('app')).render(<div style={{width:1280,height:720}}><Calendar origin="https://preview.example"/></div>));
+flushSync(()=>createRoot(document.getElementById('app')).render(<div style={{width:1280,height:720}}><Calendar origin={${JSON.stringify(origin)}}/></div>));
 async function run(){
  await new Promise(r=>requestAnimationFrame(r));await document.fonts.ready;
  const decoded=[];
@@ -24,8 +26,8 @@ async function run(){
   const canvas=document.createElement('canvas');canvas.width=400;canvas.height=400;const context=canvas.getContext('2d');context.fillStyle='#fff';context.fillRect(0,0,400,400);context.drawImage(image,40,40,320,320);
   const pixels=context.getImageData(0,0,400,400),result=jsQR(pixels.data,400,400);if(!result)throw Error('QR not decodable');decoded.push(result.data);
  }
- if(JSON.stringify(decoded)!==JSON.stringify(['webcal://preview.example/calendar/bingo.ics','webcal://preview.example/calendar/all.ics']))throw Error('Wrong QR targets');
- document.getElementById('result').textContent='PASS';
+ if(JSON.stringify(decoded)!==JSON.stringify(${JSON.stringify([origin.replace('https:','webcal:')+'/calendar/bingo.ics',origin.replace('https:','webcal:')+'/calendar/all.ics'])}))throw Error('Wrong QR targets');
+ window.__qrDecoded=decoded;document.getElementById('result').textContent='PASS';
 }run().catch(e=>document.getElementById('result').textContent='FAIL '+e.message);
 `;
  const bundle=await build({stdin:{contents:source,resolveDir:process.cwd(),loader:'tsx'},bundle:true,platform:'browser',format:'iife',write:false,outdir:'out',loader:{'.css':'local-css'},plugins:[{name:'editor-fixture',setup(api){
@@ -37,7 +39,7 @@ async function run(){
   const compiler=await compile(readFileSync('app/globals.css','utf8'),{base:resolve('app'),onDependency(){}});
   const scanner=new Scanner({sources:[{base:process.cwd(),pattern:'{app,components}/**/*.{ts,tsx}',negated:false}]});
   const styles=compiler.build(scanner.scan())+'\n'+(bundle.outputFiles.find(f=>f.path.endsWith('.css'))?.text??'');
-  const server=createServer((request,response)=>{if(request.url==='/branding/phil-gud/phil-gud.woff'){response.setHeader('Content-Type','font/woff');response.end(readFileSync('public/branding/phil-gud/phil-gud.woff'));}else if(request.url==='/style.css'){response.setHeader('Content-Type','text/css');response.end(styles);}else if(request.url==='/bundle.js'){response.setHeader('Content-Type','application/javascript');response.end(bundle.outputFiles.find(f=>f.path.endsWith('.js'))!.contents);}else{response.setHeader('Content-Type','text/html');response.end('<meta charset="utf-8"><link rel="stylesheet" href="/style.css"><div id="app"></div><pre id="result">PENDING</pre><script>window.onerror=message=>document.getElementById("result").textContent="FAIL "+message;</script><script src="/bundle.js"></script>');}});
+  const server=createServer((request,response)=>{if(request.url===PHIL_GUD.displayFontSource){response.setHeader('Content-Type','font/woff');response.end(readFileSync('public'+PHIL_GUD.displayFontSource));}else if(request.url==='/style.css'){response.setHeader('Content-Type','text/css');response.end(styles);}else if(request.url==='/bundle.js'){response.setHeader('Content-Type','application/javascript');response.end(bundle.outputFiles.find(f=>f.path.endsWith('.js'))!.contents);}else{response.setHeader('Content-Type','text/html');response.end('<meta charset="utf-8"><link rel="stylesheet" href="/style.css"><div id="app"></div><pre id="result">PENDING</pre><script>window.onerror=message=>document.getElementById("result").textContent="FAIL "+message;</script><script src="/bundle.js"></script>');}});
   await new Promise<void>(resolve=>server.listen(0,'127.0.0.1',resolve));const address=server.address();assert.ok(address&&typeof address!=='string');
   const profile = mkdtempSync(join(tmpdir(), "pubquiz-night-media-"));
   const browser = spawn(chrome, ["--headless=new", "--no-sandbox", "--disable-gpu", "--disable-background-networking", "--no-first-run", "--autoplay-policy=no-user-gesture-required", `--user-data-dir=${profile}`, "--remote-debugging-port=0", "about:blank"], { stdio: "ignore" });
@@ -75,7 +77,7 @@ async function run(){
       await new Promise(resolve => setTimeout(resolve, 50));
     }
     assert.equal(result, "PASS");
-    const shot=await call('Page.captureScreenshot',{format:'png'},sessionId);mkdirSync('.artifacts/bingo-central-content',{recursive:true});writeFileSync('.artifacts/bingo-central-content/calendar-qr.png',Buffer.from(shot.data!,'base64'));
+    const shot=await call('Page.captureScreenshot',{format:'png'},sessionId);mkdirSync(out,{recursive:true});writeFileSync(out+'/calendar-qr.png',Buffer.from(shot.data!,'base64'));const decoded=await call('Runtime.evaluate',{expression:'JSON.stringify(window.__qrDecoded)',returnByValue:true},sessionId);writeFileSync(out+'/calendar-qr.json',JSON.stringify({origin,decoded:JSON.parse(decoded.result!.value!),status:'PASS'}));
     await call("Browser.close", {});
   } finally {
     socket?.close();

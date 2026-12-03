@@ -292,3 +292,13 @@ den erweiterten Reader; keine zweite Terminpflege. Standardabfrage ohne `format`
 bleibt für bestehende Websiteversionen kompatibel. Neue Websiteversion separat
 unveröffentlicht vorbereiten; Sites-Veröffentlichung wäre Production und benötigt
 Freigabe. Gehostete Bingo-Preview und produktive Website sind verschiedene Ziele.
+
+
+Die bestehende Website-Quelle wurde für diesen Auftrag aus Sites-Commit
+`7795e550033b54b6e1c185351f642d31e7878c32` gelesen. Der überprüfbare,
+unveröffentlichte Integrationspatch liegt in
+`docs/operations/website-bingo-integration.patch`. Er erweitert die vorhandene
+`PublicEvents`-Komponente und deren Parser statt eine zweite Terminliste anzulegen.
+TypeScript der Website-Quelle wurde geprüft. Kein Push/Deploy der externen Website
+ist Bestandteil der Backend-Preview-Freigabe; Patchübernahme und Website-Build/
+Veröffentlichung erfolgen erst nach Backend-Abnahme und eigener Freigabe.

@@ -5,7 +5,8 @@ import {Button,Select} from '@/components/ui';
 import {assignContent} from './actions';
 import type {readContentAssignments} from './links.server';
 export default function ContentAssignments({data}:{data:Awaited<ReturnType<typeof readContentAssignments>>}){
- const router=useRouter(),[pending,start]=useTransition(),busy=useRef(false),[id,setId]=useState<string|null>(null),[gameId,setGameId]=useState(''),[roundId,setRoundId]=useState(''),[message,setMessage]=useState('');
+ const initial=data.links[0];
+ const router=useRouter(),[pending,start]=useTransition(),busy=useRef(false),[id,setId]=useState<string|null>(initial?.id??null),[gameId,setGameId]=useState(initial?.gameId??''),[roundId,setRoundId]=useState(initial?.roundId??''),[message,setMessage]=useState('');
  const current=data.links.find(l=>l.id===id),game=data.games.find(g=>g.id===gameId);
  function save(remove=false){if(busy.current)return;busy.current=true;start(async()=>{try{
   const result=await assignContent({templateId:data.templateId,templateRevision:data.templateRevision,...(current?{id:current.id,revision:current.revision}:{}),gameId:remove?null:gameId||null,roundId:remove?null:roundId||null});

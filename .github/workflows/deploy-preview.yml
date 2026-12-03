@@ -448,6 +448,11 @@ jobs:
           BINGO_EVENING_PREVIEW_URL: ${{ steps.deploy.outputs.url }}
           BINGO_EVENING_ACCOUNTS: ${{ secrets.BINGO_EVENING_ACCOUNTS }}
         run: node scripts/testing/bingo-central.http.browser.mjs
+      - name: Decode rendered calendar QRs for the exact hosted origin
+        if: github.ref == 'refs/heads/codex/bingo-central-content'
+        env:
+          BINGO_CALENDAR_TEST_ORIGIN: ${{ steps.deploy.outputs.url }}
+        run: node --import tsx --test app/rendering/ceremony/BingoCalendarSlide.browser.test.ts
       - name: Upload central-content acceptance evidence
         if: always() && github.ref == 'refs/heads/codex/bingo-central-content'
         uses: actions/upload-artifact@v4

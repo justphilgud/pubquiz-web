@@ -111,3 +111,20 @@ bestehenden synthetischen lokalen/CI-Dump-/Restore-Proben laufen unverändert.
   Archiv/Restore, serverseitiger Druckschutz, vollständige alte Karten/History.
 - Exakter PostgreSQL-17-Delta-/Rollbacktest im bestehenden CI-Job; unbekannte
   SQL-/Schema-/Manifeständerungen bleiben gesperrt.
+
+
+### Abnahme-Artefakte
+
+Die isolierte Hosted-Abnahme legt ihren unveränderlichen `report.json`, Fixture-IDs,
+Karten-/Druckschutzbestätigung und Desktop-/Mobilbilder als GitHub-Actions-Artefakt
+`bingo-central-acceptance` ab. Dort wird auch die vorbereitete Film-und-Musik-
+Konsolidierung einschließlich idempotentem Rückweg ausschließlich synthetisch
+geprüft. Der aktuelle PR-Bericht verlinkt den konkreten Lauf und die Preview.
+Der Draft-Status entfällt erst nach erfolgreicher gehosteter Prüfung.
+
+Die QR-Regressionsprüfung rendert die echte Phil-Gud-Folie mit Originalschrift,
+decodiert die Pixel beider SVG-QRs mit der ausdrücklich genehmigten reinen
+Testabhängigkeit `jsqr` und schreibt Ziele/Origin sowie Screenshot. Im Preview-Lauf
+wird die echte Deployment-Origin eingesetzt; die Hosted-Prüfung ruft zusätzlich
+die dahinterliegenden ICS-Endpunkte ab. Keine produktive URL wird im Preview
+fest eingetragen.
