@@ -35,6 +35,8 @@ export type Game_draftsSumAggregateOutputType = {
 }
 
 export type Game_draftsMinAggregateOutputType = {
+  is_content_workspace: boolean | null
+  archived_at: Date | null
   shared_design_template_id: string | null
   id: string | null
   eventart: string | null
@@ -48,6 +50,8 @@ export type Game_draftsMinAggregateOutputType = {
 }
 
 export type Game_draftsMaxAggregateOutputType = {
+  is_content_workspace: boolean | null
+  archived_at: Date | null
   shared_design_template_id: string | null
   id: string | null
   eventart: string | null
@@ -61,6 +65,8 @@ export type Game_draftsMaxAggregateOutputType = {
 }
 
 export type Game_draftsCountAggregateOutputType = {
+  is_content_workspace: number
+  archived_at: number
   bingo_print_config: number
   shared_design_template_id: number
   id: number
@@ -85,6 +91,8 @@ export type Game_draftsSumAggregateInputType = {
 }
 
 export type Game_draftsMinAggregateInputType = {
+  is_content_workspace?: true
+  archived_at?: true
   shared_design_template_id?: true
   id?: true
   eventart?: true
@@ -98,6 +106,8 @@ export type Game_draftsMinAggregateInputType = {
 }
 
 export type Game_draftsMaxAggregateInputType = {
+  is_content_workspace?: true
+  archived_at?: true
   shared_design_template_id?: true
   id?: true
   eventart?: true
@@ -111,6 +121,8 @@ export type Game_draftsMaxAggregateInputType = {
 }
 
 export type Game_draftsCountAggregateInputType = {
+  is_content_workspace?: true
+  archived_at?: true
   bingo_print_config?: true
   shared_design_template_id?: true
   id?: true
@@ -212,6 +224,8 @@ export type game_draftsGroupByArgs<ExtArgs extends runtime.Types.Extensions.Inte
 }
 
 export type Game_draftsGroupByOutputType = {
+  is_content_workspace: boolean
+  archived_at: Date | null
   bingo_print_config: runtime.JsonValue | null
   shared_design_template_id: string | null
   id: string
@@ -249,6 +263,8 @@ export type game_draftsWhereInput = {
   AND?: Prisma.game_draftsWhereInput | Prisma.game_draftsWhereInput[]
   OR?: Prisma.game_draftsWhereInput[]
   NOT?: Prisma.game_draftsWhereInput | Prisma.game_draftsWhereInput[]
+  is_content_workspace?: Prisma.BoolFilter<"game_drafts"> | boolean
+  archived_at?: Prisma.DateTimeNullableFilter<"game_drafts"> | Date | string | null
   bingo_print_config?: Prisma.JsonNullableFilter<"game_drafts">
   shared_design_template_id?: Prisma.StringNullableFilter<"game_drafts"> | string | null
   id?: Prisma.UuidFilter<"game_drafts"> | string
@@ -260,6 +276,8 @@ export type game_draftsWhereInput = {
   status?: Prisma.StringFilter<"game_drafts"> | string
   created_at?: Prisma.DateTimeFilter<"game_drafts"> | Date | string
   updated_at?: Prisma.DateTimeFilter<"game_drafts"> | Date | string
+  content_assignments?: Prisma.Bingo_content_assignmentsListRelationFilter
+  public_event?: Prisma.XOR<Prisma.Game_public_eventsNullableScalarRelationFilter, Prisma.game_public_eventsWhereInput> | null
   bingo_card_set_settings?: Prisma.XOR<Prisma.Bingo_card_set_settingsNullableScalarRelationFilter, Prisma.bingo_card_set_settingsWhereInput> | null
   bingo_evening_card_sets?: Prisma.Bingo_evening_card_setsListRelationFilter
   ceremony?: Prisma.XOR<Prisma.Game_ceremoniesNullableScalarRelationFilter, Prisma.game_ceremoniesWhereInput> | null
@@ -276,6 +294,8 @@ export type game_draftsWhereInput = {
 }
 
 export type game_draftsOrderByWithRelationInput = {
+  is_content_workspace?: Prisma.SortOrder
+  archived_at?: Prisma.SortOrderInput | Prisma.SortOrder
   bingo_print_config?: Prisma.SortOrderInput | Prisma.SortOrder
   shared_design_template_id?: Prisma.SortOrderInput | Prisma.SortOrder
   id?: Prisma.SortOrder
@@ -287,6 +307,8 @@ export type game_draftsOrderByWithRelationInput = {
   status?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
   updated_at?: Prisma.SortOrder
+  content_assignments?: Prisma.bingo_content_assignmentsOrderByRelationAggregateInput
+  public_event?: Prisma.game_public_eventsOrderByWithRelationInput
   bingo_card_set_settings?: Prisma.bingo_card_set_settingsOrderByWithRelationInput
   bingo_evening_card_sets?: Prisma.bingo_evening_card_setsOrderByRelationAggregateInput
   ceremony?: Prisma.game_ceremoniesOrderByWithRelationInput
@@ -307,6 +329,8 @@ export type game_draftsWhereUniqueInput = Prisma.AtLeast<{
   AND?: Prisma.game_draftsWhereInput | Prisma.game_draftsWhereInput[]
   OR?: Prisma.game_draftsWhereInput[]
   NOT?: Prisma.game_draftsWhereInput | Prisma.game_draftsWhereInput[]
+  is_content_workspace?: Prisma.BoolFilter<"game_drafts"> | boolean
+  archived_at?: Prisma.DateTimeNullableFilter<"game_drafts"> | Date | string | null
   bingo_print_config?: Prisma.JsonNullableFilter<"game_drafts">
   shared_design_template_id?: Prisma.StringNullableFilter<"game_drafts"> | string | null
   eventart?: Prisma.StringFilter<"game_drafts"> | string
@@ -317,6 +341,8 @@ export type game_draftsWhereUniqueInput = Prisma.AtLeast<{
   status?: Prisma.StringFilter<"game_drafts"> | string
   created_at?: Prisma.DateTimeFilter<"game_drafts"> | Date | string
   updated_at?: Prisma.DateTimeFilter<"game_drafts"> | Date | string
+  content_assignments?: Prisma.Bingo_content_assignmentsListRelationFilter
+  public_event?: Prisma.XOR<Prisma.Game_public_eventsNullableScalarRelationFilter, Prisma.game_public_eventsWhereInput> | null
   bingo_card_set_settings?: Prisma.XOR<Prisma.Bingo_card_set_settingsNullableScalarRelationFilter, Prisma.bingo_card_set_settingsWhereInput> | null
   bingo_evening_card_sets?: Prisma.Bingo_evening_card_setsListRelationFilter
   ceremony?: Prisma.XOR<Prisma.Game_ceremoniesNullableScalarRelationFilter, Prisma.game_ceremoniesWhereInput> | null
@@ -333,6 +359,8 @@ export type game_draftsWhereUniqueInput = Prisma.AtLeast<{
 }, "id">
 
 export type game_draftsOrderByWithAggregationInput = {
+  is_content_workspace?: Prisma.SortOrder
+  archived_at?: Prisma.SortOrderInput | Prisma.SortOrder
   bingo_print_config?: Prisma.SortOrderInput | Prisma.SortOrder
   shared_design_template_id?: Prisma.SortOrderInput | Prisma.SortOrder
   id?: Prisma.SortOrder
@@ -355,6 +383,8 @@ export type game_draftsScalarWhereWithAggregatesInput = {
   AND?: Prisma.game_draftsScalarWhereWithAggregatesInput | Prisma.game_draftsScalarWhereWithAggregatesInput[]
   OR?: Prisma.game_draftsScalarWhereWithAggregatesInput[]
   NOT?: Prisma.game_draftsScalarWhereWithAggregatesInput | Prisma.game_draftsScalarWhereWithAggregatesInput[]
+  is_content_workspace?: Prisma.BoolWithAggregatesFilter<"game_drafts"> | boolean
+  archived_at?: Prisma.DateTimeNullableWithAggregatesFilter<"game_drafts"> | Date | string | null
   bingo_print_config?: Prisma.JsonNullableWithAggregatesFilter<"game_drafts">
   shared_design_template_id?: Prisma.StringNullableWithAggregatesFilter<"game_drafts"> | string | null
   id?: Prisma.UuidWithAggregatesFilter<"game_drafts"> | string
@@ -369,6 +399,8 @@ export type game_draftsScalarWhereWithAggregatesInput = {
 }
 
 export type game_draftsCreateInput = {
+  is_content_workspace?: boolean
+  archived_at?: Date | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   shared_design_template_id?: string | null
   id?: string
@@ -379,6 +411,8 @@ export type game_draftsCreateInput = {
   status?: string
   created_at?: Date | string
   updated_at?: Date | string
+  content_assignments?: Prisma.bingo_content_assignmentsCreateNestedManyWithoutGameInput
+  public_event?: Prisma.game_public_eventsCreateNestedOneWithoutGameInput
   bingo_card_set_settings?: Prisma.bingo_card_set_settingsCreateNestedOneWithoutGameInput
   bingo_evening_card_sets?: Prisma.bingo_evening_card_setsCreateNestedManyWithoutGameInput
   ceremony?: Prisma.game_ceremoniesCreateNestedOneWithoutGameInput
@@ -395,6 +429,8 @@ export type game_draftsCreateInput = {
 }
 
 export type game_draftsUncheckedCreateInput = {
+  is_content_workspace?: boolean
+  archived_at?: Date | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   shared_design_template_id?: string | null
   id?: string
@@ -406,6 +442,8 @@ export type game_draftsUncheckedCreateInput = {
   status?: string
   created_at?: Date | string
   updated_at?: Date | string
+  content_assignments?: Prisma.bingo_content_assignmentsUncheckedCreateNestedManyWithoutGameInput
+  public_event?: Prisma.game_public_eventsUncheckedCreateNestedOneWithoutGameInput
   bingo_card_set_settings?: Prisma.bingo_card_set_settingsUncheckedCreateNestedOneWithoutGameInput
   bingo_evening_card_sets?: Prisma.bingo_evening_card_setsUncheckedCreateNestedManyWithoutGameInput
   ceremony?: Prisma.game_ceremoniesUncheckedCreateNestedOneWithoutGameInput
@@ -421,6 +459,8 @@ export type game_draftsUncheckedCreateInput = {
 }
 
 export type game_draftsUpdateInput = {
+  is_content_workspace?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  archived_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   shared_design_template_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
@@ -431,6 +471,8 @@ export type game_draftsUpdateInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  content_assignments?: Prisma.bingo_content_assignmentsUpdateManyWithoutGameNestedInput
+  public_event?: Prisma.game_public_eventsUpdateOneWithoutGameNestedInput
   bingo_card_set_settings?: Prisma.bingo_card_set_settingsUpdateOneWithoutGameNestedInput
   bingo_evening_card_sets?: Prisma.bingo_evening_card_setsUpdateManyWithoutGameNestedInput
   ceremony?: Prisma.game_ceremoniesUpdateOneWithoutGameNestedInput
@@ -447,6 +489,8 @@ export type game_draftsUpdateInput = {
 }
 
 export type game_draftsUncheckedUpdateInput = {
+  is_content_workspace?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  archived_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   shared_design_template_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
@@ -458,6 +502,8 @@ export type game_draftsUncheckedUpdateInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  content_assignments?: Prisma.bingo_content_assignmentsUncheckedUpdateManyWithoutGameNestedInput
+  public_event?: Prisma.game_public_eventsUncheckedUpdateOneWithoutGameNestedInput
   bingo_card_set_settings?: Prisma.bingo_card_set_settingsUncheckedUpdateOneWithoutGameNestedInput
   bingo_evening_card_sets?: Prisma.bingo_evening_card_setsUncheckedUpdateManyWithoutGameNestedInput
   ceremony?: Prisma.game_ceremoniesUncheckedUpdateOneWithoutGameNestedInput
@@ -473,6 +519,8 @@ export type game_draftsUncheckedUpdateInput = {
 }
 
 export type game_draftsCreateManyInput = {
+  is_content_workspace?: boolean
+  archived_at?: Date | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   shared_design_template_id?: string | null
   id?: string
@@ -487,6 +535,8 @@ export type game_draftsCreateManyInput = {
 }
 
 export type game_draftsUpdateManyMutationInput = {
+  is_content_workspace?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  archived_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   shared_design_template_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
@@ -500,6 +550,8 @@ export type game_draftsUpdateManyMutationInput = {
 }
 
 export type game_draftsUncheckedUpdateManyInput = {
+  is_content_workspace?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  archived_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   shared_design_template_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
@@ -524,6 +576,8 @@ export type game_draftsOrderByRelationAggregateInput = {
 }
 
 export type game_draftsCountOrderByAggregateInput = {
+  is_content_workspace?: Prisma.SortOrder
+  archived_at?: Prisma.SortOrder
   bingo_print_config?: Prisma.SortOrder
   shared_design_template_id?: Prisma.SortOrder
   id?: Prisma.SortOrder
@@ -542,6 +596,8 @@ export type game_draftsAvgOrderByAggregateInput = {
 }
 
 export type game_draftsMaxOrderByAggregateInput = {
+  is_content_workspace?: Prisma.SortOrder
+  archived_at?: Prisma.SortOrder
   shared_design_template_id?: Prisma.SortOrder
   id?: Prisma.SortOrder
   eventart?: Prisma.SortOrder
@@ -555,6 +611,8 @@ export type game_draftsMaxOrderByAggregateInput = {
 }
 
 export type game_draftsMinOrderByAggregateInput = {
+  is_content_workspace?: Prisma.SortOrder
+  archived_at?: Prisma.SortOrder
   shared_design_template_id?: Prisma.SortOrder
   id?: Prisma.SortOrder
   eventart?: Prisma.SortOrder
@@ -793,7 +851,37 @@ export type game_draftsUpdateOneRequiredWithoutBingo_print_jobsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.game_draftsUpdateToOneWithWhereWithoutBingo_print_jobsInput, Prisma.game_draftsUpdateWithoutBingo_print_jobsInput>, Prisma.game_draftsUncheckedUpdateWithoutBingo_print_jobsInput>
 }
 
+export type game_draftsCreateNestedOneWithoutContent_assignmentsInput = {
+  create?: Prisma.XOR<Prisma.game_draftsCreateWithoutContent_assignmentsInput, Prisma.game_draftsUncheckedCreateWithoutContent_assignmentsInput>
+  connectOrCreate?: Prisma.game_draftsCreateOrConnectWithoutContent_assignmentsInput
+  connect?: Prisma.game_draftsWhereUniqueInput
+}
+
+export type game_draftsUpdateOneRequiredWithoutContent_assignmentsNestedInput = {
+  create?: Prisma.XOR<Prisma.game_draftsCreateWithoutContent_assignmentsInput, Prisma.game_draftsUncheckedCreateWithoutContent_assignmentsInput>
+  connectOrCreate?: Prisma.game_draftsCreateOrConnectWithoutContent_assignmentsInput
+  upsert?: Prisma.game_draftsUpsertWithoutContent_assignmentsInput
+  connect?: Prisma.game_draftsWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.game_draftsUpdateToOneWithWhereWithoutContent_assignmentsInput, Prisma.game_draftsUpdateWithoutContent_assignmentsInput>, Prisma.game_draftsUncheckedUpdateWithoutContent_assignmentsInput>
+}
+
+export type game_draftsCreateNestedOneWithoutPublic_eventInput = {
+  create?: Prisma.XOR<Prisma.game_draftsCreateWithoutPublic_eventInput, Prisma.game_draftsUncheckedCreateWithoutPublic_eventInput>
+  connectOrCreate?: Prisma.game_draftsCreateOrConnectWithoutPublic_eventInput
+  connect?: Prisma.game_draftsWhereUniqueInput
+}
+
+export type game_draftsUpdateOneRequiredWithoutPublic_eventNestedInput = {
+  create?: Prisma.XOR<Prisma.game_draftsCreateWithoutPublic_eventInput, Prisma.game_draftsUncheckedCreateWithoutPublic_eventInput>
+  connectOrCreate?: Prisma.game_draftsCreateOrConnectWithoutPublic_eventInput
+  upsert?: Prisma.game_draftsUpsertWithoutPublic_eventInput
+  connect?: Prisma.game_draftsWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.game_draftsUpdateToOneWithWhereWithoutPublic_eventInput, Prisma.game_draftsUpdateWithoutPublic_eventInput>, Prisma.game_draftsUncheckedUpdateWithoutPublic_eventInput>
+}
+
 export type game_draftsCreateWithoutEventreiheInput = {
+  is_content_workspace?: boolean
+  archived_at?: Date | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   shared_design_template_id?: string | null
   id?: string
@@ -804,6 +892,8 @@ export type game_draftsCreateWithoutEventreiheInput = {
   status?: string
   created_at?: Date | string
   updated_at?: Date | string
+  content_assignments?: Prisma.bingo_content_assignmentsCreateNestedManyWithoutGameInput
+  public_event?: Prisma.game_public_eventsCreateNestedOneWithoutGameInput
   bingo_card_set_settings?: Prisma.bingo_card_set_settingsCreateNestedOneWithoutGameInput
   bingo_evening_card_sets?: Prisma.bingo_evening_card_setsCreateNestedManyWithoutGameInput
   ceremony?: Prisma.game_ceremoniesCreateNestedOneWithoutGameInput
@@ -819,6 +909,8 @@ export type game_draftsCreateWithoutEventreiheInput = {
 }
 
 export type game_draftsUncheckedCreateWithoutEventreiheInput = {
+  is_content_workspace?: boolean
+  archived_at?: Date | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   shared_design_template_id?: string | null
   id?: string
@@ -829,6 +921,8 @@ export type game_draftsUncheckedCreateWithoutEventreiheInput = {
   status?: string
   created_at?: Date | string
   updated_at?: Date | string
+  content_assignments?: Prisma.bingo_content_assignmentsUncheckedCreateNestedManyWithoutGameInput
+  public_event?: Prisma.game_public_eventsUncheckedCreateNestedOneWithoutGameInput
   bingo_card_set_settings?: Prisma.bingo_card_set_settingsUncheckedCreateNestedOneWithoutGameInput
   bingo_evening_card_sets?: Prisma.bingo_evening_card_setsUncheckedCreateNestedManyWithoutGameInput
   ceremony?: Prisma.game_ceremoniesUncheckedCreateNestedOneWithoutGameInput
@@ -873,6 +967,8 @@ export type game_draftsScalarWhereInput = {
   AND?: Prisma.game_draftsScalarWhereInput | Prisma.game_draftsScalarWhereInput[]
   OR?: Prisma.game_draftsScalarWhereInput[]
   NOT?: Prisma.game_draftsScalarWhereInput | Prisma.game_draftsScalarWhereInput[]
+  is_content_workspace?: Prisma.BoolFilter<"game_drafts"> | boolean
+  archived_at?: Prisma.DateTimeNullableFilter<"game_drafts"> | Date | string | null
   bingo_print_config?: Prisma.JsonNullableFilter<"game_drafts">
   shared_design_template_id?: Prisma.StringNullableFilter<"game_drafts"> | string | null
   id?: Prisma.UuidFilter<"game_drafts"> | string
@@ -887,6 +983,8 @@ export type game_draftsScalarWhereInput = {
 }
 
 export type game_draftsCreateWithoutCeremonyInput = {
+  is_content_workspace?: boolean
+  archived_at?: Date | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   shared_design_template_id?: string | null
   id?: string
@@ -897,6 +995,8 @@ export type game_draftsCreateWithoutCeremonyInput = {
   status?: string
   created_at?: Date | string
   updated_at?: Date | string
+  content_assignments?: Prisma.bingo_content_assignmentsCreateNestedManyWithoutGameInput
+  public_event?: Prisma.game_public_eventsCreateNestedOneWithoutGameInput
   bingo_card_set_settings?: Prisma.bingo_card_set_settingsCreateNestedOneWithoutGameInput
   bingo_evening_card_sets?: Prisma.bingo_evening_card_setsCreateNestedManyWithoutGameInput
   bingo_round_templates?: Prisma.bingo_round_templatesCreateNestedManyWithoutSourceInput
@@ -912,6 +1012,8 @@ export type game_draftsCreateWithoutCeremonyInput = {
 }
 
 export type game_draftsUncheckedCreateWithoutCeremonyInput = {
+  is_content_workspace?: boolean
+  archived_at?: Date | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   shared_design_template_id?: string | null
   id?: string
@@ -923,6 +1025,8 @@ export type game_draftsUncheckedCreateWithoutCeremonyInput = {
   status?: string
   created_at?: Date | string
   updated_at?: Date | string
+  content_assignments?: Prisma.bingo_content_assignmentsUncheckedCreateNestedManyWithoutGameInput
+  public_event?: Prisma.game_public_eventsUncheckedCreateNestedOneWithoutGameInput
   bingo_card_set_settings?: Prisma.bingo_card_set_settingsUncheckedCreateNestedOneWithoutGameInput
   bingo_evening_card_sets?: Prisma.bingo_evening_card_setsUncheckedCreateNestedManyWithoutGameInput
   bingo_round_templates?: Prisma.bingo_round_templatesUncheckedCreateNestedManyWithoutSourceInput
@@ -953,6 +1057,8 @@ export type game_draftsUpdateToOneWithWhereWithoutCeremonyInput = {
 }
 
 export type game_draftsUpdateWithoutCeremonyInput = {
+  is_content_workspace?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  archived_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   shared_design_template_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
@@ -963,6 +1069,8 @@ export type game_draftsUpdateWithoutCeremonyInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  content_assignments?: Prisma.bingo_content_assignmentsUpdateManyWithoutGameNestedInput
+  public_event?: Prisma.game_public_eventsUpdateOneWithoutGameNestedInput
   bingo_card_set_settings?: Prisma.bingo_card_set_settingsUpdateOneWithoutGameNestedInput
   bingo_evening_card_sets?: Prisma.bingo_evening_card_setsUpdateManyWithoutGameNestedInput
   bingo_round_templates?: Prisma.bingo_round_templatesUpdateManyWithoutSourceNestedInput
@@ -978,6 +1086,8 @@ export type game_draftsUpdateWithoutCeremonyInput = {
 }
 
 export type game_draftsUncheckedUpdateWithoutCeremonyInput = {
+  is_content_workspace?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  archived_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   shared_design_template_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
@@ -989,6 +1099,8 @@ export type game_draftsUncheckedUpdateWithoutCeremonyInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  content_assignments?: Prisma.bingo_content_assignmentsUncheckedUpdateManyWithoutGameNestedInput
+  public_event?: Prisma.game_public_eventsUncheckedUpdateOneWithoutGameNestedInput
   bingo_card_set_settings?: Prisma.bingo_card_set_settingsUncheckedUpdateOneWithoutGameNestedInput
   bingo_evening_card_sets?: Prisma.bingo_evening_card_setsUncheckedUpdateManyWithoutGameNestedInput
   bingo_round_templates?: Prisma.bingo_round_templatesUncheckedUpdateManyWithoutSourceNestedInput
@@ -1003,6 +1115,8 @@ export type game_draftsUncheckedUpdateWithoutCeremonyInput = {
 }
 
 export type game_draftsCreateWithoutBingo_preparationInput = {
+  is_content_workspace?: boolean
+  archived_at?: Date | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   shared_design_template_id?: string | null
   id?: string
@@ -1013,6 +1127,8 @@ export type game_draftsCreateWithoutBingo_preparationInput = {
   status?: string
   created_at?: Date | string
   updated_at?: Date | string
+  content_assignments?: Prisma.bingo_content_assignmentsCreateNestedManyWithoutGameInput
+  public_event?: Prisma.game_public_eventsCreateNestedOneWithoutGameInput
   bingo_card_set_settings?: Prisma.bingo_card_set_settingsCreateNestedOneWithoutGameInput
   bingo_evening_card_sets?: Prisma.bingo_evening_card_setsCreateNestedManyWithoutGameInput
   ceremony?: Prisma.game_ceremoniesCreateNestedOneWithoutGameInput
@@ -1028,6 +1144,8 @@ export type game_draftsCreateWithoutBingo_preparationInput = {
 }
 
 export type game_draftsUncheckedCreateWithoutBingo_preparationInput = {
+  is_content_workspace?: boolean
+  archived_at?: Date | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   shared_design_template_id?: string | null
   id?: string
@@ -1039,6 +1157,8 @@ export type game_draftsUncheckedCreateWithoutBingo_preparationInput = {
   status?: string
   created_at?: Date | string
   updated_at?: Date | string
+  content_assignments?: Prisma.bingo_content_assignmentsUncheckedCreateNestedManyWithoutGameInput
+  public_event?: Prisma.game_public_eventsUncheckedCreateNestedOneWithoutGameInput
   bingo_card_set_settings?: Prisma.bingo_card_set_settingsUncheckedCreateNestedOneWithoutGameInput
   bingo_evening_card_sets?: Prisma.bingo_evening_card_setsUncheckedCreateNestedManyWithoutGameInput
   ceremony?: Prisma.game_ceremoniesUncheckedCreateNestedOneWithoutGameInput
@@ -1069,6 +1189,8 @@ export type game_draftsUpdateToOneWithWhereWithoutBingo_preparationInput = {
 }
 
 export type game_draftsUpdateWithoutBingo_preparationInput = {
+  is_content_workspace?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  archived_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   shared_design_template_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1079,6 +1201,8 @@ export type game_draftsUpdateWithoutBingo_preparationInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  content_assignments?: Prisma.bingo_content_assignmentsUpdateManyWithoutGameNestedInput
+  public_event?: Prisma.game_public_eventsUpdateOneWithoutGameNestedInput
   bingo_card_set_settings?: Prisma.bingo_card_set_settingsUpdateOneWithoutGameNestedInput
   bingo_evening_card_sets?: Prisma.bingo_evening_card_setsUpdateManyWithoutGameNestedInput
   ceremony?: Prisma.game_ceremoniesUpdateOneWithoutGameNestedInput
@@ -1094,6 +1218,8 @@ export type game_draftsUpdateWithoutBingo_preparationInput = {
 }
 
 export type game_draftsUncheckedUpdateWithoutBingo_preparationInput = {
+  is_content_workspace?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  archived_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   shared_design_template_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1105,6 +1231,8 @@ export type game_draftsUncheckedUpdateWithoutBingo_preparationInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  content_assignments?: Prisma.bingo_content_assignmentsUncheckedUpdateManyWithoutGameNestedInput
+  public_event?: Prisma.game_public_eventsUncheckedUpdateOneWithoutGameNestedInput
   bingo_card_set_settings?: Prisma.bingo_card_set_settingsUncheckedUpdateOneWithoutGameNestedInput
   bingo_evening_card_sets?: Prisma.bingo_evening_card_setsUncheckedUpdateManyWithoutGameNestedInput
   ceremony?: Prisma.game_ceremoniesUncheckedUpdateOneWithoutGameNestedInput
@@ -1119,6 +1247,8 @@ export type game_draftsUncheckedUpdateWithoutBingo_preparationInput = {
 }
 
 export type game_draftsCreateWithoutBingo_roundsInput = {
+  is_content_workspace?: boolean
+  archived_at?: Date | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   shared_design_template_id?: string | null
   id?: string
@@ -1129,6 +1259,8 @@ export type game_draftsCreateWithoutBingo_roundsInput = {
   status?: string
   created_at?: Date | string
   updated_at?: Date | string
+  content_assignments?: Prisma.bingo_content_assignmentsCreateNestedManyWithoutGameInput
+  public_event?: Prisma.game_public_eventsCreateNestedOneWithoutGameInput
   bingo_card_set_settings?: Prisma.bingo_card_set_settingsCreateNestedOneWithoutGameInput
   bingo_evening_card_sets?: Prisma.bingo_evening_card_setsCreateNestedManyWithoutGameInput
   ceremony?: Prisma.game_ceremoniesCreateNestedOneWithoutGameInput
@@ -1144,6 +1276,8 @@ export type game_draftsCreateWithoutBingo_roundsInput = {
 }
 
 export type game_draftsUncheckedCreateWithoutBingo_roundsInput = {
+  is_content_workspace?: boolean
+  archived_at?: Date | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   shared_design_template_id?: string | null
   id?: string
@@ -1155,6 +1289,8 @@ export type game_draftsUncheckedCreateWithoutBingo_roundsInput = {
   status?: string
   created_at?: Date | string
   updated_at?: Date | string
+  content_assignments?: Prisma.bingo_content_assignmentsUncheckedCreateNestedManyWithoutGameInput
+  public_event?: Prisma.game_public_eventsUncheckedCreateNestedOneWithoutGameInput
   bingo_card_set_settings?: Prisma.bingo_card_set_settingsUncheckedCreateNestedOneWithoutGameInput
   bingo_evening_card_sets?: Prisma.bingo_evening_card_setsUncheckedCreateNestedManyWithoutGameInput
   ceremony?: Prisma.game_ceremoniesUncheckedCreateNestedOneWithoutGameInput
@@ -1185,6 +1321,8 @@ export type game_draftsUpdateToOneWithWhereWithoutBingo_roundsInput = {
 }
 
 export type game_draftsUpdateWithoutBingo_roundsInput = {
+  is_content_workspace?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  archived_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   shared_design_template_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1195,6 +1333,8 @@ export type game_draftsUpdateWithoutBingo_roundsInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  content_assignments?: Prisma.bingo_content_assignmentsUpdateManyWithoutGameNestedInput
+  public_event?: Prisma.game_public_eventsUpdateOneWithoutGameNestedInput
   bingo_card_set_settings?: Prisma.bingo_card_set_settingsUpdateOneWithoutGameNestedInput
   bingo_evening_card_sets?: Prisma.bingo_evening_card_setsUpdateManyWithoutGameNestedInput
   ceremony?: Prisma.game_ceremoniesUpdateOneWithoutGameNestedInput
@@ -1210,6 +1350,8 @@ export type game_draftsUpdateWithoutBingo_roundsInput = {
 }
 
 export type game_draftsUncheckedUpdateWithoutBingo_roundsInput = {
+  is_content_workspace?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  archived_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   shared_design_template_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1221,6 +1363,8 @@ export type game_draftsUncheckedUpdateWithoutBingo_roundsInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  content_assignments?: Prisma.bingo_content_assignmentsUncheckedUpdateManyWithoutGameNestedInput
+  public_event?: Prisma.game_public_eventsUncheckedUpdateOneWithoutGameNestedInput
   bingo_card_set_settings?: Prisma.bingo_card_set_settingsUncheckedUpdateOneWithoutGameNestedInput
   bingo_evening_card_sets?: Prisma.bingo_evening_card_setsUncheckedUpdateManyWithoutGameNestedInput
   ceremony?: Prisma.game_ceremoniesUncheckedUpdateOneWithoutGameNestedInput
@@ -1235,6 +1379,8 @@ export type game_draftsUncheckedUpdateWithoutBingo_roundsInput = {
 }
 
 export type game_draftsCreateWithoutBingo_card_seriesInput = {
+  is_content_workspace?: boolean
+  archived_at?: Date | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   shared_design_template_id?: string | null
   id?: string
@@ -1245,6 +1391,8 @@ export type game_draftsCreateWithoutBingo_card_seriesInput = {
   status?: string
   created_at?: Date | string
   updated_at?: Date | string
+  content_assignments?: Prisma.bingo_content_assignmentsCreateNestedManyWithoutGameInput
+  public_event?: Prisma.game_public_eventsCreateNestedOneWithoutGameInput
   bingo_card_set_settings?: Prisma.bingo_card_set_settingsCreateNestedOneWithoutGameInput
   bingo_evening_card_sets?: Prisma.bingo_evening_card_setsCreateNestedManyWithoutGameInput
   ceremony?: Prisma.game_ceremoniesCreateNestedOneWithoutGameInput
@@ -1260,6 +1408,8 @@ export type game_draftsCreateWithoutBingo_card_seriesInput = {
 }
 
 export type game_draftsUncheckedCreateWithoutBingo_card_seriesInput = {
+  is_content_workspace?: boolean
+  archived_at?: Date | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   shared_design_template_id?: string | null
   id?: string
@@ -1271,6 +1421,8 @@ export type game_draftsUncheckedCreateWithoutBingo_card_seriesInput = {
   status?: string
   created_at?: Date | string
   updated_at?: Date | string
+  content_assignments?: Prisma.bingo_content_assignmentsUncheckedCreateNestedManyWithoutGameInput
+  public_event?: Prisma.game_public_eventsUncheckedCreateNestedOneWithoutGameInput
   bingo_card_set_settings?: Prisma.bingo_card_set_settingsUncheckedCreateNestedOneWithoutGameInput
   bingo_evening_card_sets?: Prisma.bingo_evening_card_setsUncheckedCreateNestedManyWithoutGameInput
   ceremony?: Prisma.game_ceremoniesUncheckedCreateNestedOneWithoutGameInput
@@ -1301,6 +1453,8 @@ export type game_draftsUpdateToOneWithWhereWithoutBingo_card_seriesInput = {
 }
 
 export type game_draftsUpdateWithoutBingo_card_seriesInput = {
+  is_content_workspace?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  archived_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   shared_design_template_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1311,6 +1465,8 @@ export type game_draftsUpdateWithoutBingo_card_seriesInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  content_assignments?: Prisma.bingo_content_assignmentsUpdateManyWithoutGameNestedInput
+  public_event?: Prisma.game_public_eventsUpdateOneWithoutGameNestedInput
   bingo_card_set_settings?: Prisma.bingo_card_set_settingsUpdateOneWithoutGameNestedInput
   bingo_evening_card_sets?: Prisma.bingo_evening_card_setsUpdateManyWithoutGameNestedInput
   ceremony?: Prisma.game_ceremoniesUpdateOneWithoutGameNestedInput
@@ -1326,6 +1482,8 @@ export type game_draftsUpdateWithoutBingo_card_seriesInput = {
 }
 
 export type game_draftsUncheckedUpdateWithoutBingo_card_seriesInput = {
+  is_content_workspace?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  archived_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   shared_design_template_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1337,6 +1495,8 @@ export type game_draftsUncheckedUpdateWithoutBingo_card_seriesInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  content_assignments?: Prisma.bingo_content_assignmentsUncheckedUpdateManyWithoutGameNestedInput
+  public_event?: Prisma.game_public_eventsUncheckedUpdateOneWithoutGameNestedInput
   bingo_card_set_settings?: Prisma.bingo_card_set_settingsUncheckedUpdateOneWithoutGameNestedInput
   bingo_evening_card_sets?: Prisma.bingo_evening_card_setsUncheckedUpdateManyWithoutGameNestedInput
   ceremony?: Prisma.game_ceremoniesUncheckedUpdateOneWithoutGameNestedInput
@@ -1351,6 +1511,8 @@ export type game_draftsUncheckedUpdateWithoutBingo_card_seriesInput = {
 }
 
 export type game_draftsCreateWithoutBingo_series_labelsInput = {
+  is_content_workspace?: boolean
+  archived_at?: Date | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   shared_design_template_id?: string | null
   id?: string
@@ -1361,6 +1523,8 @@ export type game_draftsCreateWithoutBingo_series_labelsInput = {
   status?: string
   created_at?: Date | string
   updated_at?: Date | string
+  content_assignments?: Prisma.bingo_content_assignmentsCreateNestedManyWithoutGameInput
+  public_event?: Prisma.game_public_eventsCreateNestedOneWithoutGameInput
   bingo_card_set_settings?: Prisma.bingo_card_set_settingsCreateNestedOneWithoutGameInput
   bingo_evening_card_sets?: Prisma.bingo_evening_card_setsCreateNestedManyWithoutGameInput
   ceremony?: Prisma.game_ceremoniesCreateNestedOneWithoutGameInput
@@ -1376,6 +1540,8 @@ export type game_draftsCreateWithoutBingo_series_labelsInput = {
 }
 
 export type game_draftsUncheckedCreateWithoutBingo_series_labelsInput = {
+  is_content_workspace?: boolean
+  archived_at?: Date | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   shared_design_template_id?: string | null
   id?: string
@@ -1387,6 +1553,8 @@ export type game_draftsUncheckedCreateWithoutBingo_series_labelsInput = {
   status?: string
   created_at?: Date | string
   updated_at?: Date | string
+  content_assignments?: Prisma.bingo_content_assignmentsUncheckedCreateNestedManyWithoutGameInput
+  public_event?: Prisma.game_public_eventsUncheckedCreateNestedOneWithoutGameInput
   bingo_card_set_settings?: Prisma.bingo_card_set_settingsUncheckedCreateNestedOneWithoutGameInput
   bingo_evening_card_sets?: Prisma.bingo_evening_card_setsUncheckedCreateNestedManyWithoutGameInput
   ceremony?: Prisma.game_ceremoniesUncheckedCreateNestedOneWithoutGameInput
@@ -1417,6 +1585,8 @@ export type game_draftsUpdateToOneWithWhereWithoutBingo_series_labelsInput = {
 }
 
 export type game_draftsUpdateWithoutBingo_series_labelsInput = {
+  is_content_workspace?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  archived_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   shared_design_template_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1427,6 +1597,8 @@ export type game_draftsUpdateWithoutBingo_series_labelsInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  content_assignments?: Prisma.bingo_content_assignmentsUpdateManyWithoutGameNestedInput
+  public_event?: Prisma.game_public_eventsUpdateOneWithoutGameNestedInput
   bingo_card_set_settings?: Prisma.bingo_card_set_settingsUpdateOneWithoutGameNestedInput
   bingo_evening_card_sets?: Prisma.bingo_evening_card_setsUpdateManyWithoutGameNestedInput
   ceremony?: Prisma.game_ceremoniesUpdateOneWithoutGameNestedInput
@@ -1442,6 +1614,8 @@ export type game_draftsUpdateWithoutBingo_series_labelsInput = {
 }
 
 export type game_draftsUncheckedUpdateWithoutBingo_series_labelsInput = {
+  is_content_workspace?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  archived_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   shared_design_template_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1453,6 +1627,8 @@ export type game_draftsUncheckedUpdateWithoutBingo_series_labelsInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  content_assignments?: Prisma.bingo_content_assignmentsUncheckedUpdateManyWithoutGameNestedInput
+  public_event?: Prisma.game_public_eventsUncheckedUpdateOneWithoutGameNestedInput
   bingo_card_set_settings?: Prisma.bingo_card_set_settingsUncheckedUpdateOneWithoutGameNestedInput
   bingo_evening_card_sets?: Prisma.bingo_evening_card_setsUncheckedUpdateManyWithoutGameNestedInput
   ceremony?: Prisma.game_ceremoniesUncheckedUpdateOneWithoutGameNestedInput
@@ -1467,6 +1643,8 @@ export type game_draftsUncheckedUpdateWithoutBingo_series_labelsInput = {
 }
 
 export type game_draftsCreateWithoutTeam_assignmentsInput = {
+  is_content_workspace?: boolean
+  archived_at?: Date | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   shared_design_template_id?: string | null
   id?: string
@@ -1477,6 +1655,8 @@ export type game_draftsCreateWithoutTeam_assignmentsInput = {
   status?: string
   created_at?: Date | string
   updated_at?: Date | string
+  content_assignments?: Prisma.bingo_content_assignmentsCreateNestedManyWithoutGameInput
+  public_event?: Prisma.game_public_eventsCreateNestedOneWithoutGameInput
   bingo_card_set_settings?: Prisma.bingo_card_set_settingsCreateNestedOneWithoutGameInput
   bingo_evening_card_sets?: Prisma.bingo_evening_card_setsCreateNestedManyWithoutGameInput
   ceremony?: Prisma.game_ceremoniesCreateNestedOneWithoutGameInput
@@ -1492,6 +1672,8 @@ export type game_draftsCreateWithoutTeam_assignmentsInput = {
 }
 
 export type game_draftsUncheckedCreateWithoutTeam_assignmentsInput = {
+  is_content_workspace?: boolean
+  archived_at?: Date | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   shared_design_template_id?: string | null
   id?: string
@@ -1503,6 +1685,8 @@ export type game_draftsUncheckedCreateWithoutTeam_assignmentsInput = {
   status?: string
   created_at?: Date | string
   updated_at?: Date | string
+  content_assignments?: Prisma.bingo_content_assignmentsUncheckedCreateNestedManyWithoutGameInput
+  public_event?: Prisma.game_public_eventsUncheckedCreateNestedOneWithoutGameInput
   bingo_card_set_settings?: Prisma.bingo_card_set_settingsUncheckedCreateNestedOneWithoutGameInput
   bingo_evening_card_sets?: Prisma.bingo_evening_card_setsUncheckedCreateNestedManyWithoutGameInput
   ceremony?: Prisma.game_ceremoniesUncheckedCreateNestedOneWithoutGameInput
@@ -1533,6 +1717,8 @@ export type game_draftsUpdateToOneWithWhereWithoutTeam_assignmentsInput = {
 }
 
 export type game_draftsUpdateWithoutTeam_assignmentsInput = {
+  is_content_workspace?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  archived_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   shared_design_template_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1543,6 +1729,8 @@ export type game_draftsUpdateWithoutTeam_assignmentsInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  content_assignments?: Prisma.bingo_content_assignmentsUpdateManyWithoutGameNestedInput
+  public_event?: Prisma.game_public_eventsUpdateOneWithoutGameNestedInput
   bingo_card_set_settings?: Prisma.bingo_card_set_settingsUpdateOneWithoutGameNestedInput
   bingo_evening_card_sets?: Prisma.bingo_evening_card_setsUpdateManyWithoutGameNestedInput
   ceremony?: Prisma.game_ceremoniesUpdateOneWithoutGameNestedInput
@@ -1558,6 +1746,8 @@ export type game_draftsUpdateWithoutTeam_assignmentsInput = {
 }
 
 export type game_draftsUncheckedUpdateWithoutTeam_assignmentsInput = {
+  is_content_workspace?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  archived_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   shared_design_template_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1569,6 +1759,8 @@ export type game_draftsUncheckedUpdateWithoutTeam_assignmentsInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  content_assignments?: Prisma.bingo_content_assignmentsUncheckedUpdateManyWithoutGameNestedInput
+  public_event?: Prisma.game_public_eventsUncheckedUpdateOneWithoutGameNestedInput
   bingo_card_set_settings?: Prisma.bingo_card_set_settingsUncheckedUpdateOneWithoutGameNestedInput
   bingo_evening_card_sets?: Prisma.bingo_evening_card_setsUncheckedUpdateManyWithoutGameNestedInput
   ceremony?: Prisma.game_ceremoniesUncheckedUpdateOneWithoutGameNestedInput
@@ -1583,6 +1775,8 @@ export type game_draftsUncheckedUpdateWithoutTeam_assignmentsInput = {
 }
 
 export type game_draftsCreateWithoutBingo_live_runsInput = {
+  is_content_workspace?: boolean
+  archived_at?: Date | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   shared_design_template_id?: string | null
   id?: string
@@ -1593,6 +1787,8 @@ export type game_draftsCreateWithoutBingo_live_runsInput = {
   status?: string
   created_at?: Date | string
   updated_at?: Date | string
+  content_assignments?: Prisma.bingo_content_assignmentsCreateNestedManyWithoutGameInput
+  public_event?: Prisma.game_public_eventsCreateNestedOneWithoutGameInput
   bingo_card_set_settings?: Prisma.bingo_card_set_settingsCreateNestedOneWithoutGameInput
   bingo_evening_card_sets?: Prisma.bingo_evening_card_setsCreateNestedManyWithoutGameInput
   ceremony?: Prisma.game_ceremoniesCreateNestedOneWithoutGameInput
@@ -1608,6 +1804,8 @@ export type game_draftsCreateWithoutBingo_live_runsInput = {
 }
 
 export type game_draftsUncheckedCreateWithoutBingo_live_runsInput = {
+  is_content_workspace?: boolean
+  archived_at?: Date | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   shared_design_template_id?: string | null
   id?: string
@@ -1619,6 +1817,8 @@ export type game_draftsUncheckedCreateWithoutBingo_live_runsInput = {
   status?: string
   created_at?: Date | string
   updated_at?: Date | string
+  content_assignments?: Prisma.bingo_content_assignmentsUncheckedCreateNestedManyWithoutGameInput
+  public_event?: Prisma.game_public_eventsUncheckedCreateNestedOneWithoutGameInput
   bingo_card_set_settings?: Prisma.bingo_card_set_settingsUncheckedCreateNestedOneWithoutGameInput
   bingo_evening_card_sets?: Prisma.bingo_evening_card_setsUncheckedCreateNestedManyWithoutGameInput
   ceremony?: Prisma.game_ceremoniesUncheckedCreateNestedOneWithoutGameInput
@@ -1649,6 +1849,8 @@ export type game_draftsUpdateToOneWithWhereWithoutBingo_live_runsInput = {
 }
 
 export type game_draftsUpdateWithoutBingo_live_runsInput = {
+  is_content_workspace?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  archived_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   shared_design_template_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1659,6 +1861,8 @@ export type game_draftsUpdateWithoutBingo_live_runsInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  content_assignments?: Prisma.bingo_content_assignmentsUpdateManyWithoutGameNestedInput
+  public_event?: Prisma.game_public_eventsUpdateOneWithoutGameNestedInput
   bingo_card_set_settings?: Prisma.bingo_card_set_settingsUpdateOneWithoutGameNestedInput
   bingo_evening_card_sets?: Prisma.bingo_evening_card_setsUpdateManyWithoutGameNestedInput
   ceremony?: Prisma.game_ceremoniesUpdateOneWithoutGameNestedInput
@@ -1674,6 +1878,8 @@ export type game_draftsUpdateWithoutBingo_live_runsInput = {
 }
 
 export type game_draftsUncheckedUpdateWithoutBingo_live_runsInput = {
+  is_content_workspace?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  archived_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   shared_design_template_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1685,6 +1891,8 @@ export type game_draftsUncheckedUpdateWithoutBingo_live_runsInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  content_assignments?: Prisma.bingo_content_assignmentsUncheckedUpdateManyWithoutGameNestedInput
+  public_event?: Prisma.game_public_eventsUncheckedUpdateOneWithoutGameNestedInput
   bingo_card_set_settings?: Prisma.bingo_card_set_settingsUncheckedUpdateOneWithoutGameNestedInput
   bingo_evening_card_sets?: Prisma.bingo_evening_card_setsUncheckedUpdateManyWithoutGameNestedInput
   ceremony?: Prisma.game_ceremoniesUncheckedUpdateOneWithoutGameNestedInput
@@ -1699,6 +1907,8 @@ export type game_draftsUncheckedUpdateWithoutBingo_live_runsInput = {
 }
 
 export type game_draftsCreateWithoutEvent_creationInput = {
+  is_content_workspace?: boolean
+  archived_at?: Date | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   shared_design_template_id?: string | null
   id?: string
@@ -1709,6 +1919,8 @@ export type game_draftsCreateWithoutEvent_creationInput = {
   status?: string
   created_at?: Date | string
   updated_at?: Date | string
+  content_assignments?: Prisma.bingo_content_assignmentsCreateNestedManyWithoutGameInput
+  public_event?: Prisma.game_public_eventsCreateNestedOneWithoutGameInput
   bingo_card_set_settings?: Prisma.bingo_card_set_settingsCreateNestedOneWithoutGameInput
   bingo_evening_card_sets?: Prisma.bingo_evening_card_setsCreateNestedManyWithoutGameInput
   ceremony?: Prisma.game_ceremoniesCreateNestedOneWithoutGameInput
@@ -1724,6 +1936,8 @@ export type game_draftsCreateWithoutEvent_creationInput = {
 }
 
 export type game_draftsUncheckedCreateWithoutEvent_creationInput = {
+  is_content_workspace?: boolean
+  archived_at?: Date | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   shared_design_template_id?: string | null
   id?: string
@@ -1735,6 +1949,8 @@ export type game_draftsUncheckedCreateWithoutEvent_creationInput = {
   status?: string
   created_at?: Date | string
   updated_at?: Date | string
+  content_assignments?: Prisma.bingo_content_assignmentsUncheckedCreateNestedManyWithoutGameInput
+  public_event?: Prisma.game_public_eventsUncheckedCreateNestedOneWithoutGameInput
   bingo_card_set_settings?: Prisma.bingo_card_set_settingsUncheckedCreateNestedOneWithoutGameInput
   bingo_evening_card_sets?: Prisma.bingo_evening_card_setsUncheckedCreateNestedManyWithoutGameInput
   ceremony?: Prisma.game_ceremoniesUncheckedCreateNestedOneWithoutGameInput
@@ -1765,6 +1981,8 @@ export type game_draftsUpdateToOneWithWhereWithoutEvent_creationInput = {
 }
 
 export type game_draftsUpdateWithoutEvent_creationInput = {
+  is_content_workspace?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  archived_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   shared_design_template_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1775,6 +1993,8 @@ export type game_draftsUpdateWithoutEvent_creationInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  content_assignments?: Prisma.bingo_content_assignmentsUpdateManyWithoutGameNestedInput
+  public_event?: Prisma.game_public_eventsUpdateOneWithoutGameNestedInput
   bingo_card_set_settings?: Prisma.bingo_card_set_settingsUpdateOneWithoutGameNestedInput
   bingo_evening_card_sets?: Prisma.bingo_evening_card_setsUpdateManyWithoutGameNestedInput
   ceremony?: Prisma.game_ceremoniesUpdateOneWithoutGameNestedInput
@@ -1790,6 +2010,8 @@ export type game_draftsUpdateWithoutEvent_creationInput = {
 }
 
 export type game_draftsUncheckedUpdateWithoutEvent_creationInput = {
+  is_content_workspace?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  archived_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   shared_design_template_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1801,6 +2023,8 @@ export type game_draftsUncheckedUpdateWithoutEvent_creationInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  content_assignments?: Prisma.bingo_content_assignmentsUncheckedUpdateManyWithoutGameNestedInput
+  public_event?: Prisma.game_public_eventsUncheckedUpdateOneWithoutGameNestedInput
   bingo_card_set_settings?: Prisma.bingo_card_set_settingsUncheckedUpdateOneWithoutGameNestedInput
   bingo_evening_card_sets?: Prisma.bingo_evening_card_setsUncheckedUpdateManyWithoutGameNestedInput
   ceremony?: Prisma.game_ceremoniesUncheckedUpdateOneWithoutGameNestedInput
@@ -1815,6 +2039,8 @@ export type game_draftsUncheckedUpdateWithoutEvent_creationInput = {
 }
 
 export type game_draftsCreateWithoutBingo_round_templatesInput = {
+  is_content_workspace?: boolean
+  archived_at?: Date | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   shared_design_template_id?: string | null
   id?: string
@@ -1825,6 +2051,8 @@ export type game_draftsCreateWithoutBingo_round_templatesInput = {
   status?: string
   created_at?: Date | string
   updated_at?: Date | string
+  content_assignments?: Prisma.bingo_content_assignmentsCreateNestedManyWithoutGameInput
+  public_event?: Prisma.game_public_eventsCreateNestedOneWithoutGameInput
   bingo_card_set_settings?: Prisma.bingo_card_set_settingsCreateNestedOneWithoutGameInput
   bingo_evening_card_sets?: Prisma.bingo_evening_card_setsCreateNestedManyWithoutGameInput
   ceremony?: Prisma.game_ceremoniesCreateNestedOneWithoutGameInput
@@ -1840,6 +2068,8 @@ export type game_draftsCreateWithoutBingo_round_templatesInput = {
 }
 
 export type game_draftsUncheckedCreateWithoutBingo_round_templatesInput = {
+  is_content_workspace?: boolean
+  archived_at?: Date | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   shared_design_template_id?: string | null
   id?: string
@@ -1851,6 +2081,8 @@ export type game_draftsUncheckedCreateWithoutBingo_round_templatesInput = {
   status?: string
   created_at?: Date | string
   updated_at?: Date | string
+  content_assignments?: Prisma.bingo_content_assignmentsUncheckedCreateNestedManyWithoutGameInput
+  public_event?: Prisma.game_public_eventsUncheckedCreateNestedOneWithoutGameInput
   bingo_card_set_settings?: Prisma.bingo_card_set_settingsUncheckedCreateNestedOneWithoutGameInput
   bingo_evening_card_sets?: Prisma.bingo_evening_card_setsUncheckedCreateNestedManyWithoutGameInput
   ceremony?: Prisma.game_ceremoniesUncheckedCreateNestedOneWithoutGameInput
@@ -1881,6 +2113,8 @@ export type game_draftsUpdateToOneWithWhereWithoutBingo_round_templatesInput = {
 }
 
 export type game_draftsUpdateWithoutBingo_round_templatesInput = {
+  is_content_workspace?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  archived_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   shared_design_template_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1891,6 +2125,8 @@ export type game_draftsUpdateWithoutBingo_round_templatesInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  content_assignments?: Prisma.bingo_content_assignmentsUpdateManyWithoutGameNestedInput
+  public_event?: Prisma.game_public_eventsUpdateOneWithoutGameNestedInput
   bingo_card_set_settings?: Prisma.bingo_card_set_settingsUpdateOneWithoutGameNestedInput
   bingo_evening_card_sets?: Prisma.bingo_evening_card_setsUpdateManyWithoutGameNestedInput
   ceremony?: Prisma.game_ceremoniesUpdateOneWithoutGameNestedInput
@@ -1906,6 +2142,8 @@ export type game_draftsUpdateWithoutBingo_round_templatesInput = {
 }
 
 export type game_draftsUncheckedUpdateWithoutBingo_round_templatesInput = {
+  is_content_workspace?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  archived_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   shared_design_template_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1917,6 +2155,8 @@ export type game_draftsUncheckedUpdateWithoutBingo_round_templatesInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  content_assignments?: Prisma.bingo_content_assignmentsUncheckedUpdateManyWithoutGameNestedInput
+  public_event?: Prisma.game_public_eventsUncheckedUpdateOneWithoutGameNestedInput
   bingo_card_set_settings?: Prisma.bingo_card_set_settingsUncheckedUpdateOneWithoutGameNestedInput
   bingo_evening_card_sets?: Prisma.bingo_evening_card_setsUncheckedUpdateManyWithoutGameNestedInput
   ceremony?: Prisma.game_ceremoniesUncheckedUpdateOneWithoutGameNestedInput
@@ -1931,6 +2171,8 @@ export type game_draftsUncheckedUpdateWithoutBingo_round_templatesInput = {
 }
 
 export type game_draftsCreateWithoutBingo_card_set_settingsInput = {
+  is_content_workspace?: boolean
+  archived_at?: Date | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   shared_design_template_id?: string | null
   id?: string
@@ -1941,6 +2183,8 @@ export type game_draftsCreateWithoutBingo_card_set_settingsInput = {
   status?: string
   created_at?: Date | string
   updated_at?: Date | string
+  content_assignments?: Prisma.bingo_content_assignmentsCreateNestedManyWithoutGameInput
+  public_event?: Prisma.game_public_eventsCreateNestedOneWithoutGameInput
   bingo_evening_card_sets?: Prisma.bingo_evening_card_setsCreateNestedManyWithoutGameInput
   ceremony?: Prisma.game_ceremoniesCreateNestedOneWithoutGameInput
   bingo_round_templates?: Prisma.bingo_round_templatesCreateNestedManyWithoutSourceInput
@@ -1956,6 +2200,8 @@ export type game_draftsCreateWithoutBingo_card_set_settingsInput = {
 }
 
 export type game_draftsUncheckedCreateWithoutBingo_card_set_settingsInput = {
+  is_content_workspace?: boolean
+  archived_at?: Date | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   shared_design_template_id?: string | null
   id?: string
@@ -1967,6 +2213,8 @@ export type game_draftsUncheckedCreateWithoutBingo_card_set_settingsInput = {
   status?: string
   created_at?: Date | string
   updated_at?: Date | string
+  content_assignments?: Prisma.bingo_content_assignmentsUncheckedCreateNestedManyWithoutGameInput
+  public_event?: Prisma.game_public_eventsUncheckedCreateNestedOneWithoutGameInput
   bingo_evening_card_sets?: Prisma.bingo_evening_card_setsUncheckedCreateNestedManyWithoutGameInput
   ceremony?: Prisma.game_ceremoniesUncheckedCreateNestedOneWithoutGameInput
   bingo_round_templates?: Prisma.bingo_round_templatesUncheckedCreateNestedManyWithoutSourceInput
@@ -1997,6 +2245,8 @@ export type game_draftsUpdateToOneWithWhereWithoutBingo_card_set_settingsInput =
 }
 
 export type game_draftsUpdateWithoutBingo_card_set_settingsInput = {
+  is_content_workspace?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  archived_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   shared_design_template_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2007,6 +2257,8 @@ export type game_draftsUpdateWithoutBingo_card_set_settingsInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  content_assignments?: Prisma.bingo_content_assignmentsUpdateManyWithoutGameNestedInput
+  public_event?: Prisma.game_public_eventsUpdateOneWithoutGameNestedInput
   bingo_evening_card_sets?: Prisma.bingo_evening_card_setsUpdateManyWithoutGameNestedInput
   ceremony?: Prisma.game_ceremoniesUpdateOneWithoutGameNestedInput
   bingo_round_templates?: Prisma.bingo_round_templatesUpdateManyWithoutSourceNestedInput
@@ -2022,6 +2274,8 @@ export type game_draftsUpdateWithoutBingo_card_set_settingsInput = {
 }
 
 export type game_draftsUncheckedUpdateWithoutBingo_card_set_settingsInput = {
+  is_content_workspace?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  archived_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   shared_design_template_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2033,6 +2287,8 @@ export type game_draftsUncheckedUpdateWithoutBingo_card_set_settingsInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  content_assignments?: Prisma.bingo_content_assignmentsUncheckedUpdateManyWithoutGameNestedInput
+  public_event?: Prisma.game_public_eventsUncheckedUpdateOneWithoutGameNestedInput
   bingo_evening_card_sets?: Prisma.bingo_evening_card_setsUncheckedUpdateManyWithoutGameNestedInput
   ceremony?: Prisma.game_ceremoniesUncheckedUpdateOneWithoutGameNestedInput
   bingo_round_templates?: Prisma.bingo_round_templatesUncheckedUpdateManyWithoutSourceNestedInput
@@ -2047,6 +2303,8 @@ export type game_draftsUncheckedUpdateWithoutBingo_card_set_settingsInput = {
 }
 
 export type game_draftsCreateWithoutBingo_evening_card_setsInput = {
+  is_content_workspace?: boolean
+  archived_at?: Date | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   shared_design_template_id?: string | null
   id?: string
@@ -2057,6 +2315,8 @@ export type game_draftsCreateWithoutBingo_evening_card_setsInput = {
   status?: string
   created_at?: Date | string
   updated_at?: Date | string
+  content_assignments?: Prisma.bingo_content_assignmentsCreateNestedManyWithoutGameInput
+  public_event?: Prisma.game_public_eventsCreateNestedOneWithoutGameInput
   bingo_card_set_settings?: Prisma.bingo_card_set_settingsCreateNestedOneWithoutGameInput
   ceremony?: Prisma.game_ceremoniesCreateNestedOneWithoutGameInput
   bingo_round_templates?: Prisma.bingo_round_templatesCreateNestedManyWithoutSourceInput
@@ -2072,6 +2332,8 @@ export type game_draftsCreateWithoutBingo_evening_card_setsInput = {
 }
 
 export type game_draftsUncheckedCreateWithoutBingo_evening_card_setsInput = {
+  is_content_workspace?: boolean
+  archived_at?: Date | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   shared_design_template_id?: string | null
   id?: string
@@ -2083,6 +2345,8 @@ export type game_draftsUncheckedCreateWithoutBingo_evening_card_setsInput = {
   status?: string
   created_at?: Date | string
   updated_at?: Date | string
+  content_assignments?: Prisma.bingo_content_assignmentsUncheckedCreateNestedManyWithoutGameInput
+  public_event?: Prisma.game_public_eventsUncheckedCreateNestedOneWithoutGameInput
   bingo_card_set_settings?: Prisma.bingo_card_set_settingsUncheckedCreateNestedOneWithoutGameInput
   ceremony?: Prisma.game_ceremoniesUncheckedCreateNestedOneWithoutGameInput
   bingo_round_templates?: Prisma.bingo_round_templatesUncheckedCreateNestedManyWithoutSourceInput
@@ -2113,6 +2377,8 @@ export type game_draftsUpdateToOneWithWhereWithoutBingo_evening_card_setsInput =
 }
 
 export type game_draftsUpdateWithoutBingo_evening_card_setsInput = {
+  is_content_workspace?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  archived_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   shared_design_template_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2123,6 +2389,8 @@ export type game_draftsUpdateWithoutBingo_evening_card_setsInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  content_assignments?: Prisma.bingo_content_assignmentsUpdateManyWithoutGameNestedInput
+  public_event?: Prisma.game_public_eventsUpdateOneWithoutGameNestedInput
   bingo_card_set_settings?: Prisma.bingo_card_set_settingsUpdateOneWithoutGameNestedInput
   ceremony?: Prisma.game_ceremoniesUpdateOneWithoutGameNestedInput
   bingo_round_templates?: Prisma.bingo_round_templatesUpdateManyWithoutSourceNestedInput
@@ -2138,6 +2406,8 @@ export type game_draftsUpdateWithoutBingo_evening_card_setsInput = {
 }
 
 export type game_draftsUncheckedUpdateWithoutBingo_evening_card_setsInput = {
+  is_content_workspace?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  archived_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   shared_design_template_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2149,6 +2419,8 @@ export type game_draftsUncheckedUpdateWithoutBingo_evening_card_setsInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  content_assignments?: Prisma.bingo_content_assignmentsUncheckedUpdateManyWithoutGameNestedInput
+  public_event?: Prisma.game_public_eventsUncheckedUpdateOneWithoutGameNestedInput
   bingo_card_set_settings?: Prisma.bingo_card_set_settingsUncheckedUpdateOneWithoutGameNestedInput
   ceremony?: Prisma.game_ceremoniesUncheckedUpdateOneWithoutGameNestedInput
   bingo_round_templates?: Prisma.bingo_round_templatesUncheckedUpdateManyWithoutSourceNestedInput
@@ -2163,6 +2435,8 @@ export type game_draftsUncheckedUpdateWithoutBingo_evening_card_setsInput = {
 }
 
 export type game_draftsCreateWithoutBingo_print_jobsInput = {
+  is_content_workspace?: boolean
+  archived_at?: Date | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   shared_design_template_id?: string | null
   id?: string
@@ -2173,6 +2447,8 @@ export type game_draftsCreateWithoutBingo_print_jobsInput = {
   status?: string
   created_at?: Date | string
   updated_at?: Date | string
+  content_assignments?: Prisma.bingo_content_assignmentsCreateNestedManyWithoutGameInput
+  public_event?: Prisma.game_public_eventsCreateNestedOneWithoutGameInput
   bingo_card_set_settings?: Prisma.bingo_card_set_settingsCreateNestedOneWithoutGameInput
   bingo_evening_card_sets?: Prisma.bingo_evening_card_setsCreateNestedManyWithoutGameInput
   ceremony?: Prisma.game_ceremoniesCreateNestedOneWithoutGameInput
@@ -2188,6 +2464,8 @@ export type game_draftsCreateWithoutBingo_print_jobsInput = {
 }
 
 export type game_draftsUncheckedCreateWithoutBingo_print_jobsInput = {
+  is_content_workspace?: boolean
+  archived_at?: Date | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   shared_design_template_id?: string | null
   id?: string
@@ -2199,6 +2477,8 @@ export type game_draftsUncheckedCreateWithoutBingo_print_jobsInput = {
   status?: string
   created_at?: Date | string
   updated_at?: Date | string
+  content_assignments?: Prisma.bingo_content_assignmentsUncheckedCreateNestedManyWithoutGameInput
+  public_event?: Prisma.game_public_eventsUncheckedCreateNestedOneWithoutGameInput
   bingo_card_set_settings?: Prisma.bingo_card_set_settingsUncheckedCreateNestedOneWithoutGameInput
   bingo_evening_card_sets?: Prisma.bingo_evening_card_setsUncheckedCreateNestedManyWithoutGameInput
   ceremony?: Prisma.game_ceremoniesUncheckedCreateNestedOneWithoutGameInput
@@ -2229,6 +2509,8 @@ export type game_draftsUpdateToOneWithWhereWithoutBingo_print_jobsInput = {
 }
 
 export type game_draftsUpdateWithoutBingo_print_jobsInput = {
+  is_content_workspace?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  archived_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   shared_design_template_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2239,6 +2521,8 @@ export type game_draftsUpdateWithoutBingo_print_jobsInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  content_assignments?: Prisma.bingo_content_assignmentsUpdateManyWithoutGameNestedInput
+  public_event?: Prisma.game_public_eventsUpdateOneWithoutGameNestedInput
   bingo_card_set_settings?: Prisma.bingo_card_set_settingsUpdateOneWithoutGameNestedInput
   bingo_evening_card_sets?: Prisma.bingo_evening_card_setsUpdateManyWithoutGameNestedInput
   ceremony?: Prisma.game_ceremoniesUpdateOneWithoutGameNestedInput
@@ -2254,6 +2538,8 @@ export type game_draftsUpdateWithoutBingo_print_jobsInput = {
 }
 
 export type game_draftsUncheckedUpdateWithoutBingo_print_jobsInput = {
+  is_content_workspace?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  archived_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   shared_design_template_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2265,6 +2551,8 @@ export type game_draftsUncheckedUpdateWithoutBingo_print_jobsInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  content_assignments?: Prisma.bingo_content_assignmentsUncheckedUpdateManyWithoutGameNestedInput
+  public_event?: Prisma.game_public_eventsUncheckedUpdateOneWithoutGameNestedInput
   bingo_card_set_settings?: Prisma.bingo_card_set_settingsUncheckedUpdateOneWithoutGameNestedInput
   bingo_evening_card_sets?: Prisma.bingo_evening_card_setsUncheckedUpdateManyWithoutGameNestedInput
   ceremony?: Prisma.game_ceremoniesUncheckedUpdateOneWithoutGameNestedInput
@@ -2278,7 +2566,273 @@ export type game_draftsUncheckedUpdateWithoutBingo_print_jobsInput = {
   team_assignments?: Prisma.game_team_assignmentsUncheckedUpdateManyWithoutGameNestedInput
 }
 
+export type game_draftsCreateWithoutContent_assignmentsInput = {
+  is_content_workspace?: boolean
+  archived_at?: Date | string | null
+  bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  shared_design_template_id?: string | null
+  id?: string
+  eventart: string
+  titel: string
+  datum?: Date | string | null
+  uhrzeit?: string | null
+  status?: string
+  created_at?: Date | string
+  updated_at?: Date | string
+  public_event?: Prisma.game_public_eventsCreateNestedOneWithoutGameInput
+  bingo_card_set_settings?: Prisma.bingo_card_set_settingsCreateNestedOneWithoutGameInput
+  bingo_evening_card_sets?: Prisma.bingo_evening_card_setsCreateNestedManyWithoutGameInput
+  ceremony?: Prisma.game_ceremoniesCreateNestedOneWithoutGameInput
+  bingo_round_templates?: Prisma.bingo_round_templatesCreateNestedManyWithoutSourceInput
+  bingo_print_jobs?: Prisma.bingo_print_jobsCreateNestedManyWithoutGameInput
+  event_creation?: Prisma.bingo_event_creation_requestsCreateNestedOneWithoutGameInput
+  bingo_live_runs?: Prisma.bingo_live_runsCreateNestedManyWithoutGameInput
+  bingo_series_labels?: Prisma.bingo_series_labelsCreateNestedManyWithoutGameInput
+  bingo_preparation?: Prisma.bingo_preparationsCreateNestedOneWithoutGameInput
+  bingo_rounds?: Prisma.bingo_roundsCreateNestedManyWithoutGameInput
+  bingo_card_series?: Prisma.bingo_card_seriesCreateNestedManyWithoutGameInput
+  team_assignments?: Prisma.game_team_assignmentsCreateNestedManyWithoutGameInput
+  eventreihe: Prisma.eventreihenCreateNestedOneWithoutGame_draftsInput
+}
+
+export type game_draftsUncheckedCreateWithoutContent_assignmentsInput = {
+  is_content_workspace?: boolean
+  archived_at?: Date | string | null
+  bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  shared_design_template_id?: string | null
+  id?: string
+  eventart: string
+  eventreihe_id: number
+  titel: string
+  datum?: Date | string | null
+  uhrzeit?: string | null
+  status?: string
+  created_at?: Date | string
+  updated_at?: Date | string
+  public_event?: Prisma.game_public_eventsUncheckedCreateNestedOneWithoutGameInput
+  bingo_card_set_settings?: Prisma.bingo_card_set_settingsUncheckedCreateNestedOneWithoutGameInput
+  bingo_evening_card_sets?: Prisma.bingo_evening_card_setsUncheckedCreateNestedManyWithoutGameInput
+  ceremony?: Prisma.game_ceremoniesUncheckedCreateNestedOneWithoutGameInput
+  bingo_round_templates?: Prisma.bingo_round_templatesUncheckedCreateNestedManyWithoutSourceInput
+  bingo_print_jobs?: Prisma.bingo_print_jobsUncheckedCreateNestedManyWithoutGameInput
+  event_creation?: Prisma.bingo_event_creation_requestsUncheckedCreateNestedOneWithoutGameInput
+  bingo_live_runs?: Prisma.bingo_live_runsUncheckedCreateNestedManyWithoutGameInput
+  bingo_series_labels?: Prisma.bingo_series_labelsUncheckedCreateNestedManyWithoutGameInput
+  bingo_preparation?: Prisma.bingo_preparationsUncheckedCreateNestedOneWithoutGameInput
+  bingo_rounds?: Prisma.bingo_roundsUncheckedCreateNestedManyWithoutGameInput
+  bingo_card_series?: Prisma.bingo_card_seriesUncheckedCreateNestedManyWithoutGameInput
+  team_assignments?: Prisma.game_team_assignmentsUncheckedCreateNestedManyWithoutGameInput
+}
+
+export type game_draftsCreateOrConnectWithoutContent_assignmentsInput = {
+  where: Prisma.game_draftsWhereUniqueInput
+  create: Prisma.XOR<Prisma.game_draftsCreateWithoutContent_assignmentsInput, Prisma.game_draftsUncheckedCreateWithoutContent_assignmentsInput>
+}
+
+export type game_draftsUpsertWithoutContent_assignmentsInput = {
+  update: Prisma.XOR<Prisma.game_draftsUpdateWithoutContent_assignmentsInput, Prisma.game_draftsUncheckedUpdateWithoutContent_assignmentsInput>
+  create: Prisma.XOR<Prisma.game_draftsCreateWithoutContent_assignmentsInput, Prisma.game_draftsUncheckedCreateWithoutContent_assignmentsInput>
+  where?: Prisma.game_draftsWhereInput
+}
+
+export type game_draftsUpdateToOneWithWhereWithoutContent_assignmentsInput = {
+  where?: Prisma.game_draftsWhereInput
+  data: Prisma.XOR<Prisma.game_draftsUpdateWithoutContent_assignmentsInput, Prisma.game_draftsUncheckedUpdateWithoutContent_assignmentsInput>
+}
+
+export type game_draftsUpdateWithoutContent_assignmentsInput = {
+  is_content_workspace?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  archived_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  shared_design_template_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  eventart?: Prisma.StringFieldUpdateOperationsInput | string
+  titel?: Prisma.StringFieldUpdateOperationsInput | string
+  datum?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  uhrzeit?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  public_event?: Prisma.game_public_eventsUpdateOneWithoutGameNestedInput
+  bingo_card_set_settings?: Prisma.bingo_card_set_settingsUpdateOneWithoutGameNestedInput
+  bingo_evening_card_sets?: Prisma.bingo_evening_card_setsUpdateManyWithoutGameNestedInput
+  ceremony?: Prisma.game_ceremoniesUpdateOneWithoutGameNestedInput
+  bingo_round_templates?: Prisma.bingo_round_templatesUpdateManyWithoutSourceNestedInput
+  bingo_print_jobs?: Prisma.bingo_print_jobsUpdateManyWithoutGameNestedInput
+  event_creation?: Prisma.bingo_event_creation_requestsUpdateOneWithoutGameNestedInput
+  bingo_live_runs?: Prisma.bingo_live_runsUpdateManyWithoutGameNestedInput
+  bingo_series_labels?: Prisma.bingo_series_labelsUpdateManyWithoutGameNestedInput
+  bingo_preparation?: Prisma.bingo_preparationsUpdateOneWithoutGameNestedInput
+  bingo_rounds?: Prisma.bingo_roundsUpdateManyWithoutGameNestedInput
+  bingo_card_series?: Prisma.bingo_card_seriesUpdateManyWithoutGameNestedInput
+  team_assignments?: Prisma.game_team_assignmentsUpdateManyWithoutGameNestedInput
+  eventreihe?: Prisma.eventreihenUpdateOneRequiredWithoutGame_draftsNestedInput
+}
+
+export type game_draftsUncheckedUpdateWithoutContent_assignmentsInput = {
+  is_content_workspace?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  archived_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  shared_design_template_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  eventart?: Prisma.StringFieldUpdateOperationsInput | string
+  eventreihe_id?: Prisma.IntFieldUpdateOperationsInput | number
+  titel?: Prisma.StringFieldUpdateOperationsInput | string
+  datum?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  uhrzeit?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  public_event?: Prisma.game_public_eventsUncheckedUpdateOneWithoutGameNestedInput
+  bingo_card_set_settings?: Prisma.bingo_card_set_settingsUncheckedUpdateOneWithoutGameNestedInput
+  bingo_evening_card_sets?: Prisma.bingo_evening_card_setsUncheckedUpdateManyWithoutGameNestedInput
+  ceremony?: Prisma.game_ceremoniesUncheckedUpdateOneWithoutGameNestedInput
+  bingo_round_templates?: Prisma.bingo_round_templatesUncheckedUpdateManyWithoutSourceNestedInput
+  bingo_print_jobs?: Prisma.bingo_print_jobsUncheckedUpdateManyWithoutGameNestedInput
+  event_creation?: Prisma.bingo_event_creation_requestsUncheckedUpdateOneWithoutGameNestedInput
+  bingo_live_runs?: Prisma.bingo_live_runsUncheckedUpdateManyWithoutGameNestedInput
+  bingo_series_labels?: Prisma.bingo_series_labelsUncheckedUpdateManyWithoutGameNestedInput
+  bingo_preparation?: Prisma.bingo_preparationsUncheckedUpdateOneWithoutGameNestedInput
+  bingo_rounds?: Prisma.bingo_roundsUncheckedUpdateManyWithoutGameNestedInput
+  bingo_card_series?: Prisma.bingo_card_seriesUncheckedUpdateManyWithoutGameNestedInput
+  team_assignments?: Prisma.game_team_assignmentsUncheckedUpdateManyWithoutGameNestedInput
+}
+
+export type game_draftsCreateWithoutPublic_eventInput = {
+  is_content_workspace?: boolean
+  archived_at?: Date | string | null
+  bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  shared_design_template_id?: string | null
+  id?: string
+  eventart: string
+  titel: string
+  datum?: Date | string | null
+  uhrzeit?: string | null
+  status?: string
+  created_at?: Date | string
+  updated_at?: Date | string
+  content_assignments?: Prisma.bingo_content_assignmentsCreateNestedManyWithoutGameInput
+  bingo_card_set_settings?: Prisma.bingo_card_set_settingsCreateNestedOneWithoutGameInput
+  bingo_evening_card_sets?: Prisma.bingo_evening_card_setsCreateNestedManyWithoutGameInput
+  ceremony?: Prisma.game_ceremoniesCreateNestedOneWithoutGameInput
+  bingo_round_templates?: Prisma.bingo_round_templatesCreateNestedManyWithoutSourceInput
+  bingo_print_jobs?: Prisma.bingo_print_jobsCreateNestedManyWithoutGameInput
+  event_creation?: Prisma.bingo_event_creation_requestsCreateNestedOneWithoutGameInput
+  bingo_live_runs?: Prisma.bingo_live_runsCreateNestedManyWithoutGameInput
+  bingo_series_labels?: Prisma.bingo_series_labelsCreateNestedManyWithoutGameInput
+  bingo_preparation?: Prisma.bingo_preparationsCreateNestedOneWithoutGameInput
+  bingo_rounds?: Prisma.bingo_roundsCreateNestedManyWithoutGameInput
+  bingo_card_series?: Prisma.bingo_card_seriesCreateNestedManyWithoutGameInput
+  team_assignments?: Prisma.game_team_assignmentsCreateNestedManyWithoutGameInput
+  eventreihe: Prisma.eventreihenCreateNestedOneWithoutGame_draftsInput
+}
+
+export type game_draftsUncheckedCreateWithoutPublic_eventInput = {
+  is_content_workspace?: boolean
+  archived_at?: Date | string | null
+  bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  shared_design_template_id?: string | null
+  id?: string
+  eventart: string
+  eventreihe_id: number
+  titel: string
+  datum?: Date | string | null
+  uhrzeit?: string | null
+  status?: string
+  created_at?: Date | string
+  updated_at?: Date | string
+  content_assignments?: Prisma.bingo_content_assignmentsUncheckedCreateNestedManyWithoutGameInput
+  bingo_card_set_settings?: Prisma.bingo_card_set_settingsUncheckedCreateNestedOneWithoutGameInput
+  bingo_evening_card_sets?: Prisma.bingo_evening_card_setsUncheckedCreateNestedManyWithoutGameInput
+  ceremony?: Prisma.game_ceremoniesUncheckedCreateNestedOneWithoutGameInput
+  bingo_round_templates?: Prisma.bingo_round_templatesUncheckedCreateNestedManyWithoutSourceInput
+  bingo_print_jobs?: Prisma.bingo_print_jobsUncheckedCreateNestedManyWithoutGameInput
+  event_creation?: Prisma.bingo_event_creation_requestsUncheckedCreateNestedOneWithoutGameInput
+  bingo_live_runs?: Prisma.bingo_live_runsUncheckedCreateNestedManyWithoutGameInput
+  bingo_series_labels?: Prisma.bingo_series_labelsUncheckedCreateNestedManyWithoutGameInput
+  bingo_preparation?: Prisma.bingo_preparationsUncheckedCreateNestedOneWithoutGameInput
+  bingo_rounds?: Prisma.bingo_roundsUncheckedCreateNestedManyWithoutGameInput
+  bingo_card_series?: Prisma.bingo_card_seriesUncheckedCreateNestedManyWithoutGameInput
+  team_assignments?: Prisma.game_team_assignmentsUncheckedCreateNestedManyWithoutGameInput
+}
+
+export type game_draftsCreateOrConnectWithoutPublic_eventInput = {
+  where: Prisma.game_draftsWhereUniqueInput
+  create: Prisma.XOR<Prisma.game_draftsCreateWithoutPublic_eventInput, Prisma.game_draftsUncheckedCreateWithoutPublic_eventInput>
+}
+
+export type game_draftsUpsertWithoutPublic_eventInput = {
+  update: Prisma.XOR<Prisma.game_draftsUpdateWithoutPublic_eventInput, Prisma.game_draftsUncheckedUpdateWithoutPublic_eventInput>
+  create: Prisma.XOR<Prisma.game_draftsCreateWithoutPublic_eventInput, Prisma.game_draftsUncheckedCreateWithoutPublic_eventInput>
+  where?: Prisma.game_draftsWhereInput
+}
+
+export type game_draftsUpdateToOneWithWhereWithoutPublic_eventInput = {
+  where?: Prisma.game_draftsWhereInput
+  data: Prisma.XOR<Prisma.game_draftsUpdateWithoutPublic_eventInput, Prisma.game_draftsUncheckedUpdateWithoutPublic_eventInput>
+}
+
+export type game_draftsUpdateWithoutPublic_eventInput = {
+  is_content_workspace?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  archived_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  shared_design_template_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  eventart?: Prisma.StringFieldUpdateOperationsInput | string
+  titel?: Prisma.StringFieldUpdateOperationsInput | string
+  datum?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  uhrzeit?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  content_assignments?: Prisma.bingo_content_assignmentsUpdateManyWithoutGameNestedInput
+  bingo_card_set_settings?: Prisma.bingo_card_set_settingsUpdateOneWithoutGameNestedInput
+  bingo_evening_card_sets?: Prisma.bingo_evening_card_setsUpdateManyWithoutGameNestedInput
+  ceremony?: Prisma.game_ceremoniesUpdateOneWithoutGameNestedInput
+  bingo_round_templates?: Prisma.bingo_round_templatesUpdateManyWithoutSourceNestedInput
+  bingo_print_jobs?: Prisma.bingo_print_jobsUpdateManyWithoutGameNestedInput
+  event_creation?: Prisma.bingo_event_creation_requestsUpdateOneWithoutGameNestedInput
+  bingo_live_runs?: Prisma.bingo_live_runsUpdateManyWithoutGameNestedInput
+  bingo_series_labels?: Prisma.bingo_series_labelsUpdateManyWithoutGameNestedInput
+  bingo_preparation?: Prisma.bingo_preparationsUpdateOneWithoutGameNestedInput
+  bingo_rounds?: Prisma.bingo_roundsUpdateManyWithoutGameNestedInput
+  bingo_card_series?: Prisma.bingo_card_seriesUpdateManyWithoutGameNestedInput
+  team_assignments?: Prisma.game_team_assignmentsUpdateManyWithoutGameNestedInput
+  eventreihe?: Prisma.eventreihenUpdateOneRequiredWithoutGame_draftsNestedInput
+}
+
+export type game_draftsUncheckedUpdateWithoutPublic_eventInput = {
+  is_content_workspace?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  archived_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  shared_design_template_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  eventart?: Prisma.StringFieldUpdateOperationsInput | string
+  eventreihe_id?: Prisma.IntFieldUpdateOperationsInput | number
+  titel?: Prisma.StringFieldUpdateOperationsInput | string
+  datum?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  uhrzeit?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  content_assignments?: Prisma.bingo_content_assignmentsUncheckedUpdateManyWithoutGameNestedInput
+  bingo_card_set_settings?: Prisma.bingo_card_set_settingsUncheckedUpdateOneWithoutGameNestedInput
+  bingo_evening_card_sets?: Prisma.bingo_evening_card_setsUncheckedUpdateManyWithoutGameNestedInput
+  ceremony?: Prisma.game_ceremoniesUncheckedUpdateOneWithoutGameNestedInput
+  bingo_round_templates?: Prisma.bingo_round_templatesUncheckedUpdateManyWithoutSourceNestedInput
+  bingo_print_jobs?: Prisma.bingo_print_jobsUncheckedUpdateManyWithoutGameNestedInput
+  event_creation?: Prisma.bingo_event_creation_requestsUncheckedUpdateOneWithoutGameNestedInput
+  bingo_live_runs?: Prisma.bingo_live_runsUncheckedUpdateManyWithoutGameNestedInput
+  bingo_series_labels?: Prisma.bingo_series_labelsUncheckedUpdateManyWithoutGameNestedInput
+  bingo_preparation?: Prisma.bingo_preparationsUncheckedUpdateOneWithoutGameNestedInput
+  bingo_rounds?: Prisma.bingo_roundsUncheckedUpdateManyWithoutGameNestedInput
+  bingo_card_series?: Prisma.bingo_card_seriesUncheckedUpdateManyWithoutGameNestedInput
+  team_assignments?: Prisma.game_team_assignmentsUncheckedUpdateManyWithoutGameNestedInput
+}
+
 export type game_draftsCreateManyEventreiheInput = {
+  is_content_workspace?: boolean
+  archived_at?: Date | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   shared_design_template_id?: string | null
   id?: string
@@ -2292,6 +2846,8 @@ export type game_draftsCreateManyEventreiheInput = {
 }
 
 export type game_draftsUpdateWithoutEventreiheInput = {
+  is_content_workspace?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  archived_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   shared_design_template_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2302,6 +2858,8 @@ export type game_draftsUpdateWithoutEventreiheInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  content_assignments?: Prisma.bingo_content_assignmentsUpdateManyWithoutGameNestedInput
+  public_event?: Prisma.game_public_eventsUpdateOneWithoutGameNestedInput
   bingo_card_set_settings?: Prisma.bingo_card_set_settingsUpdateOneWithoutGameNestedInput
   bingo_evening_card_sets?: Prisma.bingo_evening_card_setsUpdateManyWithoutGameNestedInput
   ceremony?: Prisma.game_ceremoniesUpdateOneWithoutGameNestedInput
@@ -2317,6 +2875,8 @@ export type game_draftsUpdateWithoutEventreiheInput = {
 }
 
 export type game_draftsUncheckedUpdateWithoutEventreiheInput = {
+  is_content_workspace?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  archived_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   shared_design_template_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2327,6 +2887,8 @@ export type game_draftsUncheckedUpdateWithoutEventreiheInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  content_assignments?: Prisma.bingo_content_assignmentsUncheckedUpdateManyWithoutGameNestedInput
+  public_event?: Prisma.game_public_eventsUncheckedUpdateOneWithoutGameNestedInput
   bingo_card_set_settings?: Prisma.bingo_card_set_settingsUncheckedUpdateOneWithoutGameNestedInput
   bingo_evening_card_sets?: Prisma.bingo_evening_card_setsUncheckedUpdateManyWithoutGameNestedInput
   ceremony?: Prisma.game_ceremoniesUncheckedUpdateOneWithoutGameNestedInput
@@ -2342,6 +2904,8 @@ export type game_draftsUncheckedUpdateWithoutEventreiheInput = {
 }
 
 export type game_draftsUncheckedUpdateManyWithoutEventreiheInput = {
+  is_content_workspace?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  archived_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   shared_design_template_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2360,6 +2924,7 @@ export type game_draftsUncheckedUpdateManyWithoutEventreiheInput = {
  */
 
 export type Game_draftsCountOutputType = {
+  content_assignments: number
   bingo_evening_card_sets: number
   bingo_round_templates: number
   bingo_print_jobs: number
@@ -2371,6 +2936,7 @@ export type Game_draftsCountOutputType = {
 }
 
 export type Game_draftsCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  content_assignments?: boolean | Game_draftsCountOutputTypeCountContent_assignmentsArgs
   bingo_evening_card_sets?: boolean | Game_draftsCountOutputTypeCountBingo_evening_card_setsArgs
   bingo_round_templates?: boolean | Game_draftsCountOutputTypeCountBingo_round_templatesArgs
   bingo_print_jobs?: boolean | Game_draftsCountOutputTypeCountBingo_print_jobsArgs
@@ -2389,6 +2955,13 @@ export type Game_draftsCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.
    * Select specific fields to fetch from the Game_draftsCountOutputType
    */
   select?: Prisma.Game_draftsCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * Game_draftsCountOutputType without action
+ */
+export type Game_draftsCountOutputTypeCountContent_assignmentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.bingo_content_assignmentsWhereInput
 }
 
 /**
@@ -2449,6 +3022,8 @@ export type Game_draftsCountOutputTypeCountTeam_assignmentsArgs<ExtArgs extends 
 
 
 export type game_draftsSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  is_content_workspace?: boolean
+  archived_at?: boolean
   bingo_print_config?: boolean
   shared_design_template_id?: boolean
   id?: boolean
@@ -2460,6 +3035,8 @@ export type game_draftsSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   status?: boolean
   created_at?: boolean
   updated_at?: boolean
+  content_assignments?: boolean | Prisma.game_drafts$content_assignmentsArgs<ExtArgs>
+  public_event?: boolean | Prisma.game_drafts$public_eventArgs<ExtArgs>
   bingo_card_set_settings?: boolean | Prisma.game_drafts$bingo_card_set_settingsArgs<ExtArgs>
   bingo_evening_card_sets?: boolean | Prisma.game_drafts$bingo_evening_card_setsArgs<ExtArgs>
   ceremony?: boolean | Prisma.game_drafts$ceremonyArgs<ExtArgs>
@@ -2477,6 +3054,8 @@ export type game_draftsSelect<ExtArgs extends runtime.Types.Extensions.InternalA
 }, ExtArgs["result"]["game_drafts"]>
 
 export type game_draftsSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  is_content_workspace?: boolean
+  archived_at?: boolean
   bingo_print_config?: boolean
   shared_design_template_id?: boolean
   id?: boolean
@@ -2492,6 +3071,8 @@ export type game_draftsSelectCreateManyAndReturn<ExtArgs extends runtime.Types.E
 }, ExtArgs["result"]["game_drafts"]>
 
 export type game_draftsSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  is_content_workspace?: boolean
+  archived_at?: boolean
   bingo_print_config?: boolean
   shared_design_template_id?: boolean
   id?: boolean
@@ -2507,6 +3088,8 @@ export type game_draftsSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.E
 }, ExtArgs["result"]["game_drafts"]>
 
 export type game_draftsSelectScalar = {
+  is_content_workspace?: boolean
+  archived_at?: boolean
   bingo_print_config?: boolean
   shared_design_template_id?: boolean
   id?: boolean
@@ -2520,8 +3103,10 @@ export type game_draftsSelectScalar = {
   updated_at?: boolean
 }
 
-export type game_draftsOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"bingo_print_config" | "shared_design_template_id" | "id" | "eventart" | "eventreihe_id" | "titel" | "datum" | "uhrzeit" | "status" | "created_at" | "updated_at", ExtArgs["result"]["game_drafts"]>
+export type game_draftsOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"is_content_workspace" | "archived_at" | "bingo_print_config" | "shared_design_template_id" | "id" | "eventart" | "eventreihe_id" | "titel" | "datum" | "uhrzeit" | "status" | "created_at" | "updated_at", ExtArgs["result"]["game_drafts"]>
 export type game_draftsInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  content_assignments?: boolean | Prisma.game_drafts$content_assignmentsArgs<ExtArgs>
+  public_event?: boolean | Prisma.game_drafts$public_eventArgs<ExtArgs>
   bingo_card_set_settings?: boolean | Prisma.game_drafts$bingo_card_set_settingsArgs<ExtArgs>
   bingo_evening_card_sets?: boolean | Prisma.game_drafts$bingo_evening_card_setsArgs<ExtArgs>
   ceremony?: boolean | Prisma.game_drafts$ceremonyArgs<ExtArgs>
@@ -2547,6 +3132,8 @@ export type game_draftsIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.
 export type $game_draftsPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "game_drafts"
   objects: {
+    content_assignments: Prisma.$bingo_content_assignmentsPayload<ExtArgs>[]
+    public_event: Prisma.$game_public_eventsPayload<ExtArgs> | null
     bingo_card_set_settings: Prisma.$bingo_card_set_settingsPayload<ExtArgs> | null
     bingo_evening_card_sets: Prisma.$bingo_evening_card_setsPayload<ExtArgs>[]
     ceremony: Prisma.$game_ceremoniesPayload<ExtArgs> | null
@@ -2562,6 +3149,8 @@ export type $game_draftsPayload<ExtArgs extends runtime.Types.Extensions.Interna
     eventreihe: Prisma.$eventreihenPayload<ExtArgs>
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
+    is_content_workspace: boolean
+    archived_at: Date | null
     bingo_print_config: runtime.JsonValue | null
     shared_design_template_id: string | null
     id: string
@@ -2656,8 +3245,8 @@ export interface game_draftsDelegate<ExtArgs extends runtime.Types.Extensions.In
    * // Get first 10 Game_drafts
    * const game_drafts = await prisma.game_drafts.findMany({ take: 10 })
    *
-   * // Only select the `bingo_print_config`
-   * const game_draftsWithBingo_print_configOnly = await prisma.game_drafts.findMany({ select: { bingo_print_config: true } })
+   * // Only select the `is_content_workspace`
+   * const game_draftsWithIs_content_workspaceOnly = await prisma.game_drafts.findMany({ select: { is_content_workspace: true } })
    *
    */
   findMany<T extends game_draftsFindManyArgs>(args?: Prisma.SelectSubset<T, game_draftsFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$game_draftsPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
@@ -2701,9 +3290,9 @@ export interface game_draftsDelegate<ExtArgs extends runtime.Types.Extensions.In
    *   ]
    * })
    *
-   * // Create many Game_drafts and only return the `bingo_print_config`
-   * const game_draftsWithBingo_print_configOnly = await prisma.game_drafts.createManyAndReturn({
-   *   select: { bingo_print_config: true },
+   * // Create many Game_drafts and only return the `is_content_workspace`
+   * const game_draftsWithIs_content_workspaceOnly = await prisma.game_drafts.createManyAndReturn({
+   *   select: { is_content_workspace: true },
    *   data: [
    *     // ... provide data here
    *   ]
@@ -2792,9 +3381,9 @@ export interface game_draftsDelegate<ExtArgs extends runtime.Types.Extensions.In
    *   ]
    * })
    *
-   * // Update zero or more Game_drafts and only return the `bingo_print_config`
-   * const game_draftsWithBingo_print_configOnly = await prisma.game_drafts.updateManyAndReturn({
-   *   select: { bingo_print_config: true },
+   * // Update zero or more Game_drafts and only return the `is_content_workspace`
+   * const game_draftsWithIs_content_workspaceOnly = await prisma.game_drafts.updateManyAndReturn({
+   *   select: { is_content_workspace: true },
    *   where: {
    *     // ... provide filter here
    *   },
@@ -2967,6 +3556,8 @@ readonly fields: game_draftsFieldRefs;
  */
 export interface Prisma__game_draftsClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  content_assignments<T extends Prisma.game_drafts$content_assignmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.game_drafts$content_assignmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$bingo_content_assignmentsPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  public_event<T extends Prisma.game_drafts$public_eventArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.game_drafts$public_eventArgs<ExtArgs>>): Prisma.Prisma__game_public_eventsClient<runtime.Types.Result.GetResult<Prisma.$game_public_eventsPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   bingo_card_set_settings<T extends Prisma.game_drafts$bingo_card_set_settingsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.game_drafts$bingo_card_set_settingsArgs<ExtArgs>>): Prisma.Prisma__bingo_card_set_settingsClient<runtime.Types.Result.GetResult<Prisma.$bingo_card_set_settingsPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   bingo_evening_card_sets<T extends Prisma.game_drafts$bingo_evening_card_setsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.game_drafts$bingo_evening_card_setsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$bingo_evening_card_setsPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   ceremony<T extends Prisma.game_drafts$ceremonyArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.game_drafts$ceremonyArgs<ExtArgs>>): Prisma.Prisma__game_ceremoniesClient<runtime.Types.Result.GetResult<Prisma.$game_ceremoniesPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
@@ -3009,6 +3600,8 @@ export interface Prisma__game_draftsClient<T, Null = never, ExtArgs extends runt
  * Fields of the game_drafts model
  */
 export interface game_draftsFieldRefs {
+  readonly is_content_workspace: Prisma.FieldRef<"game_drafts", 'Boolean'>
+  readonly archived_at: Prisma.FieldRef<"game_drafts", 'DateTime'>
   readonly bingo_print_config: Prisma.FieldRef<"game_drafts", 'Json'>
   readonly shared_design_template_id: Prisma.FieldRef<"game_drafts", 'String'>
   readonly id: Prisma.FieldRef<"game_drafts", 'String'>
@@ -3418,6 +4011,49 @@ export type game_draftsDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.I
    * Limit how many game_drafts to delete.
    */
   limit?: number
+}
+
+/**
+ * game_drafts.content_assignments
+ */
+export type game_drafts$content_assignmentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the bingo_content_assignments
+   */
+  select?: Prisma.bingo_content_assignmentsSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the bingo_content_assignments
+   */
+  omit?: Prisma.bingo_content_assignmentsOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.bingo_content_assignmentsInclude<ExtArgs> | null
+  where?: Prisma.bingo_content_assignmentsWhereInput
+  orderBy?: Prisma.bingo_content_assignmentsOrderByWithRelationInput | Prisma.bingo_content_assignmentsOrderByWithRelationInput[]
+  cursor?: Prisma.bingo_content_assignmentsWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.Bingo_content_assignmentsScalarFieldEnum | Prisma.Bingo_content_assignmentsScalarFieldEnum[]
+}
+
+/**
+ * game_drafts.public_event
+ */
+export type game_drafts$public_eventArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the game_public_events
+   */
+  select?: Prisma.game_public_eventsSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the game_public_events
+   */
+  omit?: Prisma.game_public_eventsOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.game_public_eventsInclude<ExtArgs> | null
+  where?: Prisma.game_public_eventsWhereInput
 }
 
 /**

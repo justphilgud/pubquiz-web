@@ -259,3 +259,36 @@ Version vorbereitet. Für lokale/isolierte Abnahme kann der Website-Build
 `NEXT_PUBLIC_EVENT_API_ORIGIN` und `NEXT_PUBLIC_EVENT_SERIES_IDS` verwenden.
 Ohne Overrides bleiben `https://quiz.philgud.events` und Reihen 2,3 erhalten.
 Testkonfiguration wird nicht eingecheckt oder in das Releasepaket übernommen.
+
+
+## Bingo und gemeinsame Kalender
+
+Bestehende PubQuiz-URLs, UIDs, Filter und API ohne `format` bleiben unverändert.
+Neue explizite Auswahl: `/api/public/events?format=BINGO|QUIZ|ALL`, neue dauerhafte
+Feeds `/calendar/bingo.ics` und `/calendar/all.ics`; `series` und `upcoming` bleiben
+anwendbar. Die öffentliche Oberfläche `/veranstaltungen` nutzt denselben Reader.
+PPK ist nur inaktiver Erweiterungspunkt. Keine private Runde/Frage/Karte wird
+serialisiert. `game_public_events` ist standardmäßig privat und enthält nur
+bewusst gepflegte öffentliche Felder. Veröffentlichung verlangt zusätzlich aktive,
+öffentliche Reihe und Produktfreigabe. Archive/technische Ablagen entfallen.
+Explizite Absagen bleiben mit stabiler UID als CANCELLED sichtbar. Bingo-UID:
+`bingo-<gameUUID>@pubquiz`; bestehende Quiz-UID bleibt `quiz-<id>@pubquiz`.
+JSON und ICS werden vor ETag/304 erneut auf öffentliche Sichtbarkeit geprüft.
+
+Bingo hat tatsächliches LAST-MODIFIED und eine Revision/SEQUENCE; Änderungen an
+Datum/Beginn/Reihe erhöhen ebenfalls diese Revision. Quiz besitzt keinen belegten
+Änderungszeitstempel: im kombinierten Feed wird kein solcher erfunden. Berlin-Wandzeit,
+Sommerzeit, fehlende Uhrzeit und optionale Endzeit werden zentral verarbeitet.
+Die Phil-Gud-Kalenderfolie zeigt getrennte QR-Codes für Bingo und alle Termine;
+Zielorigin stammt aus der tatsächlich geöffneten Umgebung, kein Preview-Link im
+Productioncode. `webcal:` ist ein dauerhaftes Abo, kein einmaliger Import.
+
+### Website-Integrationsvertrag
+
+Bestehendes Sites-Projekt und vierweise Paginierung weiterverwenden. Vor dem
+Anzeigelimit nach Format/Reihen filtern; Abo/Download erhalten dieselben Filter
+und niemals ein Anzeigelimit. Formatwahl ALL/QUIZ/BINGO verwendet ausschließlich
+den erweiterten Reader; keine zweite Terminpflege. Standardabfrage ohne `format`
+bleibt für bestehende Websiteversionen kompatibel. Neue Websiteversion separat
+unveröffentlicht vorbereiten; Sites-Veröffentlichung wäre Production und benötigt
+Freigabe. Gehostete Bingo-Preview und produktive Website sind verschiedene Ziele.

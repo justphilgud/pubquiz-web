@@ -1,3 +1,4 @@
+import {attachCentralContent} from '../content/links.server';
 import {samePrintedCardTerms} from './cardTerms';
 import {allocateCardCodes} from './numericCardCode.server';
 import {MAX_BINGO_ROUNDS,roundColor} from "../roundColors";
@@ -70,13 +71,18 @@ export async function writePreparation(userId: number, input: unknown) {
         if(await tx.bingo_rounds.count({where:{game_id:game.id}})>=MAX_BINGO_ROUNDS)throw new BingoPreparationError("Höchstens zehn Runden pro Bingoabend.");
         const max = (await tx.bingo_rounds.aggregate({ where: { game_id: game.id }, _max: { position: true } }))._max.position ?? 0;
         const template=command.templateId?await instantiateRoundTemplate(tx,userId,game.id,command.templateId,game.eventreihe_id):null;
-        await tx.bingo_rounds.create({ data: { id: randomUUID(), game_id: game.id, position: max + 1, label: template?.label??`Runde ${max + 1}`, planned_draws:template?.target??30, term_snapshot:template?.config as Prisma.InputJsonValue??undefined } }); break;
+        const newRoundId=randomUUID();
+        await tx.bingo_rounds.create({ data: { id:newRoundId, game_id: game.id, position: max + 1, label: template?.label??`Runde ${max + 1}`, planned_draws:template?.target??30 } });
+        if(template)await attachCentralContent(tx,userId,game.id,newRoundId,template.templateId);
+        break;
       }
       case 'applyTemplate': {
         if(round!.series.length||round!.issued_count!==null||await tx.bingo_card_series.count({where:{origin_round_id:round!.id}})||await tx.bingo_issuance_changes.count({where:{round_id:round!.id}}))throw new BingoPreparationError('Diese Runde hat bereits Karten oder Ausgabehistorie. Zum Wechseln des Inhalts eine neue Runde anlegen.');
+        if(await tx.bingo_content_assignments.count({where:{round_id:round!.id}}))throw new BingoPreparationError('Zentrale Zuordnung bitte im Content bearbeiten oder ausdrücklich entfernen.');
         const template=command.templateId?await instantiateRoundTemplate(tx,userId,game.id,command.templateId,game.eventreihe_id):null;
         const label=template?.label??round!.label,target=template?.target??round!.planned_draws;
         await tx.$executeRaw`UPDATE pubquiz.bingo_rounds SET label=${label},planned_draws=${target},term_snapshot=${template?.config?JSON.stringify(template.config):null}::jsonb WHERE id=${round!.id}::uuid AND game_id=${game.id}::uuid`;
+        if(template)await attachCentralContent(tx,userId,game.id,round!.id,template.templateId);
         result={roundLabel:label,roundTarget:target};break;
       }
       case "saveRound": {
@@ -115,6 +121,9 @@ export async function writePreparation(userId: number, input: unknown) {
         const references=hasEvents?(await tx.$queryRaw<{n:number}[]>`SELECT ((SELECT count(*) FROM pubquiz.bingo_event_round_plan WHERE round_id=${round!.id}::uuid)+(SELECT count(*) FROM pubquiz.bingo_live_runs WHERE round_id=${round!.id}::uuid))::int AS n`)[0].n:0;
         if(references)throw new BingoPreparationError('Die Runde ist in einem Durchlauf oder seiner Planung referenziert. Historie bleibt erhalten; Entfernen ist gesperrt.');
         if (round!.series.length || round!.issued_count !== null || await tx.bingo_card_series.count({ where: { origin_round_id: round!.id } }) || await tx.bingo_issuance_changes.count({ where: { round_id: round!.id } })) throw new BingoPreparationError("Runden mit Karten, Ausgabeangaben oder Historie können nicht gelöscht werden.");
+        // Only an unused round reaches this branch. Retain the placement trace
+        // without keeping a dangling reference to the deliberately removed slot.
+        await tx.bingo_content_assignments.updateMany({where:{round_id:round!.id},data:{round_id:null,detached_at:new Date(),revision:{increment:1}}});
         await tx.bingo_rounds.delete({ where: { id: round!.id } }); break;
       }
       case "attach": case "detach": {

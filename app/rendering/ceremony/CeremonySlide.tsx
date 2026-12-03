@@ -2,6 +2,7 @@
 /* eslint-disable @next/next/no-img-element -- Original partner artwork, no cropping. */
 import {useEffect,useState} from 'react';
 import QRCode from 'react-qr-code';
+import BingoCalendarSlide from './BingoCalendarSlide';
 import {PrizeReveal} from './PrizeReveal';
 import {PodiumCeremony} from '../presentation/PodiumCeremony';
 import {BookingSlide} from '../presentation/BookingSlide';
@@ -13,11 +14,12 @@ import {PHIL_GUD} from '@/app/branding/philGud';
 import {SynchronizedMedia} from '../presentation/PresentationSlideRenderer';
 
 export type CeremonyWinner={number:number;cardCode:string;roundLabel:string};
-export default function CeremonySlide({state,title,winner}:{state:CeremonyState;title:string;winner?:CeremonyWinner|null}){
+export default function CeremonySlide({state,title,winner,calendarFormat='QUIZ'}:{calendarFormat?:'QUIZ'|'BINGO';state:CeremonyState;title:string;winner?:CeremonyWinner|null}){
   const [now,setNow]=useState<number|null>(null),[origin,setOrigin]=useState('');
   useEffect(()=>{const initial=setTimeout(()=>{setOrigin(window.location.origin);setNow(Date.now());},0);const timer=setInterval(()=>setNow(Date.now()),1000);return()=>{clearTimeout(initial);clearInterval(timer);};},[]);
   const c=state.config,remaining=c.startsAt&&now!==null?Math.max(0,Math.ceil((Date.parse(c.startsAt)-now)/1000)):null;
   const qr=state.slide==='questionSubmission'?origin+'/frage-einreichen':origin?buildPublicCalendarSubscriptionUrl(origin):'';
+  if(state.slide==='calendar'&&calendarFormat==='BINGO')return <BingoCalendarSlide origin={origin}/>;
   return <section className={styles.stage} style={{background:LOVD_RED}} aria-label="Veranstaltungsrahmen" data-ceremony-slide={state.slide}>
     <style>{`@font-face{font-family:"Ceremony Display";src:url("${PHIL_GUD.displayFontSource}") format("woff");font-display:swap}`}</style><header><strong>{title}</strong><div><img src={LOVD_LIGHT_LOGO} alt="LOVD"/><img src={PHIL_PRINT_LOGO} alt="Phil Gud"/></div></header>
     <main>

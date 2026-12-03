@@ -59,6 +59,7 @@ test("additive draft migration and real repository authorization on isolated Pos
   for(const name of ['20261027180000_bingo_preparation','20261027210000_bingo_print_design','20261027213000_bingo_label_allocation','20261125120000_bingo_round_content'])await db.query(readFileSync(`prisma/migrations/${name}/migration.sql`,'utf8'));
   assert.deepEqual((await db.query("SELECT to_jsonb(q) data FROM pubquiz.quiz q WHERE quiz_id=11")).rows[0].data,before);
   assert.deepEqual((await db.query("SELECT * FROM pubquiz.benutzer_reihenrollen ORDER BY benutzer_id")).rows,rolesBefore);
+  await db.query(readFileSync('prisma/migrations/20261203100000_bingo_central_content/migration.sql','utf8'));
   const prisma = new PrismaClient({adapter:new PrismaPg({connectionString:target.toString()})});
   context.after(async()=>{await prisma.$disconnect();});
   let currentUser: number | null = 3;

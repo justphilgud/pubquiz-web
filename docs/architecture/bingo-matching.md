@@ -431,3 +431,11 @@ Kein `suppressHydrationWarning` oder nachträglicher Client-Ersatz.
 Regression: echte Production-React-Hydrierung des MatchingEditors (UTC-SSR,
 Los Angeles/Tokyo, Mitternacht, Sommerzeit und Zeitumstellung), bestehende
 Bearbeitungs-/Druckschutztests sowie gehostete Preview mit Berlin/LA/Tokyo.
+
+
+## Zentraler Bingo-Content (Vertragserweiterung)
+
+Für zentrale Themen-Definitionen gelten jetzt [Referenzen, Duplizieren, Umordnen
+und Archivierung](bingo-central-content.md). Die frühere unabhängige
+Vorlagenkopie gilt nur als historischer Altbestand; neue zentrale Zuordnungen
+sind kontrolliert materialisierte Referenzen mit unveränderlichen Laufzeitfassungen.

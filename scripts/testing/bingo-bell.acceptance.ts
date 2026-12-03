@@ -23,7 +23,7 @@ export async function exerciseBingoBell(db:Client,api:typeof Prep&{proof:typeof 
   await api.writePreparation(1,{operation:'createRound',gameId:game.id,expectedSeriesId:10,revision:(await prep()).revision,templateId:template.id});
   const copy=(await prep()).rounds[1];assert.equal(copy.terms?.version,1);
   await api.content.saveRoundTemplate(1,{id:template.id,revision:0,seriesId:10,name:'Später geändert',target:40,config:{...config,name:'Neue Fassung'}});
-  assert.deepEqual((await prep()).rounds[1].terms,copy.terms,'template edits never change the copied event');
+  assert.equal((await prep()).rounds[1].terms?.name,'Neue Fassung','unstarted linked rounds use the central revision; printed mappings stay protected');
   await assert.rejects(api.content.saveRoundTemplate(1,{id:template.id,revision:0,seriesId:10,name:'stale',target:30,config:null}));
   const request={operation:'generateEvening',gameId:game.id,expectedSeriesId:10,revision:(await prep()).revision,count:13,requestId:randomUUID()};
   const generated=await api.writePreparation(1,request),repeat=await api.writePreparation(1,request);
@@ -57,7 +57,8 @@ export async function exerciseBingoBell(db:Client,api:typeof Prep&{proof:typeof 
   await api.writePreparation(1,{operation:'createRound',gameId:mediaCopyGame.id,expectedSeriesId:10,revision:mediaCopy.revision,templateId:mediaTemplate.id});
   mediaCopy=await api.readPreparation(1,mediaCopyGame.id);const copiedMapping=JSON.stringify(mediaCopy.rounds[1].terms);
   await api.matching.writeMatching(1,{gameId:editor.gameId,roundId:editor.roundId,templateId:editor.templateId,revision:editor.revision,config:{...editor.current,name:'Content geändert'}});
-  assert.equal(JSON.stringify((await api.readPreparation(1,mediaCopyGame.id)).rounds[1].terms),copiedMapping);
+  assert.notEqual(JSON.stringify((await api.readPreparation(1,mediaCopyGame.id)).rounds[1].terms),copiedMapping);
+  assert.equal((await api.readPreparation(1,mediaCopyGame.id)).rounds[1].terms?.name,'Content geändert');
   assert.notEqual(JSON.stringify((await api.content.readContentMatching(1,mediaTemplate.id)).current),original);
   await assert.rejects(api.writePreparation(1,{operation:'applyTemplate',gameId:game.id,expectedSeriesId:10,revision:(await prep()).revision,roundId:copy.id,templateId:null}),/bereits Karten/);
   const start=await api.eventRun.startEventRun(1,{gameId:game.id,requestId:randomUUID(),expectedSeriesId:10,preparationRevision:(await prep()).revision});
@@ -77,7 +78,7 @@ export async function exerciseBingoBell(db:Client,api:typeof Prep&{proof:typeof 
   const special=(await db.query('SELECT c.id,c.printed_code FROM pubquiz.bingo_cards c JOIN pubquiz.bingo_card_series s ON s.id=c.series_id WHERE s.game_id=$1 AND s.origin_round_id=$2 LIMIT 1',[game.id,copy.id])).rows[0];
   assert.equal(await api.eventRun.resolveEveningCard(1,game.id,special.printed_code),special.id);
   v=(await view()).live!;await assert.rejects(api.eventRun.commandEventRun(1,{...checkRequest,requestId:randomUUID(),revision:v.revision,command:{kind:'check',cardId:special.id,context:v.callContext}}),/WRONG_ROUND/);
-  assert.deepEqual(await api.proof.readCheckedCardContent(1,game.id,special.id),copy.terms);
+  assert.deepEqual(await api.proof.readCheckedCardContent(1,game.id,special.id),{...copy.terms,name:'Neue Fassung'},'the run freezes the central revision that was effective when the cards were generated');
   assert.ok((await view()).live!.checkCards.every(card=>!('terms' in card)),'full labels must never enter regular status polling');
   const counts=(await db.query('SELECT count(*)::int AS n FROM pubquiz.bingo_cards')).rows[0].n;
   const invalid=(await db.query(`SELECT c.id,c.cells FROM pubquiz.bingo_cards c`)).rows.filter(c=>{try{validateCard(c.cells);return false;}catch{return true;}});

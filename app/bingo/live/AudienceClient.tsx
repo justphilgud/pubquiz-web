@@ -11,7 +11,7 @@ export default function AudienceClient({ initial, audienceKey, gameId }: { initi
   const showTitle = data.presentation === 'ROUND_TITLE' && data.status !== 'ENDED' && data.phase !== 'BETWEEN';
   return <main style={{ position: "fixed", inset: 0, background: "#fff" }}>
     {data.winnerRound ? <WinnerRoundSlide key={data.winnerRound.place} data={data.winnerRound}/> : showTitle ? <RoundTitle data={data}/> : data.ceremony?.slide
-      ? <CeremonySlide state={data.ceremony} title={data.eventTitle??data.label} winner={data.winner}/>
+      ? <CeremonySlide calendarFormat="BINGO" state={data.ceremony} title={data.eventTitle??data.label} winner={data.winner}/>
       : data.phase === 'BETWEEN' ? <RoundTitle data={data} between/> : <BingoBoard data={data} connected={connected} />}
     {!connected && <p role="status" style={{ position: "absolute", bottom: 0, left: 0, background: "#fff", color: "#111", padding: 8 }}>Verbindung unterbrochen · letzter bestätigter Stand</p>}
   </main>;

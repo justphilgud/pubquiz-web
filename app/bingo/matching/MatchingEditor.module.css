@@ -132,3 +132,8 @@
 .completenessBar button[aria-pressed=true] { background: var(--matching-pink); color: var(--matching-ink); }
 .completenessBar p { margin: 0; font-size: 14px; }
 .completenessBar small { flex-basis: 100%; color: #625d55; }
+
+.dragHandle { display:inline-flex; align-items:center; justify-content:center; min-width:44px; min-height:44px; cursor:grab; border:1px solid currentColor; border-radius:6px; background:var(--matching-paper); color:var(--matching-ink); font-size:26px; }
+.dragHandle:active { cursor:grabbing; }
+.dragHandle:disabled { cursor:not-allowed; color:#68645f; }
+.editor tr[data-drop-target=true] { outline:3px solid var(--matching-ink); background:var(--matching-pink); }

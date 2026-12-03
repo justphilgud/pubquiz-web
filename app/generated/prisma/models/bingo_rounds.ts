@@ -260,6 +260,7 @@ export type bingo_roundsWhereInput = {
   strategy?: Prisma.StringFilter<"bingo_rounds"> | string
   issued_count?: Prisma.IntNullableFilter<"bingo_rounds"> | number | null
   created_at?: Prisma.DateTimeFilter<"bingo_rounds"> | Date | string
+  content_assignments?: Prisma.Bingo_content_assignmentsListRelationFilter
   bingo_wildcard_series?: Prisma.Bingo_wildcard_seriesListRelationFilter
   bingo_print_job_items?: Prisma.Bingo_print_job_itemsListRelationFilter
   event_plan?: Prisma.Bingo_event_round_planListRelationFilter
@@ -281,6 +282,7 @@ export type bingo_roundsOrderByWithRelationInput = {
   strategy?: Prisma.SortOrder
   issued_count?: Prisma.SortOrderInput | Prisma.SortOrder
   created_at?: Prisma.SortOrder
+  content_assignments?: Prisma.bingo_content_assignmentsOrderByRelationAggregateInput
   bingo_wildcard_series?: Prisma.bingo_wildcard_seriesOrderByRelationAggregateInput
   bingo_print_job_items?: Prisma.bingo_print_job_itemsOrderByRelationAggregateInput
   event_plan?: Prisma.bingo_event_round_planOrderByRelationAggregateInput
@@ -307,6 +309,7 @@ export type bingo_roundsWhereUniqueInput = Prisma.AtLeast<{
   strategy?: Prisma.StringFilter<"bingo_rounds"> | string
   issued_count?: Prisma.IntNullableFilter<"bingo_rounds"> | number | null
   created_at?: Prisma.DateTimeFilter<"bingo_rounds"> | Date | string
+  content_assignments?: Prisma.Bingo_content_assignmentsListRelationFilter
   bingo_wildcard_series?: Prisma.Bingo_wildcard_seriesListRelationFilter
   bingo_print_job_items?: Prisma.Bingo_print_job_itemsListRelationFilter
   event_plan?: Prisma.Bingo_event_round_planListRelationFilter
@@ -361,6 +364,7 @@ export type bingo_roundsCreateInput = {
   strategy?: string
   issued_count?: number | null
   created_at?: Date | string
+  content_assignments?: Prisma.bingo_content_assignmentsCreateNestedManyWithoutRoundInput
   bingo_wildcard_series?: Prisma.bingo_wildcard_seriesCreateNestedManyWithoutRoundInput
   bingo_print_job_items?: Prisma.bingo_print_job_itemsCreateNestedManyWithoutRoundInput
   event_plan?: Prisma.bingo_event_round_planCreateNestedManyWithoutRoundInput
@@ -382,6 +386,7 @@ export type bingo_roundsUncheckedCreateInput = {
   strategy?: string
   issued_count?: number | null
   created_at?: Date | string
+  content_assignments?: Prisma.bingo_content_assignmentsUncheckedCreateNestedManyWithoutRoundInput
   bingo_wildcard_series?: Prisma.bingo_wildcard_seriesUncheckedCreateNestedManyWithoutRoundInput
   bingo_print_job_items?: Prisma.bingo_print_job_itemsUncheckedCreateNestedManyWithoutRoundInput
   event_plan?: Prisma.bingo_event_round_planUncheckedCreateNestedManyWithoutRoundInput
@@ -401,6 +406,7 @@ export type bingo_roundsUpdateInput = {
   strategy?: Prisma.StringFieldUpdateOperationsInput | string
   issued_count?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  content_assignments?: Prisma.bingo_content_assignmentsUpdateManyWithoutRoundNestedInput
   bingo_wildcard_series?: Prisma.bingo_wildcard_seriesUpdateManyWithoutRoundNestedInput
   bingo_print_job_items?: Prisma.bingo_print_job_itemsUpdateManyWithoutRoundNestedInput
   event_plan?: Prisma.bingo_event_round_planUpdateManyWithoutRoundNestedInput
@@ -422,6 +428,7 @@ export type bingo_roundsUncheckedUpdateInput = {
   strategy?: Prisma.StringFieldUpdateOperationsInput | string
   issued_count?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  content_assignments?: Prisma.bingo_content_assignmentsUncheckedUpdateManyWithoutRoundNestedInput
   bingo_wildcard_series?: Prisma.bingo_wildcard_seriesUncheckedUpdateManyWithoutRoundNestedInput
   bingo_print_job_items?: Prisma.bingo_print_job_itemsUncheckedUpdateManyWithoutRoundNestedInput
   event_plan?: Prisma.bingo_event_round_planUncheckedUpdateManyWithoutRoundNestedInput
@@ -541,6 +548,11 @@ export type bingo_roundsSumOrderByAggregateInput = {
 export type Bingo_roundsScalarRelationFilter = {
   is?: Prisma.bingo_roundsWhereInput
   isNot?: Prisma.bingo_roundsWhereInput
+}
+
+export type Bingo_roundsNullableScalarRelationFilter = {
+  is?: Prisma.bingo_roundsWhereInput | null
+  isNot?: Prisma.bingo_roundsWhereInput | null
 }
 
 export type bingo_roundsCreateNestedManyWithoutGameInput = {
@@ -683,6 +695,22 @@ export type bingo_roundsUpdateOneRequiredWithoutBingo_print_job_itemsNestedInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.bingo_roundsUpdateToOneWithWhereWithoutBingo_print_job_itemsInput, Prisma.bingo_roundsUpdateWithoutBingo_print_job_itemsInput>, Prisma.bingo_roundsUncheckedUpdateWithoutBingo_print_job_itemsInput>
 }
 
+export type bingo_roundsCreateNestedOneWithoutContent_assignmentsInput = {
+  create?: Prisma.XOR<Prisma.bingo_roundsCreateWithoutContent_assignmentsInput, Prisma.bingo_roundsUncheckedCreateWithoutContent_assignmentsInput>
+  connectOrCreate?: Prisma.bingo_roundsCreateOrConnectWithoutContent_assignmentsInput
+  connect?: Prisma.bingo_roundsWhereUniqueInput
+}
+
+export type bingo_roundsUpdateOneWithoutContent_assignmentsNestedInput = {
+  create?: Prisma.XOR<Prisma.bingo_roundsCreateWithoutContent_assignmentsInput, Prisma.bingo_roundsUncheckedCreateWithoutContent_assignmentsInput>
+  connectOrCreate?: Prisma.bingo_roundsCreateOrConnectWithoutContent_assignmentsInput
+  upsert?: Prisma.bingo_roundsUpsertWithoutContent_assignmentsInput
+  disconnect?: Prisma.bingo_roundsWhereInput | boolean
+  delete?: Prisma.bingo_roundsWhereInput | boolean
+  connect?: Prisma.bingo_roundsWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.bingo_roundsUpdateToOneWithWhereWithoutContent_assignmentsInput, Prisma.bingo_roundsUpdateWithoutContent_assignmentsInput>, Prisma.bingo_roundsUncheckedUpdateWithoutContent_assignmentsInput>
+}
+
 export type bingo_roundsCreateWithoutGameInput = {
   presentation_color?: string | null
   term_snapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -693,6 +721,7 @@ export type bingo_roundsCreateWithoutGameInput = {
   strategy?: string
   issued_count?: number | null
   created_at?: Date | string
+  content_assignments?: Prisma.bingo_content_assignmentsCreateNestedManyWithoutRoundInput
   bingo_wildcard_series?: Prisma.bingo_wildcard_seriesCreateNestedManyWithoutRoundInput
   bingo_print_job_items?: Prisma.bingo_print_job_itemsCreateNestedManyWithoutRoundInput
   event_plan?: Prisma.bingo_event_round_planCreateNestedManyWithoutRoundInput
@@ -712,6 +741,7 @@ export type bingo_roundsUncheckedCreateWithoutGameInput = {
   strategy?: string
   issued_count?: number | null
   created_at?: Date | string
+  content_assignments?: Prisma.bingo_content_assignmentsUncheckedCreateNestedManyWithoutRoundInput
   bingo_wildcard_series?: Prisma.bingo_wildcard_seriesUncheckedCreateNestedManyWithoutRoundInput
   bingo_print_job_items?: Prisma.bingo_print_job_itemsUncheckedCreateNestedManyWithoutRoundInput
   event_plan?: Prisma.bingo_event_round_planUncheckedCreateNestedManyWithoutRoundInput
@@ -773,6 +803,7 @@ export type bingo_roundsCreateWithoutOriginal_seriesInput = {
   strategy?: string
   issued_count?: number | null
   created_at?: Date | string
+  content_assignments?: Prisma.bingo_content_assignmentsCreateNestedManyWithoutRoundInput
   bingo_wildcard_series?: Prisma.bingo_wildcard_seriesCreateNestedManyWithoutRoundInput
   bingo_print_job_items?: Prisma.bingo_print_job_itemsCreateNestedManyWithoutRoundInput
   event_plan?: Prisma.bingo_event_round_planCreateNestedManyWithoutRoundInput
@@ -793,6 +824,7 @@ export type bingo_roundsUncheckedCreateWithoutOriginal_seriesInput = {
   strategy?: string
   issued_count?: number | null
   created_at?: Date | string
+  content_assignments?: Prisma.bingo_content_assignmentsUncheckedCreateNestedManyWithoutRoundInput
   bingo_wildcard_series?: Prisma.bingo_wildcard_seriesUncheckedCreateNestedManyWithoutRoundInput
   bingo_print_job_items?: Prisma.bingo_print_job_itemsUncheckedCreateNestedManyWithoutRoundInput
   event_plan?: Prisma.bingo_event_round_planUncheckedCreateNestedManyWithoutRoundInput
@@ -827,6 +859,7 @@ export type bingo_roundsUpdateWithoutOriginal_seriesInput = {
   strategy?: Prisma.StringFieldUpdateOperationsInput | string
   issued_count?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  content_assignments?: Prisma.bingo_content_assignmentsUpdateManyWithoutRoundNestedInput
   bingo_wildcard_series?: Prisma.bingo_wildcard_seriesUpdateManyWithoutRoundNestedInput
   bingo_print_job_items?: Prisma.bingo_print_job_itemsUpdateManyWithoutRoundNestedInput
   event_plan?: Prisma.bingo_event_round_planUpdateManyWithoutRoundNestedInput
@@ -847,6 +880,7 @@ export type bingo_roundsUncheckedUpdateWithoutOriginal_seriesInput = {
   strategy?: Prisma.StringFieldUpdateOperationsInput | string
   issued_count?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  content_assignments?: Prisma.bingo_content_assignmentsUncheckedUpdateManyWithoutRoundNestedInput
   bingo_wildcard_series?: Prisma.bingo_wildcard_seriesUncheckedUpdateManyWithoutRoundNestedInput
   bingo_print_job_items?: Prisma.bingo_print_job_itemsUncheckedUpdateManyWithoutRoundNestedInput
   event_plan?: Prisma.bingo_event_round_planUncheckedUpdateManyWithoutRoundNestedInput
@@ -865,6 +899,7 @@ export type bingo_roundsCreateWithoutSeriesInput = {
   strategy?: string
   issued_count?: number | null
   created_at?: Date | string
+  content_assignments?: Prisma.bingo_content_assignmentsCreateNestedManyWithoutRoundInput
   bingo_wildcard_series?: Prisma.bingo_wildcard_seriesCreateNestedManyWithoutRoundInput
   bingo_print_job_items?: Prisma.bingo_print_job_itemsCreateNestedManyWithoutRoundInput
   event_plan?: Prisma.bingo_event_round_planCreateNestedManyWithoutRoundInput
@@ -885,6 +920,7 @@ export type bingo_roundsUncheckedCreateWithoutSeriesInput = {
   strategy?: string
   issued_count?: number | null
   created_at?: Date | string
+  content_assignments?: Prisma.bingo_content_assignmentsUncheckedCreateNestedManyWithoutRoundInput
   bingo_wildcard_series?: Prisma.bingo_wildcard_seriesUncheckedCreateNestedManyWithoutRoundInput
   bingo_print_job_items?: Prisma.bingo_print_job_itemsUncheckedCreateNestedManyWithoutRoundInput
   event_plan?: Prisma.bingo_event_round_planUncheckedCreateNestedManyWithoutRoundInput
@@ -919,6 +955,7 @@ export type bingo_roundsUpdateWithoutSeriesInput = {
   strategy?: Prisma.StringFieldUpdateOperationsInput | string
   issued_count?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  content_assignments?: Prisma.bingo_content_assignmentsUpdateManyWithoutRoundNestedInput
   bingo_wildcard_series?: Prisma.bingo_wildcard_seriesUpdateManyWithoutRoundNestedInput
   bingo_print_job_items?: Prisma.bingo_print_job_itemsUpdateManyWithoutRoundNestedInput
   event_plan?: Prisma.bingo_event_round_planUpdateManyWithoutRoundNestedInput
@@ -939,6 +976,7 @@ export type bingo_roundsUncheckedUpdateWithoutSeriesInput = {
   strategy?: Prisma.StringFieldUpdateOperationsInput | string
   issued_count?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  content_assignments?: Prisma.bingo_content_assignmentsUncheckedUpdateManyWithoutRoundNestedInput
   bingo_wildcard_series?: Prisma.bingo_wildcard_seriesUncheckedUpdateManyWithoutRoundNestedInput
   bingo_print_job_items?: Prisma.bingo_print_job_itemsUncheckedUpdateManyWithoutRoundNestedInput
   event_plan?: Prisma.bingo_event_round_planUncheckedUpdateManyWithoutRoundNestedInput
@@ -957,6 +995,7 @@ export type bingo_roundsCreateWithoutIssuance_changesInput = {
   strategy?: string
   issued_count?: number | null
   created_at?: Date | string
+  content_assignments?: Prisma.bingo_content_assignmentsCreateNestedManyWithoutRoundInput
   bingo_wildcard_series?: Prisma.bingo_wildcard_seriesCreateNestedManyWithoutRoundInput
   bingo_print_job_items?: Prisma.bingo_print_job_itemsCreateNestedManyWithoutRoundInput
   event_plan?: Prisma.bingo_event_round_planCreateNestedManyWithoutRoundInput
@@ -977,6 +1016,7 @@ export type bingo_roundsUncheckedCreateWithoutIssuance_changesInput = {
   strategy?: string
   issued_count?: number | null
   created_at?: Date | string
+  content_assignments?: Prisma.bingo_content_assignmentsUncheckedCreateNestedManyWithoutRoundInput
   bingo_wildcard_series?: Prisma.bingo_wildcard_seriesUncheckedCreateNestedManyWithoutRoundInput
   bingo_print_job_items?: Prisma.bingo_print_job_itemsUncheckedCreateNestedManyWithoutRoundInput
   event_plan?: Prisma.bingo_event_round_planUncheckedCreateNestedManyWithoutRoundInput
@@ -1011,6 +1051,7 @@ export type bingo_roundsUpdateWithoutIssuance_changesInput = {
   strategy?: Prisma.StringFieldUpdateOperationsInput | string
   issued_count?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  content_assignments?: Prisma.bingo_content_assignmentsUpdateManyWithoutRoundNestedInput
   bingo_wildcard_series?: Prisma.bingo_wildcard_seriesUpdateManyWithoutRoundNestedInput
   bingo_print_job_items?: Prisma.bingo_print_job_itemsUpdateManyWithoutRoundNestedInput
   event_plan?: Prisma.bingo_event_round_planUpdateManyWithoutRoundNestedInput
@@ -1031,6 +1072,7 @@ export type bingo_roundsUncheckedUpdateWithoutIssuance_changesInput = {
   strategy?: Prisma.StringFieldUpdateOperationsInput | string
   issued_count?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  content_assignments?: Prisma.bingo_content_assignmentsUncheckedUpdateManyWithoutRoundNestedInput
   bingo_wildcard_series?: Prisma.bingo_wildcard_seriesUncheckedUpdateManyWithoutRoundNestedInput
   bingo_print_job_items?: Prisma.bingo_print_job_itemsUncheckedUpdateManyWithoutRoundNestedInput
   event_plan?: Prisma.bingo_event_round_planUncheckedUpdateManyWithoutRoundNestedInput
@@ -1049,6 +1091,7 @@ export type bingo_roundsCreateWithoutLive_runsInput = {
   strategy?: string
   issued_count?: number | null
   created_at?: Date | string
+  content_assignments?: Prisma.bingo_content_assignmentsCreateNestedManyWithoutRoundInput
   bingo_wildcard_series?: Prisma.bingo_wildcard_seriesCreateNestedManyWithoutRoundInput
   bingo_print_job_items?: Prisma.bingo_print_job_itemsCreateNestedManyWithoutRoundInput
   event_plan?: Prisma.bingo_event_round_planCreateNestedManyWithoutRoundInput
@@ -1069,6 +1112,7 @@ export type bingo_roundsUncheckedCreateWithoutLive_runsInput = {
   strategy?: string
   issued_count?: number | null
   created_at?: Date | string
+  content_assignments?: Prisma.bingo_content_assignmentsUncheckedCreateNestedManyWithoutRoundInput
   bingo_wildcard_series?: Prisma.bingo_wildcard_seriesUncheckedCreateNestedManyWithoutRoundInput
   bingo_print_job_items?: Prisma.bingo_print_job_itemsUncheckedCreateNestedManyWithoutRoundInput
   event_plan?: Prisma.bingo_event_round_planUncheckedCreateNestedManyWithoutRoundInput
@@ -1103,6 +1147,7 @@ export type bingo_roundsUpdateWithoutLive_runsInput = {
   strategy?: Prisma.StringFieldUpdateOperationsInput | string
   issued_count?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  content_assignments?: Prisma.bingo_content_assignmentsUpdateManyWithoutRoundNestedInput
   bingo_wildcard_series?: Prisma.bingo_wildcard_seriesUpdateManyWithoutRoundNestedInput
   bingo_print_job_items?: Prisma.bingo_print_job_itemsUpdateManyWithoutRoundNestedInput
   event_plan?: Prisma.bingo_event_round_planUpdateManyWithoutRoundNestedInput
@@ -1123,6 +1168,7 @@ export type bingo_roundsUncheckedUpdateWithoutLive_runsInput = {
   strategy?: Prisma.StringFieldUpdateOperationsInput | string
   issued_count?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  content_assignments?: Prisma.bingo_content_assignmentsUncheckedUpdateManyWithoutRoundNestedInput
   bingo_wildcard_series?: Prisma.bingo_wildcard_seriesUncheckedUpdateManyWithoutRoundNestedInput
   bingo_print_job_items?: Prisma.bingo_print_job_itemsUncheckedUpdateManyWithoutRoundNestedInput
   event_plan?: Prisma.bingo_event_round_planUncheckedUpdateManyWithoutRoundNestedInput
@@ -1141,6 +1187,7 @@ export type bingo_roundsCreateWithoutEvent_planInput = {
   strategy?: string
   issued_count?: number | null
   created_at?: Date | string
+  content_assignments?: Prisma.bingo_content_assignmentsCreateNestedManyWithoutRoundInput
   bingo_wildcard_series?: Prisma.bingo_wildcard_seriesCreateNestedManyWithoutRoundInput
   bingo_print_job_items?: Prisma.bingo_print_job_itemsCreateNestedManyWithoutRoundInput
   live_runs?: Prisma.bingo_live_runsCreateNestedManyWithoutRoundInput
@@ -1161,6 +1208,7 @@ export type bingo_roundsUncheckedCreateWithoutEvent_planInput = {
   strategy?: string
   issued_count?: number | null
   created_at?: Date | string
+  content_assignments?: Prisma.bingo_content_assignmentsUncheckedCreateNestedManyWithoutRoundInput
   bingo_wildcard_series?: Prisma.bingo_wildcard_seriesUncheckedCreateNestedManyWithoutRoundInput
   bingo_print_job_items?: Prisma.bingo_print_job_itemsUncheckedCreateNestedManyWithoutRoundInput
   live_runs?: Prisma.bingo_live_runsUncheckedCreateNestedManyWithoutRoundInput
@@ -1195,6 +1243,7 @@ export type bingo_roundsUpdateWithoutEvent_planInput = {
   strategy?: Prisma.StringFieldUpdateOperationsInput | string
   issued_count?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  content_assignments?: Prisma.bingo_content_assignmentsUpdateManyWithoutRoundNestedInput
   bingo_wildcard_series?: Prisma.bingo_wildcard_seriesUpdateManyWithoutRoundNestedInput
   bingo_print_job_items?: Prisma.bingo_print_job_itemsUpdateManyWithoutRoundNestedInput
   live_runs?: Prisma.bingo_live_runsUpdateManyWithoutRoundNestedInput
@@ -1215,6 +1264,7 @@ export type bingo_roundsUncheckedUpdateWithoutEvent_planInput = {
   strategy?: Prisma.StringFieldUpdateOperationsInput | string
   issued_count?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  content_assignments?: Prisma.bingo_content_assignmentsUncheckedUpdateManyWithoutRoundNestedInput
   bingo_wildcard_series?: Prisma.bingo_wildcard_seriesUncheckedUpdateManyWithoutRoundNestedInput
   bingo_print_job_items?: Prisma.bingo_print_job_itemsUncheckedUpdateManyWithoutRoundNestedInput
   live_runs?: Prisma.bingo_live_runsUncheckedUpdateManyWithoutRoundNestedInput
@@ -1233,6 +1283,7 @@ export type bingo_roundsCreateWithoutBingo_wildcard_seriesInput = {
   strategy?: string
   issued_count?: number | null
   created_at?: Date | string
+  content_assignments?: Prisma.bingo_content_assignmentsCreateNestedManyWithoutRoundInput
   bingo_print_job_items?: Prisma.bingo_print_job_itemsCreateNestedManyWithoutRoundInput
   event_plan?: Prisma.bingo_event_round_planCreateNestedManyWithoutRoundInput
   live_runs?: Prisma.bingo_live_runsCreateNestedManyWithoutRoundInput
@@ -1253,6 +1304,7 @@ export type bingo_roundsUncheckedCreateWithoutBingo_wildcard_seriesInput = {
   strategy?: string
   issued_count?: number | null
   created_at?: Date | string
+  content_assignments?: Prisma.bingo_content_assignmentsUncheckedCreateNestedManyWithoutRoundInput
   bingo_print_job_items?: Prisma.bingo_print_job_itemsUncheckedCreateNestedManyWithoutRoundInput
   event_plan?: Prisma.bingo_event_round_planUncheckedCreateNestedManyWithoutRoundInput
   live_runs?: Prisma.bingo_live_runsUncheckedCreateNestedManyWithoutRoundInput
@@ -1287,6 +1339,7 @@ export type bingo_roundsUpdateWithoutBingo_wildcard_seriesInput = {
   strategy?: Prisma.StringFieldUpdateOperationsInput | string
   issued_count?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  content_assignments?: Prisma.bingo_content_assignmentsUpdateManyWithoutRoundNestedInput
   bingo_print_job_items?: Prisma.bingo_print_job_itemsUpdateManyWithoutRoundNestedInput
   event_plan?: Prisma.bingo_event_round_planUpdateManyWithoutRoundNestedInput
   live_runs?: Prisma.bingo_live_runsUpdateManyWithoutRoundNestedInput
@@ -1307,6 +1360,7 @@ export type bingo_roundsUncheckedUpdateWithoutBingo_wildcard_seriesInput = {
   strategy?: Prisma.StringFieldUpdateOperationsInput | string
   issued_count?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  content_assignments?: Prisma.bingo_content_assignmentsUncheckedUpdateManyWithoutRoundNestedInput
   bingo_print_job_items?: Prisma.bingo_print_job_itemsUncheckedUpdateManyWithoutRoundNestedInput
   event_plan?: Prisma.bingo_event_round_planUncheckedUpdateManyWithoutRoundNestedInput
   live_runs?: Prisma.bingo_live_runsUncheckedUpdateManyWithoutRoundNestedInput
@@ -1325,6 +1379,7 @@ export type bingo_roundsCreateWithoutBingo_print_job_itemsInput = {
   strategy?: string
   issued_count?: number | null
   created_at?: Date | string
+  content_assignments?: Prisma.bingo_content_assignmentsCreateNestedManyWithoutRoundInput
   bingo_wildcard_series?: Prisma.bingo_wildcard_seriesCreateNestedManyWithoutRoundInput
   event_plan?: Prisma.bingo_event_round_planCreateNestedManyWithoutRoundInput
   live_runs?: Prisma.bingo_live_runsCreateNestedManyWithoutRoundInput
@@ -1345,6 +1400,7 @@ export type bingo_roundsUncheckedCreateWithoutBingo_print_job_itemsInput = {
   strategy?: string
   issued_count?: number | null
   created_at?: Date | string
+  content_assignments?: Prisma.bingo_content_assignmentsUncheckedCreateNestedManyWithoutRoundInput
   bingo_wildcard_series?: Prisma.bingo_wildcard_seriesUncheckedCreateNestedManyWithoutRoundInput
   event_plan?: Prisma.bingo_event_round_planUncheckedCreateNestedManyWithoutRoundInput
   live_runs?: Prisma.bingo_live_runsUncheckedCreateNestedManyWithoutRoundInput
@@ -1379,6 +1435,7 @@ export type bingo_roundsUpdateWithoutBingo_print_job_itemsInput = {
   strategy?: Prisma.StringFieldUpdateOperationsInput | string
   issued_count?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  content_assignments?: Prisma.bingo_content_assignmentsUpdateManyWithoutRoundNestedInput
   bingo_wildcard_series?: Prisma.bingo_wildcard_seriesUpdateManyWithoutRoundNestedInput
   event_plan?: Prisma.bingo_event_round_planUpdateManyWithoutRoundNestedInput
   live_runs?: Prisma.bingo_live_runsUpdateManyWithoutRoundNestedInput
@@ -1399,7 +1456,104 @@ export type bingo_roundsUncheckedUpdateWithoutBingo_print_job_itemsInput = {
   strategy?: Prisma.StringFieldUpdateOperationsInput | string
   issued_count?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  content_assignments?: Prisma.bingo_content_assignmentsUncheckedUpdateManyWithoutRoundNestedInput
   bingo_wildcard_series?: Prisma.bingo_wildcard_seriesUncheckedUpdateManyWithoutRoundNestedInput
+  event_plan?: Prisma.bingo_event_round_planUncheckedUpdateManyWithoutRoundNestedInput
+  live_runs?: Prisma.bingo_live_runsUncheckedUpdateManyWithoutRoundNestedInput
+  original_series?: Prisma.bingo_card_seriesUncheckedUpdateManyWithoutOrigin_roundNestedInput
+  series?: Prisma.bingo_round_seriesUncheckedUpdateManyWithoutRoundNestedInput
+  issuance_changes?: Prisma.bingo_issuance_changesUncheckedUpdateManyWithoutRoundNestedInput
+}
+
+export type bingo_roundsCreateWithoutContent_assignmentsInput = {
+  presentation_color?: string | null
+  term_snapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  id?: string
+  position: number
+  label: string
+  planned_draws?: number
+  strategy?: string
+  issued_count?: number | null
+  created_at?: Date | string
+  bingo_wildcard_series?: Prisma.bingo_wildcard_seriesCreateNestedManyWithoutRoundInput
+  bingo_print_job_items?: Prisma.bingo_print_job_itemsCreateNestedManyWithoutRoundInput
+  event_plan?: Prisma.bingo_event_round_planCreateNestedManyWithoutRoundInput
+  live_runs?: Prisma.bingo_live_runsCreateNestedManyWithoutRoundInput
+  game: Prisma.game_draftsCreateNestedOneWithoutBingo_roundsInput
+  original_series?: Prisma.bingo_card_seriesCreateNestedManyWithoutOrigin_roundInput
+  series?: Prisma.bingo_round_seriesCreateNestedManyWithoutRoundInput
+  issuance_changes?: Prisma.bingo_issuance_changesCreateNestedManyWithoutRoundInput
+}
+
+export type bingo_roundsUncheckedCreateWithoutContent_assignmentsInput = {
+  presentation_color?: string | null
+  term_snapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  id?: string
+  game_id: string
+  position: number
+  label: string
+  planned_draws?: number
+  strategy?: string
+  issued_count?: number | null
+  created_at?: Date | string
+  bingo_wildcard_series?: Prisma.bingo_wildcard_seriesUncheckedCreateNestedManyWithoutRoundInput
+  bingo_print_job_items?: Prisma.bingo_print_job_itemsUncheckedCreateNestedManyWithoutRoundInput
+  event_plan?: Prisma.bingo_event_round_planUncheckedCreateNestedManyWithoutRoundInput
+  live_runs?: Prisma.bingo_live_runsUncheckedCreateNestedManyWithoutRoundInput
+  original_series?: Prisma.bingo_card_seriesUncheckedCreateNestedManyWithoutOrigin_roundInput
+  series?: Prisma.bingo_round_seriesUncheckedCreateNestedManyWithoutRoundInput
+  issuance_changes?: Prisma.bingo_issuance_changesUncheckedCreateNestedManyWithoutRoundInput
+}
+
+export type bingo_roundsCreateOrConnectWithoutContent_assignmentsInput = {
+  where: Prisma.bingo_roundsWhereUniqueInput
+  create: Prisma.XOR<Prisma.bingo_roundsCreateWithoutContent_assignmentsInput, Prisma.bingo_roundsUncheckedCreateWithoutContent_assignmentsInput>
+}
+
+export type bingo_roundsUpsertWithoutContent_assignmentsInput = {
+  update: Prisma.XOR<Prisma.bingo_roundsUpdateWithoutContent_assignmentsInput, Prisma.bingo_roundsUncheckedUpdateWithoutContent_assignmentsInput>
+  create: Prisma.XOR<Prisma.bingo_roundsCreateWithoutContent_assignmentsInput, Prisma.bingo_roundsUncheckedCreateWithoutContent_assignmentsInput>
+  where?: Prisma.bingo_roundsWhereInput
+}
+
+export type bingo_roundsUpdateToOneWithWhereWithoutContent_assignmentsInput = {
+  where?: Prisma.bingo_roundsWhereInput
+  data: Prisma.XOR<Prisma.bingo_roundsUpdateWithoutContent_assignmentsInput, Prisma.bingo_roundsUncheckedUpdateWithoutContent_assignmentsInput>
+}
+
+export type bingo_roundsUpdateWithoutContent_assignmentsInput = {
+  presentation_color?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  term_snapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  position?: Prisma.IntFieldUpdateOperationsInput | number
+  label?: Prisma.StringFieldUpdateOperationsInput | string
+  planned_draws?: Prisma.IntFieldUpdateOperationsInput | number
+  strategy?: Prisma.StringFieldUpdateOperationsInput | string
+  issued_count?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  bingo_wildcard_series?: Prisma.bingo_wildcard_seriesUpdateManyWithoutRoundNestedInput
+  bingo_print_job_items?: Prisma.bingo_print_job_itemsUpdateManyWithoutRoundNestedInput
+  event_plan?: Prisma.bingo_event_round_planUpdateManyWithoutRoundNestedInput
+  live_runs?: Prisma.bingo_live_runsUpdateManyWithoutRoundNestedInput
+  game?: Prisma.game_draftsUpdateOneRequiredWithoutBingo_roundsNestedInput
+  original_series?: Prisma.bingo_card_seriesUpdateManyWithoutOrigin_roundNestedInput
+  series?: Prisma.bingo_round_seriesUpdateManyWithoutRoundNestedInput
+  issuance_changes?: Prisma.bingo_issuance_changesUpdateManyWithoutRoundNestedInput
+}
+
+export type bingo_roundsUncheckedUpdateWithoutContent_assignmentsInput = {
+  presentation_color?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  term_snapshot?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  game_id?: Prisma.StringFieldUpdateOperationsInput | string
+  position?: Prisma.IntFieldUpdateOperationsInput | number
+  label?: Prisma.StringFieldUpdateOperationsInput | string
+  planned_draws?: Prisma.IntFieldUpdateOperationsInput | number
+  strategy?: Prisma.StringFieldUpdateOperationsInput | string
+  issued_count?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  bingo_wildcard_series?: Prisma.bingo_wildcard_seriesUncheckedUpdateManyWithoutRoundNestedInput
+  bingo_print_job_items?: Prisma.bingo_print_job_itemsUncheckedUpdateManyWithoutRoundNestedInput
   event_plan?: Prisma.bingo_event_round_planUncheckedUpdateManyWithoutRoundNestedInput
   live_runs?: Prisma.bingo_live_runsUncheckedUpdateManyWithoutRoundNestedInput
   original_series?: Prisma.bingo_card_seriesUncheckedUpdateManyWithoutOrigin_roundNestedInput
@@ -1429,6 +1583,7 @@ export type bingo_roundsUpdateWithoutGameInput = {
   strategy?: Prisma.StringFieldUpdateOperationsInput | string
   issued_count?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  content_assignments?: Prisma.bingo_content_assignmentsUpdateManyWithoutRoundNestedInput
   bingo_wildcard_series?: Prisma.bingo_wildcard_seriesUpdateManyWithoutRoundNestedInput
   bingo_print_job_items?: Prisma.bingo_print_job_itemsUpdateManyWithoutRoundNestedInput
   event_plan?: Prisma.bingo_event_round_planUpdateManyWithoutRoundNestedInput
@@ -1448,6 +1603,7 @@ export type bingo_roundsUncheckedUpdateWithoutGameInput = {
   strategy?: Prisma.StringFieldUpdateOperationsInput | string
   issued_count?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  content_assignments?: Prisma.bingo_content_assignmentsUncheckedUpdateManyWithoutRoundNestedInput
   bingo_wildcard_series?: Prisma.bingo_wildcard_seriesUncheckedUpdateManyWithoutRoundNestedInput
   bingo_print_job_items?: Prisma.bingo_print_job_itemsUncheckedUpdateManyWithoutRoundNestedInput
   event_plan?: Prisma.bingo_event_round_planUncheckedUpdateManyWithoutRoundNestedInput
@@ -1475,6 +1631,7 @@ export type bingo_roundsUncheckedUpdateManyWithoutGameInput = {
  */
 
 export type Bingo_roundsCountOutputType = {
+  content_assignments: number
   bingo_wildcard_series: number
   bingo_print_job_items: number
   event_plan: number
@@ -1485,6 +1642,7 @@ export type Bingo_roundsCountOutputType = {
 }
 
 export type Bingo_roundsCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  content_assignments?: boolean | Bingo_roundsCountOutputTypeCountContent_assignmentsArgs
   bingo_wildcard_series?: boolean | Bingo_roundsCountOutputTypeCountBingo_wildcard_seriesArgs
   bingo_print_job_items?: boolean | Bingo_roundsCountOutputTypeCountBingo_print_job_itemsArgs
   event_plan?: boolean | Bingo_roundsCountOutputTypeCountEvent_planArgs
@@ -1502,6 +1660,13 @@ export type Bingo_roundsCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types
    * Select specific fields to fetch from the Bingo_roundsCountOutputType
    */
   select?: Prisma.Bingo_roundsCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * Bingo_roundsCountOutputType without action
+ */
+export type Bingo_roundsCountOutputTypeCountContent_assignmentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.bingo_content_assignmentsWhereInput
 }
 
 /**
@@ -1565,6 +1730,7 @@ export type bingo_roundsSelect<ExtArgs extends runtime.Types.Extensions.Internal
   strategy?: boolean
   issued_count?: boolean
   created_at?: boolean
+  content_assignments?: boolean | Prisma.bingo_rounds$content_assignmentsArgs<ExtArgs>
   bingo_wildcard_series?: boolean | Prisma.bingo_rounds$bingo_wildcard_seriesArgs<ExtArgs>
   bingo_print_job_items?: boolean | Prisma.bingo_rounds$bingo_print_job_itemsArgs<ExtArgs>
   event_plan?: boolean | Prisma.bingo_rounds$event_planArgs<ExtArgs>
@@ -1619,6 +1785,7 @@ export type bingo_roundsSelectScalar = {
 
 export type bingo_roundsOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"presentation_color" | "term_snapshot" | "id" | "game_id" | "position" | "label" | "planned_draws" | "strategy" | "issued_count" | "created_at", ExtArgs["result"]["bingo_rounds"]>
 export type bingo_roundsInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  content_assignments?: boolean | Prisma.bingo_rounds$content_assignmentsArgs<ExtArgs>
   bingo_wildcard_series?: boolean | Prisma.bingo_rounds$bingo_wildcard_seriesArgs<ExtArgs>
   bingo_print_job_items?: boolean | Prisma.bingo_rounds$bingo_print_job_itemsArgs<ExtArgs>
   event_plan?: boolean | Prisma.bingo_rounds$event_planArgs<ExtArgs>
@@ -1639,6 +1806,7 @@ export type bingo_roundsIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types
 export type $bingo_roundsPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "bingo_rounds"
   objects: {
+    content_assignments: Prisma.$bingo_content_assignmentsPayload<ExtArgs>[]
     bingo_wildcard_series: Prisma.$bingo_wildcard_seriesPayload<ExtArgs>[]
     bingo_print_job_items: Prisma.$bingo_print_job_itemsPayload<ExtArgs>[]
     event_plan: Prisma.$bingo_event_round_planPayload<ExtArgs>[]
@@ -2053,6 +2221,7 @@ readonly fields: bingo_roundsFieldRefs;
  */
 export interface Prisma__bingo_roundsClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  content_assignments<T extends Prisma.bingo_rounds$content_assignmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.bingo_rounds$content_assignmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$bingo_content_assignmentsPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   bingo_wildcard_series<T extends Prisma.bingo_rounds$bingo_wildcard_seriesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.bingo_rounds$bingo_wildcard_seriesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$bingo_wildcard_seriesPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   bingo_print_job_items<T extends Prisma.bingo_rounds$bingo_print_job_itemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.bingo_rounds$bingo_print_job_itemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$bingo_print_job_itemsPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   event_plan<T extends Prisma.bingo_rounds$event_planArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.bingo_rounds$event_planArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$bingo_event_round_planPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -2498,6 +2667,30 @@ export type bingo_roundsDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.
    * Limit how many bingo_rounds to delete.
    */
   limit?: number
+}
+
+/**
+ * bingo_rounds.content_assignments
+ */
+export type bingo_rounds$content_assignmentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the bingo_content_assignments
+   */
+  select?: Prisma.bingo_content_assignmentsSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the bingo_content_assignments
+   */
+  omit?: Prisma.bingo_content_assignmentsOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.bingo_content_assignmentsInclude<ExtArgs> | null
+  where?: Prisma.bingo_content_assignmentsWhereInput
+  orderBy?: Prisma.bingo_content_assignmentsOrderByWithRelationInput | Prisma.bingo_content_assignmentsOrderByWithRelationInput[]
+  cursor?: Prisma.bingo_content_assignmentsWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.Bingo_content_assignmentsScalarFieldEnum | Prisma.Bingo_content_assignmentsScalarFieldEnum[]
 }
 
 /**

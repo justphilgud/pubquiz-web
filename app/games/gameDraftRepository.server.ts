@@ -7,7 +7,7 @@ import { canAccessGame, GameDraftError, isGameId, parseGameFields, type GameType
 
 const denied = () => new GameDraftError("Spiel nicht gefunden oder kein Zugriff. Bitte Rechte und Produktfreischaltung prüfen.");
 function view(row: game_drafts): GameDraftView {
-  return { id: row.id, type: row.eventart as GameType, seriesId: row.eventreihe_id, title: row.titel, date: row.datum?.toISOString().slice(0,10) ?? "", time: row.uhrzeit ?? "", status: "DRAFT", createdAt: row.created_at.toISOString(), updatedAt: row.updated_at.toISOString() };
+  return {...(row.archived_at?{archivedAt:row.archived_at.toISOString()}:{}), id: row.id, type: row.eventart as GameType, seriesId: row.eventreihe_id, title: row.titel, date: row.datum?.toISOString().slice(0,10) ?? "", time: row.uhrzeit ?? "", status: "DRAFT", createdAt: row.created_at.toISOString(), updatedAt: row.updated_at.toISOString() };
 }
 async function gameContext(tx: Prisma.TransactionClient, userId: number, type: GameType) {
   const actor = await getActorPermissions(userId, tx);
@@ -16,12 +16,12 @@ async function gameContext(tx: Prisma.TransactionClient, userId: number, type: G
   return { actor, choices };
 }
 export async function gameSeriesForActor(tx: Prisma.TransactionClient, userId: number, type: GameType): Promise<GameSeries[]> { return (await gameContext(tx, userId, type)).choices; }
-export async function listGameDrafts(userId: number, type: GameType, seriesId?: number) {
+export async function listGameDrafts(userId: number, type: GameType, seriesId?: number, includeArchived=false) {
   return prisma.$transaction(async tx => {
     const { actor, choices } = await gameContext(tx, userId, type);
     if (!choices.length && !isAdministrator(actor)) throw denied();
     if (seriesId !== undefined && !choices.some(c => c.id === seriesId)) throw denied();
-    const rows = await tx.game_drafts.findMany({ where: { eventart: type, eventreihe_id: { in: choices.filter(c => seriesId === undefined || c.id === seriesId).map(c => c.id) } }, orderBy: [{ updated_at: "desc" }, { id: "asc" }] });
+    const rows = await tx.game_drafts.findMany({ where: { eventart: type, is_content_workspace:false,...(!includeArchived?{archived_at:null}:{}), eventreihe_id: { in: choices.filter(c => seriesId === undefined || c.id === seriesId).map(c => c.id) } }, orderBy: [{ updated_at: "desc" }, { id: "asc" }] });
     return { choices, games: rows.map(view) };
   }, { isolationLevel: "RepeatableRead" });
 }
@@ -31,7 +31,7 @@ export async function readGameDraft(userId: number, type: GameType, id: string) 
     const choices = await gameSeriesForActor(tx, userId, type);
     const row = await tx.game_drafts.findFirst({ where: { id, eventart: type, eventreihe_id: { in: choices.map(c => c.id) } } });
     if (!row) throw denied();
-    return { choices, game: view(row), canWrite: choices.find(c => c.id === row.eventreihe_id)!.canWrite };
+    return { choices, game: view(row), canWrite: !row.archived_at&&choices.find(c => c.id === row.eventreihe_id)!.canWrite };
   }, { isolationLevel: "RepeatableRead" });
 }
 export async function writeGameDraft(userId: number, type: GameType, input: unknown) {
@@ -57,8 +57,12 @@ export async function writeGameDraft(userId: number, type: GameType, input: unkn
     if (old && old.eventreihe_id !== data.seriesId && await tx.game_team_assignments.count({ where: { game_id: old.id } }) > 0) throw new GameDraftError("Der Reihenwechsel ist bei bestehenden Teamzuordnungen gesperrt. Entferne zuerst ausdrücklich die Zuordnungen.");
     if (old && type === "BINGO" && old.eventreihe_id !== data.seriesId && await tx.bingo_card_series.count({ where: { game_id: old.id } }) > 0) throw new GameDraftError("Der Reihenwechsel ist bei bestehenden Bingo-Kartenserien gesperrt.");
     if(old&&type==='BINGO'&&old.eventreihe_id!==data.seriesId&&await tx.bingo_round_templates.count({where:{source_game_id:old.id}})>0)throw new GameDraftError('Dieser Abend bewahrt Medien einer Content-Vorlage. Ein Reihenwechsel ist gesperrt; Vorlagen und Medien bleiben erhalten.');
+    if(old?.archived_at||old?.is_content_workspace)throw new GameDraftError("Archivierte Abende und interne Content-Ablagen können hier nicht bearbeitet werden.");
     const fields = { eventreihe_id: data.seriesId, titel: data.title, datum: data.date ? new Date(`${data.date}T00:00:00.000Z`) : null, uhrzeit: data.time || null };
     const row = old ? await tx.game_drafts.update({ where: { id: old.id }, data: fields }) : await tx.game_drafts.create({ data: { ...fields, eventart: type } });
+    if(old&&type==='BINGO'&&(old.datum?.getTime()!==row.datum?.getTime()||old.uhrzeit!==row.uhrzeit||old.eventreihe_id!==row.eventreihe_id)){
+      await tx.game_public_events.updateMany({where:{game_id:row.id},data:{revision:{increment:1},updated_at:new Date()}});
+    }
     return view(row);
   }, { timeout: 15000 });
 }
