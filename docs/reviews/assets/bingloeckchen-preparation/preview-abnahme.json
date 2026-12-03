@@ -1,9 +1,9 @@
 {
   "scope": "Isolated synthetic Preview only; no Production writes",
   "gate": {
-    "runId": 47168426056,
-    "sha": "4684eba5f607304d71e1e8c3e87d9b4fc8b17d4e",
-    "ciRunId": 47166255082,
+    "runId": 47196854335,
+    "sha": "e833992e05559ff481c6e74d992f87d7a1678691",
+    "ciRunId": 47195161626,
     "conclusion": "success",
     "steps": [
       {
@@ -164,13 +164,355 @@
       }
     ]
   },
-  "origin": "https://pubquiz-dzavprfgw-just-phil-gud.vercel.app",
-  "sha": "4684eba5f607304d71e1e8c3e87d9b4fc8b17d4e",
+  "origin": "https://pubquiz-nthpyuqm9-just-phil-gud.vercel.app",
+  "sha": "e833992e05559ff481c6e74d992f87d7a1678691",
   "checks": [
+    "Unpadded Bingo numbers 1–75 and 1–90; all 30 synthetic test-tone files load, decode to non-silent PCM and play with advancing time; original, reverse and 8-bit variants. No real-song identification claimed.",
     "Actual pointer drag of assigned content into first position and back under Outro; both server operations confirmed before alternate keyboard-accessible position selection",
     "AP1 icons rendered on all three surfaces, actual independent Bingo/question/Quiz copies created through UI; AP2/AP6 75 pending Christmas references and 18 independent variants; AP3 overview multi-checkboxes/Bingo-Test visibility, deselection removes unused placement, protected historical membership denied, running flow cannot be reordered; AP4 negative check -> justified manual ticket -> reload; AP5 actual server approval/rejection, persistent feedback, selected Original text/lang passed to browser speech adapter",
     "Hosted central multiple assignments, approved 038 consolidation, protected printed original, complete independent copy swap/undo/save/reload, explicit placement, public legacy/Bingo/all ICS and JSON privacy",
     "exact Preview runtime; 75 complete including 30 speech sources; open/complete filters; actual authorized speech picker/apply/save/reload; frozen printed labels; synthetic fixture verifies cards and print snapshot unchanged; responsive 1366/390"
+  ],
+  "audioFixture": {
+    "kind": "synthetic-test-tones",
+    "durationSeconds": 3,
+    "variants": [
+      "original",
+      "reverse",
+      "eight-bit"
+    ]
+  },
+  "audioPlayback": [
+    {
+      "number": 1,
+      "httpStatus": 200,
+      "contentType": "audio/wav",
+      "duration": 3,
+      "currentTime": 0.766343,
+      "error": null,
+      "rms": 0.2054237969395757,
+      "peak": 0.299996942281723,
+      "decodedDuration": 3
+    },
+    {
+      "number": 2,
+      "httpStatus": 200,
+      "contentType": "audio/wav",
+      "duration": 3,
+      "currentTime": 0.906734,
+      "error": null,
+      "rms": 0.2054237969395757,
+      "peak": 0.299996942281723,
+      "decodedDuration": 3
+    },
+    {
+      "number": 3,
+      "httpStatus": 200,
+      "contentType": "audio/wav",
+      "duration": 3,
+      "currentTime": 1.028755,
+      "error": null,
+      "rms": 0.2054237969395757,
+      "peak": 0.299996942281723,
+      "decodedDuration": 3
+    },
+    {
+      "number": 4,
+      "httpStatus": 200,
+      "contentType": "audio/wav",
+      "duration": 3,
+      "currentTime": 0.693719,
+      "error": null,
+      "rms": 0.2054237969395757,
+      "peak": 0.299996942281723,
+      "decodedDuration": 3
+    },
+    {
+      "number": 5,
+      "httpStatus": 200,
+      "contentType": "audio/wav",
+      "duration": 3,
+      "currentTime": 0.850669,
+      "error": null,
+      "rms": 0.2054237969395757,
+      "peak": 0.299996942281723,
+      "decodedDuration": 3
+    },
+    {
+      "number": 6,
+      "httpStatus": 200,
+      "contentType": "audio/wav",
+      "duration": 3,
+      "currentTime": 0.8559,
+      "error": null,
+      "rms": 0.2054237969395757,
+      "peak": 0.299996942281723,
+      "decodedDuration": 3
+    },
+    {
+      "number": 7,
+      "httpStatus": 200,
+      "contentType": "audio/wav",
+      "duration": 3,
+      "currentTime": 1.003984,
+      "error": null,
+      "rms": 0.2054237969395757,
+      "peak": 0.299996942281723,
+      "decodedDuration": 3
+    },
+    {
+      "number": 8,
+      "httpStatus": 200,
+      "contentType": "audio/wav",
+      "duration": 3,
+      "currentTime": 0.69047,
+      "error": null,
+      "rms": 0.2054237969395757,
+      "peak": 0.299996942281723,
+      "decodedDuration": 3
+    },
+    {
+      "number": 9,
+      "httpStatus": 200,
+      "contentType": "audio/wav",
+      "duration": 3,
+      "currentTime": 0.985546,
+      "error": null,
+      "rms": 0.2054237969395757,
+      "peak": 0.299996942281723,
+      "decodedDuration": 3
+    },
+    {
+      "number": 10,
+      "httpStatus": 200,
+      "contentType": "audio/wav",
+      "duration": 3,
+      "currentTime": 1.046369,
+      "error": null,
+      "rms": 0.2054237969395757,
+      "peak": 0.299996942281723,
+      "decodedDuration": 3
+    },
+    {
+      "number": 11,
+      "httpStatus": 200,
+      "contentType": "audio/wav",
+      "duration": 3,
+      "currentTime": 0.684363,
+      "error": null,
+      "rms": 0.2054237969395737,
+      "peak": 0.299996942281723,
+      "decodedDuration": 3
+    },
+    {
+      "number": 12,
+      "httpStatus": 200,
+      "contentType": "audio/wav",
+      "duration": 3,
+      "currentTime": 1.014402,
+      "error": null,
+      "rms": 0.2054237969395737,
+      "peak": 0.299996942281723,
+      "decodedDuration": 3
+    },
+    {
+      "number": 13,
+      "httpStatus": 200,
+      "contentType": "audio/wav",
+      "duration": 3,
+      "currentTime": 1.016263,
+      "error": null,
+      "rms": 0.2054237969395737,
+      "peak": 0.299996942281723,
+      "decodedDuration": 3
+    },
+    {
+      "number": 14,
+      "httpStatus": 200,
+      "contentType": "audio/wav",
+      "duration": 3,
+      "currentTime": 1.026687,
+      "error": null,
+      "rms": 0.2054237969395737,
+      "peak": 0.299996942281723,
+      "decodedDuration": 3
+    },
+    {
+      "number": 15,
+      "httpStatus": 200,
+      "contentType": "audio/wav",
+      "duration": 3,
+      "currentTime": 1.018286,
+      "error": null,
+      "rms": 0.2054237969395737,
+      "peak": 0.299996942281723,
+      "decodedDuration": 3
+    },
+    {
+      "number": 16,
+      "httpStatus": 200,
+      "contentType": "audio/wav",
+      "duration": 3,
+      "currentTime": 1.005283,
+      "error": null,
+      "rms": 0.2054237969395737,
+      "peak": 0.299996942281723,
+      "decodedDuration": 3
+    },
+    {
+      "number": 17,
+      "httpStatus": 200,
+      "contentType": "audio/wav",
+      "duration": 3,
+      "currentTime": 0.947858,
+      "error": null,
+      "rms": 0.2054237969395737,
+      "peak": 0.299996942281723,
+      "decodedDuration": 3
+    },
+    {
+      "number": 18,
+      "httpStatus": 200,
+      "contentType": "audio/wav",
+      "duration": 3,
+      "currentTime": 1.010405,
+      "error": null,
+      "rms": 0.2054237969395737,
+      "peak": 0.299996942281723,
+      "decodedDuration": 3
+    },
+    {
+      "number": 19,
+      "httpStatus": 200,
+      "contentType": "audio/wav",
+      "duration": 3,
+      "currentTime": 0.994694,
+      "error": null,
+      "rms": 0.2054237969395737,
+      "peak": 0.299996942281723,
+      "decodedDuration": 3
+    },
+    {
+      "number": 20,
+      "httpStatus": 200,
+      "contentType": "audio/wav",
+      "duration": 3,
+      "currentTime": 0.832176,
+      "error": null,
+      "rms": 0.2054237969395737,
+      "peak": 0.299996942281723,
+      "decodedDuration": 3
+    },
+    {
+      "number": 21,
+      "httpStatus": 200,
+      "contentType": "audio/wav",
+      "duration": 3,
+      "currentTime": 0.836752,
+      "error": null,
+      "rms": 0.21304983215647252,
+      "peak": 0.22000794112682343,
+      "decodedDuration": 3
+    },
+    {
+      "number": 22,
+      "httpStatus": 200,
+      "contentType": "audio/wav",
+      "duration": 3,
+      "currentTime": 0.668231,
+      "error": null,
+      "rms": 0.21304983215647252,
+      "peak": 0.22000794112682343,
+      "decodedDuration": 3
+    },
+    {
+      "number": 23,
+      "httpStatus": 200,
+      "contentType": "audio/wav",
+      "duration": 3,
+      "currentTime": 0.657217,
+      "error": null,
+      "rms": 0.21304983215647252,
+      "peak": 0.22000794112682343,
+      "decodedDuration": 3
+    },
+    {
+      "number": 24,
+      "httpStatus": 200,
+      "contentType": "audio/wav",
+      "duration": 3,
+      "currentTime": 0.690672,
+      "error": null,
+      "rms": 0.21304983215647252,
+      "peak": 0.22000794112682343,
+      "decodedDuration": 3
+    },
+    {
+      "number": 25,
+      "httpStatus": 200,
+      "contentType": "audio/wav",
+      "duration": 3,
+      "currentTime": 0.655966,
+      "error": null,
+      "rms": 0.21304983215647252,
+      "peak": 0.22000794112682343,
+      "decodedDuration": 3
+    },
+    {
+      "number": 26,
+      "httpStatus": 200,
+      "contentType": "audio/wav",
+      "duration": 3,
+      "currentTime": 0.837316,
+      "error": null,
+      "rms": 0.21304983215647252,
+      "peak": 0.22000794112682343,
+      "decodedDuration": 3
+    },
+    {
+      "number": 27,
+      "httpStatus": 200,
+      "contentType": "audio/wav",
+      "duration": 3,
+      "currentTime": 0.659263,
+      "error": null,
+      "rms": 0.21304983215647252,
+      "peak": 0.22000794112682343,
+      "decodedDuration": 3
+    },
+    {
+      "number": 28,
+      "httpStatus": 200,
+      "contentType": "audio/wav",
+      "duration": 3,
+      "currentTime": 0.672927,
+      "error": null,
+      "rms": 0.21304983215647252,
+      "peak": 0.22000794112682343,
+      "decodedDuration": 3
+    },
+    {
+      "number": 29,
+      "httpStatus": 200,
+      "contentType": "audio/wav",
+      "duration": 3,
+      "currentTime": 0.746645,
+      "error": null,
+      "rms": 0.21304983215647252,
+      "peak": 0.22000794112682343,
+      "decodedDuration": 3
+    },
+    {
+      "number": 30,
+      "httpStatus": 200,
+      "contentType": "audio/wav",
+      "duration": 3,
+      "currentTime": 0.665334,
+      "error": null,
+      "rms": 0.21304983215647252,
+      "peak": 0.22000794112682343,
+      "decodedDuration": 3
+    }
   ],
   "browserErrors": [],
   "dragReadiness": {
@@ -179,8 +521,8 @@
   },
   "transport": {
     "mode": "fixed-origin-loopback-header-proxy",
-    "requests": 728,
-    "clientCanceled": 67,
+    "requests": 770,
+    "clientCanceled": 75,
     "denied": 0,
     "errors": []
   },
@@ -196,10 +538,10 @@
     "productionWrites": 0
   },
   "qr": {
-    "origin": "https://pubquiz-dzavprfgw-just-phil-gud.vercel.app",
+    "origin": "https://pubquiz-nthpyuqm9-just-phil-gud.vercel.app",
     "decoded": [
-      "webcal://pubquiz-dzavprfgw-just-phil-gud.vercel.app/calendar/bingo.ics",
-      "webcal://pubquiz-dzavprfgw-just-phil-gud.vercel.app/calendar/all.ics"
+      "webcal://pubquiz-nthpyuqm9-just-phil-gud.vercel.app/calendar/bingo.ics",
+      "webcal://pubquiz-nthpyuqm9-just-phil-gud.vercel.app/calendar/all.ics"
     ],
     "status": "PASS"
   },

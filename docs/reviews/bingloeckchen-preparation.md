@@ -1,8 +1,8 @@
 # Binglöckchen: Vorbereitung und Preview-Abnahme
 
-Stand: 03.12.2026. **Vorheriger technischer Abnahmelauf bestanden; Nachprüfung nach Nutzerfeedback zu Zahlenanzeige und hörbarer Musikvorschau läuft. Fachliche Nutzerabnahme und Production-Freigabe stehen aus.**
+Stand: 03.12.2026. **Technische isolierte Preview-Abnahme einschließlich der Nachprüfung von Bingozahlen und hörbaren Testaudios bestanden. Fachliche Nutzerabnahme und Production-Freigabe stehen aus.**
 
-[PR #215](https://github.com/justphilgud/pubquiz-web/pull/215) · [geschützte gemeinsame Preview](https://pubquiz-dzavprfgw-just-phil-gud.vercel.app) · [vollständig erfolgreicher Abnahmelauf 47168426056](https://github.com/justphilgud/pubquiz-web/actions/runs/47168426056). Geprüfter Runtime-Commit: `4684eba5f607304d71e1e8c3e87d9b4fc8b17d4e`.
+[PR #215](https://github.com/justphilgud/pubquiz-web/pull/215) · [geschützte gemeinsame Preview](https://pubquiz-nthpyuqm9-just-phil-gud.vercel.app) · [vollständig erfolgreicher Abnahmelauf 47196854335](https://github.com/justphilgud/pubquiz-web/actions/runs/47196854335). Geprüfter Runtime-Commit: `e833992e05559ff481c6e74d992f87d7a1678691`.
 
 Die Preview verwendet die genehmigte synthetische Review-Datenbank und ein eigenes branchbezogenes AUTH_SECRET. Der vorhandene Automation-Bypass wird ausschließlich per HTTP-Header im Abnahmebrowser verwendet; keine Secrets in URLs oder Nachweisen. Production und Schutzregeln bleiben unverändert.
 
@@ -49,24 +49,24 @@ Die folgenden neuen IDs gelten **nur in der synthetischen Preview**. In Producti
 
 | Arbeitsnr. | Unveränderter Druckbegriff | Neue Vorlage | Production-Altfrage | Preview-Neufrage |
 |---|---|---|---|---|
-| 027 | Do They Know It's Christmas? | Musik vorwärts | 1868 | 1485 |
-| 028 | Happy Xmas (War Is Over) | Musik vorwärts | 1869 | 1487 |
-| 029 | Santa Claus Is Coming to Town | Musik vorwärts | 1870 | 1489 |
-| 031 | Santa Baby | Musik vorwärts | 1872 | 1492 |
-| 032 | Snowman | Musik vorwärts | 1873 | 1494 |
-| 033 | Mistletoe | Musik rückwärts | 1874 | 1496 |
-| 034 | Underneath the Tree | Musik vorwärts | 1875 | 1498 |
-| 035 | Christmas Tree Farm | Musik vorwärts | 1876 | 1500 |
-| 036 | The Power of Love | Musik vorwärts | 1877 | 1502 |
-| 037 | Step into Christmas | Musik vorwärts | 1878 | 1504 |
-| 038 | Lonely This Christmas | Musik vorwärts | 1879 | 1506 |
-| 039 | Shake Up Christmas | Musik vorwärts | 1880 | 1508 |
-| 040 | Beginning to Look Like Xmas | Musik vorwärts | 1881 | 1510 |
-| 041 | Christmas Everyday | Musik vorwärts | 1882 | 1512 |
-| 042 | Most Wonderful Time | Musik vorwärts | 1883 | 1514 |
-| 043 | Mommy Kissing Santa Claus | Musik vorwärts | 1884 | 1516 |
-| 044 | Little Drummer Boy | Musik vorwärts | 1885 | 1518 |
-| 045 | Happy New Year | Musik vorwärts | 1886 | 1520 |
+| 027 | Do They Know It's Christmas? | Musik vorwärts | 1868 | 1611 |
+| 028 | Happy Xmas (War Is Over) | Musik vorwärts | 1869 | 1613 |
+| 029 | Santa Claus Is Coming to Town | Musik vorwärts | 1870 | 1615 |
+| 031 | Santa Baby | Musik vorwärts | 1872 | 1618 |
+| 032 | Snowman | Musik vorwärts | 1873 | 1620 |
+| 033 | Mistletoe | Musik rückwärts | 1874 | 1622 |
+| 034 | Underneath the Tree | Musik vorwärts | 1875 | 1624 |
+| 035 | Christmas Tree Farm | Musik vorwärts | 1876 | 1626 |
+| 036 | The Power of Love | Musik vorwärts | 1877 | 1628 |
+| 037 | Step into Christmas | Musik vorwärts | 1878 | 1630 |
+| 038 | Lonely This Christmas | Musik vorwärts | 1879 | 1632 |
+| 039 | Shake Up Christmas | Musik vorwärts | 1880 | 1634 |
+| 040 | Beginning to Look Like Xmas | Musik vorwärts | 1881 | 1636 |
+| 041 | Christmas Everyday | Musik vorwärts | 1882 | 1638 |
+| 042 | Most Wonderful Time | Musik vorwärts | 1883 | 1640 |
+| 043 | Mommy Kissing Santa Claus | Musik vorwärts | 1884 | 1642 |
+| 044 | Little Drummer Boy | Musik vorwärts | 1885 | 1644 |
+| 045 | Happy New Year | Musik vorwärts | 1886 | 1646 |
 
 Normale Musik nutzt den Registry-Pflichtslot question_audio; 033 nutzt music_reverse_audio. Vor Verarbeitung von 033 Aufnahmerichtung prüfen, damit keine doppelte Umkehr erfolgt. Keine Ersatzdateien oder fiktiven Medienreferenzen. Bis Upload, regulärer Freigabe und tatsächlichem Wiedergabetest ist Weihnachten nicht vollständig spielbereit; diese erwartete Zulieferung blockiert die übrige Softwareabnahme nicht.
 
@@ -83,7 +83,7 @@ Dies belegt technische Wiedergabe der tatsächlichen Bestandsdateien, keine geh�
 - Vollständige lokale PostgreSQL-Bingo-Prüfung PASS (163 Sekunden); dazu gezielte Quellen-/Planungstests, Release-/Workflowtests und Vorlese-/Template-/Renderingregressionen.
 - Echte lokale ContentFlow-Browserregression: erster/zweiter Zielblock, Rücknahme, Außenbereich ohne Änderung und Space/ArrowUp/Space-Tastatursteuerung. Matching-internes Drag-and-drop, Hydrierung, Druckschutz und Quellenwähler ebenfalls grün.
 - PDF-Leistung: 720 Karten in 14,8 Sekunden, 840 Karten in 16,9 Sekunden innerhalb des bestehenden 60-Sekunden-Budgets; keine neuen produktiven Kartensätze.
-- Gehosteter Lauf 47168426056: vollständige Bedienprüfung, tatsächliche UI-Kopien, Kalender/ICS/JSON-Datenschutz, Archivierung/Wiederherstellung und echte QR-Pixeldecodierung für genau diese Preview-Origin erfolgreich.
+- Gehosteter Lauf 47196854335: vollständige Bedienprüfung, tatsächliche UI-Kopien, Kalender/ICS/JSON-Datenschutz, Archivierung/Wiederherstellung und echte QR-Pixeldecodierung für genau diese Preview-Origin erfolgreich.
 - Die Kalenderendpunkte wurden in der geschützten Preview mit dem genehmigten Header-Bypass geprüft. Dauerhafte Abonnements in externen Kalenderprogrammen wurden nicht getestet.
 - Abschließender **READ ONLY**-Abgleich: 12 unveränderte synthetische Karten, genau eine manuelle Entscheidung, 75 Weihnachtsentwürfe, 18 unabhängige Varianten (17/1), null Weihnachtsmedien. Die 12 Review-Karten sind kein Ersatz für den separaten 840-Karten-Production-Nachweis.
 - [Strukturierter gehosteter Nachweis](assets/bingloeckchen-preparation/preview-abnahme.json) einschließlich Runtime-SHA, Workflow-Schritten, Browserfehlerliste und Kartenabgleich.
@@ -126,7 +126,7 @@ Produktive Konsolidierung und Fragenvorbereitung erfordern ausdrücklich fachlic
 
 Nutzerfeedback 03.12.2026: Die gelbe Kugel sowie Quelle/Ziel zeigten künstlich
 aufgefüllte Zahlen (001 statt 1). Speicherung enthielt bereits die korrekte Zahl 1;
-Dateinamen waren nicht die Ursache. Die Anzeige wird ohne führende Nullen korrigiert.
+Dateinamen waren nicht die Ursache. Die Anzeige ist ohne führende Nullen korrigiert.
 Dateinamen, Zahlenbelegung, Kartenbegriffe und Prüfcodes bleiben unverändert.
 
 Lesende Prüfung im angemeldeten Preview-Tab: Erste Audiodatei vorhanden,
@@ -135,4 +135,31 @@ Die synthetische Fixture hatte ausschließlich Nullsamples: kein brauchbarer Hö
 Der bisherige gehostete Lauf prüfte diese Wiedergabe nicht und belegt daher
 keinen hörbaren Musiktest. Neue Fixture mit drei Sekunden Testtönen und explizitem
 Vorlagennamen ersetzt diese Testlücke für künftige Abnahmen; alte Assets bleiben
-unverändert. Neue gehostete Ergebnisse und Direktlink folgen nach CI/Preview.
+unverändert.
+
+Nachprüfung im vollständig erfolgreichen Lauf 47196854335: Alle 75 beziehungsweise
+90 Bingozahlen ohne führende Nullen geprüft. Alle 30 Testaudios über die geschützte
+Preview geladen (HTTP 200), im nativen Audioplayer abgespielt und nach echter
+Browser-Decodierung auf nicht stumme PCM-Daten geprüft: je 3 Sekunden, RMS >0,1,
+fortschreitende Spielzeit und kein Medienfehler. Vorwärts-, Rückwärts- und
+8-Bit-Slots sind abgedeckt. Diese Nachweise belegen technische Audiowiedergabe;
+keine Prüfung echter Songs oder ihrer inhaltlichen Identität.
+
+[Direkter Hörtest mit synthetischen Testtönen](https://pubquiz-nthpyuqm9-just-phil-gud.vercel.app/bingo/content/6ae1bb39-110c-420d-8cfc-9ca39c06b70e)
+mit dem bereits angelegten Preview-Konto; „Vorschau“ einer Audiozeile aufklappen
+und Wiedergabe starten. Ältere Testkopien behalten ihre unveränderlichen alten
+Assets, darunter die frühere stumme Datei. Für den Hörtest diese neue Definition
+verwenden. Vorlagen- und Assetdaten wurden nur synthetisch neu angelegt.
+
+Geänderte Bereiche dieser Nachprüfung: `MatchingEditor.tsx` und
+`MoveMatchingToolbar.tsx` formatieren weiterhin nur die Anzeige.
+`MatchingEditor.central.browser.test.ts` prüft Zahlenbereiche, Umordnung und
+Kartenschutz; `synthetic-bingo-audio.ts` kapselt ausschließlich Testdaten.
+Die bestehenden Fixture- und HTTP-Browsertests erzeugen und prüfen die
+synthetischen Audios. Datenmodell, Medienzugriff und Berechtigungen bleiben
+unverändert; keine Migration und keine neue Abhängigkeit.
+
+TypeScript, ESLint und acht gezielte lokale Regressionen grün. Vollständige
+PR-CI 47195161626 grün. Die gehostete Wiederholungsabnahme umfasst außerdem
+die bisherigen sechs AP, echte QR-Decodierung und den finalen lesenden Nachweis
+unveränderter synthetischer Karten. Kein Merge, Backup oder Production-Eingriff.
