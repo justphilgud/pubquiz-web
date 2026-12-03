@@ -1,6 +1,6 @@
 # Binglöckchen: Vorbereitung und Preview-Abnahme
 
-Stand: 03.12.2026. **Technische isolierte Preview-Abnahme bestanden. Fachliche Nutzerabnahme und Production-Freigabe stehen aus.**
+Stand: 03.12.2026. **Vorheriger technischer Abnahmelauf bestanden; Nachprüfung nach Nutzerfeedback zu Zahlenanzeige und hörbarer Musikvorschau läuft. Fachliche Nutzerabnahme und Production-Freigabe stehen aus.**
 
 [PR #215](https://github.com/justphilgud/pubquiz-web/pull/215) · [geschützte gemeinsame Preview](https://pubquiz-dzavprfgw-just-phil-gud.vercel.app) · [vollständig erfolgreicher Abnahmelauf 47168426056](https://github.com/justphilgud/pubquiz-web/actions/runs/47168426056). Geprüfter Runtime-Commit: `4684eba5f607304d71e1e8c3e87d9b4fc8b17d4e`.
 
@@ -121,3 +121,18 @@ Die technische Abnahme ersetzt keine fachliche Nutzerfreigabe. Weihnachtsmedien 
 Produktive Konsolidierung und Fragenvorbereitung erfordern ausdrücklich fachliche Freigabe und ein verifiziertes Backup. Der direkte Rückweg wurde isoliert geprüft; nach weiteren Datenänderungen ist ein frischer Konflikt-/Rückwegabgleich erforderlich. Bestehende Grenze: Der neu angelegte Quellrundenverweis wird beim direkten Rollback nicht zusätzlich auf detached_at, revision und template_revision geprüft. Deshalb ist nur der unmittelbare Rückweg ohne solche Zwischenänderungen abgenommen; nach Änderungen am Quellverweis ist ein gesonderter unabhängiger Konfliktabgleich erforderlich. Dieser bestehende Operationspfad ist nicht als öffentliche Server-Action zugänglich und wurde nicht in Production ausgeführt.
 
 Ältere Software versteht neue manuelle Journalentscheidungen und Vormerkungen nicht vollständig; ein Rollback nach erster Nutzung benötigt einen geprüften Adapter. Keine improvisierte Löschung oder Wiederherstellung. Bestehende Schutzmaßnahmen und der Release-Plan im Feature-PR bleiben erhalten.
+
+## Nachprüfung: Bingozahlen und hörbare Musikvorschau
+
+Nutzerfeedback 03.12.2026: Die gelbe Kugel sowie Quelle/Ziel zeigten künstlich
+aufgefüllte Zahlen (001 statt 1). Speicherung enthielt bereits die korrekte Zahl 1;
+Dateinamen waren nicht die Ursache. Die Anzeige wird ohne führende Nullen korrigiert.
+Dateinamen, Zahlenbelegung, Kartenbegriffe und Prüfcodes bleiben unverändert.
+
+Lesende Prüfung im angemeldeten Preview-Tab: Erste Audiodatei vorhanden,
+readyState 4, kein Medienfehler, nach Wiedergabe ended=true, Dauer 0,125 Sekunden.
+Die synthetische Fixture hatte ausschließlich Nullsamples: kein brauchbarer Hörtest.
+Der bisherige gehostete Lauf prüfte diese Wiedergabe nicht und belegt daher
+keinen hörbaren Musiktest. Neue Fixture mit drei Sekunden Testtönen und explizitem
+Vorlagennamen ersetzt diese Testlücke für künftige Abnahmen; alte Assets bleiben
+unverändert. Neue gehostete Ergebnisse und Direktlink folgen nach CI/Preview.

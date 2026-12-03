@@ -3,7 +3,7 @@
 ## Zweck und verbindlicher Vertrag
 
 `bingo_round_templates` ist die führende Definition einschließlich 90 gespeicherter
-Positionen (gespielt werden 001–075), Kartenbegriffe, Quellen und Wiedergabeparameter.
+Positionen (gespielt werden 1–75), Kartenbegriffe, Quellen und Wiedergabeparameter.
 Dieser Vertrag ersetzt ausdrücklich die frühere unabhängige Vorlagenkopie aus
 `bingo-matching.md`. Zuordnungen sind Referenzen, keine zweite redaktionelle Quelle.
 

@@ -1,3 +1,4 @@
+import {syntheticBingoAudio} from './synthetic-bingo-audio';
 import {membershipRevision} from '@/app/bingo/content/eveningMembership';
 import {prepareBingloeckchenFixture} from './bingloeckchen-preview-fixture';
 import {previewFixtureError} from './preview-fixture-error';
@@ -44,7 +45,7 @@ try{
  await prisma.$executeRaw`INSERT INTO pubquiz.bingo_matching_assets(id,game_id,source_question_id,source_media_id,source_revision,kind,variant,content_type,sha256,answers,content) VALUES(${assetId}::uuid,${game.id}::uuid,1,1,${revision},'IMAGE','pixel_stage_2_image','image/png',${hash},'[]'::jsonb,${bytes})`;
  const entries:import('@/app/bingo/preparation/matching').MatchingEntry[]=initialMatchingEntries(null).map(e=>({...e,text:'QA Begriff '+e.number,keepNumber:false,sameText:false,presentation:{kind:'TEXT' as const,text:'QA Begriff '+e.number},answerType:'PERSON' as const}));
  entries[37].text='I Wanna Dance with Somebody';entries[37].presentation={kind:'TEXT',text:entries[37].text};
- const config={version:2,name:'Film und Musik QA',publication:'HIDDEN',special:{motto:'Vorlesen synthetisch',delaySeconds:0,imageSeconds:20},entries};
+ const config={version:2,name:'Film und Musik QA · synthetische Testtöne',publication:'HIDDEN',special:{motto:'Vorlesen synthetisch',delaySeconds:0,imageSeconds:20},entries};
  phase='SYNTHETIC_GAME_PRINT_FONT';
  const design=await api.print.readPrintDesign(user.id,{kind:'BINGO',id:game.id});
  await api.print.savePrintDesign(user.id,{target:{kind:'BINGO',id:game.id},expectedStateHash:design.stateHash,config:{...design.settings,layout:{version:3,format:'SRA3_TWELVE',cardProfile:'A4_FOUR',textFont:'OSWALD'}}});
@@ -67,7 +68,7 @@ try{
   }else if(e.number>=46)e.presentation={kind:'MEDIA',source:{questionId:1,mediaId:1,revision,assetId,kind:'IMAGE',variant:'pixel_stage_2_image'}};
   else {
    const n=e.number,variant=n<=10?'music_original_audio':n<=20?'music_reverse_audio':'question_audio',id=randomUUID(),mediaId=1000+n;
-   const wav=Buffer.alloc(2044);wav.write('RIFF');wav.writeUInt32LE(2036,4);wav.write('WAVEfmt ',8);wav.writeUInt32LE(16,16);wav.writeUInt16LE(1,20);wav.writeUInt16LE(1,22);wav.writeUInt32LE(8000,24);wav.writeUInt32LE(16000,28);wav.writeUInt16LE(2,32);wav.writeUInt16LE(16,34);wav.write('data',36);wav.writeUInt32LE(2000,40);
+   const wav=syntheticBingoAudio(n<=10?'original':n<=20?'reverse':'eight-bit');
    const audioHash=createHash('sha256').update(wav).digest('hex');
    await prisma.$executeRaw`INSERT INTO pubquiz.bingo_matching_assets(id,game_id,source_question_id,source_media_id,source_revision,kind,variant,content_type,sha256,answers,content) VALUES(${id}::uuid,${game.id}::uuid,1,${mediaId},${revision},'AUDIO',${variant},'audio/wav',${audioHash},'[]'::jsonb,${wav})`;
    e.answerType=n<=20?'ARTIST':'SONG';e.presentation={kind:'MEDIA',source:{questionId:1,mediaId,revision,assetId:id,kind:'AUDIO',variant}};
@@ -116,7 +117,7 @@ try{
  await prisma.$executeRaw`INSERT INTO pubquiz.quiz(eventreihe_id,titel,quiz_datum,veranstaltungszeit) VALUES(${publicSeries.eventreihe_id},'PubQuiz · öffentliche QA',${available.date}::date,'20:00')`;
  const publicQuiz=await prisma.quiz.findFirstOrThrow({where:{eventreihe_id:publicSeries.eventreihe_id},select:{quiz_id:true}});
  const extra=branch==='codex/bingloeckchen-preparation'?await prepareBingloeckchenFixture(api,prisma,user.id,seriesId,game.id):{};
- mkdirSync('.artifacts/bingo-central-preview',{recursive:true});writeFileSync('.artifacts/bingo-central-preview/fixture.json',JSON.stringify({...extra,gameTitle:(await prisma.game_drafts.findUniqueOrThrow({where:{id:game.id},select:{titel:true}})).titel,publicDate:available.date,publicQuizId:publicQuiz.quiz_id,retainedEveningTitle:'Bingo-Test QA '+game.id.slice(0,8),retainedEveningId:retainedEvening?.id,secondGameTitle:'Central second evening '+game.id.slice(0,8),gameId:game.id,roundId:round.id,templateId:created.id,copyId:copied.id,publicGameId:publicGame.id,publicSeriesId:publicSeries.eventreihe_id,secondGameId:second.id,secondRoundId:secondPrep.rounds[0].id,secondEmptyRoundId:secondPrep.rounds[1].id,sha:process.env.DEPLOYMENT_SHA,expectedComplete:75,expectedOpen:0,records,cardsUnchanged:true,printSnapshotUnchanged:true,consolidationConflict:plan.conflicts},null,2));
+ mkdirSync('.artifacts/bingo-central-preview',{recursive:true});writeFileSync('.artifacts/bingo-central-preview/fixture.json',JSON.stringify({...extra,gameTitle:(await prisma.game_drafts.findUniqueOrThrow({where:{id:game.id},select:{titel:true}})).titel,publicDate:available.date,publicQuizId:publicQuiz.quiz_id,retainedEveningTitle:'Bingo-Test QA '+game.id.slice(0,8),retainedEveningId:retainedEvening?.id,secondGameTitle:'Central second evening '+game.id.slice(0,8),gameId:game.id,roundId:round.id,templateId:created.id,copyId:copied.id,publicGameId:publicGame.id,publicSeriesId:publicSeries.eventreihe_id,secondGameId:second.id,secondRoundId:secondPrep.rounds[0].id,secondEmptyRoundId:secondPrep.rounds[1].id,sha:process.env.DEPLOYMENT_SHA,audioFixture:{kind:'synthetic-test-tones',durationSeconds:3,variants:['original','reverse','eight-bit']},expectedComplete:75,expectedOpen:0,records,cardsUnchanged:true,printSnapshotUnchanged:true,consolidationConflict:plan.conflicts},null,2));
  console.info('Created only a new synthetic UI fixture in the exact isolated review database.');
 }finally{await prisma.$disconnect();}
 }

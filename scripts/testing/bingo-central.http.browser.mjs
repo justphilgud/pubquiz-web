@@ -66,6 +66,34 @@ try{
  }
 
  assert.equal(await rows(),75);assert.equal(await evaluate(s,'document.querySelectorAll("table summary").length'),75);
+ phase='BINGO_NUMBERS_AND_AUDIBLE_MEDIA';
+ const bingoNumbers=()=>evaluate(s,`[...document.querySelectorAll('tr[data-matching-number]')].map(e=>e.querySelector('strong').textContent)`);
+ assert.deepEqual(await bingoNumbers(),Array.from({length:75},(_,i)=>String(i+1)));
+ await click('1–90');await until(async()=>(await bingoNumbers()).length===90,'90 visible Bingo numbers');
+ assert.deepEqual(await bingoNumbers(),Array.from({length:90},(_,i)=>String(i+1)));
+ await click('1–75');await until(async()=>(await bingoNumbers()).length===75,'75 visible Bingo numbers');
+ assert.equal(fixture.audioFixture.kind,'synthetic-test-tones');
+ report.audioPlayback=[];
+ for(let number=1;number<=30;number++){
+  const selector=`[data-matching-number="${number}"] audio`;
+  await evaluate(s,`document.querySelector('[data-matching-number="${number}"] summary').click()`);
+  const played=await call('Runtime.evaluate',{expression:`document.querySelector(${JSON.stringify(selector)}).play().then(()=>true)`,awaitPromise:true,returnByValue:true,userGesture:true},s);
+  assert.equal(played.exceptionDetails,undefined,'native audio playback must succeed');
+  await until(()=>evaluate(s,`(()=>{const a=document.querySelector(${JSON.stringify(selector)});return a.readyState>=3&&a.currentTime>.1&&!a.error})()`),'audible media '+number);
+  const evidence=await evaluate(s,`(async()=>{
+   const a=document.querySelector(${JSON.stringify(selector)}),response=await fetch(a.currentSrc,{cache:'no-store'});
+   if(!response.ok)throw Error('AUDIO_HTTP_'+response.status);
+   const context=new OfflineAudioContext(1,1,16000),decoded=await context.decodeAudioData(await response.arrayBuffer()),samples=decoded.getChannelData(0);
+   let energy=0,peak=0;for(const value of samples){energy+=value*value;peak=Math.max(peak,Math.abs(value));}
+   const result={number:${number},httpStatus:response.status,contentType:response.headers.get('content-type'),duration:a.duration,currentTime:a.currentTime,error:a.error?.code??null,rms:Math.sqrt(energy/samples.length),peak,decodedDuration:decoded.duration};
+   a.pause();a.closest('details').querySelector('summary').click();return result;
+  })()`);
+  assert.equal(evidence.error,null);assert.ok(Math.abs(evidence.duration-3)<.01);assert.ok(Math.abs(evidence.decodedDuration-3)<.01);assert.ok(evidence.rms>.1&&evidence.peak>.2&&evidence.peak<.5);
+  report.audioPlayback.push(evidence);
+ }
+ assert.equal(report.audioPlayback.length,30);
+ report.checks.push('Unpadded Bingo numbers 1–75 and 1–90; all 30 synthetic test-tone files load, decode to non-silent PCM and play with advancing time; original, reverse and 8-bit variants. No real-song identification claimed.');
+ phase='SPEECH_MATCHING';
  const before=await evaluate(s,'[...document.querySelectorAll(`input[aria-label^="Eigener Kartentext Kugel"]`)].map(e=>e.value)');
  await click('Noch offen');await until(async()=>await rows()===0,'no open riddles');await click('Vollständig');await until(async()=>await rows()===75,'75 ready riddles');await click('Alle');
  await evaluate(s,`document.querySelector('[aria-label="Kugel 31: Aus Quizbestand auswählen"]').click()`);
@@ -99,14 +127,14 @@ try{
  const choose=async(caption,value)=>evaluate(s,`(()=>{const e=[...document.querySelectorAll('label')].find(e=>e.firstChild?.textContent===${JSON.stringify(caption)})?.querySelector('select');if(!e)throw Error('Missing select');Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value').set.call(e,${JSON.stringify(value)});e.dispatchEvent(new Event('change',{bubbles:true}))})()`);
  await call('Emulation.setDeviceMetricsOverride',{width:1366,height:1000,deviceScaleFactor:1,mobile:false},s);
  await call('Page.navigate',{url:origin+'/bingo/content/'+fixture.copyId},s);await until(()=>evaluate(s,'document.readyState==="complete"&&document.querySelectorAll("table tbody tr").length===75&&document.body?.innerText.includes("Zahlenzuordnung ändern")&&!!document.querySelector("[draggable=true]")'),'independent duplicate editor');
- await until(async()=>{await choose('Von Kugel','12');return evaluate(s,'document.readyState==="complete"&&[...document.querySelectorAll("button")].some(b=>b.textContent.startsWith("Tauschen 012"))');},'hydrated source selection');await choose('Auf Kugel','38');
- await until(()=>evaluate(s,'[...document.querySelectorAll("button")].some(b=>b.textContent.startsWith("Tauschen 012"))'),'target swap');
- await evaluate(s,'[...document.querySelectorAll("button")].find(b=>b.textContent.startsWith("Tauschen 012")).click()');
+ await until(async()=>{await choose('Von Kugel','12');return evaluate(s,'document.readyState==="complete"&&[...document.querySelectorAll("button")].some(b=>b.textContent.startsWith("Tauschen 12"))');},'hydrated source selection');await choose('Auf Kugel','38');
+ await until(()=>evaluate(s,'[...document.querySelectorAll("button")].some(b=>b.textContent.startsWith("Tauschen 12"))'),'target swap');
+ await evaluate(s,'[...document.querySelectorAll("button")].find(b=>b.textContent.startsWith("Tauschen 12")).click()');
  await until(()=>evaluate(s,'document.body?.innerText.includes("noch nicht gespeichert")'),'unsaved swap');
  const moved=await evaluate(s,'[...document.querySelectorAll(`input[aria-label^="Eigener Kartentext Kugel"]`)].map(e=>e.value)');
  assert.equal(moved[11],before[37]);assert.equal(moved[37],before[11]);
  await click('Letzte Umordnung rückgängig');await until(()=>evaluate(s,'document.querySelector(`[aria-label="Eigener Kartentext Kugel 12"]`).value==='+JSON.stringify(before[11])),'hosted undo');
- await evaluate(s,'[...document.querySelectorAll("button")].find(b=>b.textContent.startsWith("Tauschen 012")).click()');await click('Zuordnungssatz speichern');await until(()=>evaluate(s,'document.body?.innerText.includes("Keine ungespeicherten Änderungen")'),'copy saved');
+ await evaluate(s,'[...document.querySelectorAll("button")].find(b=>b.textContent.startsWith("Tauschen 12")).click()');await click('Zuordnungssatz speichern');await until(()=>evaluate(s,'document.body?.innerText.includes("Keine ungespeicherten Änderungen")'),'copy saved');
  await reloadMatching();assert.equal(await evaluate(s,'document.querySelector(`[aria-label="Eigener Kartentext Kugel 12"]`).value'),before[37]);
  // The same checkbox component is used in the overview and matching detail.
  await evaluate(s,`(()=>{const section=document.querySelector('[aria-label="Bingo-Zuordnungen"]');section.querySelector('summary').click();const label=[...section.querySelectorAll('label')].find(l=>l.textContent.includes(${JSON.stringify(fixture.secondGameTitle)}));if(!label)throw Error('Missing evening');label.querySelector('input').click();})()`);

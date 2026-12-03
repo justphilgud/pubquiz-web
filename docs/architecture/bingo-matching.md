@@ -445,3 +445,20 @@ Für zentrale Themen-Definitionen gelten jetzt [Referenzen, Duplizieren, Umordne
 und Archivierung](bingo-central-content.md). Die frühere unabhängige
 Vorlagenkopie gilt nur als historischer Altbestand; neue zentrale Zuordnungen
 sind kontrolliert materialisierte Referenzen mit unveränderlichen Laufzeitfassungen.
+
+## Bingozahlen und Medienprüfung (03.12.2026)
+
+Die Zahlenanzeige im Editor, in Quelle/Ziel und Umordnungsmeldungen verwendet
+`entry.number` ohne führende Nullen: 1–75 beziehungsweise im sichtbaren Bereich
+1–90. Dateinamen wie `001.mp3` sind davon unabhängig und bleiben unverändert.
+Der Bereichswechsel filtert nur die Ansicht; er ändert weder Spielmodus noch
+Karten, Zahlenbelegung, Begriffe oder Prüfcodes. 76–90 bleiben im 75er-Spiel inaktiv.
+Regression: `MatchingEditor.central.browser.test.ts` prüft beide Bereiche, die
+Verschiebeoptionen und dass der Wechsel nicht speichert.
+
+Die isolierte Abnahme nutzt drei Sekunden lange synthetische Testtöne für
+Original-, Rückwärts- und 8-Bit-Slots, ausdrücklich im Vorlagennamen bezeichnet.
+Der Test erzeugt neue Assets; alte unveränderliche Fassungen bleiben erhalten.
+Die gehostete Prüfung spielt alle 30 Audios ab, prüft HTTP-Erfolg, Dauer,
+fortschreitende Spielzeit und hörbaren PCM-Pegel nach echter Browser-Decodierung.
+Dies bestätigt die technische Wiedergabe, nicht die Erkennung echter Songs.
