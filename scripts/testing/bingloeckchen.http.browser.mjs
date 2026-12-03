@@ -6,9 +6,10 @@ export async function exerciseContentFlowDrag({call,evaluate,until,s,report}){
  const flowHeight=await evaluate(s,'Math.min(16000,Math.max(3000,document.documentElement.scrollHeight))');
  await call('Emulation.setDeviceMetricsOverride',{width:1366,height:flowHeight,deviceScaleFactor:1,mobile:false},s);
  const drag=async(fromExpression,toExpression)=>{
+  await evaluate(s,`new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))).then(()=>Promise.all(document.getAnimations().filter(a=>a.playState==='running'&&Number.isFinite(a.effect?.getComputedTiming().endTime)).map(a=>a.finished.catch(()=>{}))))`);
   const points=await evaluate(s,`(()=>{window.scrollTo(0,0);const a=${fromExpression},b=${toExpression};if(!a||!b)throw Error('Missing drag endpoint');const p=a.getBoundingClientRect(),q=b.getBoundingClientRect();return {from:{x:p.x+p.width/2,y:p.y+p.height/2},to:{x:q.x+q.width/2,y:q.y+q.height/2}}})()`);
   await call('Input.dispatchMouseEvent',{type:'mouseMoved',...points.from},s);await call('Input.dispatchMouseEvent',{type:'mousePressed',...points.from,button:'left',clickCount:1},s);
-  for(let i=1;i<=8;i++){await call('Input.dispatchMouseEvent',{type:'mouseMoved',x:points.from.x+(points.to.x-points.from.x)*i/8,y:points.from.y+(points.to.y-points.from.y)*i/8,button:'left',buttons:1},s);}
+  for(let i=1;i<=8;i++){await call('Input.dispatchMouseEvent',{type:'mouseMoved',x:points.from.x+(points.to.x-points.from.x)*i/8,y:points.from.y+(points.to.y-points.from.y)*i/8,button:'left',buttons:1},s);await new Promise(r=>setTimeout(r,15));}
   await call('Input.dispatchMouseEvent',{type:'mouseReleased',...points.to,button:'left',clickCount:1},s);
  };
  const pending=`document.querySelector('[aria-label="Film und Musik · umordnen QA einordnen"]')`;

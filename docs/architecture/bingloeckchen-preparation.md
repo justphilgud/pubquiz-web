@@ -33,6 +33,15 @@ an dieselbe `PreparationPanel`-Komponente wie der Haupteditor. Intro/Outro bleib
 fixiert; „Nicht im Ablauf“ folgt dem tatsächlichen Outro. Die gehostete Prüfung
 kontrolliert diese DOM-Reihenfolge vor dem echten Ziehen mit dem Mauszeiger.
 
+Runden und vorgemerkter Content haben getrennte Sortierkontexte innerhalb eines
+gemeinsamen DnD-Kontexts. So verschieben vorgemerkte Zeilen keine Zielrunde bereits
+während des Ziehens. Bei Mausbedienung zählt der Bereich unter dem Zeiger statt
+der gegebenenfalls versetzten Mitte einer umbrochenen Quellzeile. Ein Drop außerhalb
+expliziter Bereiche ändert nichts. Tastaturbedienung behält die Sortiergeometrie;
+die Positionsauswahl bleibt eine gleichwertige Alternative. Die Browserregression
+`ContentFlow.browser.test.ts` prüft verschiedene Zielpositionen, Rücknahme unter
+Outro, Außenbereich und echte Tastatureingaben mit einem umbrochenen Griff.
+
 ## Datenvorbereitung (AP2/AP6)
 
 Lesende Basis `055e8605`: Film und Musik besitzt 45 Medien-/30 Vorlesequellen;
