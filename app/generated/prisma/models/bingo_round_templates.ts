@@ -41,6 +41,7 @@ export type Bingo_round_templatesSumAggregateOutputType = {
 }
 
 export type Bingo_round_templatesMinAggregateOutputType = {
+  duplicate_of: string | null
   id: string | null
   eventreihe_id: number | null
   name: string | null
@@ -52,6 +53,7 @@ export type Bingo_round_templatesMinAggregateOutputType = {
 }
 
 export type Bingo_round_templatesMaxAggregateOutputType = {
+  duplicate_of: string | null
   id: string | null
   eventreihe_id: number | null
   name: string | null
@@ -63,6 +65,7 @@ export type Bingo_round_templatesMaxAggregateOutputType = {
 }
 
 export type Bingo_round_templatesCountAggregateOutputType = {
+  duplicate_of: number
   id: number
   eventreihe_id: number
   name: number
@@ -91,6 +94,7 @@ export type Bingo_round_templatesSumAggregateInputType = {
 }
 
 export type Bingo_round_templatesMinAggregateInputType = {
+  duplicate_of?: true
   id?: true
   eventreihe_id?: true
   name?: true
@@ -102,6 +106,7 @@ export type Bingo_round_templatesMinAggregateInputType = {
 }
 
 export type Bingo_round_templatesMaxAggregateInputType = {
+  duplicate_of?: true
   id?: true
   eventreihe_id?: true
   name?: true
@@ -113,6 +118,7 @@ export type Bingo_round_templatesMaxAggregateInputType = {
 }
 
 export type Bingo_round_templatesCountAggregateInputType = {
+  duplicate_of?: true
   id?: true
   eventreihe_id?: true
   name?: true
@@ -212,6 +218,7 @@ export type bingo_round_templatesGroupByArgs<ExtArgs extends runtime.Types.Exten
 }
 
 export type Bingo_round_templatesGroupByOutputType = {
+  duplicate_of: string | null
   id: string
   eventreihe_id: number
   name: string
@@ -247,6 +254,7 @@ export type bingo_round_templatesWhereInput = {
   AND?: Prisma.bingo_round_templatesWhereInput | Prisma.bingo_round_templatesWhereInput[]
   OR?: Prisma.bingo_round_templatesWhereInput[]
   NOT?: Prisma.bingo_round_templatesWhereInput | Prisma.bingo_round_templatesWhereInput[]
+  duplicate_of?: Prisma.UuidNullableFilter<"bingo_round_templates"> | string | null
   id?: Prisma.UuidFilter<"bingo_round_templates"> | string
   eventreihe_id?: Prisma.IntFilter<"bingo_round_templates"> | number
   name?: Prisma.StringFilter<"bingo_round_templates"> | string
@@ -256,12 +264,16 @@ export type bingo_round_templatesWhereInput = {
   revision?: Prisma.IntFilter<"bingo_round_templates"> | number
   created_by?: Prisma.IntFilter<"bingo_round_templates"> | number
   created_at?: Prisma.DateTimeFilter<"bingo_round_templates"> | Date | string
+  original?: Prisma.XOR<Prisma.Bingo_round_templatesNullableScalarRelationFilter, Prisma.bingo_round_templatesWhereInput> | null
+  copies?: Prisma.Bingo_round_templatesListRelationFilter
+  assignments?: Prisma.Bingo_content_assignmentsListRelationFilter
   series?: Prisma.XOR<Prisma.EventreihenScalarRelationFilter, Prisma.eventreihenWhereInput>
   source?: Prisma.XOR<Prisma.Game_draftsNullableScalarRelationFilter, Prisma.game_draftsWhereInput> | null
   actor?: Prisma.XOR<Prisma.UsersScalarRelationFilter, Prisma.usersWhereInput>
 }
 
 export type bingo_round_templatesOrderByWithRelationInput = {
+  duplicate_of?: Prisma.SortOrderInput | Prisma.SortOrder
   id?: Prisma.SortOrder
   eventreihe_id?: Prisma.SortOrder
   name?: Prisma.SortOrder
@@ -271,6 +283,9 @@ export type bingo_round_templatesOrderByWithRelationInput = {
   revision?: Prisma.SortOrder
   created_by?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
+  original?: Prisma.bingo_round_templatesOrderByWithRelationInput
+  copies?: Prisma.bingo_round_templatesOrderByRelationAggregateInput
+  assignments?: Prisma.bingo_content_assignmentsOrderByRelationAggregateInput
   series?: Prisma.eventreihenOrderByWithRelationInput
   source?: Prisma.game_draftsOrderByWithRelationInput
   actor?: Prisma.usersOrderByWithRelationInput
@@ -281,6 +296,7 @@ export type bingo_round_templatesWhereUniqueInput = Prisma.AtLeast<{
   AND?: Prisma.bingo_round_templatesWhereInput | Prisma.bingo_round_templatesWhereInput[]
   OR?: Prisma.bingo_round_templatesWhereInput[]
   NOT?: Prisma.bingo_round_templatesWhereInput | Prisma.bingo_round_templatesWhereInput[]
+  duplicate_of?: Prisma.UuidNullableFilter<"bingo_round_templates"> | string | null
   eventreihe_id?: Prisma.IntFilter<"bingo_round_templates"> | number
   name?: Prisma.StringFilter<"bingo_round_templates"> | string
   planned_draws?: Prisma.IntFilter<"bingo_round_templates"> | number
@@ -289,12 +305,16 @@ export type bingo_round_templatesWhereUniqueInput = Prisma.AtLeast<{
   revision?: Prisma.IntFilter<"bingo_round_templates"> | number
   created_by?: Prisma.IntFilter<"bingo_round_templates"> | number
   created_at?: Prisma.DateTimeFilter<"bingo_round_templates"> | Date | string
+  original?: Prisma.XOR<Prisma.Bingo_round_templatesNullableScalarRelationFilter, Prisma.bingo_round_templatesWhereInput> | null
+  copies?: Prisma.Bingo_round_templatesListRelationFilter
+  assignments?: Prisma.Bingo_content_assignmentsListRelationFilter
   series?: Prisma.XOR<Prisma.EventreihenScalarRelationFilter, Prisma.eventreihenWhereInput>
   source?: Prisma.XOR<Prisma.Game_draftsNullableScalarRelationFilter, Prisma.game_draftsWhereInput> | null
   actor?: Prisma.XOR<Prisma.UsersScalarRelationFilter, Prisma.usersWhereInput>
 }, "id">
 
 export type bingo_round_templatesOrderByWithAggregationInput = {
+  duplicate_of?: Prisma.SortOrderInput | Prisma.SortOrder
   id?: Prisma.SortOrder
   eventreihe_id?: Prisma.SortOrder
   name?: Prisma.SortOrder
@@ -315,6 +335,7 @@ export type bingo_round_templatesScalarWhereWithAggregatesInput = {
   AND?: Prisma.bingo_round_templatesScalarWhereWithAggregatesInput | Prisma.bingo_round_templatesScalarWhereWithAggregatesInput[]
   OR?: Prisma.bingo_round_templatesScalarWhereWithAggregatesInput[]
   NOT?: Prisma.bingo_round_templatesScalarWhereWithAggregatesInput | Prisma.bingo_round_templatesScalarWhereWithAggregatesInput[]
+  duplicate_of?: Prisma.UuidNullableWithAggregatesFilter<"bingo_round_templates"> | string | null
   id?: Prisma.UuidWithAggregatesFilter<"bingo_round_templates"> | string
   eventreihe_id?: Prisma.IntWithAggregatesFilter<"bingo_round_templates"> | number
   name?: Prisma.StringWithAggregatesFilter<"bingo_round_templates"> | string
@@ -333,12 +354,16 @@ export type bingo_round_templatesCreateInput = {
   config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   revision?: number
   created_at?: Date | string
+  original?: Prisma.bingo_round_templatesCreateNestedOneWithoutCopiesInput
+  copies?: Prisma.bingo_round_templatesCreateNestedManyWithoutOriginalInput
+  assignments?: Prisma.bingo_content_assignmentsCreateNestedManyWithoutTemplateInput
   series: Prisma.eventreihenCreateNestedOneWithoutBingo_round_templatesInput
   source?: Prisma.game_draftsCreateNestedOneWithoutBingo_round_templatesInput
   actor: Prisma.usersCreateNestedOneWithoutBingo_round_templatesInput
 }
 
 export type bingo_round_templatesUncheckedCreateInput = {
+  duplicate_of?: string | null
   id: string
   eventreihe_id: number
   name: string
@@ -348,6 +373,8 @@ export type bingo_round_templatesUncheckedCreateInput = {
   revision?: number
   created_by: number
   created_at?: Date | string
+  copies?: Prisma.bingo_round_templatesUncheckedCreateNestedManyWithoutOriginalInput
+  assignments?: Prisma.bingo_content_assignmentsUncheckedCreateNestedManyWithoutTemplateInput
 }
 
 export type bingo_round_templatesUpdateInput = {
@@ -357,12 +384,16 @@ export type bingo_round_templatesUpdateInput = {
   config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   revision?: Prisma.IntFieldUpdateOperationsInput | number
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  original?: Prisma.bingo_round_templatesUpdateOneWithoutCopiesNestedInput
+  copies?: Prisma.bingo_round_templatesUpdateManyWithoutOriginalNestedInput
+  assignments?: Prisma.bingo_content_assignmentsUpdateManyWithoutTemplateNestedInput
   series?: Prisma.eventreihenUpdateOneRequiredWithoutBingo_round_templatesNestedInput
   source?: Prisma.game_draftsUpdateOneWithoutBingo_round_templatesNestedInput
   actor?: Prisma.usersUpdateOneRequiredWithoutBingo_round_templatesNestedInput
 }
 
 export type bingo_round_templatesUncheckedUpdateInput = {
+  duplicate_of?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   eventreihe_id?: Prisma.IntFieldUpdateOperationsInput | number
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -372,9 +403,12 @@ export type bingo_round_templatesUncheckedUpdateInput = {
   revision?: Prisma.IntFieldUpdateOperationsInput | number
   created_by?: Prisma.IntFieldUpdateOperationsInput | number
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  copies?: Prisma.bingo_round_templatesUncheckedUpdateManyWithoutOriginalNestedInput
+  assignments?: Prisma.bingo_content_assignmentsUncheckedUpdateManyWithoutTemplateNestedInput
 }
 
 export type bingo_round_templatesCreateManyInput = {
+  duplicate_of?: string | null
   id: string
   eventreihe_id: number
   name: string
@@ -396,6 +430,7 @@ export type bingo_round_templatesUpdateManyMutationInput = {
 }
 
 export type bingo_round_templatesUncheckedUpdateManyInput = {
+  duplicate_of?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   eventreihe_id?: Prisma.IntFieldUpdateOperationsInput | number
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -417,7 +452,13 @@ export type bingo_round_templatesOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
 }
 
+export type Bingo_round_templatesNullableScalarRelationFilter = {
+  is?: Prisma.bingo_round_templatesWhereInput | null
+  isNot?: Prisma.bingo_round_templatesWhereInput | null
+}
+
 export type bingo_round_templatesCountOrderByAggregateInput = {
+  duplicate_of?: Prisma.SortOrder
   id?: Prisma.SortOrder
   eventreihe_id?: Prisma.SortOrder
   name?: Prisma.SortOrder
@@ -437,6 +478,7 @@ export type bingo_round_templatesAvgOrderByAggregateInput = {
 }
 
 export type bingo_round_templatesMaxOrderByAggregateInput = {
+  duplicate_of?: Prisma.SortOrder
   id?: Prisma.SortOrder
   eventreihe_id?: Prisma.SortOrder
   name?: Prisma.SortOrder
@@ -448,6 +490,7 @@ export type bingo_round_templatesMaxOrderByAggregateInput = {
 }
 
 export type bingo_round_templatesMinOrderByAggregateInput = {
+  duplicate_of?: Prisma.SortOrder
   id?: Prisma.SortOrder
   eventreihe_id?: Prisma.SortOrder
   name?: Prisma.SortOrder
@@ -463,6 +506,11 @@ export type bingo_round_templatesSumOrderByAggregateInput = {
   planned_draws?: Prisma.SortOrder
   revision?: Prisma.SortOrder
   created_by?: Prisma.SortOrder
+}
+
+export type Bingo_round_templatesScalarRelationFilter = {
+  is?: Prisma.bingo_round_templatesWhereInput
+  isNot?: Prisma.bingo_round_templatesWhereInput
 }
 
 export type bingo_round_templatesCreateNestedManyWithoutSeriesInput = {
@@ -591,6 +639,78 @@ export type bingo_round_templatesUncheckedUpdateManyWithoutSourceNestedInput = {
   deleteMany?: Prisma.bingo_round_templatesScalarWhereInput | Prisma.bingo_round_templatesScalarWhereInput[]
 }
 
+export type bingo_round_templatesCreateNestedOneWithoutCopiesInput = {
+  create?: Prisma.XOR<Prisma.bingo_round_templatesCreateWithoutCopiesInput, Prisma.bingo_round_templatesUncheckedCreateWithoutCopiesInput>
+  connectOrCreate?: Prisma.bingo_round_templatesCreateOrConnectWithoutCopiesInput
+  connect?: Prisma.bingo_round_templatesWhereUniqueInput
+}
+
+export type bingo_round_templatesCreateNestedManyWithoutOriginalInput = {
+  create?: Prisma.XOR<Prisma.bingo_round_templatesCreateWithoutOriginalInput, Prisma.bingo_round_templatesUncheckedCreateWithoutOriginalInput> | Prisma.bingo_round_templatesCreateWithoutOriginalInput[] | Prisma.bingo_round_templatesUncheckedCreateWithoutOriginalInput[]
+  connectOrCreate?: Prisma.bingo_round_templatesCreateOrConnectWithoutOriginalInput | Prisma.bingo_round_templatesCreateOrConnectWithoutOriginalInput[]
+  createMany?: Prisma.bingo_round_templatesCreateManyOriginalInputEnvelope
+  connect?: Prisma.bingo_round_templatesWhereUniqueInput | Prisma.bingo_round_templatesWhereUniqueInput[]
+}
+
+export type bingo_round_templatesUncheckedCreateNestedManyWithoutOriginalInput = {
+  create?: Prisma.XOR<Prisma.bingo_round_templatesCreateWithoutOriginalInput, Prisma.bingo_round_templatesUncheckedCreateWithoutOriginalInput> | Prisma.bingo_round_templatesCreateWithoutOriginalInput[] | Prisma.bingo_round_templatesUncheckedCreateWithoutOriginalInput[]
+  connectOrCreate?: Prisma.bingo_round_templatesCreateOrConnectWithoutOriginalInput | Prisma.bingo_round_templatesCreateOrConnectWithoutOriginalInput[]
+  createMany?: Prisma.bingo_round_templatesCreateManyOriginalInputEnvelope
+  connect?: Prisma.bingo_round_templatesWhereUniqueInput | Prisma.bingo_round_templatesWhereUniqueInput[]
+}
+
+export type bingo_round_templatesUpdateOneWithoutCopiesNestedInput = {
+  create?: Prisma.XOR<Prisma.bingo_round_templatesCreateWithoutCopiesInput, Prisma.bingo_round_templatesUncheckedCreateWithoutCopiesInput>
+  connectOrCreate?: Prisma.bingo_round_templatesCreateOrConnectWithoutCopiesInput
+  upsert?: Prisma.bingo_round_templatesUpsertWithoutCopiesInput
+  disconnect?: Prisma.bingo_round_templatesWhereInput | boolean
+  delete?: Prisma.bingo_round_templatesWhereInput | boolean
+  connect?: Prisma.bingo_round_templatesWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.bingo_round_templatesUpdateToOneWithWhereWithoutCopiesInput, Prisma.bingo_round_templatesUpdateWithoutCopiesInput>, Prisma.bingo_round_templatesUncheckedUpdateWithoutCopiesInput>
+}
+
+export type bingo_round_templatesUpdateManyWithoutOriginalNestedInput = {
+  create?: Prisma.XOR<Prisma.bingo_round_templatesCreateWithoutOriginalInput, Prisma.bingo_round_templatesUncheckedCreateWithoutOriginalInput> | Prisma.bingo_round_templatesCreateWithoutOriginalInput[] | Prisma.bingo_round_templatesUncheckedCreateWithoutOriginalInput[]
+  connectOrCreate?: Prisma.bingo_round_templatesCreateOrConnectWithoutOriginalInput | Prisma.bingo_round_templatesCreateOrConnectWithoutOriginalInput[]
+  upsert?: Prisma.bingo_round_templatesUpsertWithWhereUniqueWithoutOriginalInput | Prisma.bingo_round_templatesUpsertWithWhereUniqueWithoutOriginalInput[]
+  createMany?: Prisma.bingo_round_templatesCreateManyOriginalInputEnvelope
+  set?: Prisma.bingo_round_templatesWhereUniqueInput | Prisma.bingo_round_templatesWhereUniqueInput[]
+  disconnect?: Prisma.bingo_round_templatesWhereUniqueInput | Prisma.bingo_round_templatesWhereUniqueInput[]
+  delete?: Prisma.bingo_round_templatesWhereUniqueInput | Prisma.bingo_round_templatesWhereUniqueInput[]
+  connect?: Prisma.bingo_round_templatesWhereUniqueInput | Prisma.bingo_round_templatesWhereUniqueInput[]
+  update?: Prisma.bingo_round_templatesUpdateWithWhereUniqueWithoutOriginalInput | Prisma.bingo_round_templatesUpdateWithWhereUniqueWithoutOriginalInput[]
+  updateMany?: Prisma.bingo_round_templatesUpdateManyWithWhereWithoutOriginalInput | Prisma.bingo_round_templatesUpdateManyWithWhereWithoutOriginalInput[]
+  deleteMany?: Prisma.bingo_round_templatesScalarWhereInput | Prisma.bingo_round_templatesScalarWhereInput[]
+}
+
+export type bingo_round_templatesUncheckedUpdateManyWithoutOriginalNestedInput = {
+  create?: Prisma.XOR<Prisma.bingo_round_templatesCreateWithoutOriginalInput, Prisma.bingo_round_templatesUncheckedCreateWithoutOriginalInput> | Prisma.bingo_round_templatesCreateWithoutOriginalInput[] | Prisma.bingo_round_templatesUncheckedCreateWithoutOriginalInput[]
+  connectOrCreate?: Prisma.bingo_round_templatesCreateOrConnectWithoutOriginalInput | Prisma.bingo_round_templatesCreateOrConnectWithoutOriginalInput[]
+  upsert?: Prisma.bingo_round_templatesUpsertWithWhereUniqueWithoutOriginalInput | Prisma.bingo_round_templatesUpsertWithWhereUniqueWithoutOriginalInput[]
+  createMany?: Prisma.bingo_round_templatesCreateManyOriginalInputEnvelope
+  set?: Prisma.bingo_round_templatesWhereUniqueInput | Prisma.bingo_round_templatesWhereUniqueInput[]
+  disconnect?: Prisma.bingo_round_templatesWhereUniqueInput | Prisma.bingo_round_templatesWhereUniqueInput[]
+  delete?: Prisma.bingo_round_templatesWhereUniqueInput | Prisma.bingo_round_templatesWhereUniqueInput[]
+  connect?: Prisma.bingo_round_templatesWhereUniqueInput | Prisma.bingo_round_templatesWhereUniqueInput[]
+  update?: Prisma.bingo_round_templatesUpdateWithWhereUniqueWithoutOriginalInput | Prisma.bingo_round_templatesUpdateWithWhereUniqueWithoutOriginalInput[]
+  updateMany?: Prisma.bingo_round_templatesUpdateManyWithWhereWithoutOriginalInput | Prisma.bingo_round_templatesUpdateManyWithWhereWithoutOriginalInput[]
+  deleteMany?: Prisma.bingo_round_templatesScalarWhereInput | Prisma.bingo_round_templatesScalarWhereInput[]
+}
+
+export type bingo_round_templatesCreateNestedOneWithoutAssignmentsInput = {
+  create?: Prisma.XOR<Prisma.bingo_round_templatesCreateWithoutAssignmentsInput, Prisma.bingo_round_templatesUncheckedCreateWithoutAssignmentsInput>
+  connectOrCreate?: Prisma.bingo_round_templatesCreateOrConnectWithoutAssignmentsInput
+  connect?: Prisma.bingo_round_templatesWhereUniqueInput
+}
+
+export type bingo_round_templatesUpdateOneRequiredWithoutAssignmentsNestedInput = {
+  create?: Prisma.XOR<Prisma.bingo_round_templatesCreateWithoutAssignmentsInput, Prisma.bingo_round_templatesUncheckedCreateWithoutAssignmentsInput>
+  connectOrCreate?: Prisma.bingo_round_templatesCreateOrConnectWithoutAssignmentsInput
+  upsert?: Prisma.bingo_round_templatesUpsertWithoutAssignmentsInput
+  connect?: Prisma.bingo_round_templatesWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.bingo_round_templatesUpdateToOneWithWhereWithoutAssignmentsInput, Prisma.bingo_round_templatesUpdateWithoutAssignmentsInput>, Prisma.bingo_round_templatesUncheckedUpdateWithoutAssignmentsInput>
+}
+
 export type bingo_round_templatesCreateWithoutSeriesInput = {
   id: string
   name: string
@@ -598,11 +718,15 @@ export type bingo_round_templatesCreateWithoutSeriesInput = {
   config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   revision?: number
   created_at?: Date | string
+  original?: Prisma.bingo_round_templatesCreateNestedOneWithoutCopiesInput
+  copies?: Prisma.bingo_round_templatesCreateNestedManyWithoutOriginalInput
+  assignments?: Prisma.bingo_content_assignmentsCreateNestedManyWithoutTemplateInput
   source?: Prisma.game_draftsCreateNestedOneWithoutBingo_round_templatesInput
   actor: Prisma.usersCreateNestedOneWithoutBingo_round_templatesInput
 }
 
 export type bingo_round_templatesUncheckedCreateWithoutSeriesInput = {
+  duplicate_of?: string | null
   id: string
   name: string
   planned_draws?: number
@@ -611,6 +735,8 @@ export type bingo_round_templatesUncheckedCreateWithoutSeriesInput = {
   revision?: number
   created_by: number
   created_at?: Date | string
+  copies?: Prisma.bingo_round_templatesUncheckedCreateNestedManyWithoutOriginalInput
+  assignments?: Prisma.bingo_content_assignmentsUncheckedCreateNestedManyWithoutTemplateInput
 }
 
 export type bingo_round_templatesCreateOrConnectWithoutSeriesInput = {
@@ -643,6 +769,7 @@ export type bingo_round_templatesScalarWhereInput = {
   AND?: Prisma.bingo_round_templatesScalarWhereInput | Prisma.bingo_round_templatesScalarWhereInput[]
   OR?: Prisma.bingo_round_templatesScalarWhereInput[]
   NOT?: Prisma.bingo_round_templatesScalarWhereInput | Prisma.bingo_round_templatesScalarWhereInput[]
+  duplicate_of?: Prisma.UuidNullableFilter<"bingo_round_templates"> | string | null
   id?: Prisma.UuidFilter<"bingo_round_templates"> | string
   eventreihe_id?: Prisma.IntFilter<"bingo_round_templates"> | number
   name?: Prisma.StringFilter<"bingo_round_templates"> | string
@@ -661,11 +788,15 @@ export type bingo_round_templatesCreateWithoutActorInput = {
   config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   revision?: number
   created_at?: Date | string
+  original?: Prisma.bingo_round_templatesCreateNestedOneWithoutCopiesInput
+  copies?: Prisma.bingo_round_templatesCreateNestedManyWithoutOriginalInput
+  assignments?: Prisma.bingo_content_assignmentsCreateNestedManyWithoutTemplateInput
   series: Prisma.eventreihenCreateNestedOneWithoutBingo_round_templatesInput
   source?: Prisma.game_draftsCreateNestedOneWithoutBingo_round_templatesInput
 }
 
 export type bingo_round_templatesUncheckedCreateWithoutActorInput = {
+  duplicate_of?: string | null
   id: string
   eventreihe_id: number
   name: string
@@ -674,6 +805,8 @@ export type bingo_round_templatesUncheckedCreateWithoutActorInput = {
   source_game_id?: string | null
   revision?: number
   created_at?: Date | string
+  copies?: Prisma.bingo_round_templatesUncheckedCreateNestedManyWithoutOriginalInput
+  assignments?: Prisma.bingo_content_assignmentsUncheckedCreateNestedManyWithoutTemplateInput
 }
 
 export type bingo_round_templatesCreateOrConnectWithoutActorInput = {
@@ -709,11 +842,15 @@ export type bingo_round_templatesCreateWithoutSourceInput = {
   config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   revision?: number
   created_at?: Date | string
+  original?: Prisma.bingo_round_templatesCreateNestedOneWithoutCopiesInput
+  copies?: Prisma.bingo_round_templatesCreateNestedManyWithoutOriginalInput
+  assignments?: Prisma.bingo_content_assignmentsCreateNestedManyWithoutTemplateInput
   series: Prisma.eventreihenCreateNestedOneWithoutBingo_round_templatesInput
   actor: Prisma.usersCreateNestedOneWithoutBingo_round_templatesInput
 }
 
 export type bingo_round_templatesUncheckedCreateWithoutSourceInput = {
+  duplicate_of?: string | null
   id: string
   eventreihe_id: number
   name: string
@@ -722,6 +859,8 @@ export type bingo_round_templatesUncheckedCreateWithoutSourceInput = {
   revision?: number
   created_by: number
   created_at?: Date | string
+  copies?: Prisma.bingo_round_templatesUncheckedCreateNestedManyWithoutOriginalInput
+  assignments?: Prisma.bingo_content_assignmentsUncheckedCreateNestedManyWithoutTemplateInput
 }
 
 export type bingo_round_templatesCreateOrConnectWithoutSourceInput = {
@@ -750,7 +889,206 @@ export type bingo_round_templatesUpdateManyWithWhereWithoutSourceInput = {
   data: Prisma.XOR<Prisma.bingo_round_templatesUpdateManyMutationInput, Prisma.bingo_round_templatesUncheckedUpdateManyWithoutSourceInput>
 }
 
+export type bingo_round_templatesCreateWithoutCopiesInput = {
+  id: string
+  name: string
+  planned_draws?: number
+  config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  revision?: number
+  created_at?: Date | string
+  original?: Prisma.bingo_round_templatesCreateNestedOneWithoutCopiesInput
+  assignments?: Prisma.bingo_content_assignmentsCreateNestedManyWithoutTemplateInput
+  series: Prisma.eventreihenCreateNestedOneWithoutBingo_round_templatesInput
+  source?: Prisma.game_draftsCreateNestedOneWithoutBingo_round_templatesInput
+  actor: Prisma.usersCreateNestedOneWithoutBingo_round_templatesInput
+}
+
+export type bingo_round_templatesUncheckedCreateWithoutCopiesInput = {
+  duplicate_of?: string | null
+  id: string
+  eventreihe_id: number
+  name: string
+  planned_draws?: number
+  config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  source_game_id?: string | null
+  revision?: number
+  created_by: number
+  created_at?: Date | string
+  assignments?: Prisma.bingo_content_assignmentsUncheckedCreateNestedManyWithoutTemplateInput
+}
+
+export type bingo_round_templatesCreateOrConnectWithoutCopiesInput = {
+  where: Prisma.bingo_round_templatesWhereUniqueInput
+  create: Prisma.XOR<Prisma.bingo_round_templatesCreateWithoutCopiesInput, Prisma.bingo_round_templatesUncheckedCreateWithoutCopiesInput>
+}
+
+export type bingo_round_templatesCreateWithoutOriginalInput = {
+  id: string
+  name: string
+  planned_draws?: number
+  config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  revision?: number
+  created_at?: Date | string
+  copies?: Prisma.bingo_round_templatesCreateNestedManyWithoutOriginalInput
+  assignments?: Prisma.bingo_content_assignmentsCreateNestedManyWithoutTemplateInput
+  series: Prisma.eventreihenCreateNestedOneWithoutBingo_round_templatesInput
+  source?: Prisma.game_draftsCreateNestedOneWithoutBingo_round_templatesInput
+  actor: Prisma.usersCreateNestedOneWithoutBingo_round_templatesInput
+}
+
+export type bingo_round_templatesUncheckedCreateWithoutOriginalInput = {
+  id: string
+  eventreihe_id: number
+  name: string
+  planned_draws?: number
+  config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  source_game_id?: string | null
+  revision?: number
+  created_by: number
+  created_at?: Date | string
+  copies?: Prisma.bingo_round_templatesUncheckedCreateNestedManyWithoutOriginalInput
+  assignments?: Prisma.bingo_content_assignmentsUncheckedCreateNestedManyWithoutTemplateInput
+}
+
+export type bingo_round_templatesCreateOrConnectWithoutOriginalInput = {
+  where: Prisma.bingo_round_templatesWhereUniqueInput
+  create: Prisma.XOR<Prisma.bingo_round_templatesCreateWithoutOriginalInput, Prisma.bingo_round_templatesUncheckedCreateWithoutOriginalInput>
+}
+
+export type bingo_round_templatesCreateManyOriginalInputEnvelope = {
+  data: Prisma.bingo_round_templatesCreateManyOriginalInput | Prisma.bingo_round_templatesCreateManyOriginalInput[]
+  skipDuplicates?: boolean
+}
+
+export type bingo_round_templatesUpsertWithoutCopiesInput = {
+  update: Prisma.XOR<Prisma.bingo_round_templatesUpdateWithoutCopiesInput, Prisma.bingo_round_templatesUncheckedUpdateWithoutCopiesInput>
+  create: Prisma.XOR<Prisma.bingo_round_templatesCreateWithoutCopiesInput, Prisma.bingo_round_templatesUncheckedCreateWithoutCopiesInput>
+  where?: Prisma.bingo_round_templatesWhereInput
+}
+
+export type bingo_round_templatesUpdateToOneWithWhereWithoutCopiesInput = {
+  where?: Prisma.bingo_round_templatesWhereInput
+  data: Prisma.XOR<Prisma.bingo_round_templatesUpdateWithoutCopiesInput, Prisma.bingo_round_templatesUncheckedUpdateWithoutCopiesInput>
+}
+
+export type bingo_round_templatesUpdateWithoutCopiesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  planned_draws?: Prisma.IntFieldUpdateOperationsInput | number
+  config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  revision?: Prisma.IntFieldUpdateOperationsInput | number
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  original?: Prisma.bingo_round_templatesUpdateOneWithoutCopiesNestedInput
+  assignments?: Prisma.bingo_content_assignmentsUpdateManyWithoutTemplateNestedInput
+  series?: Prisma.eventreihenUpdateOneRequiredWithoutBingo_round_templatesNestedInput
+  source?: Prisma.game_draftsUpdateOneWithoutBingo_round_templatesNestedInput
+  actor?: Prisma.usersUpdateOneRequiredWithoutBingo_round_templatesNestedInput
+}
+
+export type bingo_round_templatesUncheckedUpdateWithoutCopiesInput = {
+  duplicate_of?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  eventreihe_id?: Prisma.IntFieldUpdateOperationsInput | number
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  planned_draws?: Prisma.IntFieldUpdateOperationsInput | number
+  config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  source_game_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  revision?: Prisma.IntFieldUpdateOperationsInput | number
+  created_by?: Prisma.IntFieldUpdateOperationsInput | number
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  assignments?: Prisma.bingo_content_assignmentsUncheckedUpdateManyWithoutTemplateNestedInput
+}
+
+export type bingo_round_templatesUpsertWithWhereUniqueWithoutOriginalInput = {
+  where: Prisma.bingo_round_templatesWhereUniqueInput
+  update: Prisma.XOR<Prisma.bingo_round_templatesUpdateWithoutOriginalInput, Prisma.bingo_round_templatesUncheckedUpdateWithoutOriginalInput>
+  create: Prisma.XOR<Prisma.bingo_round_templatesCreateWithoutOriginalInput, Prisma.bingo_round_templatesUncheckedCreateWithoutOriginalInput>
+}
+
+export type bingo_round_templatesUpdateWithWhereUniqueWithoutOriginalInput = {
+  where: Prisma.bingo_round_templatesWhereUniqueInput
+  data: Prisma.XOR<Prisma.bingo_round_templatesUpdateWithoutOriginalInput, Prisma.bingo_round_templatesUncheckedUpdateWithoutOriginalInput>
+}
+
+export type bingo_round_templatesUpdateManyWithWhereWithoutOriginalInput = {
+  where: Prisma.bingo_round_templatesScalarWhereInput
+  data: Prisma.XOR<Prisma.bingo_round_templatesUpdateManyMutationInput, Prisma.bingo_round_templatesUncheckedUpdateManyWithoutOriginalInput>
+}
+
+export type bingo_round_templatesCreateWithoutAssignmentsInput = {
+  id: string
+  name: string
+  planned_draws?: number
+  config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  revision?: number
+  created_at?: Date | string
+  original?: Prisma.bingo_round_templatesCreateNestedOneWithoutCopiesInput
+  copies?: Prisma.bingo_round_templatesCreateNestedManyWithoutOriginalInput
+  series: Prisma.eventreihenCreateNestedOneWithoutBingo_round_templatesInput
+  source?: Prisma.game_draftsCreateNestedOneWithoutBingo_round_templatesInput
+  actor: Prisma.usersCreateNestedOneWithoutBingo_round_templatesInput
+}
+
+export type bingo_round_templatesUncheckedCreateWithoutAssignmentsInput = {
+  duplicate_of?: string | null
+  id: string
+  eventreihe_id: number
+  name: string
+  planned_draws?: number
+  config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  source_game_id?: string | null
+  revision?: number
+  created_by: number
+  created_at?: Date | string
+  copies?: Prisma.bingo_round_templatesUncheckedCreateNestedManyWithoutOriginalInput
+}
+
+export type bingo_round_templatesCreateOrConnectWithoutAssignmentsInput = {
+  where: Prisma.bingo_round_templatesWhereUniqueInput
+  create: Prisma.XOR<Prisma.bingo_round_templatesCreateWithoutAssignmentsInput, Prisma.bingo_round_templatesUncheckedCreateWithoutAssignmentsInput>
+}
+
+export type bingo_round_templatesUpsertWithoutAssignmentsInput = {
+  update: Prisma.XOR<Prisma.bingo_round_templatesUpdateWithoutAssignmentsInput, Prisma.bingo_round_templatesUncheckedUpdateWithoutAssignmentsInput>
+  create: Prisma.XOR<Prisma.bingo_round_templatesCreateWithoutAssignmentsInput, Prisma.bingo_round_templatesUncheckedCreateWithoutAssignmentsInput>
+  where?: Prisma.bingo_round_templatesWhereInput
+}
+
+export type bingo_round_templatesUpdateToOneWithWhereWithoutAssignmentsInput = {
+  where?: Prisma.bingo_round_templatesWhereInput
+  data: Prisma.XOR<Prisma.bingo_round_templatesUpdateWithoutAssignmentsInput, Prisma.bingo_round_templatesUncheckedUpdateWithoutAssignmentsInput>
+}
+
+export type bingo_round_templatesUpdateWithoutAssignmentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  planned_draws?: Prisma.IntFieldUpdateOperationsInput | number
+  config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  revision?: Prisma.IntFieldUpdateOperationsInput | number
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  original?: Prisma.bingo_round_templatesUpdateOneWithoutCopiesNestedInput
+  copies?: Prisma.bingo_round_templatesUpdateManyWithoutOriginalNestedInput
+  series?: Prisma.eventreihenUpdateOneRequiredWithoutBingo_round_templatesNestedInput
+  source?: Prisma.game_draftsUpdateOneWithoutBingo_round_templatesNestedInput
+  actor?: Prisma.usersUpdateOneRequiredWithoutBingo_round_templatesNestedInput
+}
+
+export type bingo_round_templatesUncheckedUpdateWithoutAssignmentsInput = {
+  duplicate_of?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  eventreihe_id?: Prisma.IntFieldUpdateOperationsInput | number
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  planned_draws?: Prisma.IntFieldUpdateOperationsInput | number
+  config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  source_game_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  revision?: Prisma.IntFieldUpdateOperationsInput | number
+  created_by?: Prisma.IntFieldUpdateOperationsInput | number
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  copies?: Prisma.bingo_round_templatesUncheckedUpdateManyWithoutOriginalNestedInput
+}
+
 export type bingo_round_templatesCreateManySeriesInput = {
+  duplicate_of?: string | null
   id: string
   name: string
   planned_draws?: number
@@ -768,11 +1106,15 @@ export type bingo_round_templatesUpdateWithoutSeriesInput = {
   config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   revision?: Prisma.IntFieldUpdateOperationsInput | number
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  original?: Prisma.bingo_round_templatesUpdateOneWithoutCopiesNestedInput
+  copies?: Prisma.bingo_round_templatesUpdateManyWithoutOriginalNestedInput
+  assignments?: Prisma.bingo_content_assignmentsUpdateManyWithoutTemplateNestedInput
   source?: Prisma.game_draftsUpdateOneWithoutBingo_round_templatesNestedInput
   actor?: Prisma.usersUpdateOneRequiredWithoutBingo_round_templatesNestedInput
 }
 
 export type bingo_round_templatesUncheckedUpdateWithoutSeriesInput = {
+  duplicate_of?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   planned_draws?: Prisma.IntFieldUpdateOperationsInput | number
@@ -781,9 +1123,12 @@ export type bingo_round_templatesUncheckedUpdateWithoutSeriesInput = {
   revision?: Prisma.IntFieldUpdateOperationsInput | number
   created_by?: Prisma.IntFieldUpdateOperationsInput | number
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  copies?: Prisma.bingo_round_templatesUncheckedUpdateManyWithoutOriginalNestedInput
+  assignments?: Prisma.bingo_content_assignmentsUncheckedUpdateManyWithoutTemplateNestedInput
 }
 
 export type bingo_round_templatesUncheckedUpdateManyWithoutSeriesInput = {
+  duplicate_of?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   planned_draws?: Prisma.IntFieldUpdateOperationsInput | number
@@ -795,6 +1140,7 @@ export type bingo_round_templatesUncheckedUpdateManyWithoutSeriesInput = {
 }
 
 export type bingo_round_templatesCreateManyActorInput = {
+  duplicate_of?: string | null
   id: string
   eventreihe_id: number
   name: string
@@ -812,11 +1158,15 @@ export type bingo_round_templatesUpdateWithoutActorInput = {
   config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   revision?: Prisma.IntFieldUpdateOperationsInput | number
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  original?: Prisma.bingo_round_templatesUpdateOneWithoutCopiesNestedInput
+  copies?: Prisma.bingo_round_templatesUpdateManyWithoutOriginalNestedInput
+  assignments?: Prisma.bingo_content_assignmentsUpdateManyWithoutTemplateNestedInput
   series?: Prisma.eventreihenUpdateOneRequiredWithoutBingo_round_templatesNestedInput
   source?: Prisma.game_draftsUpdateOneWithoutBingo_round_templatesNestedInput
 }
 
 export type bingo_round_templatesUncheckedUpdateWithoutActorInput = {
+  duplicate_of?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   eventreihe_id?: Prisma.IntFieldUpdateOperationsInput | number
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -825,9 +1175,12 @@ export type bingo_round_templatesUncheckedUpdateWithoutActorInput = {
   source_game_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   revision?: Prisma.IntFieldUpdateOperationsInput | number
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  copies?: Prisma.bingo_round_templatesUncheckedUpdateManyWithoutOriginalNestedInput
+  assignments?: Prisma.bingo_content_assignmentsUncheckedUpdateManyWithoutTemplateNestedInput
 }
 
 export type bingo_round_templatesUncheckedUpdateManyWithoutActorInput = {
+  duplicate_of?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   eventreihe_id?: Prisma.IntFieldUpdateOperationsInput | number
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -839,6 +1192,7 @@ export type bingo_round_templatesUncheckedUpdateManyWithoutActorInput = {
 }
 
 export type bingo_round_templatesCreateManySourceInput = {
+  duplicate_of?: string | null
   id: string
   eventreihe_id: number
   name: string
@@ -856,11 +1210,15 @@ export type bingo_round_templatesUpdateWithoutSourceInput = {
   config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   revision?: Prisma.IntFieldUpdateOperationsInput | number
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  original?: Prisma.bingo_round_templatesUpdateOneWithoutCopiesNestedInput
+  copies?: Prisma.bingo_round_templatesUpdateManyWithoutOriginalNestedInput
+  assignments?: Prisma.bingo_content_assignmentsUpdateManyWithoutTemplateNestedInput
   series?: Prisma.eventreihenUpdateOneRequiredWithoutBingo_round_templatesNestedInput
   actor?: Prisma.usersUpdateOneRequiredWithoutBingo_round_templatesNestedInput
 }
 
 export type bingo_round_templatesUncheckedUpdateWithoutSourceInput = {
+  duplicate_of?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   eventreihe_id?: Prisma.IntFieldUpdateOperationsInput | number
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -869,9 +1227,12 @@ export type bingo_round_templatesUncheckedUpdateWithoutSourceInput = {
   revision?: Prisma.IntFieldUpdateOperationsInput | number
   created_by?: Prisma.IntFieldUpdateOperationsInput | number
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  copies?: Prisma.bingo_round_templatesUncheckedUpdateManyWithoutOriginalNestedInput
+  assignments?: Prisma.bingo_content_assignmentsUncheckedUpdateManyWithoutTemplateNestedInput
 }
 
 export type bingo_round_templatesUncheckedUpdateManyWithoutSourceInput = {
+  duplicate_of?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   id?: Prisma.StringFieldUpdateOperationsInput | string
   eventreihe_id?: Prisma.IntFieldUpdateOperationsInput | number
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -882,9 +1243,100 @@ export type bingo_round_templatesUncheckedUpdateManyWithoutSourceInput = {
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
+export type bingo_round_templatesCreateManyOriginalInput = {
+  id: string
+  eventreihe_id: number
+  name: string
+  planned_draws?: number
+  config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  source_game_id?: string | null
+  revision?: number
+  created_by: number
+  created_at?: Date | string
+}
+
+export type bingo_round_templatesUpdateWithoutOriginalInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  planned_draws?: Prisma.IntFieldUpdateOperationsInput | number
+  config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  revision?: Prisma.IntFieldUpdateOperationsInput | number
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  copies?: Prisma.bingo_round_templatesUpdateManyWithoutOriginalNestedInput
+  assignments?: Prisma.bingo_content_assignmentsUpdateManyWithoutTemplateNestedInput
+  series?: Prisma.eventreihenUpdateOneRequiredWithoutBingo_round_templatesNestedInput
+  source?: Prisma.game_draftsUpdateOneWithoutBingo_round_templatesNestedInput
+  actor?: Prisma.usersUpdateOneRequiredWithoutBingo_round_templatesNestedInput
+}
+
+export type bingo_round_templatesUncheckedUpdateWithoutOriginalInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  eventreihe_id?: Prisma.IntFieldUpdateOperationsInput | number
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  planned_draws?: Prisma.IntFieldUpdateOperationsInput | number
+  config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  source_game_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  revision?: Prisma.IntFieldUpdateOperationsInput | number
+  created_by?: Prisma.IntFieldUpdateOperationsInput | number
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  copies?: Prisma.bingo_round_templatesUncheckedUpdateManyWithoutOriginalNestedInput
+  assignments?: Prisma.bingo_content_assignmentsUncheckedUpdateManyWithoutTemplateNestedInput
+}
+
+export type bingo_round_templatesUncheckedUpdateManyWithoutOriginalInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  eventreihe_id?: Prisma.IntFieldUpdateOperationsInput | number
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  planned_draws?: Prisma.IntFieldUpdateOperationsInput | number
+  config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  source_game_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  revision?: Prisma.IntFieldUpdateOperationsInput | number
+  created_by?: Prisma.IntFieldUpdateOperationsInput | number
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+
+/**
+ * Count Type Bingo_round_templatesCountOutputType
+ */
+
+export type Bingo_round_templatesCountOutputType = {
+  copies: number
+  assignments: number
+}
+
+export type Bingo_round_templatesCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  copies?: boolean | Bingo_round_templatesCountOutputTypeCountCopiesArgs
+  assignments?: boolean | Bingo_round_templatesCountOutputTypeCountAssignmentsArgs
+}
+
+/**
+ * Bingo_round_templatesCountOutputType without action
+ */
+export type Bingo_round_templatesCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Bingo_round_templatesCountOutputType
+   */
+  select?: Prisma.Bingo_round_templatesCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * Bingo_round_templatesCountOutputType without action
+ */
+export type Bingo_round_templatesCountOutputTypeCountCopiesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.bingo_round_templatesWhereInput
+}
+
+/**
+ * Bingo_round_templatesCountOutputType without action
+ */
+export type Bingo_round_templatesCountOutputTypeCountAssignmentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.bingo_content_assignmentsWhereInput
+}
 
 
 export type bingo_round_templatesSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  duplicate_of?: boolean
   id?: boolean
   eventreihe_id?: boolean
   name?: boolean
@@ -894,12 +1346,17 @@ export type bingo_round_templatesSelect<ExtArgs extends runtime.Types.Extensions
   revision?: boolean
   created_by?: boolean
   created_at?: boolean
+  original?: boolean | Prisma.bingo_round_templates$originalArgs<ExtArgs>
+  copies?: boolean | Prisma.bingo_round_templates$copiesArgs<ExtArgs>
+  assignments?: boolean | Prisma.bingo_round_templates$assignmentsArgs<ExtArgs>
   series?: boolean | Prisma.eventreihenDefaultArgs<ExtArgs>
   source?: boolean | Prisma.bingo_round_templates$sourceArgs<ExtArgs>
   actor?: boolean | Prisma.usersDefaultArgs<ExtArgs>
+  _count?: boolean | Prisma.Bingo_round_templatesCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["bingo_round_templates"]>
 
 export type bingo_round_templatesSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  duplicate_of?: boolean
   id?: boolean
   eventreihe_id?: boolean
   name?: boolean
@@ -909,12 +1366,14 @@ export type bingo_round_templatesSelectCreateManyAndReturn<ExtArgs extends runti
   revision?: boolean
   created_by?: boolean
   created_at?: boolean
+  original?: boolean | Prisma.bingo_round_templates$originalArgs<ExtArgs>
   series?: boolean | Prisma.eventreihenDefaultArgs<ExtArgs>
   source?: boolean | Prisma.bingo_round_templates$sourceArgs<ExtArgs>
   actor?: boolean | Prisma.usersDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["bingo_round_templates"]>
 
 export type bingo_round_templatesSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  duplicate_of?: boolean
   id?: boolean
   eventreihe_id?: boolean
   name?: boolean
@@ -924,12 +1383,14 @@ export type bingo_round_templatesSelectUpdateManyAndReturn<ExtArgs extends runti
   revision?: boolean
   created_by?: boolean
   created_at?: boolean
+  original?: boolean | Prisma.bingo_round_templates$originalArgs<ExtArgs>
   series?: boolean | Prisma.eventreihenDefaultArgs<ExtArgs>
   source?: boolean | Prisma.bingo_round_templates$sourceArgs<ExtArgs>
   actor?: boolean | Prisma.usersDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["bingo_round_templates"]>
 
 export type bingo_round_templatesSelectScalar = {
+  duplicate_of?: boolean
   id?: boolean
   eventreihe_id?: boolean
   name?: boolean
@@ -941,18 +1402,24 @@ export type bingo_round_templatesSelectScalar = {
   created_at?: boolean
 }
 
-export type bingo_round_templatesOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "eventreihe_id" | "name" | "planned_draws" | "config" | "source_game_id" | "revision" | "created_by" | "created_at", ExtArgs["result"]["bingo_round_templates"]>
+export type bingo_round_templatesOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"duplicate_of" | "id" | "eventreihe_id" | "name" | "planned_draws" | "config" | "source_game_id" | "revision" | "created_by" | "created_at", ExtArgs["result"]["bingo_round_templates"]>
 export type bingo_round_templatesInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  original?: boolean | Prisma.bingo_round_templates$originalArgs<ExtArgs>
+  copies?: boolean | Prisma.bingo_round_templates$copiesArgs<ExtArgs>
+  assignments?: boolean | Prisma.bingo_round_templates$assignmentsArgs<ExtArgs>
   series?: boolean | Prisma.eventreihenDefaultArgs<ExtArgs>
   source?: boolean | Prisma.bingo_round_templates$sourceArgs<ExtArgs>
   actor?: boolean | Prisma.usersDefaultArgs<ExtArgs>
+  _count?: boolean | Prisma.Bingo_round_templatesCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type bingo_round_templatesIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  original?: boolean | Prisma.bingo_round_templates$originalArgs<ExtArgs>
   series?: boolean | Prisma.eventreihenDefaultArgs<ExtArgs>
   source?: boolean | Prisma.bingo_round_templates$sourceArgs<ExtArgs>
   actor?: boolean | Prisma.usersDefaultArgs<ExtArgs>
 }
 export type bingo_round_templatesIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  original?: boolean | Prisma.bingo_round_templates$originalArgs<ExtArgs>
   series?: boolean | Prisma.eventreihenDefaultArgs<ExtArgs>
   source?: boolean | Prisma.bingo_round_templates$sourceArgs<ExtArgs>
   actor?: boolean | Prisma.usersDefaultArgs<ExtArgs>
@@ -961,11 +1428,15 @@ export type bingo_round_templatesIncludeUpdateManyAndReturn<ExtArgs extends runt
 export type $bingo_round_templatesPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "bingo_round_templates"
   objects: {
+    original: Prisma.$bingo_round_templatesPayload<ExtArgs> | null
+    copies: Prisma.$bingo_round_templatesPayload<ExtArgs>[]
+    assignments: Prisma.$bingo_content_assignmentsPayload<ExtArgs>[]
     series: Prisma.$eventreihenPayload<ExtArgs>
     source: Prisma.$game_draftsPayload<ExtArgs> | null
     actor: Prisma.$usersPayload<ExtArgs>
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
+    duplicate_of: string | null
     id: string
     eventreihe_id: number
     name: string
@@ -1058,8 +1529,8 @@ export interface bingo_round_templatesDelegate<ExtArgs extends runtime.Types.Ext
    * // Get first 10 Bingo_round_templates
    * const bingo_round_templates = await prisma.bingo_round_templates.findMany({ take: 10 })
    *
-   * // Only select the `id`
-   * const bingo_round_templatesWithIdOnly = await prisma.bingo_round_templates.findMany({ select: { id: true } })
+   * // Only select the `duplicate_of`
+   * const bingo_round_templatesWithDuplicate_ofOnly = await prisma.bingo_round_templates.findMany({ select: { duplicate_of: true } })
    *
    */
   findMany<T extends bingo_round_templatesFindManyArgs>(args?: Prisma.SelectSubset<T, bingo_round_templatesFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$bingo_round_templatesPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
@@ -1103,9 +1574,9 @@ export interface bingo_round_templatesDelegate<ExtArgs extends runtime.Types.Ext
    *   ]
    * })
    *
-   * // Create many Bingo_round_templates and only return the `id`
-   * const bingo_round_templatesWithIdOnly = await prisma.bingo_round_templates.createManyAndReturn({
-   *   select: { id: true },
+   * // Create many Bingo_round_templates and only return the `duplicate_of`
+   * const bingo_round_templatesWithDuplicate_ofOnly = await prisma.bingo_round_templates.createManyAndReturn({
+   *   select: { duplicate_of: true },
    *   data: [
    *     // ... provide data here
    *   ]
@@ -1194,9 +1665,9 @@ export interface bingo_round_templatesDelegate<ExtArgs extends runtime.Types.Ext
    *   ]
    * })
    *
-   * // Update zero or more Bingo_round_templates and only return the `id`
-   * const bingo_round_templatesWithIdOnly = await prisma.bingo_round_templates.updateManyAndReturn({
-   *   select: { id: true },
+   * // Update zero or more Bingo_round_templates and only return the `duplicate_of`
+   * const bingo_round_templatesWithDuplicate_ofOnly = await prisma.bingo_round_templates.updateManyAndReturn({
+   *   select: { duplicate_of: true },
    *   where: {
    *     // ... provide filter here
    *   },
@@ -1369,6 +1840,9 @@ readonly fields: bingo_round_templatesFieldRefs;
  */
 export interface Prisma__bingo_round_templatesClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  original<T extends Prisma.bingo_round_templates$originalArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.bingo_round_templates$originalArgs<ExtArgs>>): Prisma.Prisma__bingo_round_templatesClient<runtime.Types.Result.GetResult<Prisma.$bingo_round_templatesPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  copies<T extends Prisma.bingo_round_templates$copiesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.bingo_round_templates$copiesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$bingo_round_templatesPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  assignments<T extends Prisma.bingo_round_templates$assignmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.bingo_round_templates$assignmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$bingo_content_assignmentsPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   series<T extends Prisma.eventreihenDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.eventreihenDefaultArgs<ExtArgs>>): Prisma.Prisma__eventreihenClient<runtime.Types.Result.GetResult<Prisma.$eventreihenPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   source<T extends Prisma.bingo_round_templates$sourceArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.bingo_round_templates$sourceArgs<ExtArgs>>): Prisma.Prisma__game_draftsClient<runtime.Types.Result.GetResult<Prisma.$game_draftsPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   actor<T extends Prisma.usersDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.usersDefaultArgs<ExtArgs>>): Prisma.Prisma__usersClient<runtime.Types.Result.GetResult<Prisma.$usersPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
@@ -1401,6 +1875,7 @@ export interface Prisma__bingo_round_templatesClient<T, Null = never, ExtArgs ex
  * Fields of the bingo_round_templates model
  */
 export interface bingo_round_templatesFieldRefs {
+  readonly duplicate_of: Prisma.FieldRef<"bingo_round_templates", 'String'>
   readonly id: Prisma.FieldRef<"bingo_round_templates", 'String'>
   readonly eventreihe_id: Prisma.FieldRef<"bingo_round_templates", 'Int'>
   readonly name: Prisma.FieldRef<"bingo_round_templates", 'String'>
@@ -1808,6 +2283,73 @@ export type bingo_round_templatesDeleteManyArgs<ExtArgs extends runtime.Types.Ex
    * Limit how many bingo_round_templates to delete.
    */
   limit?: number
+}
+
+/**
+ * bingo_round_templates.original
+ */
+export type bingo_round_templates$originalArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the bingo_round_templates
+   */
+  select?: Prisma.bingo_round_templatesSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the bingo_round_templates
+   */
+  omit?: Prisma.bingo_round_templatesOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.bingo_round_templatesInclude<ExtArgs> | null
+  where?: Prisma.bingo_round_templatesWhereInput
+}
+
+/**
+ * bingo_round_templates.copies
+ */
+export type bingo_round_templates$copiesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the bingo_round_templates
+   */
+  select?: Prisma.bingo_round_templatesSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the bingo_round_templates
+   */
+  omit?: Prisma.bingo_round_templatesOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.bingo_round_templatesInclude<ExtArgs> | null
+  where?: Prisma.bingo_round_templatesWhereInput
+  orderBy?: Prisma.bingo_round_templatesOrderByWithRelationInput | Prisma.bingo_round_templatesOrderByWithRelationInput[]
+  cursor?: Prisma.bingo_round_templatesWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.Bingo_round_templatesScalarFieldEnum | Prisma.Bingo_round_templatesScalarFieldEnum[]
+}
+
+/**
+ * bingo_round_templates.assignments
+ */
+export type bingo_round_templates$assignmentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the bingo_content_assignments
+   */
+  select?: Prisma.bingo_content_assignmentsSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the bingo_content_assignments
+   */
+  omit?: Prisma.bingo_content_assignmentsOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.bingo_content_assignmentsInclude<ExtArgs> | null
+  where?: Prisma.bingo_content_assignmentsWhereInput
+  orderBy?: Prisma.bingo_content_assignmentsOrderByWithRelationInput | Prisma.bingo_content_assignmentsOrderByWithRelationInput[]
+  cursor?: Prisma.bingo_content_assignmentsWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.Bingo_content_assignmentsScalarFieldEnum | Prisma.Bingo_content_assignmentsScalarFieldEnum[]
 }
 
 /**

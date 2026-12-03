@@ -5,7 +5,7 @@ import { isGameId } from "@/app/games/gameDraft";
 import { BingoPreparationError, denied } from "./policy";
 
 /** Shared fresh authorization and lock order for reads, exports and writes. */
-export async function preparationContext(tx: Prisma.TransactionClient, userId: number, gameId: string, write = false) {
+export async function preparationContext(tx: Prisma.TransactionClient, userId: number, gameId: string, write = false, allowArchivedGame = false) {
   if (!isGameId(gameId)) throw denied();
   if (write) await tx.$queryRaw`SELECT id FROM pubquiz.game_drafts WHERE id=${gameId}::uuid FOR UPDATE`;
   const game = await tx.game_drafts.findUnique({ where: { id: gameId } });
@@ -20,6 +20,7 @@ export async function preparationContext(tx: Prisma.TransactionClient, userId: n
   const choices = await gameSeriesForActor(tx, userId, "BINGO");
   if (!choices.some(c => c.id === game.eventreihe_id && c.canWrite)) throw denied();
   const series = await tx.eventreihen.findUniqueOrThrow({ where: { eventreihe_id: game.eventreihe_id } });
+  if(write&&game.archived_at&&!allowArchivedGame)throw new BingoPreparationError("Archivierte Bingoabende sind schreibgeschützt. Zum Bearbeiten zuerst wiederherstellen.");
   if (write && series.ist_archiviert) throw new BingoPreparationError("Archivierte Eventreihen können nicht verändert werden. Vorhandene Karten können weiterhin exportiert werden.");
   return { game, series };
 }

@@ -50,6 +50,9 @@ jobs:
       - name: Tests
         run: npm test
 
+      - name: Central Bingo content, public calendars and rendered QR regressions
+        run: node --import tsx --test --test-concurrency=1 app/bingo/content/moveEntry.test.ts app/bingo/content/questionReferences.test.ts app/bingo/content/consolidation.test.ts app/calendar/programme.test.ts app/bingo/matching/MatchingEditor.central.browser.test.ts app/rendering/ceremony/BingoCalendarSlide.browser.test.ts
+
       - name: Excel import validation and quiz planning
         run: node --import tsx --test app/fragen/import/excel/import.test.ts app/quiz/quizPlanning.test.ts
 
@@ -186,6 +189,10 @@ jobs:
         env:
           MEDIA_VARIANT_TEST_DATABASE_URL: ${{ env.EDITORIAL_IMPORT_TEST_DATABASE_URL }}
         run: node --import tsx --test scripts/operations/bingo-media-variant-release-plan.test.ts scripts/operations/bingo-media-variant-release.integration.test.ts
+      - name: PostgreSQL exact central Bingo content delta and guarded rollback
+        env:
+          CENTRAL_CONTENT_TEST_DATABASE_URL: ${{ env.EDITORIAL_IMPORT_TEST_DATABASE_URL }}
+        run: node --import tsx --test scripts/operations/bingo-central-content-release-plan.test.ts scripts/operations/bingo-central-content-release.integration.test.ts
       - name: PostgreSQL LOVD manual review analysis (rollback-only synthetic fixture)
         env:
           LOVD_AP5_TEST_DATABASE_URL: ${{ env.DATABASE_URL }}

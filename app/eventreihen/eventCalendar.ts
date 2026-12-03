@@ -70,7 +70,7 @@ function foldCalendarLine(line: string) {
   return folded;
 }
 
-function serializeCalendar(lines: string[]) {
+export function serializeCalendar(lines: string[]) {
   return `${lines.flatMap(foldCalendarLine).join("\r\n")}\r\n`;
 }
 
@@ -102,13 +102,8 @@ function normalizeCalendarEvents(
     });
 }
 
-function buildCalendar(
-  calendarName: string,
-  events: CalendarEvent[],
-  generatedAt: Date,
-) {
-
-  const lines = [
+export function calendarEnvelope(calendarName:string){
+  return [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
     "PRODID:-//Phil Gud Entertainment//Eventreihen-Kalender//DE",
@@ -134,6 +129,15 @@ function buildCalendar(
     "END:STANDARD",
     "END:VTIMEZONE",
   ];
+}
+
+function buildCalendar(
+  calendarName: string,
+  events: CalendarEvent[],
+  generatedAt: Date,
+) {
+
+  const lines = calendarEnvelope(calendarName);
 
   for (const { quiz, date, description, seriesId, seriesName } of events) {
     const calendarDate = formatCalendarDate(date);

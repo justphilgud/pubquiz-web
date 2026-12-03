@@ -1,3 +1,4 @@
+import {verifyCentralContentPlan} from './bingo-central-content-release-plan';
 import {verifyMediaVariantPlan} from './bingo-media-variant-release-plan';
 import {verifySheetCodePlan} from './bingo-sheet-code-release-plan';
 import {verifyNumericWildcardPlan} from './bingo-numeric-wildcard-release-plan';
@@ -19,6 +20,7 @@ export function featurePlanFor(baselineSha:string,files:readonly Migration[],sch
  return {version:1,kind:'NO_DELTA',baselineSha,migrationCount:files.length,lastMigration:files.at(-1)!.name,manifestSha256:hash(JSON.stringify(manifest(files))),schemaSha256:hash(schema)};
 }
 export function verifyFeaturePlan(value:unknown,baseline:string,candidate:string,before:readonly Migration[],after:readonly Migration[],beforeSchema:string,afterSchema:string){
+ if(value&&typeof value==='object'&&'kind' in value&&value.kind==='BINGO_CENTRAL_CONTENT')return verifyCentralContentPlan(value,baseline,candidate,before,after,beforeSchema,afterSchema);
  if(value&&typeof value==='object'&&'kind' in value&&value.kind==='BINGO_MEDIA_VARIANTS')return verifyMediaVariantPlan(value,baseline,candidate,before,after,beforeSchema,afterSchema);
  if(value&&typeof value==='object'&&'kind' in value&&value.kind==='BINGO_NUMERIC_WILDCARDS')return verifyNumericWildcardPlan(value,baseline,candidate,before,after,beforeSchema,afterSchema);
  if(value&&typeof value==='object'&&'kind' in value&&value.kind==='BINGO_SHEET_CODES')return verifySheetCodePlan(value,baseline,candidate,before,after,beforeSchema,afterSchema);

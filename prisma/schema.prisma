@@ -1591,6 +1591,10 @@ model benutzer_reihenrollen {
 
 /// Standalone non-playable game instances. No Quiz identity or live state.
 model game_drafts {
+  is_content_workspace Boolean @default(false)
+  archived_at DateTime? @db.Timestamptz(3)
+  content_assignments bingo_content_assignments[]
+  public_event game_public_events?
   bingo_card_set_settings bingo_card_set_settings?
   bingo_evening_card_sets bingo_evening_card_sets[]
   ceremony game_ceremonies?
@@ -1658,6 +1662,7 @@ model bingo_matching_assets {
  @@schema("pubquiz")
 }
 model bingo_rounds {
+  content_assignments bingo_content_assignments[]
   bingo_wildcard_series bingo_wildcard_series[]
   presentation_color String? @db.VarChar(7)
   bingo_print_job_items bingo_print_job_items[]
@@ -1929,6 +1934,10 @@ model excel_question_import_receipts {
 }
 
 model bingo_round_templates {
+  duplicate_of String? @db.Uuid
+  original bingo_round_templates? @relation("BingoContentCopies",fields:[duplicate_of],references:[id],onDelete:Restrict,onUpdate:NoAction)
+  copies bingo_round_templates[] @relation("BingoContentCopies")
+  assignments bingo_content_assignments[]
   id String @id @db.Uuid
   eventreihe_id Int
   name String @db.VarChar(80)
@@ -2012,4 +2021,39 @@ model bingo_code_rounds {
   round_number Int
   @@id([game_id,round_number])
   @@schema("pubquiz")
+}
+
+
+/// A central editorial source; round.term_snapshot is its materialized/frozen revision.
+model bingo_content_assignments {
+ id String @id @db.Uuid
+ template_id String @db.Uuid
+ game_id String @db.Uuid
+ round_id String? @db.Uuid
+ template_revision Int
+ revision Int @default(0)
+ detached_at DateTime? @db.Timestamptz(3)
+ created_at DateTime @default(now()) @db.Timestamptz(3)
+ template bingo_round_templates @relation(fields:[template_id],references:[id],onDelete:Restrict)
+ game game_drafts @relation(fields:[game_id],references:[id],onDelete:Restrict)
+ round bingo_rounds? @relation(fields:[round_id,game_id],references:[id,game_id],onDelete:Restrict,onUpdate:NoAction)
+ @@index([template_id,game_id],map:"bingo_content_assignments_template_game")
+ @@index([round_id],map:"bingo_content_assignments_round")
+ @@schema("pubquiz")
+}
+
+/// Explicit public metadata; no internal game fields are exposed implicitly.
+model game_public_events {
+ game_id String @id @db.Uuid
+ visible Boolean @default(false)
+ title String @db.VarChar(150)
+ description String? @db.VarChar(2000)
+ venue String? @db.VarChar(200)
+ public_url String? @db.VarChar(2048)
+ ends_at DateTime? @db.Timestamptz(3)
+ cancelled Boolean @default(false)
+ revision Int @default(0)
+ updated_at DateTime @default(now()) @db.Timestamptz(3)
+ game game_drafts @relation(fields:[game_id],references:[id],onDelete:Restrict)
+ @@schema("pubquiz")
 }

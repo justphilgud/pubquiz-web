@@ -97,6 +97,8 @@ test("real PostgreSQL migration, current Actions, product lifecycle and legacy g
   // Advance only this isolated fixture to the current additive scalar schema;
   // the historical migration and unchanged preservation assertions ran above.
   for(const name of ['20261027180000_bingo_preparation','20261027210000_bingo_print_design','20261027213000_bingo_label_allocation','20261119120000_podium_snapshot','20261119150000_add_quiz_mode'])await db.query(readFileSync(`prisma/migrations/${name}/migration.sql`,'utf8'));
+  await db.query(readFileSync('prisma/migrations/20261125120000_bingo_round_content/migration.sql','utf8'));
+  await db.query(readFileSync('prisma/migrations/20261203100000_bingo_central_content/migration.sql','utf8'));
   const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: target.toString() }) });
   let currentUser = 1;
   const fixture = { db: prisma, session: () => ({ user: { id: String(currentUser) } }) };

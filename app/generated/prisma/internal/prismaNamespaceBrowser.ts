@@ -138,7 +138,9 @@ export const ModelName = {
   bingo_print_jobs: 'bingo_print_jobs',
   bingo_print_job_items: 'bingo_print_job_items',
   bingo_code_evenings: 'bingo_code_evenings',
-  bingo_code_rounds: 'bingo_code_rounds'
+  bingo_code_rounds: 'bingo_code_rounds',
+  bingo_content_assignments: 'bingo_content_assignments',
+  game_public_events: 'game_public_events'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -1137,6 +1139,8 @@ export type Benutzer_reihenrollenScalarFieldEnum = (typeof Benutzer_reihenrollen
 
 
 export const Game_draftsScalarFieldEnum = {
+  is_content_workspace: 'is_content_workspace',
+  archived_at: 'archived_at',
   bingo_print_config: 'bingo_print_config',
   shared_design_template_id: 'shared_design_template_id',
   id: 'id',
@@ -1404,6 +1408,7 @@ export type Excel_question_import_receiptsScalarFieldEnum = (typeof Excel_questi
 
 
 export const Bingo_round_templatesScalarFieldEnum = {
+  duplicate_of: 'duplicate_of',
   id: 'id',
   eventreihe_id: 'eventreihe_id',
   name: 'name',
@@ -1489,6 +1494,36 @@ export const Bingo_code_roundsScalarFieldEnum = {
 } as const
 
 export type Bingo_code_roundsScalarFieldEnum = (typeof Bingo_code_roundsScalarFieldEnum)[keyof typeof Bingo_code_roundsScalarFieldEnum]
+
+
+export const Bingo_content_assignmentsScalarFieldEnum = {
+  id: 'id',
+  template_id: 'template_id',
+  game_id: 'game_id',
+  round_id: 'round_id',
+  template_revision: 'template_revision',
+  revision: 'revision',
+  detached_at: 'detached_at',
+  created_at: 'created_at'
+} as const
+
+export type Bingo_content_assignmentsScalarFieldEnum = (typeof Bingo_content_assignmentsScalarFieldEnum)[keyof typeof Bingo_content_assignmentsScalarFieldEnum]
+
+
+export const Game_public_eventsScalarFieldEnum = {
+  game_id: 'game_id',
+  visible: 'visible',
+  title: 'title',
+  description: 'description',
+  venue: 'venue',
+  public_url: 'public_url',
+  ends_at: 'ends_at',
+  cancelled: 'cancelled',
+  revision: 'revision',
+  updated_at: 'updated_at'
+} as const
+
+export type Game_public_eventsScalarFieldEnum = (typeof Game_public_eventsScalarFieldEnum)[keyof typeof Game_public_eventsScalarFieldEnum]
 
 
 export const SortOrder = {

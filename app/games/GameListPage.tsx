@@ -15,14 +15,15 @@ export default async function GameListPage({ type, searchParams, seriesId }: { t
   const { actor } = await requireActor();
   const query = await searchParams ?? {};
   if (query.series !== undefined && (typeof query.series !== "string" || !/^[1-9]\d*$/.test(query.series) || !Number.isSafeInteger(Number(query.series)))) notFound();
+  if(query.archived!==undefined&&query.archived!=='1')notFound();
   const selected = seriesId ?? (query.series ? Number(query.series) : undefined);
-  const { choices, games } = await listGameDrafts(actor.userId, type, selected).catch(error => { if (error instanceof GameDraftError) notFound(); throw error; });
+  const { choices, games } = await listGameDrafts(actor.userId, type, selected,query.archived==='1').catch(error => { if (error instanceof GameDraftError) notFound(); throw error; });
   const info = gameTypeInfo[type];
   const statuses = type === "BINGO" ? await readBingoStatuses(games.map(g=>g.id)) : {};
   if(type==='BINGO'){
     if(query.status!==undefined&&!isBingoStatus(query.status))notFound();
     const stats=await readBingoOverviewStats(games.map(g=>g.id));
-    return <><AppHeader/><BingoOverview games={games} choices={choices} statuses={statuses} stats={stats} selected={selected??null} status={typeof query.status==='string'?query.status:''}/></>;
+    return <><AppHeader/><BingoOverview games={games} choices={choices} statuses={statuses} stats={stats} selected={selected??null} status={typeof query.status==='string'?query.status:''} archived={query.archived==='1'}/></>;
   }
   const collection = `${info.path}${selected ? `?series=${selected}` : ""}`;
   const mayCreate = choices.some(c => c.canCreate && (selected === undefined || c.id === selected));

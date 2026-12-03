@@ -59,6 +59,7 @@ test("shared design additive migration, real policies, inheritance and frozen ru
   await db.query(migration);
   assert.deepEqual((await db.query("SELECT to_jsonb(t)-'shared_design_template_id'-'shared_design_snapshot' data FROM pubquiz.quiz t")).rows[0].data,quizBefore);
   assert.deepEqual((await db.query("SELECT to_jsonb(t)-'shared_design_template_id' data FROM pubquiz.game_drafts t ORDER BY id")).rows.map(r=>r.data),gameBefore);
+  await db.query(readFileSync('prisma/migrations/20261203100000_bingo_central_content/migration.sql','utf8'));
   const prisma=new PrismaClient({adapter:new PrismaPg({connectionString:target.toString()})});context.after(()=>prisma.$disconnect());
   let currentUser:number|null=1;
   const bundle=await build({stdin:{contents:"export * from './app/rendering/sharedDesign/sharedDesignRepository.server'; export * as actions from './app/rendering/sharedDesign/actions'; export * from './app/rendering/resolveQuizTemplates.server'; export {starteQuiz} from './app/quiz/[quizId]/praesentation/statusActions'; export {createQuiz, createSchnellQuiz, updateQuiz} from './app/quiz/actions'; export {saveIntroSlide} from './app/quiz/[quizId]/slides/fixedSlideActions'; export {setPresentationTemplateArchived} from './app/rendering/presentationTemplates/actions'; export {listManagedPresentationTemplates} from './app/rendering/presentationTemplates/presentationTemplateRepository.server';",resolveDir:process.cwd()},bundle:true,write:false,platform:'node',format:'cjs',packages:'external',plugins:[{name:'real-database',setup(b){

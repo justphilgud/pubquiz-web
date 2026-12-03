@@ -20,6 +20,7 @@ export async function writeRoundTerms(userId:number,input:unknown){
     if(!prep||prep.revision!==value.revision)throw new BingoPreparationError('Die Vorbereitung wurde inzwischen geändert. Bitte neu laden; deine Eingaben bleiben erhalten.');
     const round=await tx.bingo_rounds.findFirst({where:{id:value.roundId as string,game_id:game.id},include:{series:true}});
     if(!round)throw denied();
+    if(await tx.bingo_content_assignments.count({where:{round_id:round.id}}))throw new BingoPreparationError('Zentrale Zuordnung bitte im Content bearbeiten.');
     if(round.series.length||await tx.bingo_card_series.count({where:{origin_round_id:round.id,NOT:{wildcard:{is:{scope:'NUMERIC'}}}}}))throw new BingoPreparationError('Diese Runde hat bereits Karten. Ihre Zuordnung bleibt erhalten. Bitte für ein anderes Begriffsset eine neue Runde anlegen.');
     if((await tx.$queryRaw<{id:string}[]>`SELECT f.round_id id FROM pubquiz.bingo_event_rounds f JOIN pubquiz.bingo_live_runs r ON r.id=f.run_id WHERE f.round_id=${round.id}::uuid AND r.status IN ('RUNNING','PAUSED') LIMIT 1`).length)throw new BingoPreparationError('Die gestartete Runde bleibt unverändert.');
     if(config)await tx.bingo_term_sets.create({data:{id:randomUUID(),game_id:game.id,config:config as unknown as Prisma.InputJsonValue},select:{id:true}});

@@ -13,13 +13,8 @@ export type ModernPrintSnapshot = Omit<SquareSnapshot,'version'> & {version:3;te
 export type ReferencePrintSnapshot = Omit<ModernPrintSnapshot,"version"> & {version:4;codeFont:EmbeddedAsset;templateSource?:{id:string;name:string}};
 export type PrintSnapshot = LegacyPrintSnapshot | SquareSnapshot | ModernPrintSnapshot | ReferencePrintSnapshot;
 export const sha256 = (bytes: Uint8Array | string) => createHash("sha256").update(bytes).digest("hex");
-export function canonical(value: unknown): string {
-  if (Array.isArray(value)) return `[${value.map(canonical).join(",")}]`;
-  if (value && typeof value === "object") return `{${Object.entries(value).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0).map(([k, v]) => `${JSON.stringify(k)}:${canonical(v)}`).join(",")}}`;
-  const encoded = JSON.stringify(value);
-  if (encoded === undefined) throw new Error("PRINT_VALUE_INVALID");
-  return encoded;
-}
+import {canonical} from './canonical';
+export {canonical} from './canonical';
 export const designHash = (design: SharedDesign) => sha256(canonical(design));
 export function asset(name: string, bytes: Uint8Array): EmbeddedAsset {
   return { name, bytes: Buffer.from(bytes).toString("base64"), sha256: sha256(bytes) };

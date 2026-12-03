@@ -70,6 +70,7 @@ test("additive game-team migration and real Actions with isolated PostgreSQL on 
   await db.query(readFileSync("prisma/migrations/20261027210000_bingo_print_design/migration.sql", "utf8"));
   await db.query(readFileSync("prisma/migrations/20261027213000_bingo_label_allocation/migration.sql", "utf8"));
   assert.deepEqual((await db.query("SELECT to_jsonb(g) data FROM pubquiz.game_drafts g WHERE id='99000000-0000-4000-8000-000000000001'")).rows[0].data,{...draftBefore,bingo_print_config:null});
+  await db.query(readFileSync('prisma/migrations/20261203100000_bingo_central_content/migration.sql','utf8'));
   const prisma = new PrismaClient({adapter:new PrismaPg({connectionString:target.toString()})});
   context.after(async()=>{await prisma.$disconnect();});
   let currentUser: number | null = 3;

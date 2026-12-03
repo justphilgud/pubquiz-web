@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "kind": "NO_DELTA",
-  "baselineSha": "ba6b1a6c3b5b9097d26d93ef7515e34bf714fca0",
-  "migrationCount": 86,
-  "lastMigration": "20261201130000_bingo_media_variant_slots",
-  "manifestSha256": "60a21605f1a74397351f9e4547752e4f198ae34cfa4fdff9e6503cc51a8bea1f",
-  "schemaSha256": "c5f5e5384a092003922a35cfeb887aa7049d60896b4e17caae4f1e23dd3fa6b6"
+  "kind": "BINGO_CENTRAL_CONTENT",
+  "baselineSha": "d7e43f0e649168e80e568df0d5f861a5b9b88e0e",
+  "migrationCount": 87,
+  "lastMigration": "20261203100000_bingo_central_content",
+  "manifestSha256": "e61a818a6bf5ff03ad10f85da95c3fed4c7bcc0d5300e344e83a9f212cf69313",
+  "schemaSha256": "b02c7fcbeae6caef1feb117f74687d85042cabff166adb459e01c7f79a694d9c"
 }

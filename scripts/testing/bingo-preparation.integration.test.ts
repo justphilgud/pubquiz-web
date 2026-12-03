@@ -1,3 +1,4 @@
+import {exerciseCentralContent} from './bingo-central-content.acceptance';
 import {exerciseLiveModeration} from './bingo-live-moderation.acceptance';
 import {exerciseCardSet} from './bingo-card-set.acceptance';
 import {exerciseBingoEvening} from "./bingo-evening.acceptance";
@@ -30,7 +31,7 @@ import { exerciseBingoLive } from "./bingo-live.acceptance";
 import { verifyBingoRestore } from "./bingo-live.restore";
 
 const base = process.env.BINGO_PREPARATION_TEST_DATABASE_URL;
-test("AP2 additive empty/populated migration and actual PostgreSQL policies, concurrency and immutable cards", { skip: !base, timeout: 240000 }, async t => {
+test("AP2 additive empty/populated migration and actual PostgreSQL policies, concurrency and immutable cards", { skip: !base, timeout: 360000 }, async t => {
   const target = new URL(base!);
   assert.ok(["127.0.0.1", "localhost", "ep-dry-dust-aljik09f-pooler.c-3.eu-central-1.aws.neon.tech"].includes(target.hostname));
   assert.match(target.pathname, /^\/(neondb|editorial_import_ci)$/);
@@ -85,10 +86,11 @@ test("AP2 additive empty/populated migration and actual PostgreSQL policies, con
   assert.deepEqual(await legacyV2.read(),legacyV2.before,"V3 migration preserves genuine pre-existing card IDs, cells, print snapshot, round and prefix");
   assert.deepEqual((await db.query("SELECT to_jsonb(q) data FROM pubquiz.quiz q WHERE quiz_id=11")).rows[0].data, before);
   assert.deepEqual((await db.query("SELECT * FROM pubquiz.benutzer_reihenrollen ORDER BY benutzer_id")).rows, roles);
+  await db.query(readFileSync('prisma/migrations/20261203100000_bingo_central_content/migration.sql','utf8'));
   const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: target.toString() }), log:[{emit:"event",level:"query"}] });
   const pollingQueries:string[]=[];prisma.$on("query",e=>pollingQueries.push(e.query));
   t.after(async () => { await prisma.$disconnect(); });
-  const bundle = await build({ stdin: { contents: "export * from './app/bingo/preparation/repository.server';export * as cardSetWrite from './app/bingo/preparation/cardSetRepository.server';export * as cardSet from './app/bingo/preparation/cardSetRead.server';export * as cardSetPdf from './app/bingo/preparation/cardSetPdf.server'; export * as ceremony from './app/bingo/ceremonyRepository.server'; export * as content from './app/bingo/content/repository.server'; export * as evening from './app/bingo/preparation/eveningPrint.server'; export * as audit from './app/bingo/preparation/cardAudit.server';export * as proof from './app/bingo/live/readCheckedCard.server'; export * as live from './app/bingo/live/repository.server'; export * as print from './app/bingo/preparation/printDesignRepository.server'; export * as games from './app/games/gameDraftRepository.server'; export * as eventRun from './app/bingo/live/eventRepository.server'; export * as creation from './app/bingo/eventCreation.server'; export * as settings from './app/eventreihen/settingsRepository.server';export * as terms from './app/bingo/preparation/termRepository.server';export * as polling from './app/bingo/live/pollVersion.server';export * as pollRoute from './app/api/bingo/live/[gameId]/route';export * as matching from './app/bingo/matching/repository.server';export * as sources from './app/bingo/matching/source.server';export * from './app/bingo/preparation/pdf.server';", resolveDir: process.cwd() }, bundle: true, write: false, platform: "node", format: "cjs", packages: "external", plugins: [{ name: "database", setup(b) {
+  const bundle = await build({ stdin: { contents: "export * from './app/bingo/preparation/repository.server';export * as cardSetWrite from './app/bingo/preparation/cardSetRepository.server';export * as cardSet from './app/bingo/preparation/cardSetRead.server';export * as cardSetPdf from './app/bingo/preparation/cardSetPdf.server'; export * as ceremony from './app/bingo/ceremonyRepository.server'; export * as content from './app/bingo/content/repository.server';export * as links from './app/bingo/content/links.server';export * as archive from './app/bingo/content/archive.server'; export * as evening from './app/bingo/preparation/eveningPrint.server'; export * as audit from './app/bingo/preparation/cardAudit.server';export * as proof from './app/bingo/live/readCheckedCard.server'; export * as live from './app/bingo/live/repository.server'; export * as print from './app/bingo/preparation/printDesignRepository.server'; export * as games from './app/games/gameDraftRepository.server'; export * as eventRun from './app/bingo/live/eventRepository.server'; export * as creation from './app/bingo/eventCreation.server'; export * as settings from './app/eventreihen/settingsRepository.server';export * as terms from './app/bingo/preparation/termRepository.server';export * as polling from './app/bingo/live/pollVersion.server';export * as pollRoute from './app/api/bingo/live/[gameId]/route';export * as matching from './app/bingo/matching/repository.server';export * as sources from './app/bingo/matching/source.server';export * from './app/bingo/preparation/pdf.server';", resolveDir: process.cwd() }, bundle: true, write: false, platform: "node", format: "cjs", packages: "external", plugins: [{ name: "database", setup(b) {
     b.onResolve({ filter: /^(server-only|@\/auth|@\/app\/lib\/prisma|@\/app\/generated\/prisma\/client)$/ }, a => ({ path: a.path, namespace: "fixture" }));
     b.onLoad({ filter: /.*/, namespace: "fixture" }, a => ({ contents: a.path === "server-only" ? "" : a.path === "@/auth" ? 'export async function auth(){return {user:{id:"1"}}}' : a.path.includes("generated") ? "export const Prisma = globalThis.prismaRuntime;" : "export const prisma = globalThis.fixture;" }));
   } }] });
@@ -233,7 +235,7 @@ test("AP2 additive empty/populated migration and actual PostgreSQL policies, con
   await assert.rejects(api.writePreparation(3, generation)); await assert.rejects(api.readCards(3, game.id, sid));
   await assert.rejects(print.readPrintDesign(3,printTarget));await assert.rejects(print.redesignSeries(3,versionCommand));
   const columns = (await db.query(COLUMN_SQL)).rows[0].coalesce as Column[]; auditColumns(columns);
-  assert.equal(new Set(columns.filter(c => c.table.startsWith("bingo_")).map(c => c.table)).size, 17);
+  assert.equal(new Set(columns.filter(c => c.table.startsWith("bingo_")).map(c => c.table)).size, 18);
   const catalog = (await db.query(CATALOG_SQL)).rows[0].json_build_object as { constraints: { table: string }[] };
   assert.ok(catalog.constraints.filter(c => c.table.startsWith("bingo_")).length > 20);
   for (const table of ["bingo_round_templates", "bingo_print_jobs", "bingo_print_job_items", "bingo_term_sets", "bingo_preparations", "bingo_rounds", "bingo_card_series", "bingo_cards", "bingo_round_series", "bingo_issuance_changes", "bingo_print_versions", "bingo_series_labels"]) {
@@ -333,6 +335,7 @@ test("AP2 additive empty/populated migration and actual PostgreSQL policies, con
   await exerciseBingoEvening(db,runtime.exports as Parameters<typeof exerciseBingoEvening>[1]);
   await exerciseCardSet(db,runtime.exports as Parameters<typeof exerciseCardSet>[1]);
   await exerciseLiveModeration(runtime.exports as Parameters<typeof exerciseLiveModeration>[0]);
+  await exerciseCentralContent(db,runtime.exports as Parameters<typeof exerciseCentralContent>[1],prisma);
   const withMatching=await snapshot();compareSnapshots(withMatching,await snapshot());
   await verifyBingoRestore(target,withMatching);
   console.info('Matching full populated snapshot and isolated restore integrity PASS');

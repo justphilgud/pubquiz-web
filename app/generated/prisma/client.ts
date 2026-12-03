@@ -490,3 +490,13 @@ export type bingo_code_evenings = Prisma.bingo_code_eveningsModel
  *
  */
 export type bingo_code_rounds = Prisma.bingo_code_roundsModel
+/**
+ * Model bingo_content_assignments
+ * A central editorial source; round.term_snapshot is its materialized/frozen revision.
+ */
+export type bingo_content_assignments = Prisma.bingo_content_assignmentsModel
+/**
+ * Model game_public_events
+ * Explicit public metadata; no internal game fields are exposed implicitly.
+ */
+export type game_public_events = Prisma.game_public_eventsModel

@@ -1,0 +1,93 @@
+diff --git a/source/app/PublicEvents.tsx b/source/app/PublicEvents.tsx
+index cd0e389..8d8ad97 100644
+--- a/source/app/PublicEvents.tsx
++++ b/source/app/PublicEvents.tsx
+@@ -1,12 +1,13 @@
+ 'use client';
+ import {useEffect,useState} from 'react';
+-import {dateParts,eventPage,eventApiOrigin,eventSeriesIds,parseEvents,safeLink,type EventData} from '../content/events';
++import {dateParts,eventPage,eventApiOrigin,eventSeriesIds,parseEvents,safeLink,type EventData,type Format} from '../content/events';
+ export default function PublicEvents(){
+  const [data,setData]=useState<EventData|null>(null);
+  const [error,setError]=useState(false);
+  const [failedImages,setFailedImages]=useState<string[]>([]);
+  const [selection,setSelection]=useState<{id:number|null;count:number}>({id:null,count:4});
+  const selected=selection.id;
++ const [format,setFormat]=useState<Format>('ALL');
+  const selectSeries=(id:number|null)=>setSelection({id,count:4});
+  const [retry,setRetry]=useState(0);
+  useEffect(()=>{
+@@ -16,7 +17,7 @@ export default function PublicEvents(){
+    controller?.abort();const current=new AbortController();controller=current;
+    const timeout=setTimeout(()=>current.abort(),12000);
+    try{
+-    const response=await fetch(`${eventApiOrigin}/api/public/events?series=${eventSeriesIds.join(',')}&upcoming=true`,{credentials:'omit',cache:'no-store',signal:current.signal});
++    const response=await fetch(`${eventApiOrigin}/api/public/events?format=ALL&series=${eventSeriesIds.join(',')}&upcoming=true`,{credentials:'omit',cache:'no-store',signal:current.signal});
+     if(!response.ok)throw new Error('Events unavailable');
+     const next=parseEvents(await response.json());
+     if(active&&controller===current){setData(next);setError(false);}
+@@ -31,11 +32,12 @@ export default function PublicEvents(){
+  },[retry]);
+  const activeSeries=data?.series.some(s=>s.id===selected)?selected:null;
+  const visibleCount=activeSeries===selected?selection.count:4;
+- const {events,total,hasMore}=eventPage(data?.events??[],activeSeries,visibleCount);
++ const {events,total,hasMore}=eventPage(data?.events??[],activeSeries,visibleCount,format);
+  const calendarIds=activeSeries===null?eventSeriesIds:[activeSeries];
+- const feed=`${eventApiOrigin}/calendar/public.ics?series=${calendarIds.join(',')}`;
++ const feed=`${eventApiOrigin}/calendar/${format==='QUIZ'?'public':format==='BINGO'?'bingo':'all'}.ics?series=${calendarIds.join(',')}`;
+  return <section id="termine" className="events-section"><div className="section wrap">
+   <div className="events-heading"><div><p className="eyebrow">GUTE ABENDE STEHEN IM KALENDER</p><h2>KOMM VORBEI.</h2><p className="events-intro">Hier treffen wir uns zum nächsten gemeinsamen Abend.</p></div><div className="events-calendar"><a className="textlink" href={feed.replace(/^https?:/,'webcal:')}>Termine abonnieren ↗</a><a className="events-download" href={feed}>Kalenderdatei herunterladen</a></div></div>
++  <div className="event-filters" role="group" aria-label="Veranstaltungsformat">{(['ALL','QUIZ','BINGO'] as const).map(f=><button type="button" key={f} aria-pressed={format===f} onClick={()=>{setFormat(f);setSelection({id:selected,count:4});}}>{f==='ALL'?'Alle Veranstaltungen':f==='QUIZ'?'PubQuiz':'Bingo'}</button>)}</div>
+   {data&&data.series.length>1&&<div className="event-filters" role="group" aria-label="Termine nach Eventreihe filtern"><button type="button" aria-pressed={activeSeries===null} onClick={()=>selectSeries(null)}>Alle Termine</button>{data.series.map(s=><button type="button" key={s.id} aria-pressed={activeSeries===s.id} onClick={()=>selectSeries(s.id)}>{s.name}</button>)}</div>}
+   <div aria-live="polite" aria-atomic="true" className="events-status">{error?<p>Die Termine lassen sich gerade nicht laden. <button type="button" onClick={()=>setRetry(n=>n+1)}>Noch einmal versuchen</button></p>:!data?<p>Die nächsten Termine werden geladen …</p>:events.length===0?<p>Die nächsten Termine stehen noch nicht fest. Schau bald wieder vorbei.</p>:<span className="sr-only">{total} {total===1?'Termin':'Termine'}</span>}</div>
+   <div className="event-list">{events.map(event=>{
+@@ -45,10 +47,10 @@ export default function PublicEvents(){
+    const venueImage=<img key={logo} src={logo} alt={event.location||series.name} loading="lazy" onError={()=>logo&&setFailedImages(previous=>previous.includes(logo)?previous:[...previous,logo])}/>;
+    const description=event.description?.trim();
+    const showDescription=description&&!/^Quizreihe (?:fürs|im) LOVD[.!]?$/i.test(description);
+-   return <article className="event-card" key={event.id}>
++   return <article className="event-card" key={event.uid??`${event.format??'QUIZ'}-${event.id}`}>
+     <time className="event-date" dateTime={event.startsAt||event.date}><span>{date.weekday}</span><strong>{date.day}</strong><span>{date.month}</span></time>
+-    <div className="event-info"><p className="event-series">{series.name}</p><h3>{event.title}</h3><div className="event-links"><a href={`${eventApiOrigin}/calendar/event-series/${series.id}.ics`.replace(/^https?:/,'webcal:')}>Quizreihe abonnieren ↗</a>{link&&<a href={link} target="_blank" rel="noopener noreferrer">Zum Event ↗</a>}</div>{showDescription&&<p className="event-description">{description}</p>}</div>
+-    <div className="event-attend"><div className="event-venue"><div className="event-venue-name"><span>Im</span>{logo&&!failedImages.includes(logo)?<div className="event-image">{venueUrl?<a className="event-venue-link" href={venueUrl} target="_blank" rel="noopener noreferrer" aria-label="LOVD-Webseite öffnen">{venueImage}</a>:venueImage}</div>:<span>{event.location||series.name}</span>}</div><p className="event-meta">{event.time?`um ${event.time}`:'Uhrzeit folgt'}</p></div><div className="event-actions">{reservation&&<a className="button small" href={reservation} target="_blank" rel="noopener noreferrer">Tisch reservieren</a>}</div></div>
++    <div className="event-info"><p className="event-series">{series.name}</p><h3>{event.title}{event.cancelled?' · Abgesagt':''}</h3><div className="event-links"><a href={(event.format==='BINGO'?`${eventApiOrigin}/calendar/bingo.ics?series=${series.id}`:`${eventApiOrigin}/calendar/event-series/${series.id}.ics`).replace(/^https?:/,'webcal:')}>{event.format==='BINGO'?'Bingo abonnieren ↗':'Quizreihe abonnieren ↗'}</a>{link&&<a href={link} target="_blank" rel="noopener noreferrer">Zum Event ↗</a>}</div>{showDescription&&<p className="event-description">{description}</p>}</div>
++    <div className="event-attend"><div className="event-venue"><div className="event-venue-name"><span>Im</span>{logo&&!failedImages.includes(logo)?<div className="event-image">{venueUrl?<a className="event-venue-link" href={venueUrl} target="_blank" rel="noopener noreferrer" aria-label="LOVD-Webseite öffnen">{venueImage}</a>:venueImage}</div>:<span>{event.location||series.name}</span>}</div><p className="event-meta">{event.time?`um ${event.time}`:'Uhrzeit folgt'}</p></div><div className="event-actions">{reservation&&!event.cancelled&&<a className="button small" href={reservation} target="_blank" rel="noopener noreferrer">Tisch reservieren</a>}</div></div>
+    </article>;
+   })}</div>
+   {hasMore&&<button type="button" className="event-more" onClick={()=>setSelection({id:activeSeries,count:visibleCount+4})}>Weitere Termine anzeigen</button>}
+diff --git a/source/content/events.ts b/source/content/events.ts
+index fd1f2dd..065d3e5 100644
+--- a/source/content/events.ts
++++ b/source/content/events.ts
+@@ -3,8 +3,9 @@ const configuredIds = process.env.NEXT_PUBLIC_EVENT_SERIES_IDS?.split(',').map(N
+ if (configuredIds && (!configuredIds.length || configuredIds.some(id => !Number.isSafeInteger(id) || id <= 0))) throw new Error('Invalid public event series configuration');
+ export const eventSeriesIds = configuredIds ?? [2, 3];
+ export const eventApiOrigin = process.env.NEXT_PUBLIC_EVENT_API_ORIGIN || 'https://quiz.philgud.events';
+-export type Series = {id:number; name:string; description:string|null; logoUrl:string|null; calendarPath:string};
+-export type Event = {id:number; seriesId:number; title:string; date:string; time:string|null; startsAt:string|null; location:string|null; mapUrl:string|null; eventUrl:string|null; imageUrl?:string|null; reservationUrl?:string|null; description?:string|null};
++export type Series = {id:number; name:string; description?:string|null; logoUrl?:string|null; calendarPath?:string};
++export type Format = 'ALL'|'QUIZ'|'BINGO';
++export type Event = {uid?:string;format?:'QUIZ'|'BINGO';cancelled?:boolean;id:number|string; seriesId:number; title:string; date:string; time:string|null; startsAt:string|null; location:string|null; mapUrl:string|null; eventUrl:string|null; imageUrl?:string|null; reservationUrl?:string|null; description?:string|null};
+ export type EventData = {series:Series[]; events:Event[]};
+ export function safeLink(value:unknown):string|undefined {
+  if(typeof value!=='string') return;
+@@ -15,15 +16,15 @@ export function parseEvents(value:unknown):EventData {
+  if(d?.version!==1||!Array.isArray(d.series)||!Array.isArray(d.events))throw new Error('Invalid events');
+  const series=d.series.filter(s=>eventSeriesIds.includes(s.id)&&typeof s.name==='string');
+  const ids=new Set(series.map(s=>s.id));
+- const events=d.events.filter(e=>ids.has(e.seriesId)&&Number.isSafeInteger(e.id)&&typeof e.title==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(e.date)).map(e=>({...e,imageUrl:safeLink(e.imageUrl)??null,reservationUrl:safeLink(e.reservationUrl)??null,description:typeof e.description==='string'?e.description:null}));
+- return {series,events:events.sort((a,b)=>a.date.localeCompare(b.date)||(a.time||'').localeCompare(b.time||'')||a.id-b.id)};
++ const events=d.events.filter(e=>ids.has(e.seriesId)&&(Number.isSafeInteger(e.id)||typeof e.id==='string'&&/^(?:[1-9][0-9]*|[a-f0-9-]{36})$/i.test(e.id))&&typeof e.title==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(e.date)).map(e=>({...e,imageUrl:safeLink(e.imageUrl)??null,reservationUrl:safeLink(e.reservationUrl)??null,description:typeof e.description==='string'?e.description:null}));
++ return {series,events:events.sort((a,b)=>a.date.localeCompare(b.date)||(a.time||'').localeCompare(b.time||'')||String(a.id).localeCompare(String(b.id)))};
+ }
+ export function dateParts(date:string) {
+  const d=new Date(date+'T12:00:00Z');
+  return {day:new Intl.DateTimeFormat('de-DE',{day:'2-digit',timeZone:'Europe/Berlin'}).format(d),month:new Intl.DateTimeFormat('de-DE',{month:'short',year:'numeric',timeZone:'Europe/Berlin'}).format(d),weekday:new Intl.DateTimeFormat('de-DE',{weekday:'long',timeZone:'Europe/Berlin'}).format(d)};
+ }
+ 
+-export function eventPage(events:readonly Event[],seriesId:number|null,visibleCount=4){
+- const matching=events.filter(event=>seriesId===null||event.seriesId===seriesId);
++export function eventPage(events:readonly Event[],seriesId:number|null,visibleCount=4,format:Format='ALL'){
++ const matching=events.filter(event=>(seriesId===null||event.seriesId===seriesId)&&(format==='ALL'||(event.format??'QUIZ')===format));
+  return {events:matching.slice(0,visibleCount),total:matching.length,hasMore:matching.length>visibleCount};
+ }
