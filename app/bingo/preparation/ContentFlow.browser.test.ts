@@ -41,7 +41,7 @@ test('wrapped content grip drops on the pointed round, returns below Outro and i
   await until('!!document.querySelector("select")&&!!document.getElementById(document.querySelector("select").closest("div").querySelector("button").getAttribute("aria-describedby"))');
   const pending=`document.querySelector('select').closest('div').querySelector('button')`;
   const drag=async(from:string,to:string)=>{
-   await evaluate("new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))).then(()=>Promise.all(document.getAnimations().filter(a=>a.playState==='running'&&Number.isFinite(a.effect?.getComputedTiming().endTime)).map(a=>a.finished.catch(()=>{}))))");
+   await evaluate("document.fonts.ready.then(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))).then(()=>Promise.all(document.getAnimations().filter(a=>a.playState==='running'&&Number.isFinite(a.effect?.getComputedTiming().endTime)).map(a=>a.finished.catch(()=>{}))))");
    const points=await evaluate(`(()=>{const a=${from},b=${to};const p=a.getBoundingClientRect(),q=b.getBoundingClientRect();return {x:p.x+p.width/2,y:p.y+p.height/2,tx:q.x+q.width/2,ty:q.y+q.height/2}})()`) as {x:number;y:number;tx:number;ty:number};
    await call('Input.dispatchMouseEvent',{type:'mouseMoved',x:points.x,y:points.y},s);await call('Input.dispatchMouseEvent',{type:'mousePressed',x:points.x,y:points.y,button:'left',clickCount:1},s);
    for(let i=1;i<=8;i++){await call('Input.dispatchMouseEvent',{type:'mouseMoved',x:points.x+(points.tx-points.x)*i/8,y:points.y+(points.ty-points.y)*i/8,button:'left',buttons:1},s);await new Promise(r=>setTimeout(r,15));}
