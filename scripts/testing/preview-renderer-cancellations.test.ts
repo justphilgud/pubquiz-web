@@ -2,8 +2,15 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import vm from 'node:vm';
 import {webcrypto} from 'node:crypto';
+import {spawnSync} from 'node:child_process';
 import {PreviewRendererCancellations,rendererFetchObserverScript} from './preview-renderer-cancellations';
 import {PreviewInterceptions} from './preview-interceptions';
+
+test('hosted acceptance starts with native Node as in the workflow and rejects the wrong environment before browser access',()=>{
+ const child=spawnSync(process.execPath,['scripts/testing/bingo-central.http.browser.mjs'],{encoding:'utf8',env:{...process.env,DEPLOYMENT_ENV:'not-preview',DATABASE_URL:'',VERCEL_TOKEN:'',VERCEL_AUTOMATION_BYPASS_SECRET:'',BINGO_EVENING_ACCOUNTS:''}});
+ assert.equal(child.status,1);assert.match(child.stderr,/AssertionError/);assert.match(child.stderr,/not-preview/);
+ assert.doesNotMatch(child.stderr,/ERR_UNSUPPORTED_TYPESCRIPT_SYNTAX|ERR_MODULE_NOT_FOUND|SyntaxError/);
+});
 
 const origin='https://preview.example.invalid',url=origin+'/route?_rsc=private-query';
 function fixture(){
@@ -36,7 +43,8 @@ test('wrong query/frame/session/method/type, ambiguous calls and stale disposal 
 });
 test('observed abort and actual abort rejection confirm cancellation, but settled responses and real errors do not',()=>{
  const f=fixture();f.send('start');f.pause();f.at(25);f.send('aborted');assert.deepEqual(f.evidence.proofs(),[]);f.send('abort');assert.equal(f.evidence.proofs()[0]?.kind,'SIGNAL_ABORT');
- for(const outcome of ['response','error','abort']){const settled=fixture();settled.send('start');settled.pause();settled.send(outcome);settled.evidence.contextsCleared('s');assert.deepEqual(settled.evidence.proofs(),[]);}
+ for(const outcome of ['response','error','abort']){const settled=fixture();settled.send('start');settled.pause();settled.send(outcome);settled.evidence.contextsCleared('s');settled.evidence.contextCreated('s',2,'frame');assert.deepEqual(settled.evidence.proofs(),[]);}
+ const staleAbort=fixture();staleAbort.send('start');staleAbort.pause();staleAbort.at(3000);staleAbort.send('aborted');staleAbort.send('abort');assert.deepEqual(staleAbort.evidence.proofs(),[]);
  // Late settled evidence invalidates an earlier disposal explanation.
  const late=fixture();late.send('start');late.pause();late.evidence.contextsCleared('s');late.evidence.contextCreated('s',2,'frame');assert.equal(late.evidence.proofs().length,1);late.send('response');assert.deepEqual(late.evidence.proofs(),[]);
 });

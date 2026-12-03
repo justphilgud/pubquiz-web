@@ -10,7 +10,9 @@ export class PreviewRendererCancellations {
  private records=new Map<string,RequestRecord>();
  private paused=new Map<string,Paused>();
  private generation=0;
- constructor(private origin:string,private now:()=>number=Date.now){}
+ private origin:string;
+ private now:()=>number;
+ constructor(origin:string,now:()=>number=Date.now){this.origin=origin;this.now=now;}
  private id(session:string,id:string|number){return JSON.stringify([session,id]);}
  private requestKey(url:string,method:string){
   const parsed=new URL(url,this.origin);
