@@ -61,7 +61,7 @@ try{
   await until(()=>evaluate(s,`window.__matchingReload!==${JSON.stringify(marker)}&&document.readyState==='complete'&&document.querySelectorAll('table tbody tr').length===75&&[...document.querySelectorAll('summary')].filter(e=>e.textContent==='Vorlesen prüfen').length===30`),'new complete matching document');
  }
 
- assert.equal(await rows(),75);assert.equal(await evaluate(s,'document.querySelectorAll("summary").length'),75);
+ assert.equal(await rows(),75);assert.equal(await evaluate(s,'document.querySelectorAll("table summary").length'),75);
  const before=await evaluate(s,'[...document.querySelectorAll(`input[aria-label^="Eigener Kartentext Kugel"]`)].map(e=>e.value)');
  await click('Noch offen');await until(async()=>await rows()===0,'no open riddles');await click('Vollständig');await until(async()=>await rows()===75,'75 ready riddles');await click('Alle');
  await evaluate(s,`document.querySelector('[aria-label="Kugel 31: Aus Quizbestand auswählen"]').click()`);
