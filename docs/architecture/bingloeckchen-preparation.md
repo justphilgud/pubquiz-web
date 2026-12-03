@@ -1,8 +1,9 @@
 # Binglöckchen – Vorbereitung 08.12.2026
 
 Erweiterung der Bestandsverträge `bingo-central-content.md`, `bingo-matching.md`
-und `bingo-event-operation.md`. In Umsetzung, keine fachliche Abnahme oder
-Production-Freigabe.
+und `bingo-event-operation.md`. Implementiert und isoliert technisch geprüft.
+Fachliche Abnahme und Production-Freigabe stehen aus; Nachweise im
+[Abnahmebericht](../reviews/bingloeckchen-preparation.md).
 
 ## Abendzuordnung (AP3)
 
@@ -23,8 +24,8 @@ zweiphasiger Nummerierung persistiert. Finale Wildcard-Runde bleibt zuletzt.
 Laufende/pausierte Abläufe, Karten, Ausgabeverlauf und historische/geplante Runden
 schützen Rücknahme/Entfernung. Zentrale Definition bleibt erhalten. DnD und eine
 barrierearme Positionsauswahl verwenden dieselbe serverseitige Operation.
-Echte PostgreSQL-Mitgliedschaft/Placement-Tests sind grün. Gehostete Browserabnahme
-des Bingo-Test-Falls steht noch aus.
+Echte PostgreSQL-Mitgliedschaft/Placement-Tests und gehostete Browserabnahme
+des Bingo-Test-Falls sind grün.
 Matching-internes Drag-and-drop bleibt unverändert.
 
 Auch der direkte Einstieg `/bingo/[gameId]/vorbereitung` lädt nach der bestehenden
@@ -66,9 +67,10 @@ Upload/Wiedergabetest keine vollständige Veranstaltungsbereitschaft behaupten.
 
 `EventContentActionButton` übernimmt vorhandene Quizgrößen/-farben für Edit und
 Copy in beiden Content-Ansichten und im Quiz-Kopierdialog. Bestehende Handler und
-Berechtigungen bleiben. Vergleichsscreenshots und gehostete Bedienprüfung folgen.
+Berechtigungen bleiben. Vergleichsscreenshots und tatsächliche UI-Kopien sind
+im erfolgreichen gehosteten Abnahmebericht belegt.
 
-## Manuelle Anerkennung (AP4, in Umsetzung)
+## Manuelle Anerkennung (AP4)
 
 Ein aktueller `decideCheck`-Befehl darf ausdrücklich `manualStage` (BINGO, DOUBLE,
 TRIPLE) mit Aktion CONFIRM und nicht leerer Begründung enthalten. Er gilt nur für
@@ -91,11 +93,11 @@ Rollback nach erster Nutzung erfordert deshalb einen separat geprüften Adapter;
 kein Löschen neuer Historie und kein improvisiertes Rücksetzen.
 
 Tests `manualCheck.test.ts`: negativer Originalbefund, Begründung/Stufe,
-Gewinner-/Losnutzung ohne Fake-Linie, Doppelbestätigung und Rücknahme. Noch offen:
-gehostete Browserprüfung. Die reale serverseitige PostgreSQL-Prüfung mit Rollen,
+Gewinner-/Losnutzung ohne Fake-Linie, Doppelbestätigung und Rücknahme. Die
+gehostete Moderator-/Publikumsprüfung ist grün. Die PostgreSQL-Prüfung mit Rollen,
 konkurrierender CAS, Request-Retry, Journalreload und Rücknahme ist grün.
 
-## Vorlesequelle (AP5, in Umsetzung)
+## Vorlesequelle (AP5)
 
 `templateData.speechSource` ist optional ORIGINAL/TRANSLATION. Ohne Feld gilt
 weiterhin Übersetzung. `selectedSpeech` liefert exakt den ausgewählten Text und
@@ -111,7 +113,8 @@ Vorlesefragen werden nicht auf irrelevante Pixelstufen-Grenzen geprüft, echte
 Pixel-Fragen behalten deren strenge Prüfung. Auswahl wird im bestehenden JSON
 persistiert; keine Text-/Datenmigration. Änderungen der Vorlesequelle erzeugen
 eine neue Quellrevision, vorhandene ausgegebene Medienfassungen bleiben erhalten.
-Noch offen: gerenderte/Browser-/Ergebnislistenprüfung und gehostete Abnahme.
+Gerenderte/Browser-/Ergebnislistenprüfung und gehostete Abnahme sind grün.
+Hörbare Aussprache und tatsächlich verfügbare Stimmen am Veranstaltungsgerät prüfen.
 
 ## Regressionen
 
@@ -158,6 +161,12 @@ exaktem Membership-CAS-Abgleich erhalten. Platzierte zusätzliche Ziele bleiben
 blockiert und benötigen einen eigenen Konfliktplan. Receipt/Rollback prüfen alle
 beibehaltenen Verweise unverändert; deren Zeilen werden nicht umgeschrieben.
 Produktive Ausführung bleibt bis fachlicher Freigabe und verifiziertem Backup gesperrt.
+
+Bestehende Rückweggrenze: Beim neu angelegten Quellrundenverweis werden
+`detached_at`, `revision` und `template_revision` im direkten Rollback nicht
+zusätzlich verglichen. Abgenommen ist nur der unmittelbare Rückweg ohne solche
+Zwischenänderungen. Nach Änderungen am Quellverweis ist ein eigener unabhängiger
+Konfliktabgleich nötig; der Adapter ist keine öffentliche Server-Action.
 
 AP6-Registry-Abgleich: Die17neuen normalen Musikfragen nutzen den tatsächlichen
 Pflichtslot `question_audio` der Vorlage `musik`. Nur033verwendet

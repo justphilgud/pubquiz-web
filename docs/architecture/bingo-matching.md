@@ -1,6 +1,6 @@
 # Bingo-Matching: Zuordnung, Druck und Präsentation
 
-Erweiterung 03.12.2026 in Umsetzung: Neue Vorlesequellen übernehmen gemäß
+Erweiterung 03.12.2026: Neue Vorlesequellen übernehmen gemäß
 ausdrücklicher Auswahl Original oder Übersetzung; Altbestand ohne Auswahl bleibt
 bei Übersetzung. Nur gewählter Text ist Pflicht. Gespeicherte Bingo-Sprechfassungen
 werden nicht rückwirkend verändert. [Vorlesequelle und Grenzen](bingloeckchen-preparation.md).
@@ -23,8 +23,8 @@ Texte, fremder Assets und veralteter Revisionen.
 `SPEECH` erweitert V2 additiv neben `TEXT` und `MEDIA`. Der Quellenwähler bietet
 bei vorhandenen `TRANSLATION_READ_ALOUD`-Fragen „Vorlesen übernehmen“ an. Er
 übernimmt den ausdrücklich gewählten Original-/Übersetzungstext samt Sprache, Stimme und Tempo
-(ohne Auswahl weiterhin Übersetzung);
-kein Fragentitel, Lösungstext, Originaltext oder neu erzeugter Beschreibungstext.
+(ohne Auswahl weiterhin Übersetzung).
+Kein Fragentitel, Lösungstext, ungewählter Text oder neu erzeugter Beschreibungstext.
 Leerraum und Zeilenumbrüche bleiben exakt erhalten. Die Quelle muss weiterhin
 freigegeben, gültig und nach Quiz- sowie Bingo-Rechten sichtbar sein. Entwürfe
 werden nicht automatisch freigegeben. Ein eigener Suchfilter „Vorlesen“ lädt keine

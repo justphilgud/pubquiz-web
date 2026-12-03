@@ -1,0 +1,15 @@
+{
+  "scope": "Production, read-only; no card or quiz writes",
+  "data": {
+    "rows": [
+      {
+        "checked_at": "2026-12-03T18:09:35.951Z",
+        "reader": "pubquiz_backup_reader",
+        "cards": 840,
+        "card_sha256": "21f02c9f9d1a4cb2fd82dfaf3ab3e0ae5a1de436abeea639140f21911560d3ff"
+      }
+    ],
+    "totalRowCount": 1,
+    "truncated": false
+  }
+}

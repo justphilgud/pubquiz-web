@@ -1,0 +1,608 @@
+{
+  "scope": "Synthetic Preview IDs only. Production IDs remain in zuordnung-150.csv; no new Production question has been allocated.",
+  "run": 47168426056,
+  "sha": "4684eba5f607304d71e1e8c3e87d9b4fc8b17d4e",
+  "templateId": "239eea0a-0ed0-49fb-b130-8aa4bed01da9",
+  "questions": [
+    {
+      "ball": 1,
+      "workingNumber": 1,
+      "questionId": 1458,
+      "previousQuestionId": 1458,
+      "template": "musik_rueckwaerts",
+      "mediaStatus": "AWAITING_USER_UPLOAD"
+    },
+    {
+      "ball": 2,
+      "workingNumber": 2,
+      "questionId": 1459,
+      "previousQuestionId": 1459,
+      "template": "musik_rueckwaerts",
+      "mediaStatus": "AWAITING_USER_UPLOAD"
+    },
+    {
+      "ball": 3,
+      "workingNumber": 3,
+      "questionId": 1460,
+      "previousQuestionId": 1460,
+      "template": "musik_rueckwaerts",
+      "mediaStatus": "AWAITING_USER_UPLOAD"
+    },
+    {
+      "ball": 4,
+      "workingNumber": 4,
+      "questionId": 1461,
+      "previousQuestionId": 1461,
+      "template": "musik_rueckwaerts",
+      "mediaStatus": "AWAITING_USER_UPLOAD"
+    },
+    {
+      "ball": 5,
+      "workingNumber": 5,
+      "questionId": 1462,
+      "previousQuestionId": 1462,
+      "template": "musik_rueckwaerts",
+      "mediaStatus": "AWAITING_USER_UPLOAD"
+    },
+    {
+      "ball": 6,
+      "workingNumber": 6,
+      "questionId": 1463,
+      "previousQuestionId": 1463,
+      "template": "musik_rueckwaerts",
+      "mediaStatus": "AWAITING_USER_UPLOAD"
+    },
+    {
+      "ball": 7,
+      "workingNumber": 7,
+      "questionId": 1464,
+      "previousQuestionId": 1464,
+      "template": "musik_rueckwaerts",
+      "mediaStatus": "AWAITING_USER_UPLOAD"
+    },
+    {
+      "ball": 8,
+      "workingNumber": 8,
+      "questionId": 1465,
+      "previousQuestionId": 1465,
+      "template": "musik_rueckwaerts",
+      "mediaStatus": "AWAITING_USER_UPLOAD"
+    },
+    {
+      "ball": 9,
+      "workingNumber": 9,
+      "questionId": 1466,
+      "previousQuestionId": 1466,
+      "template": "musik_rueckwaerts",
+      "mediaStatus": "AWAITING_USER_UPLOAD"
+    },
+    {
+      "ball": 10,
+      "workingNumber": 10,
+      "questionId": 1467,
+      "previousQuestionId": 1467,
+      "template": "musik_rueckwaerts",
+      "mediaStatus": "AWAITING_USER_UPLOAD"
+    },
+    {
+      "ball": 11,
+      "workingNumber": 11,
+      "questionId": 1468,
+      "previousQuestionId": 1468,
+      "template": "musik_rueckwaerts",
+      "mediaStatus": "AWAITING_USER_UPLOAD"
+    },
+    {
+      "ball": 12,
+      "workingNumber": 12,
+      "questionId": 1469,
+      "previousQuestionId": 1469,
+      "template": "musik_rueckwaerts",
+      "mediaStatus": "AWAITING_USER_UPLOAD"
+    },
+    {
+      "ball": 13,
+      "workingNumber": 13,
+      "questionId": 1470,
+      "previousQuestionId": 1470,
+      "template": "musik_rueckwaerts",
+      "mediaStatus": "AWAITING_USER_UPLOAD"
+    },
+    {
+      "ball": 14,
+      "workingNumber": 14,
+      "questionId": 1471,
+      "previousQuestionId": 1471,
+      "template": "musik_rueckwaerts",
+      "mediaStatus": "AWAITING_USER_UPLOAD"
+    },
+    {
+      "ball": 15,
+      "workingNumber": 15,
+      "questionId": 1472,
+      "previousQuestionId": 1472,
+      "template": "musik_rueckwaerts",
+      "mediaStatus": "AWAITING_USER_UPLOAD"
+    },
+    {
+      "ball": 16,
+      "workingNumber": 16,
+      "questionId": 1473,
+      "previousQuestionId": 1473,
+      "template": "musik_rueckwaerts",
+      "mediaStatus": "AWAITING_USER_UPLOAD"
+    },
+    {
+      "ball": 17,
+      "workingNumber": 17,
+      "questionId": 1474,
+      "previousQuestionId": 1474,
+      "template": "musik_rueckwaerts",
+      "mediaStatus": "AWAITING_USER_UPLOAD"
+    },
+    {
+      "ball": 18,
+      "workingNumber": 18,
+      "questionId": 1475,
+      "previousQuestionId": 1475,
+      "template": "musik_rueckwaerts",
+      "mediaStatus": "AWAITING_USER_UPLOAD"
+    },
+    {
+      "ball": 19,
+      "workingNumber": 19,
+      "questionId": 1476,
+      "previousQuestionId": 1476,
+      "template": "musik_rueckwaerts",
+      "mediaStatus": "AWAITING_USER_UPLOAD"
+    },
+    {
+      "ball": 20,
+      "workingNumber": 20,
+      "questionId": 1477,
+      "previousQuestionId": 1477,
+      "template": "musik_rueckwaerts",
+      "mediaStatus": "AWAITING_USER_UPLOAD"
+    },
+    {
+      "ball": 21,
+      "workingNumber": 21,
+      "questionId": 1478,
+      "previousQuestionId": 1478,
+      "template": "dynamic_58391516-ff5b-4694-995f-f5b8d58d0785",
+      "mediaStatus": "AWAITING_USER_UPLOAD"
+    },
+    {
+      "ball": 22,
+      "workingNumber": 22,
+      "questionId": 1479,
+      "previousQuestionId": 1479,
+      "template": "dynamic_58391516-ff5b-4694-995f-f5b8d58d0785",
+      "mediaStatus": "AWAITING_USER_UPLOAD"
+    },
+    {
+      "ball": 23,
+      "workingNumber": 23,
+      "questionId": 1480,
+      "previousQuestionId": 1480,
+      "template": "dynamic_58391516-ff5b-4694-995f-f5b8d58d0785",
+      "mediaStatus": "AWAITING_USER_UPLOAD"
+    },
+    {
+      "ball": 24,
+      "workingNumber": 24,
+      "questionId": 1481,
+      "previousQuestionId": 1481,
+      "template": "dynamic_58391516-ff5b-4694-995f-f5b8d58d0785",
+      "mediaStatus": "AWAITING_USER_UPLOAD"
+    },
+    {
+      "ball": 25,
+      "workingNumber": 25,
+      "questionId": 1482,
+      "previousQuestionId": 1482,
+      "template": "dynamic_58391516-ff5b-4694-995f-f5b8d58d0785",
+      "mediaStatus": "AWAITING_USER_UPLOAD"
+    },
+    {
+      "ball": 26,
+      "workingNumber": 26,
+      "questionId": 1483,
+      "previousQuestionId": 1483,
+      "template": "dynamic_58391516-ff5b-4694-995f-f5b8d58d0785",
+      "mediaStatus": "AWAITING_USER_UPLOAD"
+    },
+    {
+      "ball": 27,
+      "workingNumber": 27,
+      "questionId": 1485,
+      "previousQuestionId": 1484,
+      "template": "musik",
+      "mediaStatus": "AWAITING_USER_UPLOAD"
+    },
+    {
+      "ball": 28,
+      "workingNumber": 28,
+      "questionId": 1487,
+      "previousQuestionId": 1486,
+      "template": "musik",
+      "mediaStatus": "AWAITING_USER_UPLOAD"
+    },
+    {
+      "ball": 29,
+      "workingNumber": 29,
+      "questionId": 1489,
+      "previousQuestionId": 1488,
+      "template": "musik",
+      "mediaStatus": "AWAITING_USER_UPLOAD"
+    },
+    {
+      "ball": 30,
+      "workingNumber": 30,
+      "questionId": 1490,
+      "previousQuestionId": 1490,
+      "template": "dynamic_58391516-ff5b-4694-995f-f5b8d58d0785",
+      "mediaStatus": "AWAITING_USER_UPLOAD"
+    },
+    {
+      "ball": 31,
+      "workingNumber": 31,
+      "questionId": 1492,
+      "previousQuestionId": 1491,
+      "template": "musik",
+      "mediaStatus": "AWAITING_USER_UPLOAD"
+    },
+    {
+      "ball": 32,
+      "workingNumber": 32,
+      "questionId": 1494,
+      "previousQuestionId": 1493,
+      "template": "musik",
+      "mediaStatus": "AWAITING_USER_UPLOAD"
+    },
+    {
+      "ball": 33,
+      "workingNumber": 33,
+      "questionId": 1496,
+      "previousQuestionId": 1495,
+      "template": "musik_rueckwaerts",
+      "mediaStatus": "AWAITING_USER_UPLOAD"
+    },
+    {
+      "ball": 34,
+      "workingNumber": 34,
+      "questionId": 1498,
+      "previousQuestionId": 1497,
+      "template": "musik",
+      "mediaStatus": "AWAITING_USER_UPLOAD"
+    },
+    {
+      "ball": 35,
+      "workingNumber": 35,
+      "questionId": 1500,
+      "previousQuestionId": 1499,
+      "template": "musik",
+      "mediaStatus": "AWAITING_USER_UPLOAD"
+    },
+    {
+      "ball": 36,
+      "workingNumber": 36,
+      "questionId": 1502,
+      "previousQuestionId": 1501,
+      "template": "musik",
+      "mediaStatus": "AWAITING_USER_UPLOAD"
+    },
+    {
+      "ball": 37,
+      "workingNumber": 37,
+      "questionId": 1504,
+      "previousQuestionId": 1503,
+      "template": "musik",
+      "mediaStatus": "AWAITING_USER_UPLOAD"
+    },
+    {
+      "ball": 38,
+      "workingNumber": 38,
+      "questionId": 1506,
+      "previousQuestionId": 1505,
+      "template": "musik",
+      "mediaStatus": "AWAITING_USER_UPLOAD"
+    },
+    {
+      "ball": 39,
+      "workingNumber": 39,
+      "questionId": 1508,
+      "previousQuestionId": 1507,
+      "template": "musik",
+      "mediaStatus": "AWAITING_USER_UPLOAD"
+    },
+    {
+      "ball": 40,
+      "workingNumber": 40,
+      "questionId": 1510,
+      "previousQuestionId": 1509,
+      "template": "musik",
+      "mediaStatus": "AWAITING_USER_UPLOAD"
+    },
+    {
+      "ball": 41,
+      "workingNumber": 41,
+      "questionId": 1512,
+      "previousQuestionId": 1511,
+      "template": "musik",
+      "mediaStatus": "AWAITING_USER_UPLOAD"
+    },
+    {
+      "ball": 42,
+      "workingNumber": 42,
+      "questionId": 1514,
+      "previousQuestionId": 1513,
+      "template": "musik",
+      "mediaStatus": "AWAITING_USER_UPLOAD"
+    },
+    {
+      "ball": 43,
+      "workingNumber": 43,
+      "questionId": 1516,
+      "previousQuestionId": 1515,
+      "template": "musik",
+      "mediaStatus": "AWAITING_USER_UPLOAD"
+    },
+    {
+      "ball": 44,
+      "workingNumber": 44,
+      "questionId": 1518,
+      "previousQuestionId": 1517,
+      "template": "musik",
+      "mediaStatus": "AWAITING_USER_UPLOAD"
+    },
+    {
+      "ball": 45,
+      "workingNumber": 45,
+      "questionId": 1520,
+      "previousQuestionId": 1519,
+      "template": "musik",
+      "mediaStatus": "AWAITING_USER_UPLOAD"
+    },
+    {
+      "ball": 46,
+      "workingNumber": 46,
+      "questionId": 1521,
+      "previousQuestionId": 1521,
+      "template": "pixelbild",
+      "mediaStatus": "AWAITING_USER_UPLOAD"
+    },
+    {
+      "ball": 47,
+      "workingNumber": 47,
+      "questionId": 1522,
+      "previousQuestionId": 1522,
+      "template": "pixelbild",
+      "mediaStatus": "AWAITING_USER_UPLOAD"
+    },
+    {
+      "ball": 48,
+      "workingNumber": 48,
+      "questionId": 1523,
+      "previousQuestionId": 1523,
+      "template": "pixelbild",
+      "mediaStatus": "AWAITING_USER_UPLOAD"
+    },
+    {
+      "ball": 49,
+      "workingNumber": 49,
+      "questionId": 1524,
+      "previousQuestionId": 1524,
+      "template": "pixelbild",
+      "mediaStatus": "AWAITING_USER_UPLOAD"
+    },
+    {
+      "ball": 50,
+      "workingNumber": 50,
+      "questionId": 1525,
+      "previousQuestionId": 1525,
+      "template": "pixelbild",
+      "mediaStatus": "AWAITING_USER_UPLOAD"
+    },
+    {
+      "ball": 51,
+      "workingNumber": 51,
+      "questionId": 1526,
+      "previousQuestionId": 1526,
+      "template": "pixelbild",
+      "mediaStatus": "AWAITING_USER_UPLOAD"
+    },
+    {
+      "ball": 52,
+      "workingNumber": 52,
+      "questionId": 1527,
+      "previousQuestionId": 1527,
+      "template": "pixelbild",
+      "mediaStatus": "AWAITING_USER_UPLOAD"
+    },
+    {
+      "ball": 53,
+      "workingNumber": 53,
+      "questionId": 1528,
+      "previousQuestionId": 1528,
+      "template": "pixelbild",
+      "mediaStatus": "AWAITING_USER_UPLOAD"
+    },
+    {
+      "ball": 54,
+      "workingNumber": 54,
+      "questionId": 1529,
+      "previousQuestionId": 1529,
+      "template": "pixelbild",
+      "mediaStatus": "AWAITING_USER_UPLOAD"
+    },
+    {
+      "ball": 55,
+      "workingNumber": 55,
+      "questionId": 1530,
+      "previousQuestionId": 1530,
+      "template": "pixelbild",
+      "mediaStatus": "AWAITING_USER_UPLOAD"
+    },
+    {
+      "ball": 56,
+      "workingNumber": 56,
+      "questionId": 1531,
+      "previousQuestionId": 1531,
+      "template": "pixelbild",
+      "mediaStatus": "AWAITING_USER_UPLOAD"
+    },
+    {
+      "ball": 57,
+      "workingNumber": 57,
+      "questionId": 1532,
+      "previousQuestionId": 1532,
+      "template": "pixelbild",
+      "mediaStatus": "AWAITING_USER_UPLOAD"
+    },
+    {
+      "ball": 58,
+      "workingNumber": 58,
+      "questionId": 1533,
+      "previousQuestionId": 1533,
+      "template": "pixelbild",
+      "mediaStatus": "AWAITING_USER_UPLOAD"
+    },
+    {
+      "ball": 59,
+      "workingNumber": 59,
+      "questionId": 1534,
+      "previousQuestionId": 1534,
+      "template": "pixelbild",
+      "mediaStatus": "AWAITING_USER_UPLOAD"
+    },
+    {
+      "ball": 60,
+      "workingNumber": 60,
+      "questionId": 1535,
+      "previousQuestionId": 1535,
+      "template": "pixelbild",
+      "mediaStatus": "AWAITING_USER_UPLOAD"
+    },
+    {
+      "ball": 61,
+      "workingNumber": 61,
+      "questionId": 1536,
+      "previousQuestionId": 1536,
+      "template": "uebersetzt_vorgelesen",
+      "mediaStatus": "AWAITING_USER_UPLOAD"
+    },
+    {
+      "ball": 62,
+      "workingNumber": 62,
+      "questionId": 1537,
+      "previousQuestionId": 1537,
+      "template": "uebersetzt_vorgelesen",
+      "mediaStatus": "AWAITING_USER_UPLOAD"
+    },
+    {
+      "ball": 63,
+      "workingNumber": 63,
+      "questionId": 1538,
+      "previousQuestionId": 1538,
+      "template": "uebersetzt_vorgelesen",
+      "mediaStatus": "AWAITING_USER_UPLOAD"
+    },
+    {
+      "ball": 64,
+      "workingNumber": 64,
+      "questionId": 1539,
+      "previousQuestionId": 1539,
+      "template": "uebersetzt_vorgelesen",
+      "mediaStatus": "AWAITING_USER_UPLOAD"
+    },
+    {
+      "ball": 65,
+      "workingNumber": 65,
+      "questionId": 1540,
+      "previousQuestionId": 1540,
+      "template": "uebersetzt_vorgelesen",
+      "mediaStatus": "AWAITING_USER_UPLOAD"
+    },
+    {
+      "ball": 66,
+      "workingNumber": 66,
+      "questionId": 1541,
+      "previousQuestionId": 1541,
+      "template": "uebersetzt_vorgelesen",
+      "mediaStatus": "AWAITING_USER_UPLOAD"
+    },
+    {
+      "ball": 67,
+      "workingNumber": 67,
+      "questionId": 1542,
+      "previousQuestionId": 1542,
+      "template": "uebersetzt_vorgelesen",
+      "mediaStatus": "AWAITING_USER_UPLOAD"
+    },
+    {
+      "ball": 68,
+      "workingNumber": 68,
+      "questionId": 1543,
+      "previousQuestionId": 1543,
+      "template": "uebersetzt_vorgelesen",
+      "mediaStatus": "AWAITING_USER_UPLOAD"
+    },
+    {
+      "ball": 69,
+      "workingNumber": 69,
+      "questionId": 1544,
+      "previousQuestionId": 1544,
+      "template": "uebersetzt_vorgelesen",
+      "mediaStatus": "AWAITING_USER_UPLOAD"
+    },
+    {
+      "ball": 70,
+      "workingNumber": 70,
+      "questionId": 1545,
+      "previousQuestionId": 1545,
+      "template": "uebersetzt_vorgelesen",
+      "mediaStatus": "AWAITING_USER_UPLOAD"
+    },
+    {
+      "ball": 71,
+      "workingNumber": 71,
+      "questionId": 1546,
+      "previousQuestionId": 1546,
+      "template": "uebersetzt_vorgelesen",
+      "mediaStatus": "AWAITING_USER_UPLOAD"
+    },
+    {
+      "ball": 72,
+      "workingNumber": 72,
+      "questionId": 1547,
+      "previousQuestionId": 1547,
+      "template": "uebersetzt_vorgelesen",
+      "mediaStatus": "AWAITING_USER_UPLOAD"
+    },
+    {
+      "ball": 73,
+      "workingNumber": 73,
+      "questionId": 1548,
+      "previousQuestionId": 1548,
+      "template": "uebersetzt_vorgelesen",
+      "mediaStatus": "AWAITING_USER_UPLOAD"
+    },
+    {
+      "ball": 74,
+      "workingNumber": 74,
+      "questionId": 1549,
+      "previousQuestionId": 1549,
+      "template": "uebersetzt_vorgelesen",
+      "mediaStatus": "AWAITING_USER_UPLOAD"
+    },
+    {
+      "ball": 75,
+      "workingNumber": 75,
+      "questionId": 1550,
+      "previousQuestionId": 1550,
+      "template": "uebersetzt_vorgelesen",
+      "mediaStatus": "AWAITING_USER_UPLOAD"
+    }
+  ]
+}
