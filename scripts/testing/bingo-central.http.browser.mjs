@@ -110,6 +110,7 @@ try{
  await call('Page.navigate',{url:origin+'/bingo/'+fixture.secondGameId+'/vorbereitung'},s);
  await until(()=>evaluate(s,`!!document.querySelector('[aria-label="${'Film und Musik · umordnen QA'} einordnen"]')`),'assigned content under outro');
  assert.ok(await evaluate(s,`(()=>{const waiting=document.querySelector('[aria-label="Vorgemerkter Themen-Content"]');return waiting&&waiting.textContent.includes('Nicht im Ablauf')})()`));
+ if(process.env.DEPLOYMENT_BRANCH==='codex/bingloeckchen-preparation'){const {exerciseContentFlowDrag}=await import('./bingloeckchen.http.browser.mjs');await exerciseContentFlowDrag({call,evaluate,until,s,report});}
  await evaluate(s,`(()=>{const e=document.querySelector('[aria-label="Film und Musik · umordnen QA einordnen"]');e.value='2';e.dispatchEvent(new Event('change',{bubbles:true}));})()`);
  await until(()=>evaluate(s,'![...document.querySelectorAll("select")].some(e=>e.getAttribute("aria-label")==="Film und Musik · umordnen QA einordnen")'),'explicit placement saved');
  await call('Page.reload',{},s);await until(()=>evaluate(s,'document.readyState==="complete"&&document.body?.innerText.includes("Film und Musik · umordnen QA")'),'placed reload');

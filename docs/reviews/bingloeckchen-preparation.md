@@ -44,7 +44,8 @@ für AP6 verbindlich; keine Änderung anderer Rätsel.
 - Gezielt16 Template-/Quellen-/Planning-Tests PASS.
 - Lokale vollständige Bingo-Suite84/87PASS:3 bestehende Chrome-Testprofile scheiterten
   beim Aufräumen unter Windows mit EPERM. Kein fachlicher Testfehler daraus abgeleitet;
-  isolierte CI/Preview-Prüfung steht noch aus. Fehlende neue Mock-Exports wurden korrigiert.
+  Die5 betroffenen Matching-/Kartenprüfungs-Browserregressionen liefen anschließend
+  nacheinander vollständig grün; die isolierte CI/Preview-Prüfung steht noch aus. Fehlende neue Mock-Exports wurden korrigiert.
 
 ## Offene Grenzen und Freigabe
 
@@ -56,3 +57,13 @@ Vorlesestimme/Aussprache muss auf dem Veranstaltungsgerät geprüft werden.
 Preview-Link und Screenshots werden nach tatsächlicher gehosteter Prüfung ergänzt.
 Die fachliche Abnahme obliegt dem Nutzer. Vor produktiven Datenänderungen sind
 zusätzlich ausdrückliche Freigabe und verifiziertes Backup erforderlich.
+
+CI-Nachtrag: Der historische Central-Content-Plantest las fälschlich den neuen
+Feature-Plan. Er ist jetzt an den tatsächlich veröffentlichten Plan aus055e8605
+gebunden; seine Delta-/Schema-/Rückwegprüfungen bleiben unverändert. Gezielte
+45Plan-/Workflowtests grün.
+
+Lesende Browser-Stichprobe auf der aktuellen Production-Ansicht:75von75vorhanden,
+Originalaufnahme Kugel1 readyState4 und fortschreitende Wiedergabe ohne Fehler,
+alle15Pixelbilder vollständig geladen. Keine Daten gespeichert. Dies ist noch
+kein vollständiger Wiedergabenachweis aller45Dateien oder30Systemstimmenausgaben.

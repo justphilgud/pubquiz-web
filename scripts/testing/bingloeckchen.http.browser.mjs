@@ -1,6 +1,26 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
+export async function exerciseContentFlowDrag({call,evaluate,until,s,report}){
+ await call('Emulation.setDeviceMetricsOverride',{width:1366,height:3000,deviceScaleFactor:1,mobile:false},s);
+ const drag=async(fromExpression,toExpression)=>{
+  const points=await evaluate(s,`(()=>{window.scrollTo(0,0);const a=${fromExpression},b=${toExpression};if(!a||!b)throw Error('Missing drag endpoint');const p=a.getBoundingClientRect(),q=b.getBoundingClientRect();return {from:{x:p.x+p.width/2,y:p.y+p.height/2},to:{x:q.x+q.width/2,y:q.y+q.height/2}}})()`);
+  await call('Input.dispatchMouseEvent',{type:'mouseMoved',...points.from},s);await call('Input.dispatchMouseEvent',{type:'mousePressed',...points.from,button:'left',clickCount:1},s);
+  for(let i=1;i<=8;i++){await call('Input.dispatchMouseEvent',{type:'mouseMoved',x:points.from.x+(points.to.x-points.from.x)*i/8,y:points.from.y+(points.to.y-points.from.y)*i/8,button:'left',buttons:1},s);}
+  await call('Input.dispatchMouseEvent',{type:'mouseReleased',...points.to,button:'left',clickCount:1},s);
+ };
+ const pending=`document.querySelector('[aria-label="Film und Musik · umordnen QA einordnen"]')`;
+ await until(()=>evaluate(s,`${pending}&&!(${pending}).disabled`),'pending drag handle ready');
+ await drag(`${pending}.closest('div').querySelector('button')`,`document.querySelector('[data-round-id]')`);
+ await until(()=>evaluate(s,`!${pending}&&document.querySelectorAll('[data-round-id]').length===3`),'pointer drag into flow');
+ const placed=`[...document.querySelectorAll('[data-round-id]')].find(e=>e.textContent.includes('Film und Musik · umordnen QA'))`;
+ assert.ok(await evaluate(s,`document.querySelector('[data-round-id]')===${placed}`));
+ await drag(`${placed}.querySelector('[aria-label="Runde verschieben"]')`,`document.querySelector('[aria-label="Vorgemerkter Themen-Content"]')`);
+ await until(()=>evaluate(s,`!!${pending}&&document.querySelectorAll('[data-round-id]').length===2`),'pointer drag back under outro');
+ await call('Emulation.setDeviceMetricsOverride',{width:1366,height:1000,deviceScaleFactor:1,mobile:false},s);
+ report.checks.push('Actual pointer drag of assigned content into first position and back under Outro; both server operations confirmed before alternate keyboard-accessible position selection');
+}
+
 /** Additional hosted acceptance; same isolated browser, account and header-only bypass as the central suite. */
 export async function exerciseBingloeckchenBrowser({call,evaluate,until,click,s,origin,fixture,out,report}){
  const navigate=async path=>{await call('Page.navigate',{url:origin+path},s);await until(()=>evaluate(s,`document.readyState==='complete'&&location.pathname===${JSON.stringify(path.split('?')[0])}`),'new page '+path);};
@@ -47,9 +67,30 @@ export async function exerciseBingloeckchenBrowser({call,evaluate,until,click,s,
  // AP1: original Quiz/Bingo/content icon sizes and copy/edit affordances.
  await navigate('/bingo/content');await until(()=>evaluate(s,'!!document.querySelector("[aria-label^=\"Bearbeiten:\"]")'),'Bingo action icons');
  const bingoIcons=await evaluate(s,`['Bearbeiten:','Duplizieren:'].map(label=>{const e=[...document.querySelectorAll('button')].find(b=>b.getAttribute('aria-label')?.startsWith(label));const svg=e.querySelector('svg'),r=svg.getBoundingClientRect();return {size:[r.width,r.height],label:!!e.title}})`);assert.ok(bingoIcons.every(i=>i.size[0]===20&&i.size[1]===20&&i.label));await shot('bingo-content-icons');
+ const article=id=>`document.querySelector('article a[href="/bingo/content/${id}"]').closest('article')`;
+ const membership=async(id,title,selected)=>{
+  const root=article(id),label=`[...(${root}).querySelectorAll('label')].find(l=>l.textContent.trim()===${JSON.stringify(title)})`,input=`(${label}).querySelector('input[type=checkbox]')`;
+  await evaluate(s,`(()=>{const root=${root},details=[...root.querySelectorAll('details')].find(d=>d.querySelector('summary')?.textContent.startsWith('Bingoabende'));if(!details.open)details.querySelector('summary').click();})()`);
+  await until(()=>evaluate(s,`${input}&&!(${input}).disabled`),'evening checkbox interactive');
+  assert.notEqual(await evaluate(s,`${input}.checked`),selected);
+  await evaluate(s,`${input}.click()`);
+  await until(()=>evaluate(s,`${input}.checked===${selected}&&!(${input}).matches(':disabled')&&(${root}).textContent.includes(${JSON.stringify(selected?'Nicht im Ablauf“ vorgemerkt':'Abendzuordnung entfernt')})`),'membership saved and read back');
+ };
+ await membership(fixture.copyId,fixture.retainedEveningTitle,true);
+ // Second membership in a running evening is allowed; it must stay outside its frozen flow.
+ const currentEvening=await evaluate(s,`(()=>{const root=${article(fixture.templateId)};const label=[...root.querySelectorAll('label')].find(l=>l.textContent.includes('Central content · synthetische Abnahme'));return label.textContent.trim()})()`);
+ await membership(fixture.copyId,currentEvening,true);
+ await membership(fixture.copyId,fixture.secondGameTitle,false);
+ await shot('multiple-evening-checkboxes');
+ await evaluate(s,`(()=>{const root=${article(fixture.templateId)},details=[...root.querySelectorAll('details')].find(d=>d.querySelector('summary')?.textContent.startsWith('Bingoabende'));if(!details.open)details.querySelector('summary').click();[...root.querySelectorAll('label')].find(l=>l.textContent.trim()===${JSON.stringify(currentEvening)}).querySelector('input').click()})()`);
+ await until(()=>evaluate(s,`${article(fixture.templateId)}.textContent.includes('Gedruckte, geplante oder historische Runden bleiben zugeordnet')`),'printed/history membership denied');
+ await navigate('/bingo/'+fixture.retainedEveningId+'/vorbereitung');await until(()=>evaluate(s,'document.querySelector("[aria-label=\"Vorgemerkter Themen-Content\"]")?.textContent.includes("Film und Musik · umordnen QA")'),'Bingo-Test waiting content visible');await shot('bingo-test-under-outro');
+ await navigate('/bingo/'+fixture.gameId+'/vorbereitung');await until(()=>evaluate(s,'document.querySelector("[aria-label=\"Vorgemerkter Themen-Content\"]")?.textContent.includes("Film und Musik · umordnen QA")'),'running evening waiting content visible');
+ assert.equal(await evaluate(s,'document.querySelector("[aria-label=\"Film und Musik · umordnen QA einordnen\"]").disabled'),true);
+ await navigate('/bingo/content');await until(()=>evaluate(s,'!!document.querySelector("[aria-label^=\"Bearbeiten:\"]")'),'Bingo icons reloaded');
  await evaluate(s,`document.querySelector('[aria-label^="Bearbeiten:"]').click()`);assert.equal(await evaluate(s,'document.body.innerText.includes("Name und Einstellungen bearbeiten")'),true);
  await navigate('/quiz');await until(()=>evaluate(s,'!!document.querySelector("button[aria-label=\"Quiz kopieren\"]")'),'Quiz copy icon');await shot('quiz-overview-icons');
  await evaluate(s,'document.querySelector("button[aria-label=\"Quiz kopieren\"]").click()');await until(()=>evaluate(s,'!!document.querySelector("dialog[open]")'),'Quiz copy dialog');
- report.checks.push('AP1 icons rendered on all three surfaces; AP2/AP6 75 pending Christmas references and 18 independent variants; AP4 negative check -> justified manual ticket -> reload; AP5 actual server approval/rejection, persistent feedback, selected Original text/lang passed to browser speech adapter');
+ report.checks.push('AP1 icons rendered on all three surfaces; AP2/AP6 75 pending Christmas references and 18 independent variants; AP3 overview multi-checkboxes/Bingo-Test visibility, deselection removes unused placement, protected historical membership denied, running flow cannot be reordered; AP4 negative check -> justified manual ticket -> reload; AP5 actual server approval/rejection, persistent feedback, selected Original text/lang passed to browser speech adapter');
  report.speechLimit='Deterministic browser adapter records actual speak input; audible pronunciation and system voice remain a device acceptance item.';
 }

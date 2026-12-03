@@ -56,6 +56,13 @@ export async function exerciseMatching(db:Client,api:Api,queries:string[],prisma
   await prisma.fragen.update({where:{fragen_id:draftQuestion.fragen_id},data:{frage:'Neue redaktionelle Fassung'}});
   planningEditor=await api.readPreparation(1,planningGame.id);
   await assert.rejects(api.matching.writeMatching(1,{gameId:planningGame.id,roundId:planningEditor.rounds[0].id,revision:planningEditor.revision,config:plannedConfig}),/Vorgemerkte Frage geändert/);
+  const available=await resolveSource(1,910000),actualMedium=available.media.find(m=>m.variant==='music_original_audio')!;
+  const completedEntries=structuredClone(plannedEntries);delete completedEntries[0].plannedQuestion;
+  completedEntries[0].presentation={kind:'MEDIA',source:{questionId:available.id,revision:available.revision,mediaId:actualMedium.id,kind:actualMedium.kind,variant:actualMedium.variant}};
+  await api.matching.writeMatching(1,{gameId:planningGame.id,roundId:planningEditor.rounds[0].id,revision:planningEditor.revision,config:{...plannedConfig,entries:completedEntries}});
+  const completed=(await api.matching.readMatchingEditor(1,planningGame.id,planningEditor.rounds[0].id)).current as MatchingSet;
+  assert.equal(completed.entries[0].plannedQuestion,undefined);assert.equal(completed.entries[0].text,'Santa Baby');
+  assert.ok((await prisma.$transaction(tx=>api.matching.frozenMatching(tx,planningGame.id,completed))).matching.id);
   let prep=await api.readPreparation(1,game.id);const round=prep.rounds[0];
   const search=await api.sources.searchMatchingSources(910003,game.id,{search:'Synthetische Musikquelle',template:'',kind:'',page:1}),summary=search.items[0];assert.ok(summary);assert.deepEqual(Object.keys(summary).sort(),['answerPreview','id','template','title']);assert.deepEqual(summary.answerPreview,['Blowin’ in the Wind','Bob Dylan']);const source=await resolveSource(910003,summary.id);assert.equal(source.media.length,3);assert.deepEqual(source.answers.map(a=>a.label),['Titel','Interpret','Interpret + Titel']);assert.ok(source.answers.every(a=>!a.text.includes('Nicht akzeptiert')));
   const tts=await api.sources.searchMatchingSources(910003,game.id,{search:'Browser-Sprachausgabe',template:'',kind:'',page:1});const speech=await resolveSource(910003,tts.items[0].id);assert.equal(speech.browserSpeechOnly,true);assert.equal(speech.media.length,0);

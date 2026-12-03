@@ -15,6 +15,7 @@ export type MatchingEntry = {
 };
 export type MatchingSet = { special?:SpecialBingo; version: 2; name: string; publication: 'DIRECT' | 'APPROVAL' | 'HIDDEN'; entries: MatchingEntry[] };
 export class MatchingError extends Error {}
+export function clearPlannedQuestion(entry:MatchingEntry):MatchingEntry {const next={...entry};delete next.plannedQuestion;return next;}
 const object = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
 const exact = (v: Record<string, unknown>, keys: string) => Object.keys(v).sort().join() === keys.split(',').sort().join();
 export const cleanMatchingText = (s: string) => s.normalize('NFC').trim().replace(/[\t\r ]+/g, ' ');

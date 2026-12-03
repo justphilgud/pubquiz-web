@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {initialMatchingEntries,parseMatchingSet,printedMatchingText} from './matching';
+import {clearPlannedQuestion,initialMatchingEntries,parseMatchingSet,printedMatchingText} from './matching';
 import {matchingCompleteness} from '../matching/completeness';
 import {specialEntryError,specialPrompt} from './specialBingo';
 
@@ -9,6 +9,7 @@ test('planning stores only a strict question reference, preserves labels and nev
  const value={version:2,name:'Weihnachten',publication:'HIDDEN',entries};
  const parsed=parseMatchingSet(value);assert.equal(printedMatchingText(parsed.entries[0]),'Santa Baby');
  assert.deepEqual(parsed.entries[0].plannedQuestion,entries[0].plannedQuestion);
+ const ready=clearPlannedQuestion(parsed.entries[0]);assert.equal(ready.plannedQuestion,undefined);assert.ok(parsed.entries[0].plannedQuestion);assert.equal(printedMatchingText(ready),'Santa Baby');
  assert.ok(!matchingCompleteness(parsed.entries,false).complete.has(1));assert.ok(specialEntryError(parsed.entries[0]));
  for(const p of [{questionId:0,revision:'a'.repeat(64)},{questionId:17,revision:'stale'},{questionId:17,revision:'a'.repeat(64),mediaId:99}])assert.throws(()=>parseMatchingSet({...value,entries:[{...entries[0],plannedQuestion:p},...entries.slice(1)]}),/vorgemerkte/);
  assert.throws(()=>parseMatchingSet({...value,entries:[{...entries[0],presentation:{kind:'TEXT',text:'Santa Baby'}},...entries.slice(1)]}),/vorgemerkte/);

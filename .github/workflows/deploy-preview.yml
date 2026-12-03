@@ -453,6 +453,9 @@ jobs:
         env:
           BINGO_CALENDAR_TEST_ORIGIN: ${{ steps.deploy.outputs.url }}
         run: node --import tsx --test app/rendering/ceremony/BingoCalendarSlide.browser.test.ts
+      - name: Verify unchanged synthetic cards and independent Christmas drafts after hosted acceptance
+        if: github.ref == 'refs/heads/codex/bingloeckchen-preparation'
+        run: node --import tsx scripts/testing/bingloeckchen-preview-verify.ts
       - name: Upload central-content acceptance evidence
         if: always() && (github.ref == 'refs/heads/codex/bingo-central-content' || github.ref == 'refs/heads/codex/bingloeckchen-preparation')
         uses: actions/upload-artifact@v4
