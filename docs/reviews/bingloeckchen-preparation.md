@@ -1,6 +1,6 @@
 # Binglöckchen: Vorbereitung und Preview-Abnahme
 
-Stand: 03.12.2026. **Technische isolierte Preview-Abnahme einschließlich der Nachprüfung von Bingozahlen und hörbaren Testaudios bestanden. Fachliche Nutzerabnahme und Production-Freigabe stehen aus.**
+Stand: 03.12.2026. **Technische isolierte Preview-Abnahme einschließlich der Nachprüfung von Bingozahlen und hörbaren Testaudios bestanden. Vom Nutzer am 03.12.2026 fachlich abgenommen. Merge und Production-Release sind noch nicht freigegeben.**
 
 [PR #215](https://github.com/justphilgud/pubquiz-web/pull/215) · [geschützte gemeinsame Preview](https://pubquiz-nthpyuqm9-just-phil-gud.vercel.app) · [vollständig erfolgreicher Abnahmelauf 47196854335](https://github.com/justphilgud/pubquiz-web/actions/runs/47196854335). Geprüfter Runtime-Commit: `e833992e05559ff481c6e74d992f87d7a1678691`.
 
@@ -116,7 +116,7 @@ Weitere Nachweise: [75 Weihnachtspositionen](assets/bingloeckchen-preparation/ch
 
 ## Grenzen und Release-Gate
 
-Die technische Abnahme ersetzt keine fachliche Nutzerfreigabe. Weihnachtsmedien und ihre tatsächliche Wiedergabe bleiben offen. Die synthetische Review-Datenbank enthält nicht jede historische dynamische 8-Bit-Vorlage; ursprüngliche QA-Fragen können dort ohne Vorlagen-ID sein. Die 18 neuen Zielvarianten verwenden echte Registry-Vorlagen; tatsächliche Produktionsvorlagen sind separat in der 150-Zeilen-Liste dokumentiert.
+Der Nutzer hat den geprüften Preview-Stand am 03.12.2026 im Chat ausdrücklich mit „Fachlich abgenommen“ bestätigt. Dieser Vermerk ist keine Freigabe für Merge, Production-Deployment oder produktive Datenänderungen. Weihnachtsmedien und ihre tatsächliche Wiedergabe bleiben offen. Die synthetische Review-Datenbank enthält nicht jede historische dynamische 8-Bit-Vorlage; ursprüngliche QA-Fragen können dort ohne Vorlagen-ID sein. Die 18 neuen Zielvarianten verwenden echte Registry-Vorlagen; tatsächliche Produktionsvorlagen sind separat in der 150-Zeilen-Liste dokumentiert.
 
 Produktive Konsolidierung und Fragenvorbereitung erfordern ausdrücklich fachliche Freigabe und ein verifiziertes Backup. Der direkte Rückweg wurde isoliert geprüft; nach weiteren Datenänderungen ist ein frischer Konflikt-/Rückwegabgleich erforderlich. Bestehende Grenze: Der neu angelegte Quellrundenverweis wird beim direkten Rollback nicht zusätzlich auf detached_at, revision und template_revision geprüft. Deshalb ist nur der unmittelbare Rückweg ohne solche Zwischenänderungen abgenommen; nach Änderungen am Quellverweis ist ein gesonderter unabhängiger Konfliktabgleich erforderlich. Dieser bestehende Operationspfad ist nicht als öffentliche Server-Action zugänglich und wurde nicht in Production ausgeführt.
 
