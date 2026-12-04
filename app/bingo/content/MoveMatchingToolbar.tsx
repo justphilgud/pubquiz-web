@@ -1,5 +1,5 @@
  'use client';
-import Link from 'next/link';
+import Link from '@/app/bingo/BingoLink';
 import {Button,Select} from '@/components/ui';
 import {matchingEntryEmpty} from './moveEntry';
 import {printedMatchingText,type MatchingEntry} from '../preparation/matching';

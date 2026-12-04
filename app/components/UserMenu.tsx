@@ -92,10 +92,10 @@ export default function UserMenu({
         aria-expanded={open}
         aria-haspopup="menu"
         aria-label="Benutzermenü öffnen"
-        className="flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-2 py-2 text-left shadow-sm outline-none transition hover:border-slate-400 hover:bg-slate-50 focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 sm:px-3"
+        className="profile-menu-trigger flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-xl border border-transparent bg-black px-2 py-2 text-left text-white outline-none transition hover:border-[#F0FC16] hover:bg-[#F0FC16] hover:text-black focus-visible:ring-2 focus-visible:ring-[#F0FC16] focus-visible:ring-offset-2 focus-visible:ring-offset-black sm:px-3"
       >
         <InitialsAvatar name={name} email={email} size="sm" />
-        <ChevronDownIcon className="h-4 w-4 text-slate-500" />
+        <ChevronDownIcon className="h-4 w-4 text-current" />
       </button>
 
       {open && (

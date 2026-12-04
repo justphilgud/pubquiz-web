@@ -1,0 +1,225 @@
+{
+  "origin": "https://pubquiz-hz2x7op6c-just-phil-gud.vercel.app",
+  "sha": "7c6f3e769424abd6793633c6f6b8e843d3bbd9df",
+  "gameId": "98ae3a45-f381-4c23-832c-a85d137f9e33",
+  "checks": [
+    "Hosted browser has no CSS hover capability; physical yellow-hover contract covered by the separate actual-component/built-CSS Chrome check, not claimed as hosted hover proof.",
+    "One settings form above the list; no Bingo team UI; atomic public save/date update with stable calendar UID and inherited metadata without starting; UUID and numeric paths work. Profile evidence and independent failures recorded separately.",
+    "Automatic configured audio; explicit forward/reverse/repeat/stop in presentation only; decoded reversed WAV and old element paused, one audio node; actual same-browser playback and stop confirmation; existing 8-bit replay retained. Synthetic tones only, no real-song claim.",
+    "Per-entry initial pixel stage saves/reloads; default two; configured one used on draw and still decoded/visible beyond the stored five-second image duration; arbitrary 3 → 1 → original → 2, selected-state feedback, original without solution text, no new draw.",
+    "Last round with an earlier open round shows Outro guidance, no Intro navigation. Explicit confirmed finalization publishes actual announcements, then question submission, calendar and booking; all visible audience copy uses the loaded Phil Gud font.",
+    "Explicit reset confirmation; both windows clear media/state; fresh restart follows in already open presentation and reuses the same cards. Database postcheck verifies all card rows and codes byte-identical."
+  ],
+  "downloads": [],
+  "softFailures": [],
+  "browserCapabilities": {
+    "timeZone": "UTC",
+    "speechSupported": true,
+    "voiceLanguages": []
+  },
+  "profileEvidence": {
+    "background": "rgb(0, 0, 0)",
+    "arrow": "rgb(255, 255, 255)",
+    "x": 1274.5,
+    "y": 40,
+    "hoverCapable": false,
+    "pointHitsTrigger": true,
+    "avatar": [
+      "rgb(246, 196, 220)",
+      "rgba(0, 0, 0, 0)",
+      "rgba(0, 0, 0, 0)"
+    ],
+    "afterMove": {
+      "hovered": true,
+      "background": "rgb(0, 0, 0)"
+    }
+  },
+  "reverseEvidence": {
+    "seconds": 12,
+    "frames": 192000,
+    "channels": 1,
+    "playing": true,
+    "audioElements": 1
+  },
+  "pixelImages": [
+    {
+      "variant": "pixel_stage_3_image",
+      "complete": true,
+      "naturalWidth": 256,
+      "naturalHeight": 256,
+      "width": 442.4375,
+      "height": 442.4375
+    },
+    {
+      "variant": "pixel_stage_1_image",
+      "complete": true,
+      "naturalWidth": 256,
+      "naturalHeight": 256,
+      "width": 442.4375,
+      "height": 442.4375
+    },
+    {
+      "variant": "pixel_original_image",
+      "complete": true,
+      "naturalWidth": 256,
+      "naturalHeight": 256,
+      "width": 442.4375,
+      "height": 442.4375
+    },
+    {
+      "variant": "pixel_stage_2_image",
+      "complete": true,
+      "naturalWidth": 256,
+      "naturalHeight": 256,
+      "width": 442.4375,
+      "height": 442.4375
+    }
+  ],
+  "audienceFonts": [
+    {
+      "label": "Outro announcements",
+      "fonts": [
+        {
+          "text": "Bis zum nächsten Mal",
+          "font": "\"Bingo Audience Display\", sans-serif"
+        },
+        {
+          "text": "Danke fürs Mitspielen!",
+          "font": "\"Bingo Audience Display\", sans-serif"
+        },
+        {
+          "text": "LOVD × Phil Gud",
+          "font": "\"Bingo Audience Display\", sans-serif"
+        }
+      ],
+      "fontLoaded": true
+    },
+    {
+      "label": "question submission",
+      "fonts": [
+        {
+          "text": "Eure Frage fürs nächste Quiz",
+          "font": "\"Bingo Audience Display\", sans-serif"
+        },
+        {
+          "text": "Anonym möglich · jede Frage wird redaktionell geprüft.",
+          "font": "\"Bingo Audience Display\", sans-serif"
+        },
+        {
+          "text": "LOVD × Phil Gud",
+          "font": "\"Bingo Audience Display\", sans-serif"
+        }
+      ],
+      "fontLoaded": true
+    },
+    {
+      "label": "calendar",
+      "fonts": [
+        {
+          "text": "Phil Gud Entertainment",
+          "font": "\"Bingo Audience Display\", sans-serif"
+        },
+        {
+          "text": "Keinen Bingoabend verpassen",
+          "font": "\"Bingo Audience Display\", sans-serif"
+        },
+        {
+          "text": "Einmal abonnieren. Neue öffentliche Termine, Änderungen",
+          "font": "\"Bingo Audience Display\", sans-serif"
+        },
+        {
+          "text": "Nur Bingo",
+          "font": "\"Bingo Audience Display\", sans-serif"
+        },
+        {
+          "text": "Unsere öffentlichen Bingoabende",
+          "font": "\"Bingo Audience Display\", sans-serif"
+        },
+        {
+          "text": "Kalender abonnieren",
+          "font": "\"Bingo Audience Display\", sans-serif"
+        },
+        {
+          "text": "Alle Veranstaltungen",
+          "font": "\"Bingo Audience Display\", sans-serif"
+        },
+        {
+          "text": "PubQuiz und Bingo gemeinsam",
+          "font": "\"Bingo Audience Display\", sans-serif"
+        },
+        {
+          "text": "Kalender abonnieren",
+          "font": "\"Bingo Audience Display\", sans-serif"
+        },
+        {
+          "text": "Das Aktualisierungsintervall bestimmt deine Kalender-Ap",
+          "font": "\"Bingo Audience Display\", sans-serif"
+        }
+      ],
+      "fontLoaded": true
+    },
+    {
+      "label": "booking",
+      "fonts": [
+        {
+          "text": "Quizabend buchen",
+          "font": "\"Bingo Audience Display\", sans-serif"
+        },
+        {
+          "text": "Euer Anlass. Unser Quiz.",
+          "font": "\"Bingo Audience Display\", sans-serif"
+        },
+        {
+          "text": "Ein Abend, der Menschen zusammenbringt.",
+          "font": "\"Bingo Audience Display\", sans-serif"
+        },
+        {
+          "text": "Ob Firmenfeier, Teamevent oder privater Anlass: Wir ges",
+          "font": "\"Bingo Audience Display\", sans-serif"
+        },
+        {
+          "text": "Gemeinsam rätseln",
+          "font": "\"Bingo Audience Display\", sans-serif"
+        },
+        {
+          "text": "Persönlich moderiert",
+          "font": "\"Bingo Audience Display\", sans-serif"
+        },
+        {
+          "text": "Passend zu eurem Anlass",
+          "font": "\"Bingo Audience Display\", sans-serif"
+        },
+        {
+          "text": "Instagram · @ungegoogelt",
+          "font": "\"Bingo Audience Display\", sans-serif"
+        },
+        {
+          "text": "Jetzt euren Quizabend anfragen",
+          "font": "\"Bingo Audience Display\", sans-serif"
+        },
+        {
+          "text": "https://www.instagram.com/ungegoogelt/",
+          "font": "\"Bingo Audience Display\", sans-serif"
+        },
+        {
+          "text": "LOVD × Phil Gud",
+          "font": "\"Bingo Audience Display\", sans-serif"
+        }
+      ],
+      "fontLoaded": true
+    }
+  ],
+  "lightProfileEvidence": {
+    "background": "rgb(0, 0, 0)",
+    "arrow": "rgb(255, 255, 255)"
+  },
+  "status": "PASS",
+  "transportEvidence": {
+    "mode": "fixed-origin-loopback-header-proxy",
+    "requests": 444,
+    "clientCanceled": 29,
+    "denied": 0,
+    "errors": []
+  },
+  "browserErrors": []
+}

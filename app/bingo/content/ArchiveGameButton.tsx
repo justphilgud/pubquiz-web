@@ -1,6 +1,6 @@
  'use client';
 import {useState,useTransition} from 'react';
-import {useRouter} from 'next/navigation';
+import {useBingoRouter as useRouter} from '@/app/bingo/BingoLink';
 import {Button} from '@/components/ui';
 import {archiveBingo} from './actions';
 export default function ArchiveGameButton({gameId,updatedAt,archived}:{gameId:string;updatedAt:string;archived:boolean}){

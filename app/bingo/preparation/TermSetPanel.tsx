@@ -1,6 +1,6 @@
 'use client';
 import { useState,useTransition,useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import {useBingoRouter as useRouter} from '@/app/bingo/BingoLink';
 import { Button,Input,Select } from '@/components/ui';
 import { useContentNavigationGuard } from '@/app/components/content/useContentNavigationGuard';
 import { parseTermSet,type TermSet } from './termSet';

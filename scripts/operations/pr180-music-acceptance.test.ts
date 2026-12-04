@@ -11,16 +11,18 @@ import {BINGO_BELL_PLAN} from './production-preflight-bingo-bell-plan';
 test('PR180 immutable candidate: earlier music/media correction, publication, checks and audit agree without changing prepared content',async()=>{
  const sha=BINGO_BELL_PLAN.candidateSha;
  const show=(path:string)=>execFileSync('git',['show',`${sha}:${path}`],{encoding:'utf8',maxBuffer:8*1024*1024,stdio:['pipe','pipe','pipe']});
- // Historical runtime below stays pinned. The new SPEECH sibling must not change
- // the original media player, image rendering or persisted playback command gate.
+ // Historical runtime below stays pinned. AP7/AP8 explicitly extend the current
+ // player and image cue; retain the shared player/activation/timing contracts.
  const normalize=(text:string)=>text.replaceAll('\r\n','\n');
  const renderer='app/bingo/live/MatchingPresentation.tsx',browser='app/bingo/live/matchingPlayback.browser.test.ts';
  const originalRenderer=normalize(show(renderer)),currentRenderer=normalize(readFileSync(renderer,'utf8'));
- for(const contract of [/<SynchronizedMedia\b[\s\S]*?\/>/,/<img key=\{content.url\}[\s\S]*?\/>/,/const playable=[^\n]+/]){
-  const before=contract.exec(originalRenderer),after=contract.exec(currentRenderer);
-  assert.ok(before&&after,'Original media contract missing');
-  assert.equal(after[0],before[0]);
- }
+ assert.match(originalRenderer,/<SynchronizedMedia\b[^>]*showCountdown=\{content.kind==='AUDIO'\}/);
+ const adapter=normalize(readFileSync('app/bingo/live/DirectedAudio.tsx','utf8'));
+ assert.match(currentRenderer,/<DirectedAudio\b[^>]*showCountdown countdownClassName=\{styles.matchingCountdown\}/);
+ assert.match(adapter,/<SynchronizedMedia\b[^>]*kind="audio"[^>]*command=\{command\} commandId=\{commandId\} renderMode="PRESENTATION" resumeContext=\{context\} showCountdown=\{showCountdown\}/);
+ assert.match(currentRenderer,/<SynchronizedMedia\b[^>]*kind="video"[^>]*command=\{command\} commandId=\{cue\?\.sequence\?\?0\} renderMode="PRESENTATION"/);
+ assert.match(currentRenderer,/<img key=\{`\$\{content.url\}:\$\{cue\?\.id\?\?''\}`\} src=\{content.url\}/);
+ assert.match(currentRenderer,/command=!enabled\|\|cue\?\.id===activation.beforeCue\|\|!connected\|\|!current\|\|data.status==='ENDED'\|\|data.phase==='BETWEEN'\?null:data.status==='PAUSED'\|\|cue\?\.action==='PAUSE'\|\|cue\?\.action==='STOP'\?'pause':'play'/);
  const bootstrapFix='c7dd372b00cfc22438f41e344b238e408e7b2018';
  const repaired=execFileSync('git',['show',`${bootstrapFix}:${browser}`],{encoding:'utf8'});
  assert.equal(normalize(readFileSync(browser,'utf8')),normalize(repaired));

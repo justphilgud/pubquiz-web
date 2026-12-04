@@ -27,14 +27,17 @@ export type AggregateGame_drafts = {
 }
 
 export type Game_draftsAvgAggregateOutputType = {
+  public_id: number | null
   eventreihe_id: number | null
 }
 
 export type Game_draftsSumAggregateOutputType = {
+  public_id: number | null
   eventreihe_id: number | null
 }
 
 export type Game_draftsMinAggregateOutputType = {
+  public_id: number | null
   is_content_workspace: boolean | null
   archived_at: Date | null
   shared_design_template_id: string | null
@@ -50,6 +53,7 @@ export type Game_draftsMinAggregateOutputType = {
 }
 
 export type Game_draftsMaxAggregateOutputType = {
+  public_id: number | null
   is_content_workspace: boolean | null
   archived_at: Date | null
   shared_design_template_id: string | null
@@ -65,6 +69,7 @@ export type Game_draftsMaxAggregateOutputType = {
 }
 
 export type Game_draftsCountAggregateOutputType = {
+  public_id: number
   is_content_workspace: number
   archived_at: number
   bingo_print_config: number
@@ -83,14 +88,17 @@ export type Game_draftsCountAggregateOutputType = {
 
 
 export type Game_draftsAvgAggregateInputType = {
+  public_id?: true
   eventreihe_id?: true
 }
 
 export type Game_draftsSumAggregateInputType = {
+  public_id?: true
   eventreihe_id?: true
 }
 
 export type Game_draftsMinAggregateInputType = {
+  public_id?: true
   is_content_workspace?: true
   archived_at?: true
   shared_design_template_id?: true
@@ -106,6 +114,7 @@ export type Game_draftsMinAggregateInputType = {
 }
 
 export type Game_draftsMaxAggregateInputType = {
+  public_id?: true
   is_content_workspace?: true
   archived_at?: true
   shared_design_template_id?: true
@@ -121,6 +130,7 @@ export type Game_draftsMaxAggregateInputType = {
 }
 
 export type Game_draftsCountAggregateInputType = {
+  public_id?: true
   is_content_workspace?: true
   archived_at?: true
   bingo_print_config?: true
@@ -224,6 +234,7 @@ export type game_draftsGroupByArgs<ExtArgs extends runtime.Types.Extensions.Inte
 }
 
 export type Game_draftsGroupByOutputType = {
+  public_id: number
   is_content_workspace: boolean
   archived_at: Date | null
   bingo_print_config: runtime.JsonValue | null
@@ -263,6 +274,7 @@ export type game_draftsWhereInput = {
   AND?: Prisma.game_draftsWhereInput | Prisma.game_draftsWhereInput[]
   OR?: Prisma.game_draftsWhereInput[]
   NOT?: Prisma.game_draftsWhereInput | Prisma.game_draftsWhereInput[]
+  public_id?: Prisma.IntFilter<"game_drafts"> | number
   is_content_workspace?: Prisma.BoolFilter<"game_drafts"> | boolean
   archived_at?: Prisma.DateTimeNullableFilter<"game_drafts"> | Date | string | null
   bingo_print_config?: Prisma.JsonNullableFilter<"game_drafts">
@@ -294,6 +306,7 @@ export type game_draftsWhereInput = {
 }
 
 export type game_draftsOrderByWithRelationInput = {
+  public_id?: Prisma.SortOrder
   is_content_workspace?: Prisma.SortOrder
   archived_at?: Prisma.SortOrderInput | Prisma.SortOrder
   bingo_print_config?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -325,6 +338,7 @@ export type game_draftsOrderByWithRelationInput = {
 }
 
 export type game_draftsWhereUniqueInput = Prisma.AtLeast<{
+  public_id?: number
   id?: string
   AND?: Prisma.game_draftsWhereInput | Prisma.game_draftsWhereInput[]
   OR?: Prisma.game_draftsWhereInput[]
@@ -356,9 +370,10 @@ export type game_draftsWhereUniqueInput = Prisma.AtLeast<{
   bingo_card_series?: Prisma.Bingo_card_seriesListRelationFilter
   team_assignments?: Prisma.Game_team_assignmentsListRelationFilter
   eventreihe?: Prisma.XOR<Prisma.EventreihenScalarRelationFilter, Prisma.eventreihenWhereInput>
-}, "id">
+}, "id" | "public_id">
 
 export type game_draftsOrderByWithAggregationInput = {
+  public_id?: Prisma.SortOrder
   is_content_workspace?: Prisma.SortOrder
   archived_at?: Prisma.SortOrderInput | Prisma.SortOrder
   bingo_print_config?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -383,6 +398,7 @@ export type game_draftsScalarWhereWithAggregatesInput = {
   AND?: Prisma.game_draftsScalarWhereWithAggregatesInput | Prisma.game_draftsScalarWhereWithAggregatesInput[]
   OR?: Prisma.game_draftsScalarWhereWithAggregatesInput[]
   NOT?: Prisma.game_draftsScalarWhereWithAggregatesInput | Prisma.game_draftsScalarWhereWithAggregatesInput[]
+  public_id?: Prisma.IntWithAggregatesFilter<"game_drafts"> | number
   is_content_workspace?: Prisma.BoolWithAggregatesFilter<"game_drafts"> | boolean
   archived_at?: Prisma.DateTimeNullableWithAggregatesFilter<"game_drafts"> | Date | string | null
   bingo_print_config?: Prisma.JsonNullableWithAggregatesFilter<"game_drafts">
@@ -399,6 +415,7 @@ export type game_draftsScalarWhereWithAggregatesInput = {
 }
 
 export type game_draftsCreateInput = {
+  public_id?: number
   is_content_workspace?: boolean
   archived_at?: Date | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -429,6 +446,7 @@ export type game_draftsCreateInput = {
 }
 
 export type game_draftsUncheckedCreateInput = {
+  public_id?: number
   is_content_workspace?: boolean
   archived_at?: Date | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -489,6 +507,7 @@ export type game_draftsUpdateInput = {
 }
 
 export type game_draftsUncheckedUpdateInput = {
+  public_id?: Prisma.IntFieldUpdateOperationsInput | number
   is_content_workspace?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archived_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -519,6 +538,7 @@ export type game_draftsUncheckedUpdateInput = {
 }
 
 export type game_draftsCreateManyInput = {
+  public_id?: number
   is_content_workspace?: boolean
   archived_at?: Date | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -550,6 +570,7 @@ export type game_draftsUpdateManyMutationInput = {
 }
 
 export type game_draftsUncheckedUpdateManyInput = {
+  public_id?: Prisma.IntFieldUpdateOperationsInput | number
   is_content_workspace?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archived_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -576,6 +597,7 @@ export type game_draftsOrderByRelationAggregateInput = {
 }
 
 export type game_draftsCountOrderByAggregateInput = {
+  public_id?: Prisma.SortOrder
   is_content_workspace?: Prisma.SortOrder
   archived_at?: Prisma.SortOrder
   bingo_print_config?: Prisma.SortOrder
@@ -592,10 +614,12 @@ export type game_draftsCountOrderByAggregateInput = {
 }
 
 export type game_draftsAvgOrderByAggregateInput = {
+  public_id?: Prisma.SortOrder
   eventreihe_id?: Prisma.SortOrder
 }
 
 export type game_draftsMaxOrderByAggregateInput = {
+  public_id?: Prisma.SortOrder
   is_content_workspace?: Prisma.SortOrder
   archived_at?: Prisma.SortOrder
   shared_design_template_id?: Prisma.SortOrder
@@ -611,6 +635,7 @@ export type game_draftsMaxOrderByAggregateInput = {
 }
 
 export type game_draftsMinOrderByAggregateInput = {
+  public_id?: Prisma.SortOrder
   is_content_workspace?: Prisma.SortOrder
   archived_at?: Prisma.SortOrder
   shared_design_template_id?: Prisma.SortOrder
@@ -626,6 +651,7 @@ export type game_draftsMinOrderByAggregateInput = {
 }
 
 export type game_draftsSumOrderByAggregateInput = {
+  public_id?: Prisma.SortOrder
   eventreihe_id?: Prisma.SortOrder
 }
 
@@ -880,6 +906,7 @@ export type game_draftsUpdateOneRequiredWithoutPublic_eventNestedInput = {
 }
 
 export type game_draftsCreateWithoutEventreiheInput = {
+  public_id?: number
   is_content_workspace?: boolean
   archived_at?: Date | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -909,6 +936,7 @@ export type game_draftsCreateWithoutEventreiheInput = {
 }
 
 export type game_draftsUncheckedCreateWithoutEventreiheInput = {
+  public_id?: number
   is_content_workspace?: boolean
   archived_at?: Date | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -967,6 +995,7 @@ export type game_draftsScalarWhereInput = {
   AND?: Prisma.game_draftsScalarWhereInput | Prisma.game_draftsScalarWhereInput[]
   OR?: Prisma.game_draftsScalarWhereInput[]
   NOT?: Prisma.game_draftsScalarWhereInput | Prisma.game_draftsScalarWhereInput[]
+  public_id?: Prisma.IntFilter<"game_drafts"> | number
   is_content_workspace?: Prisma.BoolFilter<"game_drafts"> | boolean
   archived_at?: Prisma.DateTimeNullableFilter<"game_drafts"> | Date | string | null
   bingo_print_config?: Prisma.JsonNullableFilter<"game_drafts">
@@ -983,6 +1012,7 @@ export type game_draftsScalarWhereInput = {
 }
 
 export type game_draftsCreateWithoutCeremonyInput = {
+  public_id?: number
   is_content_workspace?: boolean
   archived_at?: Date | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -1012,6 +1042,7 @@ export type game_draftsCreateWithoutCeremonyInput = {
 }
 
 export type game_draftsUncheckedCreateWithoutCeremonyInput = {
+  public_id?: number
   is_content_workspace?: boolean
   archived_at?: Date | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -1086,6 +1117,7 @@ export type game_draftsUpdateWithoutCeremonyInput = {
 }
 
 export type game_draftsUncheckedUpdateWithoutCeremonyInput = {
+  public_id?: Prisma.IntFieldUpdateOperationsInput | number
   is_content_workspace?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archived_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -1115,6 +1147,7 @@ export type game_draftsUncheckedUpdateWithoutCeremonyInput = {
 }
 
 export type game_draftsCreateWithoutBingo_preparationInput = {
+  public_id?: number
   is_content_workspace?: boolean
   archived_at?: Date | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -1144,6 +1177,7 @@ export type game_draftsCreateWithoutBingo_preparationInput = {
 }
 
 export type game_draftsUncheckedCreateWithoutBingo_preparationInput = {
+  public_id?: number
   is_content_workspace?: boolean
   archived_at?: Date | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -1218,6 +1252,7 @@ export type game_draftsUpdateWithoutBingo_preparationInput = {
 }
 
 export type game_draftsUncheckedUpdateWithoutBingo_preparationInput = {
+  public_id?: Prisma.IntFieldUpdateOperationsInput | number
   is_content_workspace?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archived_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -1247,6 +1282,7 @@ export type game_draftsUncheckedUpdateWithoutBingo_preparationInput = {
 }
 
 export type game_draftsCreateWithoutBingo_roundsInput = {
+  public_id?: number
   is_content_workspace?: boolean
   archived_at?: Date | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -1276,6 +1312,7 @@ export type game_draftsCreateWithoutBingo_roundsInput = {
 }
 
 export type game_draftsUncheckedCreateWithoutBingo_roundsInput = {
+  public_id?: number
   is_content_workspace?: boolean
   archived_at?: Date | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -1350,6 +1387,7 @@ export type game_draftsUpdateWithoutBingo_roundsInput = {
 }
 
 export type game_draftsUncheckedUpdateWithoutBingo_roundsInput = {
+  public_id?: Prisma.IntFieldUpdateOperationsInput | number
   is_content_workspace?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archived_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -1379,6 +1417,7 @@ export type game_draftsUncheckedUpdateWithoutBingo_roundsInput = {
 }
 
 export type game_draftsCreateWithoutBingo_card_seriesInput = {
+  public_id?: number
   is_content_workspace?: boolean
   archived_at?: Date | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -1408,6 +1447,7 @@ export type game_draftsCreateWithoutBingo_card_seriesInput = {
 }
 
 export type game_draftsUncheckedCreateWithoutBingo_card_seriesInput = {
+  public_id?: number
   is_content_workspace?: boolean
   archived_at?: Date | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -1482,6 +1522,7 @@ export type game_draftsUpdateWithoutBingo_card_seriesInput = {
 }
 
 export type game_draftsUncheckedUpdateWithoutBingo_card_seriesInput = {
+  public_id?: Prisma.IntFieldUpdateOperationsInput | number
   is_content_workspace?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archived_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -1511,6 +1552,7 @@ export type game_draftsUncheckedUpdateWithoutBingo_card_seriesInput = {
 }
 
 export type game_draftsCreateWithoutBingo_series_labelsInput = {
+  public_id?: number
   is_content_workspace?: boolean
   archived_at?: Date | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -1540,6 +1582,7 @@ export type game_draftsCreateWithoutBingo_series_labelsInput = {
 }
 
 export type game_draftsUncheckedCreateWithoutBingo_series_labelsInput = {
+  public_id?: number
   is_content_workspace?: boolean
   archived_at?: Date | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -1614,6 +1657,7 @@ export type game_draftsUpdateWithoutBingo_series_labelsInput = {
 }
 
 export type game_draftsUncheckedUpdateWithoutBingo_series_labelsInput = {
+  public_id?: Prisma.IntFieldUpdateOperationsInput | number
   is_content_workspace?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archived_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -1643,6 +1687,7 @@ export type game_draftsUncheckedUpdateWithoutBingo_series_labelsInput = {
 }
 
 export type game_draftsCreateWithoutTeam_assignmentsInput = {
+  public_id?: number
   is_content_workspace?: boolean
   archived_at?: Date | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -1672,6 +1717,7 @@ export type game_draftsCreateWithoutTeam_assignmentsInput = {
 }
 
 export type game_draftsUncheckedCreateWithoutTeam_assignmentsInput = {
+  public_id?: number
   is_content_workspace?: boolean
   archived_at?: Date | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -1746,6 +1792,7 @@ export type game_draftsUpdateWithoutTeam_assignmentsInput = {
 }
 
 export type game_draftsUncheckedUpdateWithoutTeam_assignmentsInput = {
+  public_id?: Prisma.IntFieldUpdateOperationsInput | number
   is_content_workspace?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archived_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -1775,6 +1822,7 @@ export type game_draftsUncheckedUpdateWithoutTeam_assignmentsInput = {
 }
 
 export type game_draftsCreateWithoutBingo_live_runsInput = {
+  public_id?: number
   is_content_workspace?: boolean
   archived_at?: Date | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -1804,6 +1852,7 @@ export type game_draftsCreateWithoutBingo_live_runsInput = {
 }
 
 export type game_draftsUncheckedCreateWithoutBingo_live_runsInput = {
+  public_id?: number
   is_content_workspace?: boolean
   archived_at?: Date | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -1878,6 +1927,7 @@ export type game_draftsUpdateWithoutBingo_live_runsInput = {
 }
 
 export type game_draftsUncheckedUpdateWithoutBingo_live_runsInput = {
+  public_id?: Prisma.IntFieldUpdateOperationsInput | number
   is_content_workspace?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archived_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -1907,6 +1957,7 @@ export type game_draftsUncheckedUpdateWithoutBingo_live_runsInput = {
 }
 
 export type game_draftsCreateWithoutEvent_creationInput = {
+  public_id?: number
   is_content_workspace?: boolean
   archived_at?: Date | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -1936,6 +1987,7 @@ export type game_draftsCreateWithoutEvent_creationInput = {
 }
 
 export type game_draftsUncheckedCreateWithoutEvent_creationInput = {
+  public_id?: number
   is_content_workspace?: boolean
   archived_at?: Date | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -2010,6 +2062,7 @@ export type game_draftsUpdateWithoutEvent_creationInput = {
 }
 
 export type game_draftsUncheckedUpdateWithoutEvent_creationInput = {
+  public_id?: Prisma.IntFieldUpdateOperationsInput | number
   is_content_workspace?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archived_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -2039,6 +2092,7 @@ export type game_draftsUncheckedUpdateWithoutEvent_creationInput = {
 }
 
 export type game_draftsCreateWithoutBingo_round_templatesInput = {
+  public_id?: number
   is_content_workspace?: boolean
   archived_at?: Date | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -2068,6 +2122,7 @@ export type game_draftsCreateWithoutBingo_round_templatesInput = {
 }
 
 export type game_draftsUncheckedCreateWithoutBingo_round_templatesInput = {
+  public_id?: number
   is_content_workspace?: boolean
   archived_at?: Date | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -2142,6 +2197,7 @@ export type game_draftsUpdateWithoutBingo_round_templatesInput = {
 }
 
 export type game_draftsUncheckedUpdateWithoutBingo_round_templatesInput = {
+  public_id?: Prisma.IntFieldUpdateOperationsInput | number
   is_content_workspace?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archived_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -2171,6 +2227,7 @@ export type game_draftsUncheckedUpdateWithoutBingo_round_templatesInput = {
 }
 
 export type game_draftsCreateWithoutBingo_card_set_settingsInput = {
+  public_id?: number
   is_content_workspace?: boolean
   archived_at?: Date | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -2200,6 +2257,7 @@ export type game_draftsCreateWithoutBingo_card_set_settingsInput = {
 }
 
 export type game_draftsUncheckedCreateWithoutBingo_card_set_settingsInput = {
+  public_id?: number
   is_content_workspace?: boolean
   archived_at?: Date | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -2274,6 +2332,7 @@ export type game_draftsUpdateWithoutBingo_card_set_settingsInput = {
 }
 
 export type game_draftsUncheckedUpdateWithoutBingo_card_set_settingsInput = {
+  public_id?: Prisma.IntFieldUpdateOperationsInput | number
   is_content_workspace?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archived_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -2303,6 +2362,7 @@ export type game_draftsUncheckedUpdateWithoutBingo_card_set_settingsInput = {
 }
 
 export type game_draftsCreateWithoutBingo_evening_card_setsInput = {
+  public_id?: number
   is_content_workspace?: boolean
   archived_at?: Date | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -2332,6 +2392,7 @@ export type game_draftsCreateWithoutBingo_evening_card_setsInput = {
 }
 
 export type game_draftsUncheckedCreateWithoutBingo_evening_card_setsInput = {
+  public_id?: number
   is_content_workspace?: boolean
   archived_at?: Date | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -2406,6 +2467,7 @@ export type game_draftsUpdateWithoutBingo_evening_card_setsInput = {
 }
 
 export type game_draftsUncheckedUpdateWithoutBingo_evening_card_setsInput = {
+  public_id?: Prisma.IntFieldUpdateOperationsInput | number
   is_content_workspace?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archived_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -2435,6 +2497,7 @@ export type game_draftsUncheckedUpdateWithoutBingo_evening_card_setsInput = {
 }
 
 export type game_draftsCreateWithoutBingo_print_jobsInput = {
+  public_id?: number
   is_content_workspace?: boolean
   archived_at?: Date | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -2464,6 +2527,7 @@ export type game_draftsCreateWithoutBingo_print_jobsInput = {
 }
 
 export type game_draftsUncheckedCreateWithoutBingo_print_jobsInput = {
+  public_id?: number
   is_content_workspace?: boolean
   archived_at?: Date | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -2538,6 +2602,7 @@ export type game_draftsUpdateWithoutBingo_print_jobsInput = {
 }
 
 export type game_draftsUncheckedUpdateWithoutBingo_print_jobsInput = {
+  public_id?: Prisma.IntFieldUpdateOperationsInput | number
   is_content_workspace?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archived_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -2567,6 +2632,7 @@ export type game_draftsUncheckedUpdateWithoutBingo_print_jobsInput = {
 }
 
 export type game_draftsCreateWithoutContent_assignmentsInput = {
+  public_id?: number
   is_content_workspace?: boolean
   archived_at?: Date | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -2596,6 +2662,7 @@ export type game_draftsCreateWithoutContent_assignmentsInput = {
 }
 
 export type game_draftsUncheckedCreateWithoutContent_assignmentsInput = {
+  public_id?: number
   is_content_workspace?: boolean
   archived_at?: Date | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -2670,6 +2737,7 @@ export type game_draftsUpdateWithoutContent_assignmentsInput = {
 }
 
 export type game_draftsUncheckedUpdateWithoutContent_assignmentsInput = {
+  public_id?: Prisma.IntFieldUpdateOperationsInput | number
   is_content_workspace?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archived_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -2699,6 +2767,7 @@ export type game_draftsUncheckedUpdateWithoutContent_assignmentsInput = {
 }
 
 export type game_draftsCreateWithoutPublic_eventInput = {
+  public_id?: number
   is_content_workspace?: boolean
   archived_at?: Date | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -2728,6 +2797,7 @@ export type game_draftsCreateWithoutPublic_eventInput = {
 }
 
 export type game_draftsUncheckedCreateWithoutPublic_eventInput = {
+  public_id?: number
   is_content_workspace?: boolean
   archived_at?: Date | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -2802,6 +2872,7 @@ export type game_draftsUpdateWithoutPublic_eventInput = {
 }
 
 export type game_draftsUncheckedUpdateWithoutPublic_eventInput = {
+  public_id?: Prisma.IntFieldUpdateOperationsInput | number
   is_content_workspace?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archived_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -2831,6 +2902,7 @@ export type game_draftsUncheckedUpdateWithoutPublic_eventInput = {
 }
 
 export type game_draftsCreateManyEventreiheInput = {
+  public_id?: number
   is_content_workspace?: boolean
   archived_at?: Date | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -2875,6 +2947,7 @@ export type game_draftsUpdateWithoutEventreiheInput = {
 }
 
 export type game_draftsUncheckedUpdateWithoutEventreiheInput = {
+  public_id?: Prisma.IntFieldUpdateOperationsInput | number
   is_content_workspace?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archived_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -2904,6 +2977,7 @@ export type game_draftsUncheckedUpdateWithoutEventreiheInput = {
 }
 
 export type game_draftsUncheckedUpdateManyWithoutEventreiheInput = {
+  public_id?: Prisma.IntFieldUpdateOperationsInput | number
   is_content_workspace?: Prisma.BoolFieldUpdateOperationsInput | boolean
   archived_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
@@ -3022,6 +3096,7 @@ export type Game_draftsCountOutputTypeCountTeam_assignmentsArgs<ExtArgs extends 
 
 
 export type game_draftsSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  public_id?: boolean
   is_content_workspace?: boolean
   archived_at?: boolean
   bingo_print_config?: boolean
@@ -3054,6 +3129,7 @@ export type game_draftsSelect<ExtArgs extends runtime.Types.Extensions.InternalA
 }, ExtArgs["result"]["game_drafts"]>
 
 export type game_draftsSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  public_id?: boolean
   is_content_workspace?: boolean
   archived_at?: boolean
   bingo_print_config?: boolean
@@ -3071,6 +3147,7 @@ export type game_draftsSelectCreateManyAndReturn<ExtArgs extends runtime.Types.E
 }, ExtArgs["result"]["game_drafts"]>
 
 export type game_draftsSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  public_id?: boolean
   is_content_workspace?: boolean
   archived_at?: boolean
   bingo_print_config?: boolean
@@ -3088,6 +3165,7 @@ export type game_draftsSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.E
 }, ExtArgs["result"]["game_drafts"]>
 
 export type game_draftsSelectScalar = {
+  public_id?: boolean
   is_content_workspace?: boolean
   archived_at?: boolean
   bingo_print_config?: boolean
@@ -3103,7 +3181,7 @@ export type game_draftsSelectScalar = {
   updated_at?: boolean
 }
 
-export type game_draftsOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"is_content_workspace" | "archived_at" | "bingo_print_config" | "shared_design_template_id" | "id" | "eventart" | "eventreihe_id" | "titel" | "datum" | "uhrzeit" | "status" | "created_at" | "updated_at", ExtArgs["result"]["game_drafts"]>
+export type game_draftsOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"public_id" | "is_content_workspace" | "archived_at" | "bingo_print_config" | "shared_design_template_id" | "id" | "eventart" | "eventreihe_id" | "titel" | "datum" | "uhrzeit" | "status" | "created_at" | "updated_at", ExtArgs["result"]["game_drafts"]>
 export type game_draftsInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   content_assignments?: boolean | Prisma.game_drafts$content_assignmentsArgs<ExtArgs>
   public_event?: boolean | Prisma.game_drafts$public_eventArgs<ExtArgs>
@@ -3149,6 +3227,7 @@ export type $game_draftsPayload<ExtArgs extends runtime.Types.Extensions.Interna
     eventreihe: Prisma.$eventreihenPayload<ExtArgs>
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
+    public_id: number
     is_content_workspace: boolean
     archived_at: Date | null
     bingo_print_config: runtime.JsonValue | null
@@ -3245,8 +3324,8 @@ export interface game_draftsDelegate<ExtArgs extends runtime.Types.Extensions.In
    * // Get first 10 Game_drafts
    * const game_drafts = await prisma.game_drafts.findMany({ take: 10 })
    *
-   * // Only select the `is_content_workspace`
-   * const game_draftsWithIs_content_workspaceOnly = await prisma.game_drafts.findMany({ select: { is_content_workspace: true } })
+   * // Only select the `public_id`
+   * const game_draftsWithPublic_idOnly = await prisma.game_drafts.findMany({ select: { public_id: true } })
    *
    */
   findMany<T extends game_draftsFindManyArgs>(args?: Prisma.SelectSubset<T, game_draftsFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$game_draftsPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
@@ -3290,9 +3369,9 @@ export interface game_draftsDelegate<ExtArgs extends runtime.Types.Extensions.In
    *   ]
    * })
    *
-   * // Create many Game_drafts and only return the `is_content_workspace`
-   * const game_draftsWithIs_content_workspaceOnly = await prisma.game_drafts.createManyAndReturn({
-   *   select: { is_content_workspace: true },
+   * // Create many Game_drafts and only return the `public_id`
+   * const game_draftsWithPublic_idOnly = await prisma.game_drafts.createManyAndReturn({
+   *   select: { public_id: true },
    *   data: [
    *     // ... provide data here
    *   ]
@@ -3381,9 +3460,9 @@ export interface game_draftsDelegate<ExtArgs extends runtime.Types.Extensions.In
    *   ]
    * })
    *
-   * // Update zero or more Game_drafts and only return the `is_content_workspace`
-   * const game_draftsWithIs_content_workspaceOnly = await prisma.game_drafts.updateManyAndReturn({
-   *   select: { is_content_workspace: true },
+   * // Update zero or more Game_drafts and only return the `public_id`
+   * const game_draftsWithPublic_idOnly = await prisma.game_drafts.updateManyAndReturn({
+   *   select: { public_id: true },
    *   where: {
    *     // ... provide filter here
    *   },
@@ -3600,6 +3679,7 @@ export interface Prisma__game_draftsClient<T, Null = never, ExtArgs extends runt
  * Fields of the game_drafts model
  */
 export interface game_draftsFieldRefs {
+  readonly public_id: Prisma.FieldRef<"game_drafts", 'Int'>
   readonly is_content_workspace: Prisma.FieldRef<"game_drafts", 'Boolean'>
   readonly archived_at: Prisma.FieldRef<"game_drafts", 'DateTime'>
   readonly bingo_print_config: Prisma.FieldRef<"game_drafts", 'Json'>

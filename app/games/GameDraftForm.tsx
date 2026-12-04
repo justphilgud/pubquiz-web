@@ -33,7 +33,7 @@ export default function GameDraftForm({ type, initial, choices, canWrite, return
       const saved = { seriesId: result.game.seriesId, title: result.game.title, date: result.game.date, time: result.game.time };
       setUnconfirmed(false); setGame(result.game); setFields(saved); setBaseline(JSON.stringify(saved)); markSaved();
       setMessage({ error: false, text: "Entwurf gespeichert." });
-      if (!initial) router.replace(`${gameTypeInfo[type].path}/${result.game.id}?returnTo=${encodeURIComponent(returnHref)}`);
+      if (!initial) router.replace(`${gameTypeInfo[type].path}/${type==="BINGO"?(result.game.publicId??result.game.id):result.game.id}?returnTo=${encodeURIComponent(returnHref)}`);
       router.refresh();
     } catch { if(!game&&type==="BINGO")setUnconfirmed(true); setMessage({ error: true, text: "Speichern fehlgeschlagen. Deine Eingaben bleiben erhalten." }); } finally{saving.current=false;}
   }); }} className="space-y-5 rounded-2xl border border-slate-200 bg-white p-4 sm:p-6">

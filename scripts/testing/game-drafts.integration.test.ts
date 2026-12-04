@@ -60,6 +60,7 @@ test("additive draft migration and real repository authorization on isolated Pos
   assert.deepEqual((await db.query("SELECT to_jsonb(q) data FROM pubquiz.quiz q WHERE quiz_id=11")).rows[0].data,before);
   assert.deepEqual((await db.query("SELECT * FROM pubquiz.benutzer_reihenrollen ORDER BY benutzer_id")).rows,rolesBefore);
   await db.query(readFileSync('prisma/migrations/20261203100000_bingo_central_content/migration.sql','utf8'));
+  await db.query(readFileSync('prisma/migrations/20261204100000_bingo_event_operations/migration.sql','utf8'));
   const prisma = new PrismaClient({adapter:new PrismaPg({connectionString:target.toString()})});
   context.after(async()=>{await prisma.$disconnect();});
   let currentUser: number | null = 3;
@@ -87,10 +88,11 @@ test("additive draft migration and real repository authorization on isolated Pos
   assert.equal(bingo.status,"DRAFT");
   const columns = (await db.query(COLUMN_SQL)).rows[0].coalesce as Column[];
   auditColumns(columns);
-  assert.equal(columns.filter(c=>c.schema==="pubquiz"&&c.table==="game_drafts").length,13,"backup column inventory must include every new column, including print overrides");
-  const catalog = (await db.query(CATALOG_SQL)).rows[0].json_build_object as {constraints:{table:string;type:string}[]};
+  assert.equal(columns.filter(c=>c.schema==="pubquiz"&&c.table==="game_drafts").length,14,"backup column inventory must include every new column, including public aliases");
+  const catalog = (await db.query(CATALOG_SQL)).rows[0].json_build_object as {constraints:{table:string;type:string}[];indexes:{schemaname:string;tablename:string;indexname:string;indexdef:string}[]};
   // PostgreSQL 18 adds separate NOT NULL catalog rows; column inventory checks nullability.
-  assert.equal(catalog.constraints.filter(c=>c.table==="game_drafts"&&c.type!=="n").length,7,"backup catalog must cover new constraints, including the print-only Bingo gate");
+  assert.equal(catalog.constraints.filter(c=>c.table==="game_drafts"&&c.type!=="n").length,8,"backup catalog must cover new constraints, including positive public aliases");
+  assert.equal(catalog.indexes.find(i=>i.schemaname==='pubquiz'&&i.tablename==='game_drafts'&&i.indexname==='game_drafts_public_id_key')?.indexdef,'CREATE UNIQUE INDEX game_drafts_public_id_key ON pubquiz.game_drafts USING btree (public_id)');
   const storedRow=(await db.query("SELECT to_jsonb(g) data FROM pubquiz.game_drafts g WHERE id=$1",[bingo.id])).rows[0].data;
   assert.doesNotThrow(()=>inspectRow(storedRow,new Set(),"pubquiz","game_drafts"));
   assert.equal((await api.readGameDraft(3,"BINGO",bingo.id)).game.date,"2028-02-29");

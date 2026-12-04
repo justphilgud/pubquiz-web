@@ -156,7 +156,7 @@ export function PresentationDesignHeader({
     <header className="presentation-chrome presentation-neon-header relative mb-3 flex h-28 shrink-0 items-center justify-between px-8">
       <div className="flex min-w-0 items-center gap-6">
         {theme.identity.logoUrl && (
-          <img data-template-asset-role="LOGO" src={theme.identity.logoUrl} alt="ungegoogelt" className="presentation-neon-logo" />
+          <img data-template-asset-role="LOGO" src={theme.identity.logoUrl} alt="philgud.events" className="presentation-neon-logo" />
         )}
         <div className="presentation-neon-divider h-16 w-px" />
         <div className="min-w-0">

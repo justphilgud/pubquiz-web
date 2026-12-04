@@ -9,6 +9,7 @@ import { tmpdir } from "node:os";
 import { getPresentationTemplate } from "../../rendering/templateRegistry";
 import sharp from "sharp";
 import { contrastRatio } from "../../rendering/presentationTemplates/presentationTemplate";
+import { waitForChromeEndpoint } from "../../../scripts/testing/chrome-endpoint";
 
 test("actual Bingo board fits both dimensions, stable positions, fonts, states, resizing and scaled preview", { timeout: 60000 }, async () => {
   for (const id of ["phil-gud", "lovd-ungegoogelt"]) {
@@ -76,10 +77,8 @@ test("actual Bingo board fits both dimensions, stable positions, fonts, states, 
   let socket: WebSocket | undefined;
   try {
     const portFile = join(profile, "DevToolsActivePort"), deadline = Date.now() + 30000;
-    while (!existsSync(portFile) && Date.now() < deadline) await new Promise(r => setTimeout(r, 30));
-    assert.ok(existsSync(portFile));
-    const [port, endpoint] = readFileSync(portFile, "utf8").trim().split(/\r?\n/);
-    socket = new WebSocket(`ws://127.0.0.1:${port}${endpoint}`);
+    const endpoint = await waitForChromeEndpoint(portFile, { timeoutMs: Math.max(0, deadline - Date.now()), exited: () => browser.exitCode !== null || browser.signalCode !== null });
+    socket = new WebSocket(endpoint);
     await new Promise<void>((r, j) => { socket!.onopen = () => r(); socket!.onerror = () => j(Error("Browser connection")); });
     type Reply = { targetId?: string; sessionId?: string; result?: { value?: unknown }; exceptionDetails?: unknown; data?: string };
     let id = 0; const pending = new Map<number, { resolve: (v: Reply) => void; reject: (e: Error) => void }>();

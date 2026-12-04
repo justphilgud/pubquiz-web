@@ -61,3 +61,16 @@ Alte Anwendungsversionen verstehen die neuen Journalbefehle nicht. Ein Rückweg 
 - `bingo-live-moderation.http.browser.mjs`: isolierte gehostete Anwendung mit realem Login/Runtime-SHA, sechs synthetischen Runden, Kartenprüfung/Widerruf und Publikum vom Intro bis Outro.
 
 Gehostete Prüfergebnisse und noch offene Grenzen im zugehörigen Abnahmebericht; technische Tests sind keine menschliche fachliche Freigabe.
+
+## Expliziter Abendreset und Mediensteuerung vom 04.12.2026
+
+Der gesondert beauftragte Reset ist ein eigener V2-Journalbefehl mit Sicherheitsabfrage, CAS und Request-Identität, auch nach Abschluss. Original-/Rückwärts-Musik erhält Richtung und Stopp; Pixelbilder erhalten freie Stufenwahl und Original ohne Lösungstext. Diese Präsentationsbefehle verändern keine Ziehungs-/Rufgrenze. Regeln, Fensterbestätigung, Startstufen und Abnahme: [Bingo-Veranstaltungsbetrieb](bingo-event-operations.md).
+
+Die anschließende Preview-Korrektur präzisiert: Pixelbilder werden nicht mehr nach
+`imageSeconds` ausgeblendet. Am letzten Rundenabschluss ist die kompakte
+Foliennavigation ausdrücklich an Outro gebunden. Noch offene frühere Runden
+erzeugen eine verständliche Meldung; der sichtbare endgültige Abschluss nutzt
+weiterhin denselben bestätigungspflichtigen `end`-Befehl. Keine Intro-Navigation
+als vermeintliches Outro und keine automatische Umgehung offener Runden.
+Alle Bingo-Publikumsfolien erhalten einen gemeinsamen Phil-Gud-Schrift-Scope;
+Moderation, Verwaltung und Quiz bleiben davon getrennt.

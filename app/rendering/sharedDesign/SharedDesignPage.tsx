@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/app/bingo/BingoLink";
 import { notFound } from "next/navigation";
 import AppHeader from "@/app/components/AppHeader";
 import { requireActor } from "@/app/lib/permissions";

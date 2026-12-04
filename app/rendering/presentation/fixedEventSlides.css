@@ -1,0 +1,58 @@
+/* Shared fixed slides own their QR layout. Unmarked legacy calendar slides keep
+   the separate compatibility rules in presentationReadability.css. */
+.presentation-template.presentation-readable[data-design-style] .presentation-flow-slide[data-fixed-editorial-qr] {
+ container-type: inline-size;
+ display: grid;
+ grid-template-rows: auto auto auto minmax(0,1fr);
+ gap: .6rem;
+ justify-content: stretch;
+ align-content: stretch;
+ padding: 1.5% 4%;
+}
+.presentation-template [data-fixed-editorial-qr] :is(.presentation-flow-kicker,h2,.presentation-flow-lead) {margin: 0;}
+/* The existing Komm.ONE accent is decoration, not a fifth grid content row. */
+.presentation-template[data-design-style="KOMM_ONE"] .presentation-flow-slide[data-fixed-editorial-qr]::before {position: absolute;top: .75rem;right: 4%;margin: 0;}
+.presentation-template.presentation-readable[data-design-style] [data-fixed-editorial-qr] h2 {font-size: var(--pres-title);line-height: 1.1;max-width: 32ch;}
+.presentation-template.presentation-readable[data-design-style] [data-fixed-editorial-qr] .presentation-flow-lead {font-size: var(--pres-info);line-height: 1.3;max-width: 70ch;}
+.presentation-template.presentation-readable[data-design-style] [data-fixed-editorial-qr] .presentation-flow-qr-layout {
+ display: grid;
+ grid-template-columns: auto minmax(0,1fr);
+ align-items: center;
+ align-content: center;
+ gap: clamp(.8rem,1.5cqw,1.5rem);
+ container-type: size;
+ min-width: 0;
+ min-height: 0;
+ height: 100%;
+ margin: 0;
+ font-size: var(--pres-info);
+}
+.presentation-template.presentation-readable[data-design-style] [data-fixed-editorial-qr] .presentation-flow-qr {
+ box-sizing: border-box;
+ width: min(42cqw,29vh,100cqh);
+ height: min(42cqw,29vh,100cqh);
+ max-height: none;
+ aspect-ratio: 1;
+ padding: clamp(12px,4cqw,20px);
+ flex: none;
+ background: white;
+}
+.presentation-template [data-fixed-editorial-qr] .presentation-flow-qr svg {display: block;width: 100%;height: 100%;}
+.presentation-template.presentation-readable[data-design-style] [data-fixed-editorial-qr] .presentation-flow-qr-layout > div:last-child {min-width: 0;max-width: none;}
+.presentation-template.presentation-readable[data-design-style] .presentation-flow-calendar-pair {
+ display: grid;
+ grid-template-columns: repeat(2,minmax(0,1fr));
+ gap: clamp(1rem,2cqw,2rem);
+ min-height: 0;
+ height: 100%;
+}
+.presentation-template.presentation-readable[data-design-style] .presentation-flow-calendar-pair .presentation-flow-qr {
+ width: min(42cqw,28vh,100cqh);
+ height: min(42cqw,28vh,100cqh);
+}
+.presentation-template.presentation-readable[data-design-style] [data-fixed-editorial-qr] .presentation-flow-qr-layout p {margin: .5rem 0 0;}
+.presentation-template.presentation-readable[data-design-style] [data-fixed-editorial-qr] .presentation-flow-qr-layout p:last-child {font-size: clamp(12px,1cqw,16px);line-height: 1.3;}
+@container presentation (max-width: 600px) {
+ .presentation-template.presentation-readable[data-design-style] .presentation-flow-calendar-pair {grid-template-columns: minmax(0,1fr);}
+}
+.presentation-template[data-bingo-frozen-assets="true"][data-phil-gud-template="true"] :is(h1,h2,h3,.presentation-corporate-title,.presentation-flow-title) {font-family: "Bingo Fixed Display", Arial, sans-serif;}

@@ -1,0 +1,3499 @@
+{
+  "status": "PASS",
+  "cases": [
+    {
+      "width": 1280,
+      "height": 720,
+      "style": "lovd-ungegoogelt",
+      "id": "waiting",
+      "quizLayout": {
+        "roots": 0,
+        "texts": 0,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 0,
+        "texts": 0,
+        "issues": []
+      },
+      "bingoQr": []
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "style": "lovd-ungegoogelt",
+      "id": "countdown",
+      "quizLayout": {
+        "roots": 0,
+        "texts": 0,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 0,
+        "texts": 0,
+        "issues": []
+      },
+      "bingoQr": []
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "style": "lovd-ungegoogelt",
+      "id": "welcome",
+      "quizLayout": {
+        "roots": 1,
+        "texts": 3,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 1,
+        "texts": 3,
+        "issues": []
+      },
+      "bingoQr": []
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "style": "lovd-ungegoogelt",
+      "id": "rules",
+      "quizLayout": {
+        "roots": 1,
+        "texts": 3,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 1,
+        "texts": 3,
+        "issues": []
+      },
+      "bingoQr": []
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "style": "lovd-ungegoogelt",
+      "id": "prizes",
+      "quizLayout": {
+        "roots": 0,
+        "texts": 0,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 0,
+        "texts": 0,
+        "issues": []
+      },
+      "bingoQr": []
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "style": "lovd-ungegoogelt",
+      "id": "announcements",
+      "quizLayout": {
+        "roots": 1,
+        "texts": 3,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 1,
+        "texts": 3,
+        "issues": []
+      },
+      "bingoQr": []
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "style": "lovd-ungegoogelt",
+      "id": "questionSubmission",
+      "quizLayout": {
+        "roots": 1,
+        "texts": 6,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 1,
+        "texts": 6,
+        "issues": []
+      },
+      "bingoQr": [
+        {
+          "target": "http://127.0.0.1:56787/frage-einreichen",
+          "box": {
+            "x": 102.03125,
+            "y": 361.53125,
+            "width": 168.796875,
+            "height": 168.796875,
+            "bottom": 530.328125,
+            "right": 270.828125
+          }
+        }
+      ]
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "style": "lovd-ungegoogelt",
+      "id": "calendar",
+      "quizLayout": {
+        "roots": 1,
+        "texts": 6,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 1,
+        "texts": 9,
+        "issues": []
+      },
+      "bingoQr": [
+        {
+          "target": "webcal://127.0.0.1:56787/calendar/bingo.ics",
+          "box": {
+            "x": 102.03125,
+            "y": 375.53125,
+            "width": 161.59375,
+            "height": 161.59375,
+            "bottom": 537.125,
+            "right": 263.625
+          }
+        },
+        {
+          "target": "webcal://127.0.0.1:56787/calendar/all.ics",
+          "box": {
+            "x": 664.515625,
+            "y": 375.53125,
+            "width": 161.59375,
+            "height": 161.59375,
+            "bottom": 537.125,
+            "right": 826.109375
+          }
+        }
+      ]
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "style": "lovd-ungegoogelt",
+      "id": "booking",
+      "quizLayout": {
+        "roots": 1,
+        "texts": 10,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 1,
+        "texts": 10,
+        "issues": []
+      },
+      "bingoQr": [
+        {
+          "target": "https://philgud.events/",
+          "box": {
+            "x": 871.6875,
+            "y": 244.328125,
+            "width": 194.375,
+            "height": 194.375,
+            "bottom": 438.703125,
+            "right": 1066.0625
+          }
+        }
+      ]
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "style": "phil-gud",
+      "id": "waiting",
+      "quizLayout": {
+        "roots": 0,
+        "texts": 0,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 0,
+        "texts": 0,
+        "issues": []
+      },
+      "bingoQr": []
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "style": "phil-gud",
+      "id": "countdown",
+      "quizLayout": {
+        "roots": 0,
+        "texts": 0,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 0,
+        "texts": 0,
+        "issues": []
+      },
+      "bingoQr": []
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "style": "phil-gud",
+      "id": "welcome",
+      "quizLayout": {
+        "roots": 1,
+        "texts": 3,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 1,
+        "texts": 3,
+        "issues": []
+      },
+      "bingoQr": []
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "style": "phil-gud",
+      "id": "rules",
+      "quizLayout": {
+        "roots": 1,
+        "texts": 3,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 1,
+        "texts": 3,
+        "issues": []
+      },
+      "bingoQr": []
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "style": "phil-gud",
+      "id": "prizes",
+      "quizLayout": {
+        "roots": 0,
+        "texts": 0,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 0,
+        "texts": 0,
+        "issues": []
+      },
+      "bingoQr": []
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "style": "phil-gud",
+      "id": "announcements",
+      "quizLayout": {
+        "roots": 1,
+        "texts": 3,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 1,
+        "texts": 3,
+        "issues": []
+      },
+      "bingoQr": []
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "style": "phil-gud",
+      "id": "questionSubmission",
+      "quizLayout": {
+        "roots": 1,
+        "texts": 6,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 1,
+        "texts": 6,
+        "issues": []
+      },
+      "bingoQr": [
+        {
+          "target": "http://127.0.0.1:56787/frage-einreichen",
+          "box": {
+            "x": 93.671875,
+            "y": 356.140625,
+            "width": 168.796875,
+            "height": 168.796875,
+            "bottom": 524.9375,
+            "right": 262.46875
+          }
+        }
+      ]
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "style": "phil-gud",
+      "id": "calendar",
+      "quizLayout": {
+        "roots": 1,
+        "texts": 6,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 1,
+        "texts": 9,
+        "issues": []
+      },
+      "bingoQr": [
+        {
+          "target": "webcal://127.0.0.1:56787/calendar/bingo.ics",
+          "box": {
+            "x": 93.671875,
+            "y": 355.734375,
+            "width": 161.59375,
+            "height": 161.59375,
+            "bottom": 517.328125,
+            "right": 255.265625
+          }
+        },
+        {
+          "target": "webcal://127.0.0.1:56787/calendar/all.ics",
+          "box": {
+            "x": 663.671875,
+            "y": 355.734375,
+            "width": 161.59375,
+            "height": 161.59375,
+            "bottom": 517.328125,
+            "right": 825.265625
+          }
+        }
+      ]
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "style": "phil-gud",
+      "id": "booking",
+      "quizLayout": {
+        "roots": 1,
+        "texts": 10,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 1,
+        "texts": 10,
+        "issues": []
+      },
+      "bingoQr": [
+        {
+          "target": "https://philgud.events/",
+          "box": {
+            "x": 875.4375,
+            "y": 237.96875,
+            "width": 193.8125,
+            "height": 193.8125,
+            "bottom": 431.78125,
+            "right": 1069.25
+          }
+        }
+      ]
+    },
+    {
+      "width": 1366,
+      "height": 768,
+      "style": "lovd-ungegoogelt",
+      "id": "waiting",
+      "quizLayout": {
+        "roots": 0,
+        "texts": 0,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 0,
+        "texts": 0,
+        "issues": []
+      },
+      "bingoQr": []
+    },
+    {
+      "width": 1366,
+      "height": 768,
+      "style": "lovd-ungegoogelt",
+      "id": "countdown",
+      "quizLayout": {
+        "roots": 0,
+        "texts": 0,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 0,
+        "texts": 0,
+        "issues": []
+      },
+      "bingoQr": []
+    },
+    {
+      "width": 1366,
+      "height": 768,
+      "style": "lovd-ungegoogelt",
+      "id": "welcome",
+      "quizLayout": {
+        "roots": 1,
+        "texts": 3,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 1,
+        "texts": 3,
+        "issues": []
+      },
+      "bingoQr": []
+    },
+    {
+      "width": 1366,
+      "height": 768,
+      "style": "lovd-ungegoogelt",
+      "id": "rules",
+      "quizLayout": {
+        "roots": 1,
+        "texts": 3,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 1,
+        "texts": 3,
+        "issues": []
+      },
+      "bingoQr": []
+    },
+    {
+      "width": 1366,
+      "height": 768,
+      "style": "lovd-ungegoogelt",
+      "id": "prizes",
+      "quizLayout": {
+        "roots": 0,
+        "texts": 0,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 0,
+        "texts": 0,
+        "issues": []
+      },
+      "bingoQr": []
+    },
+    {
+      "width": 1366,
+      "height": 768,
+      "style": "lovd-ungegoogelt",
+      "id": "announcements",
+      "quizLayout": {
+        "roots": 1,
+        "texts": 3,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 1,
+        "texts": 3,
+        "issues": []
+      },
+      "bingoQr": []
+    },
+    {
+      "width": 1366,
+      "height": 768,
+      "style": "lovd-ungegoogelt",
+      "id": "questionSubmission",
+      "quizLayout": {
+        "roots": 1,
+        "texts": 6,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 1,
+        "texts": 6,
+        "issues": []
+      },
+      "bingoQr": [
+        {
+          "target": "http://127.0.0.1:56787/frage-einreichen",
+          "box": {
+            "x": 105.46875,
+            "y": 383.109375,
+            "width": 182.71875,
+            "height": 182.71875,
+            "bottom": 565.828125,
+            "right": 288.1875
+          }
+        }
+      ]
+    },
+    {
+      "width": 1366,
+      "height": 768,
+      "style": "lovd-ungegoogelt",
+      "id": "calendar",
+      "quizLayout": {
+        "roots": 1,
+        "texts": 6,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 1,
+        "texts": 9,
+        "issues": []
+      },
+      "bingoQr": [
+        {
+          "target": "webcal://127.0.0.1:56787/calendar/bingo.ics",
+          "box": {
+            "x": 105.46875,
+            "y": 395.65625,
+            "width": 175.03125,
+            "height": 175.03125,
+            "bottom": 570.6875,
+            "right": 280.5
+          }
+        },
+        {
+          "target": "webcal://127.0.0.1:56787/calendar/all.ics",
+          "box": {
+            "x": 708.3125,
+            "y": 395.65625,
+            "width": 175.03125,
+            "height": 175.03125,
+            "bottom": 570.6875,
+            "right": 883.34375
+          }
+        }
+      ]
+    },
+    {
+      "width": 1366,
+      "height": 768,
+      "style": "lovd-ungegoogelt",
+      "id": "booking",
+      "quizLayout": {
+        "roots": 1,
+        "texts": 10,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 1,
+        "texts": 10,
+        "issues": []
+      },
+      "bingoQr": [
+        {
+          "target": "https://philgud.events/",
+          "box": {
+            "x": 932.375,
+            "y": 262.765625,
+            "width": 207.125,
+            "height": 207.125,
+            "bottom": 469.890625,
+            "right": 1139.5
+          }
+        }
+      ]
+    },
+    {
+      "width": 1366,
+      "height": 768,
+      "style": "phil-gud",
+      "id": "waiting",
+      "quizLayout": {
+        "roots": 0,
+        "texts": 0,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 0,
+        "texts": 0,
+        "issues": []
+      },
+      "bingoQr": []
+    },
+    {
+      "width": 1366,
+      "height": 768,
+      "style": "phil-gud",
+      "id": "countdown",
+      "quizLayout": {
+        "roots": 0,
+        "texts": 0,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 0,
+        "texts": 0,
+        "issues": []
+      },
+      "bingoQr": []
+    },
+    {
+      "width": 1366,
+      "height": 768,
+      "style": "phil-gud",
+      "id": "welcome",
+      "quizLayout": {
+        "roots": 1,
+        "texts": 3,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 1,
+        "texts": 3,
+        "issues": []
+      },
+      "bingoQr": []
+    },
+    {
+      "width": 1366,
+      "height": 768,
+      "style": "phil-gud",
+      "id": "rules",
+      "quizLayout": {
+        "roots": 1,
+        "texts": 3,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 1,
+        "texts": 3,
+        "issues": []
+      },
+      "bingoQr": []
+    },
+    {
+      "width": 1366,
+      "height": 768,
+      "style": "phil-gud",
+      "id": "prizes",
+      "quizLayout": {
+        "roots": 0,
+        "texts": 0,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 0,
+        "texts": 0,
+        "issues": []
+      },
+      "bingoQr": []
+    },
+    {
+      "width": 1366,
+      "height": 768,
+      "style": "phil-gud",
+      "id": "announcements",
+      "quizLayout": {
+        "roots": 1,
+        "texts": 3,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 1,
+        "texts": 3,
+        "issues": []
+      },
+      "bingoQr": []
+    },
+    {
+      "width": 1366,
+      "height": 768,
+      "style": "phil-gud",
+      "id": "questionSubmission",
+      "quizLayout": {
+        "roots": 1,
+        "texts": 6,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 1,
+        "texts": 6,
+        "issues": []
+      },
+      "bingoQr": [
+        {
+          "target": "http://127.0.0.1:56787/frage-einreichen",
+          "box": {
+            "x": 97.109375,
+            "y": 374.84375,
+            "width": 182.71875,
+            "height": 182.71875,
+            "bottom": 557.5625,
+            "right": 279.828125
+          }
+        }
+      ]
+    },
+    {
+      "width": 1366,
+      "height": 768,
+      "style": "phil-gud",
+      "id": "calendar",
+      "quizLayout": {
+        "roots": 1,
+        "texts": 6,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 1,
+        "texts": 9,
+        "issues": []
+      },
+      "bingoQr": [
+        {
+          "target": "webcal://127.0.0.1:56787/calendar/bingo.ics",
+          "box": {
+            "x": 97.109375,
+            "y": 376.828125,
+            "width": 175.03125,
+            "height": 175.03125,
+            "bottom": 551.859375,
+            "right": 272.140625
+          }
+        },
+        {
+          "target": "webcal://127.0.0.1:56787/calendar/all.ics",
+          "box": {
+            "x": 707.453125,
+            "y": 376.828125,
+            "width": 175.03125,
+            "height": 175.03125,
+            "bottom": 551.859375,
+            "right": 882.484375
+          }
+        }
+      ]
+    },
+    {
+      "width": 1366,
+      "height": 768,
+      "style": "phil-gud",
+      "id": "booking",
+      "quizLayout": {
+        "roots": 1,
+        "texts": 10,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 1,
+        "texts": 10,
+        "issues": []
+      },
+      "bingoQr": [
+        {
+          "target": "https://philgud.events/",
+          "box": {
+            "x": 936.125,
+            "y": 253.484375,
+            "width": 206.5625,
+            "height": 206.5625,
+            "bottom": 460.046875,
+            "right": 1142.6875
+          }
+        }
+      ]
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "style": "lovd-ungegoogelt",
+      "id": "waiting",
+      "quizLayout": {
+        "roots": 0,
+        "texts": 0,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 0,
+        "texts": 0,
+        "issues": []
+      },
+      "bingoQr": []
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "style": "lovd-ungegoogelt",
+      "id": "countdown",
+      "quizLayout": {
+        "roots": 0,
+        "texts": 0,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 0,
+        "texts": 0,
+        "issues": []
+      },
+      "bingoQr": []
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "style": "lovd-ungegoogelt",
+      "id": "welcome",
+      "quizLayout": {
+        "roots": 1,
+        "texts": 3,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 1,
+        "texts": 3,
+        "issues": []
+      },
+      "bingoQr": []
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "style": "lovd-ungegoogelt",
+      "id": "rules",
+      "quizLayout": {
+        "roots": 1,
+        "texts": 3,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 1,
+        "texts": 3,
+        "issues": []
+      },
+      "bingoQr": []
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "style": "lovd-ungegoogelt",
+      "id": "prizes",
+      "quizLayout": {
+        "roots": 0,
+        "texts": 0,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 0,
+        "texts": 0,
+        "issues": []
+      },
+      "bingoQr": []
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "style": "lovd-ungegoogelt",
+      "id": "announcements",
+      "quizLayout": {
+        "roots": 1,
+        "texts": 3,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 1,
+        "texts": 3,
+        "issues": []
+      },
+      "bingoQr": []
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "style": "lovd-ungegoogelt",
+      "id": "questionSubmission",
+      "quizLayout": {
+        "roots": 1,
+        "texts": 6,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 1,
+        "texts": 6,
+        "issues": []
+      },
+      "bingoQr": [
+        {
+          "target": "http://127.0.0.1:56787/frage-einreichen",
+          "box": {
+            "x": 127.625,
+            "y": 524.90625,
+            "width": 273.1875,
+            "height": 273.1875,
+            "bottom": 798.09375,
+            "right": 400.8125
+          }
+        }
+      ]
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "style": "lovd-ungegoogelt",
+      "id": "calendar",
+      "quizLayout": {
+        "roots": 1,
+        "texts": 6,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 1,
+        "texts": 9,
+        "issues": []
+      },
+      "bingoQr": [
+        {
+          "target": "webcal://127.0.0.1:56787/calendar/bingo.ics",
+          "box": {
+            "x": 127.625,
+            "y": 538.296875,
+            "width": 262.390625,
+            "height": 262.390625,
+            "bottom": 800.6875,
+            "right": 390.015625
+          }
+        },
+        {
+          "target": "webcal://127.0.0.1:56787/calendar/all.ics",
+          "box": {
+            "x": 989.5,
+            "y": 538.296875,
+            "width": 262.390625,
+            "height": 262.390625,
+            "bottom": 800.6875,
+            "right": 1251.890625
+          }
+        }
+      ]
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "style": "lovd-ungegoogelt",
+      "id": "booking",
+      "quizLayout": {
+        "roots": 1,
+        "texts": 10,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 1,
+        "texts": 10,
+        "issues": []
+      },
+      "bingoQr": [
+        {
+          "target": "https://philgud.events/",
+          "box": {
+            "x": 1322.859375,
+            "y": 372.734375,
+            "width": 290.109375,
+            "height": 290.109375,
+            "bottom": 662.84375,
+            "right": 1612.96875
+          }
+        }
+      ]
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "style": "phil-gud",
+      "id": "waiting",
+      "quizLayout": {
+        "roots": 0,
+        "texts": 0,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 0,
+        "texts": 0,
+        "issues": []
+      },
+      "bingoQr": []
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "style": "phil-gud",
+      "id": "countdown",
+      "quizLayout": {
+        "roots": 0,
+        "texts": 0,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 0,
+        "texts": 0,
+        "issues": []
+      },
+      "bingoQr": []
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "style": "phil-gud",
+      "id": "welcome",
+      "quizLayout": {
+        "roots": 1,
+        "texts": 3,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 1,
+        "texts": 3,
+        "issues": []
+      },
+      "bingoQr": []
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "style": "phil-gud",
+      "id": "rules",
+      "quizLayout": {
+        "roots": 1,
+        "texts": 3,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 1,
+        "texts": 3,
+        "issues": []
+      },
+      "bingoQr": []
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "style": "phil-gud",
+      "id": "prizes",
+      "quizLayout": {
+        "roots": 0,
+        "texts": 0,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 0,
+        "texts": 0,
+        "issues": []
+      },
+      "bingoQr": []
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "style": "phil-gud",
+      "id": "announcements",
+      "quizLayout": {
+        "roots": 1,
+        "texts": 3,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 1,
+        "texts": 3,
+        "issues": []
+      },
+      "bingoQr": []
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "style": "phil-gud",
+      "id": "questionSubmission",
+      "quizLayout": {
+        "roots": 1,
+        "texts": 6,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 1,
+        "texts": 6,
+        "issues": []
+      },
+      "bingoQr": [
+        {
+          "target": "http://127.0.0.1:56787/frage-einreichen",
+          "box": {
+            "x": 119.265625,
+            "y": 508.171875,
+            "width": 273.1875,
+            "height": 273.1875,
+            "bottom": 781.359375,
+            "right": 392.453125
+          }
+        }
+      ]
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "style": "phil-gud",
+      "id": "calendar",
+      "quizLayout": {
+        "roots": 1,
+        "texts": 6,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 1,
+        "texts": 9,
+        "issues": []
+      },
+      "bingoQr": [
+        {
+          "target": "webcal://127.0.0.1:56787/calendar/bingo.ics",
+          "box": {
+            "x": 119.265625,
+            "y": 522.375,
+            "width": 262.390625,
+            "height": 262.390625,
+            "bottom": 784.765625,
+            "right": 381.65625
+          }
+        },
+        {
+          "target": "webcal://127.0.0.1:56787/calendar/all.ics",
+          "box": {
+            "x": 988.5,
+            "y": 522.375,
+            "width": 262.390625,
+            "height": 262.390625,
+            "bottom": 784.765625,
+            "right": 1250.890625
+          }
+        }
+      ]
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "style": "phil-gud",
+      "id": "booking",
+      "quizLayout": {
+        "roots": 1,
+        "texts": 10,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 1,
+        "texts": 10,
+        "issues": []
+      },
+      "bingoQr": [
+        {
+          "target": "https://philgud.events/",
+          "box": {
+            "x": 1326.625,
+            "y": 354.4375,
+            "width": 289.546875,
+            "height": 289.546875,
+            "bottom": 643.984375,
+            "right": 1616.171875
+          }
+        }
+      ]
+    },
+    {
+      "width": 900,
+      "height": 1000,
+      "style": "lovd-ungegoogelt",
+      "id": "waiting",
+      "quizLayout": {
+        "roots": 0,
+        "texts": 0,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 0,
+        "texts": 0,
+        "issues": []
+      },
+      "bingoQr": []
+    },
+    {
+      "width": 900,
+      "height": 1000,
+      "style": "lovd-ungegoogelt",
+      "id": "countdown",
+      "quizLayout": {
+        "roots": 0,
+        "texts": 0,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 0,
+        "texts": 0,
+        "issues": []
+      },
+      "bingoQr": []
+    },
+    {
+      "width": 900,
+      "height": 1000,
+      "style": "lovd-ungegoogelt",
+      "id": "welcome",
+      "quizLayout": {
+        "roots": 1,
+        "texts": 3,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 1,
+        "texts": 3,
+        "issues": []
+      },
+      "bingoQr": []
+    },
+    {
+      "width": 900,
+      "height": 1000,
+      "style": "lovd-ungegoogelt",
+      "id": "rules",
+      "quizLayout": {
+        "roots": 1,
+        "texts": 3,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 1,
+        "texts": 3,
+        "issues": []
+      },
+      "bingoQr": []
+    },
+    {
+      "width": 900,
+      "height": 1000,
+      "style": "lovd-ungegoogelt",
+      "id": "prizes",
+      "quizLayout": {
+        "roots": 0,
+        "texts": 0,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 0,
+        "texts": 0,
+        "issues": []
+      },
+      "bingoQr": []
+    },
+    {
+      "width": 900,
+      "height": 1000,
+      "style": "lovd-ungegoogelt",
+      "id": "announcements",
+      "quizLayout": {
+        "roots": 1,
+        "texts": 3,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 1,
+        "texts": 3,
+        "issues": []
+      },
+      "bingoQr": []
+    },
+    {
+      "width": 900,
+      "height": 1000,
+      "style": "lovd-ungegoogelt",
+      "id": "questionSubmission",
+      "quizLayout": {
+        "roots": 1,
+        "texts": 6,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 1,
+        "texts": 6,
+        "issues": []
+      },
+      "bingoQr": [
+        {
+          "target": "http://127.0.0.1:56787/frage-einreichen",
+          "box": {
+            "x": 86.828125,
+            "y": 466.28125,
+            "width": 250,
+            "height": 250,
+            "bottom": 716.28125,
+            "right": 336.828125
+          }
+        }
+      ]
+    },
+    {
+      "width": 900,
+      "height": 1000,
+      "style": "lovd-ungegoogelt",
+      "id": "calendar",
+      "quizLayout": {
+        "roots": 1,
+        "texts": 6,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 1,
+        "texts": 9,
+        "issues": []
+      },
+      "bingoQr": [
+        {
+          "target": "webcal://127.0.0.1:56787/calendar/bingo.ics",
+          "box": {
+            "x": 81.5625,
+            "y": 528.1875,
+            "width": 125.359375,
+            "height": 125.359375,
+            "bottom": 653.546875,
+            "right": 206.921875
+          }
+        },
+        {
+          "target": "webcal://127.0.0.1:56787/calendar/all.ics",
+          "box": {
+            "x": 466.234375,
+            "y": 528.1875,
+            "width": 125.359375,
+            "height": 125.359375,
+            "bottom": 653.546875,
+            "right": 591.59375
+          }
+        }
+      ]
+    },
+    {
+      "width": 900,
+      "height": 1000,
+      "style": "lovd-ungegoogelt",
+      "id": "booking",
+      "quizLayout": {
+        "roots": 1,
+        "texts": 10,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 1,
+        "texts": 10,
+        "issues": []
+      },
+      "bingoQr": [
+        {
+          "target": "https://philgud.events/",
+          "box": {
+            "x": 576.625,
+            "y": 403.234375,
+            "width": 191.890625,
+            "height": 191.890625,
+            "bottom": 595.125,
+            "right": 768.515625
+          }
+        }
+      ]
+    },
+    {
+      "width": 900,
+      "height": 1000,
+      "style": "phil-gud",
+      "id": "waiting",
+      "quizLayout": {
+        "roots": 0,
+        "texts": 0,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 0,
+        "texts": 0,
+        "issues": []
+      },
+      "bingoQr": []
+    },
+    {
+      "width": 900,
+      "height": 1000,
+      "style": "phil-gud",
+      "id": "countdown",
+      "quizLayout": {
+        "roots": 0,
+        "texts": 0,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 0,
+        "texts": 0,
+        "issues": []
+      },
+      "bingoQr": []
+    },
+    {
+      "width": 900,
+      "height": 1000,
+      "style": "phil-gud",
+      "id": "welcome",
+      "quizLayout": {
+        "roots": 1,
+        "texts": 3,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 1,
+        "texts": 3,
+        "issues": []
+      },
+      "bingoQr": []
+    },
+    {
+      "width": 900,
+      "height": 1000,
+      "style": "phil-gud",
+      "id": "rules",
+      "quizLayout": {
+        "roots": 1,
+        "texts": 3,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 1,
+        "texts": 3,
+        "issues": []
+      },
+      "bingoQr": []
+    },
+    {
+      "width": 900,
+      "height": 1000,
+      "style": "phil-gud",
+      "id": "prizes",
+      "quizLayout": {
+        "roots": 0,
+        "texts": 0,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 0,
+        "texts": 0,
+        "issues": []
+      },
+      "bingoQr": []
+    },
+    {
+      "width": 900,
+      "height": 1000,
+      "style": "phil-gud",
+      "id": "announcements",
+      "quizLayout": {
+        "roots": 1,
+        "texts": 3,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 1,
+        "texts": 3,
+        "issues": []
+      },
+      "bingoQr": []
+    },
+    {
+      "width": 900,
+      "height": 1000,
+      "style": "phil-gud",
+      "id": "questionSubmission",
+      "quizLayout": {
+        "roots": 1,
+        "texts": 6,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 1,
+        "texts": 6,
+        "issues": []
+      },
+      "bingoQr": [
+        {
+          "target": "http://127.0.0.1:56787/frage-einreichen",
+          "box": {
+            "x": 78.46875,
+            "y": 449.78125,
+            "width": 250,
+            "height": 250,
+            "bottom": 699.78125,
+            "right": 328.46875
+          }
+        }
+      ]
+    },
+    {
+      "width": 900,
+      "height": 1000,
+      "style": "phil-gud",
+      "id": "calendar",
+      "quizLayout": {
+        "roots": 1,
+        "texts": 6,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 1,
+        "texts": 9,
+        "issues": []
+      },
+      "bingoQr": [
+        {
+          "target": "webcal://127.0.0.1:56787/calendar/bingo.ics",
+          "box": {
+            "x": 73.5,
+            "y": 518.4375,
+            "width": 127.859375,
+            "height": 127.859375,
+            "bottom": 646.296875,
+            "right": 201.359375
+          }
+        },
+        {
+          "target": "webcal://127.0.0.1:56787/calendar/all.ics",
+          "box": {
+            "x": 465.53125,
+            "y": 518.4375,
+            "width": 127.859375,
+            "height": 127.859375,
+            "bottom": 646.296875,
+            "right": 593.390625
+          }
+        }
+      ]
+    },
+    {
+      "width": 900,
+      "height": 1000,
+      "style": "phil-gud",
+      "id": "booking",
+      "quizLayout": {
+        "roots": 1,
+        "texts": 10,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 1,
+        "texts": 10,
+        "issues": []
+      },
+      "bingoQr": [
+        {
+          "target": "https://philgud.events/",
+          "box": {
+            "x": 578.234375,
+            "y": 384.65625,
+            "width": 195.625,
+            "height": 195.625,
+            "bottom": 580.28125,
+            "right": 773.859375
+          }
+        }
+      ]
+    }
+  ],
+  "additionalQuizLayouts": 20,
+  "layoutGuardNegative": true,
+  "dimensions": [
+    "1280x720",
+    "1366x768",
+    "1920x1080",
+    "900x1000"
+  ],
+  "designs": [
+    "lovd-ungegoogelt",
+    "phil-gud"
+  ],
+  "booking": [
+    {
+      "width": 1280,
+      "height": 720,
+      "style": "lovd-ungegoogelt",
+      "bingo": {
+        "layout": {
+          "roots": 1,
+          "texts": 10,
+          "issues": []
+        },
+        "canvas": {
+          "x": 0,
+          "y": 0,
+          "width": 1280,
+          "height": 720,
+          "bottom": 720,
+          "right": 1280
+        },
+        "stage": {
+          "x": 0,
+          "y": 86.390625,
+          "width": 1280,
+          "height": 593.609375,
+          "bottom": 680,
+          "right": 1280
+        },
+        "clipped": [],
+        "boxes": {
+          ".booking-slide h2": {
+            "x": 82.03125,
+            "y": 264.421875,
+            "width": 462.484375,
+            "height": 96.09375,
+            "bottom": 360.515625,
+            "right": 544.515625
+          },
+          ".booking-subheadline": {
+            "x": 82.03125,
+            "y": 373.046875,
+            "width": 626.640625,
+            "height": 25.109375,
+            "bottom": 398.15625,
+            "right": 708.671875
+          },
+          ".booking-description": {
+            "x": 82.03125,
+            "y": 410.6875,
+            "width": 470.625,
+            "height": 49.34375,
+            "bottom": 460.03125,
+            "right": 552.65625
+          },
+          ".booking-benefits": {
+            "x": 82.03125,
+            "y": 472.5625,
+            "width": 626.640625,
+            "height": 24,
+            "bottom": 496.5625,
+            "right": 708.671875
+          },
+          ".booking-contact": {
+            "x": 82.03125,
+            "y": 509.09375,
+            "width": 626.640625,
+            "height": 24.796875,
+            "bottom": 533.890625,
+            "right": 708.671875
+          },
+          ".booking-cta": {
+            "x": 752.78125,
+            "y": 481.921875,
+            "width": 432.1875,
+            "height": 28.125,
+            "bottom": 510.046875,
+            "right": 1184.96875
+          },
+          ".booking-url": {
+            "x": 752.78125,
+            "y": 518.6875,
+            "width": 432.1875,
+            "height": 20.390625,
+            "bottom": 539.078125,
+            "right": 1184.96875
+          },
+          ".booking-qr svg": {
+            "x": 871.6875,
+            "y": 244.328125,
+            "width": 194.375,
+            "height": 194.375,
+            "bottom": 438.703125,
+            "right": 1066.0625
+          }
+        },
+        "qr": [
+          {
+            "target": "https://philgud.events/",
+            "box": {
+              "x": 871.6875,
+              "y": 244.328125,
+              "width": 194.375,
+              "height": 194.375,
+              "bottom": 438.703125,
+              "right": 1066.0625
+            }
+          }
+        ],
+        "fonts": {
+          "h2": {
+            "family": "Arial, Helvetica, sans-serif",
+            "size": "46.208px"
+          },
+          ".booking-description": {
+            "family": "Arial, Helvetica, sans-serif",
+            "size": "17.632px"
+          }
+        },
+        "overflow": false,
+        "visible": "BUCHUNG UND KONTAKT 04 / 04\n\nQUIZABEND BUCHEN\n\nEUER ANLASS. UNSER QUIZ.\n\nEin Abend, der Menschen zusammenbringt.\n\nOb Firmenfeier, Teamevent oder privater Anlass: Wir gestalten einen Quizabend für euch.\n\nGemeinsam rätseln\nPersönlich moderiert\nPassend zu eurem Anlass\n\nInstagram · @philgud.events\n\nJetzt euren Quizabend anfragen\n\nhttps://philgud.events/\n\nLOVD PUBQUIZ\nLOVD × Phil Gud"
+      },
+      "quiz": {
+        "layout": {
+          "roots": 1,
+          "texts": 10,
+          "issues": []
+        },
+        "canvas": {
+          "x": 0,
+          "y": 0,
+          "width": 1280,
+          "height": 720,
+          "bottom": 720,
+          "right": 1280
+        },
+        "stage": {
+          "x": 0,
+          "y": 86.390625,
+          "width": 1280,
+          "height": 593.609375,
+          "bottom": 680,
+          "right": 1280
+        },
+        "clipped": [],
+        "boxes": {
+          ".booking-slide h2": {
+            "x": 82.03125,
+            "y": 264.421875,
+            "width": 462.484375,
+            "height": 96.09375,
+            "bottom": 360.515625,
+            "right": 544.515625
+          },
+          ".booking-subheadline": {
+            "x": 82.03125,
+            "y": 373.046875,
+            "width": 626.640625,
+            "height": 25.109375,
+            "bottom": 398.15625,
+            "right": 708.671875
+          },
+          ".booking-description": {
+            "x": 82.03125,
+            "y": 410.6875,
+            "width": 470.625,
+            "height": 49.34375,
+            "bottom": 460.03125,
+            "right": 552.65625
+          },
+          ".booking-benefits": {
+            "x": 82.03125,
+            "y": 472.5625,
+            "width": 626.640625,
+            "height": 24,
+            "bottom": 496.5625,
+            "right": 708.671875
+          },
+          ".booking-contact": {
+            "x": 82.03125,
+            "y": 509.09375,
+            "width": 626.640625,
+            "height": 24.796875,
+            "bottom": 533.890625,
+            "right": 708.671875
+          },
+          ".booking-cta": {
+            "x": 752.78125,
+            "y": 481.921875,
+            "width": 432.1875,
+            "height": 28.125,
+            "bottom": 510.046875,
+            "right": 1184.96875
+          },
+          ".booking-url": {
+            "x": 752.78125,
+            "y": 518.6875,
+            "width": 432.1875,
+            "height": 20.390625,
+            "bottom": 539.078125,
+            "right": 1184.96875
+          },
+          ".booking-qr svg": {
+            "x": 871.6875,
+            "y": 244.328125,
+            "width": 194.375,
+            "height": 194.375,
+            "bottom": 438.703125,
+            "right": 1066.0625
+          }
+        },
+        "qr": [
+          {
+            "target": "https://philgud.events/",
+            "box": {
+              "x": 871.6875,
+              "y": 244.328125,
+              "width": 194.375,
+              "height": 194.375,
+              "bottom": 438.703125,
+              "right": 1066.0625
+            }
+          }
+        ],
+        "fonts": {
+          "h2": {
+            "family": "Arial, Helvetica, sans-serif",
+            "size": "46.208px"
+          },
+          ".booking-description": {
+            "family": "Arial, Helvetica, sans-serif",
+            "size": "17.632px"
+          }
+        },
+        "overflow": false,
+        "visible": "BUCHUNG UND KONTAKT 04 / 04\n\nQUIZABEND BUCHEN\n\nEUER ANLASS. UNSER QUIZ.\n\nEin Abend, der Menschen zusammenbringt.\n\nOb Firmenfeier, Teamevent oder privater Anlass: Wir gestalten einen Quizabend für euch.\n\nGemeinsam rätseln\nPersönlich moderiert\nPassend zu eurem Anlass\n\nInstagram · @philgud.events\n\nJetzt euren Quizabend anfragen\n\nhttps://philgud.events/\n\nLOVD PUBQUIZ\nLOVD × Phil Gud"
+      }
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "style": "phil-gud",
+      "bingo": {
+        "layout": {
+          "roots": 1,
+          "texts": 10,
+          "issues": []
+        },
+        "canvas": {
+          "x": 0,
+          "y": 0,
+          "width": 1280,
+          "height": 720,
+          "bottom": 720,
+          "right": 1280
+        },
+        "stage": {
+          "x": 0,
+          "y": 104,
+          "width": 1280,
+          "height": 568,
+          "bottom": 672,
+          "right": 1280
+        },
+        "clipped": [],
+        "boxes": {
+          ".booking-slide h2": {
+            "x": 73.671875,
+            "y": 253.015625,
+            "width": 617.234375,
+            "height": 101.15625,
+            "bottom": 354.171875,
+            "right": 690.90625
+          },
+          ".booking-subheadline": {
+            "x": 73.671875,
+            "y": 366.859375,
+            "width": 635,
+            "height": 26.4375,
+            "bottom": 393.296875,
+            "right": 708.671875
+          },
+          ".booking-description": {
+            "x": 73.671875,
+            "y": 405.984375,
+            "width": 495.453125,
+            "height": 51.96875,
+            "bottom": 457.953125,
+            "right": 569.125
+          },
+          ".booking-benefits": {
+            "x": 73.671875,
+            "y": 470.640625,
+            "width": 635,
+            "height": 24.953125,
+            "bottom": 495.59375,
+            "right": 708.671875
+          },
+          ".booking-contact": {
+            "x": 73.671875,
+            "y": 508.28125,
+            "width": 635,
+            "height": 25.78125,
+            "bottom": 534.0625,
+            "right": 708.671875
+          },
+          ".booking-cta": {
+            "x": 753.375,
+            "y": 475.5625,
+            "width": 437.9375,
+            "height": 29.609375,
+            "bottom": 505.171875,
+            "right": 1191.3125
+          },
+          ".booking-url": {
+            "x": 753.375,
+            "y": 513.921875,
+            "width": 437.9375,
+            "height": 20.390625,
+            "bottom": 534.3125,
+            "right": 1191.3125
+          },
+          ".booking-qr svg": {
+            "x": 875.4375,
+            "y": 237.96875,
+            "width": 193.8125,
+            "height": 193.8125,
+            "bottom": 431.78125,
+            "right": 1069.25
+          }
+        },
+        "qr": [
+          {
+            "target": "https://philgud.events/",
+            "box": {
+              "x": 875.4375,
+              "y": 237.96875,
+              "width": 193.8125,
+              "height": 193.8125,
+              "bottom": 431.78125,
+              "right": 1069.25
+            }
+          }
+        ],
+        "fonts": {
+          "h2": {
+            "family": "\"Phil Gud Display\", Arial, sans-serif",
+            "size": "48.64px"
+          },
+          ".booking-description": {
+            "family": "Arial, Helvetica, sans-serif",
+            "size": "18.56px"
+          }
+        },
+        "overflow": false,
+        "visible": "Buchung und Kontakt\nPhil Gud\n04\n/\n04\n\nQUIZABEND BUCHEN\n\nEuer Anlass. Unser Quiz.\n\nEin Abend, der Menschen zusammenbringt.\n\nOb Firmenfeier, Teamevent oder privater Anlass: Wir gestalten einen Quizabend für euch.\n\nGemeinsam rätseln\nPersönlich moderiert\nPassend zu eurem Anlass\n\nInstagram · @philgud.events\n\nJetzt euren Quizabend anfragen\n\nhttps://philgud.events/\n\nPhil Gud\nGute Leute. Gute Fragen. Guter Abend."
+      },
+      "quiz": {
+        "layout": {
+          "roots": 1,
+          "texts": 10,
+          "issues": []
+        },
+        "canvas": {
+          "x": 0,
+          "y": 0,
+          "width": 1280,
+          "height": 720,
+          "bottom": 720,
+          "right": 1280
+        },
+        "stage": {
+          "x": 0,
+          "y": 104,
+          "width": 1280,
+          "height": 568,
+          "bottom": 672,
+          "right": 1280
+        },
+        "clipped": [],
+        "boxes": {
+          ".booking-slide h2": {
+            "x": 73.671875,
+            "y": 253.015625,
+            "width": 617.234375,
+            "height": 101.15625,
+            "bottom": 354.171875,
+            "right": 690.90625
+          },
+          ".booking-subheadline": {
+            "x": 73.671875,
+            "y": 366.859375,
+            "width": 635,
+            "height": 26.4375,
+            "bottom": 393.296875,
+            "right": 708.671875
+          },
+          ".booking-description": {
+            "x": 73.671875,
+            "y": 405.984375,
+            "width": 495.453125,
+            "height": 51.96875,
+            "bottom": 457.953125,
+            "right": 569.125
+          },
+          ".booking-benefits": {
+            "x": 73.671875,
+            "y": 470.640625,
+            "width": 635,
+            "height": 24.953125,
+            "bottom": 495.59375,
+            "right": 708.671875
+          },
+          ".booking-contact": {
+            "x": 73.671875,
+            "y": 508.28125,
+            "width": 635,
+            "height": 25.78125,
+            "bottom": 534.0625,
+            "right": 708.671875
+          },
+          ".booking-cta": {
+            "x": 753.375,
+            "y": 475.5625,
+            "width": 437.9375,
+            "height": 29.609375,
+            "bottom": 505.171875,
+            "right": 1191.3125
+          },
+          ".booking-url": {
+            "x": 753.375,
+            "y": 513.921875,
+            "width": 437.9375,
+            "height": 20.390625,
+            "bottom": 534.3125,
+            "right": 1191.3125
+          },
+          ".booking-qr svg": {
+            "x": 875.4375,
+            "y": 237.96875,
+            "width": 193.8125,
+            "height": 193.8125,
+            "bottom": 431.78125,
+            "right": 1069.25
+          }
+        },
+        "qr": [
+          {
+            "target": "https://philgud.events/",
+            "box": {
+              "x": 875.4375,
+              "y": 237.96875,
+              "width": 193.8125,
+              "height": 193.8125,
+              "bottom": 431.78125,
+              "right": 1069.25
+            }
+          }
+        ],
+        "fonts": {
+          "h2": {
+            "family": "\"Phil Gud Display\", Arial, sans-serif",
+            "size": "48.64px"
+          },
+          ".booking-description": {
+            "family": "Arial, Helvetica, sans-serif",
+            "size": "18.56px"
+          }
+        },
+        "overflow": false,
+        "visible": "Buchung und Kontakt\nPhil Gud\n04\n/\n04\n\nQUIZABEND BUCHEN\n\nEuer Anlass. Unser Quiz.\n\nEin Abend, der Menschen zusammenbringt.\n\nOb Firmenfeier, Teamevent oder privater Anlass: Wir gestalten einen Quizabend für euch.\n\nGemeinsam rätseln\nPersönlich moderiert\nPassend zu eurem Anlass\n\nInstagram · @philgud.events\n\nJetzt euren Quizabend anfragen\n\nhttps://philgud.events/\n\nPhil Gud\nGute Leute. Gute Fragen. Guter Abend."
+      }
+    },
+    {
+      "width": 1366,
+      "height": 768,
+      "style": "lovd-ungegoogelt",
+      "bingo": {
+        "layout": {
+          "roots": 1,
+          "texts": 10,
+          "issues": []
+        },
+        "canvas": {
+          "x": 0,
+          "y": 0,
+          "width": 1366,
+          "height": 768,
+          "bottom": 768,
+          "right": 1366
+        },
+        "stage": {
+          "x": 0,
+          "y": 92.15625,
+          "width": 1366,
+          "height": 635.84375,
+          "bottom": 728,
+          "right": 1366
+        },
+        "clipped": [],
+        "boxes": {
+          ".booking-slide h2": {
+            "x": 85.46875,
+            "y": 282.546875,
+            "width": 495.21875,
+            "height": 102.875,
+            "bottom": 385.421875,
+            "right": 580.6875
+          },
+          ".booking-subheadline": {
+            "x": 85.46875,
+            "y": 398.84375,
+            "width": 671.59375,
+            "height": 26.875,
+            "bottom": 425.71875,
+            "right": 757.0625
+          },
+          ".booking-description": {
+            "x": 85.46875,
+            "y": 439.140625,
+            "width": 503.734375,
+            "height": 52.84375,
+            "bottom": 491.984375,
+            "right": 589.203125
+          },
+          ".booking-benefits": {
+            "x": 85.46875,
+            "y": 505.40625,
+            "width": 671.59375,
+            "height": 25.375,
+            "bottom": 530.78125,
+            "right": 757.0625
+          },
+          ".booking-contact": {
+            "x": 85.46875,
+            "y": 544.203125,
+            "width": 671.59375,
+            "height": 26.21875,
+            "bottom": 570.421875,
+            "right": 757.0625
+          },
+          ".booking-cta": {
+            "x": 804.34375,
+            "y": 516.203125,
+            "width": 463.1875,
+            "height": 30.109375,
+            "bottom": 546.3125,
+            "right": 1267.53125
+          },
+          ".booking-url": {
+            "x": 804.34375,
+            "y": 555.5625,
+            "width": 463.1875,
+            "height": 20.390625,
+            "bottom": 575.953125,
+            "right": 1267.53125
+          },
+          ".booking-qr svg": {
+            "x": 932.375,
+            "y": 262.765625,
+            "width": 207.125,
+            "height": 207.125,
+            "bottom": 469.890625,
+            "right": 1139.5
+          }
+        },
+        "qr": [
+          {
+            "target": "https://philgud.events/",
+            "box": {
+              "x": 932.375,
+              "y": 262.765625,
+              "width": 207.125,
+              "height": 207.125,
+              "bottom": 469.890625,
+              "right": 1139.5
+            }
+          }
+        ],
+        "fonts": {
+          "h2": {
+            "family": "Arial, Helvetica, sans-serif",
+            "size": "49.476px"
+          },
+          ".booking-description": {
+            "family": "Arial, Helvetica, sans-serif",
+            "size": "18.879px"
+          }
+        },
+        "overflow": false,
+        "visible": "BUCHUNG UND KONTAKT 04 / 04\n\nQUIZABEND BUCHEN\n\nEUER ANLASS. UNSER QUIZ.\n\nEin Abend, der Menschen zusammenbringt.\n\nOb Firmenfeier, Teamevent oder privater Anlass: Wir gestalten einen Quizabend für euch.\n\nGemeinsam rätseln\nPersönlich moderiert\nPassend zu eurem Anlass\n\nInstagram · @philgud.events\n\nJetzt euren Quizabend anfragen\n\nhttps://philgud.events/\n\nLOVD PUBQUIZ\nLOVD × Phil Gud"
+      },
+      "quiz": {
+        "layout": {
+          "roots": 1,
+          "texts": 10,
+          "issues": []
+        },
+        "canvas": {
+          "x": 0,
+          "y": 0,
+          "width": 1366,
+          "height": 768,
+          "bottom": 768,
+          "right": 1366
+        },
+        "stage": {
+          "x": 0,
+          "y": 92.15625,
+          "width": 1366,
+          "height": 635.84375,
+          "bottom": 728,
+          "right": 1366
+        },
+        "clipped": [],
+        "boxes": {
+          ".booking-slide h2": {
+            "x": 85.46875,
+            "y": 282.546875,
+            "width": 495.21875,
+            "height": 102.875,
+            "bottom": 385.421875,
+            "right": 580.6875
+          },
+          ".booking-subheadline": {
+            "x": 85.46875,
+            "y": 398.84375,
+            "width": 671.59375,
+            "height": 26.875,
+            "bottom": 425.71875,
+            "right": 757.0625
+          },
+          ".booking-description": {
+            "x": 85.46875,
+            "y": 439.140625,
+            "width": 503.734375,
+            "height": 52.84375,
+            "bottom": 491.984375,
+            "right": 589.203125
+          },
+          ".booking-benefits": {
+            "x": 85.46875,
+            "y": 505.40625,
+            "width": 671.59375,
+            "height": 25.375,
+            "bottom": 530.78125,
+            "right": 757.0625
+          },
+          ".booking-contact": {
+            "x": 85.46875,
+            "y": 544.203125,
+            "width": 671.59375,
+            "height": 26.21875,
+            "bottom": 570.421875,
+            "right": 757.0625
+          },
+          ".booking-cta": {
+            "x": 804.34375,
+            "y": 516.203125,
+            "width": 463.1875,
+            "height": 30.109375,
+            "bottom": 546.3125,
+            "right": 1267.53125
+          },
+          ".booking-url": {
+            "x": 804.34375,
+            "y": 555.5625,
+            "width": 463.1875,
+            "height": 20.390625,
+            "bottom": 575.953125,
+            "right": 1267.53125
+          },
+          ".booking-qr svg": {
+            "x": 932.375,
+            "y": 262.765625,
+            "width": 207.125,
+            "height": 207.125,
+            "bottom": 469.890625,
+            "right": 1139.5
+          }
+        },
+        "qr": [
+          {
+            "target": "https://philgud.events/",
+            "box": {
+              "x": 932.375,
+              "y": 262.765625,
+              "width": 207.125,
+              "height": 207.125,
+              "bottom": 469.890625,
+              "right": 1139.5
+            }
+          }
+        ],
+        "fonts": {
+          "h2": {
+            "family": "Arial, Helvetica, sans-serif",
+            "size": "49.476px"
+          },
+          ".booking-description": {
+            "family": "Arial, Helvetica, sans-serif",
+            "size": "18.879px"
+          }
+        },
+        "overflow": false,
+        "visible": "BUCHUNG UND KONTAKT 04 / 04\n\nQUIZABEND BUCHEN\n\nEUER ANLASS. UNSER QUIZ.\n\nEin Abend, der Menschen zusammenbringt.\n\nOb Firmenfeier, Teamevent oder privater Anlass: Wir gestalten einen Quizabend für euch.\n\nGemeinsam rätseln\nPersönlich moderiert\nPassend zu eurem Anlass\n\nInstagram · @philgud.events\n\nJetzt euren Quizabend anfragen\n\nhttps://philgud.events/\n\nLOVD PUBQUIZ\nLOVD × Phil Gud"
+      }
+    },
+    {
+      "width": 1366,
+      "height": 768,
+      "style": "phil-gud",
+      "bingo": {
+        "layout": {
+          "roots": 1,
+          "texts": 10,
+          "issues": []
+        },
+        "canvas": {
+          "x": 0,
+          "y": 0,
+          "width": 1366,
+          "height": 768,
+          "bottom": 768,
+          "right": 1366
+        },
+        "stage": {
+          "x": 0,
+          "y": 104,
+          "width": 1366,
+          "height": 616,
+          "bottom": 720,
+          "right": 1366
+        },
+        "clipped": [],
+        "boxes": {
+          ".booking-slide h2": {
+            "x": 77.109375,
+            "y": 267.921875,
+            "width": 658.609375,
+            "height": 107.9375,
+            "bottom": 375.859375,
+            "right": 735.71875
+          },
+          ".booking-subheadline": {
+            "x": 77.109375,
+            "y": 389.453125,
+            "width": 679.96875,
+            "height": 28.203125,
+            "bottom": 417.65625,
+            "right": 757.078125
+          },
+          ".booking-description": {
+            "x": 77.109375,
+            "y": 431.25,
+            "width": 528.5625,
+            "height": 55.46875,
+            "bottom": 486.71875,
+            "right": 605.671875
+          },
+          ".booking-benefits": {
+            "x": 77.109375,
+            "y": 500.3125,
+            "width": 679.96875,
+            "height": 26.640625,
+            "bottom": 526.953125,
+            "right": 757.078125
+          },
+          ".booking-contact": {
+            "x": 77.109375,
+            "y": 540.546875,
+            "width": 679.96875,
+            "height": 27.53125,
+            "bottom": 568.078125,
+            "right": 757.078125
+          },
+          ".booking-cta": {
+            "x": 804.9375,
+            "y": 506.921875,
+            "width": 468.953125,
+            "height": 31.578125,
+            "bottom": 538.5,
+            "right": 1273.890625
+          },
+          ".booking-url": {
+            "x": 804.9375,
+            "y": 547.875,
+            "width": 468.953125,
+            "height": 20.484375,
+            "bottom": 568.359375,
+            "right": 1273.890625
+          },
+          ".booking-qr svg": {
+            "x": 936.125,
+            "y": 253.484375,
+            "width": 206.5625,
+            "height": 206.5625,
+            "bottom": 460.046875,
+            "right": 1142.6875
+          }
+        },
+        "qr": [
+          {
+            "target": "https://philgud.events/",
+            "box": {
+              "x": 936.125,
+              "y": 253.484375,
+              "width": 206.5625,
+              "height": 206.5625,
+              "bottom": 460.046875,
+              "right": 1142.6875
+            }
+          }
+        ],
+        "fonts": {
+          "h2": {
+            "family": "\"Phil Gud Display\", Arial, sans-serif",
+            "size": "51.908px"
+          },
+          ".booking-description": {
+            "family": "Arial, Helvetica, sans-serif",
+            "size": "19.807px"
+          }
+        },
+        "overflow": false,
+        "visible": "Buchung und Kontakt\nPhil Gud\n04\n/\n04\n\nQUIZABEND BUCHEN\n\nEuer Anlass. Unser Quiz.\n\nEin Abend, der Menschen zusammenbringt.\n\nOb Firmenfeier, Teamevent oder privater Anlass: Wir gestalten einen Quizabend für euch.\n\nGemeinsam rätseln\nPersönlich moderiert\nPassend zu eurem Anlass\n\nInstagram · @philgud.events\n\nJetzt euren Quizabend anfragen\n\nhttps://philgud.events/\n\nPhil Gud\nGute Leute. Gute Fragen. Guter Abend."
+      },
+      "quiz": {
+        "layout": {
+          "roots": 1,
+          "texts": 10,
+          "issues": []
+        },
+        "canvas": {
+          "x": 0,
+          "y": 0,
+          "width": 1366,
+          "height": 768,
+          "bottom": 768,
+          "right": 1366
+        },
+        "stage": {
+          "x": 0,
+          "y": 104,
+          "width": 1366,
+          "height": 616,
+          "bottom": 720,
+          "right": 1366
+        },
+        "clipped": [],
+        "boxes": {
+          ".booking-slide h2": {
+            "x": 77.109375,
+            "y": 267.921875,
+            "width": 658.609375,
+            "height": 107.9375,
+            "bottom": 375.859375,
+            "right": 735.71875
+          },
+          ".booking-subheadline": {
+            "x": 77.109375,
+            "y": 389.453125,
+            "width": 679.96875,
+            "height": 28.203125,
+            "bottom": 417.65625,
+            "right": 757.078125
+          },
+          ".booking-description": {
+            "x": 77.109375,
+            "y": 431.25,
+            "width": 528.5625,
+            "height": 55.46875,
+            "bottom": 486.71875,
+            "right": 605.671875
+          },
+          ".booking-benefits": {
+            "x": 77.109375,
+            "y": 500.3125,
+            "width": 679.96875,
+            "height": 26.640625,
+            "bottom": 526.953125,
+            "right": 757.078125
+          },
+          ".booking-contact": {
+            "x": 77.109375,
+            "y": 540.546875,
+            "width": 679.96875,
+            "height": 27.53125,
+            "bottom": 568.078125,
+            "right": 757.078125
+          },
+          ".booking-cta": {
+            "x": 804.9375,
+            "y": 506.921875,
+            "width": 468.953125,
+            "height": 31.578125,
+            "bottom": 538.5,
+            "right": 1273.890625
+          },
+          ".booking-url": {
+            "x": 804.9375,
+            "y": 547.875,
+            "width": 468.953125,
+            "height": 20.484375,
+            "bottom": 568.359375,
+            "right": 1273.890625
+          },
+          ".booking-qr svg": {
+            "x": 936.125,
+            "y": 253.484375,
+            "width": 206.5625,
+            "height": 206.5625,
+            "bottom": 460.046875,
+            "right": 1142.6875
+          }
+        },
+        "qr": [
+          {
+            "target": "https://philgud.events/",
+            "box": {
+              "x": 936.125,
+              "y": 253.484375,
+              "width": 206.5625,
+              "height": 206.5625,
+              "bottom": 460.046875,
+              "right": 1142.6875
+            }
+          }
+        ],
+        "fonts": {
+          "h2": {
+            "family": "\"Phil Gud Display\", Arial, sans-serif",
+            "size": "51.908px"
+          },
+          ".booking-description": {
+            "family": "Arial, Helvetica, sans-serif",
+            "size": "19.807px"
+          }
+        },
+        "overflow": false,
+        "visible": "Buchung und Kontakt\nPhil Gud\n04\n/\n04\n\nQUIZABEND BUCHEN\n\nEuer Anlass. Unser Quiz.\n\nEin Abend, der Menschen zusammenbringt.\n\nOb Firmenfeier, Teamevent oder privater Anlass: Wir gestalten einen Quizabend für euch.\n\nGemeinsam rätseln\nPersönlich moderiert\nPassend zu eurem Anlass\n\nInstagram · @philgud.events\n\nJetzt euren Quizabend anfragen\n\nhttps://philgud.events/\n\nPhil Gud\nGute Leute. Gute Fragen. Guter Abend."
+      }
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "style": "lovd-ungegoogelt",
+      "bingo": {
+        "layout": {
+          "roots": 1,
+          "texts": 10,
+          "issues": []
+        },
+        "canvas": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080,
+          "bottom": 1080,
+          "right": 1920
+        },
+        "stage": {
+          "x": 0,
+          "y": 129.59375,
+          "width": 1920,
+          "height": 894.40625,
+          "bottom": 1024,
+          "right": 1920
+        },
+        "clipped": [],
+        "boxes": {
+          ".booking-slide h2": {
+            "x": 107.625,
+            "y": 396.59375,
+            "width": 705.953125,
+            "height": 146.6875,
+            "bottom": 543.28125,
+            "right": 813.578125
+          },
+          ".booking-subheadline": {
+            "x": 107.625,
+            "y": 562.5,
+            "width": 961.1875,
+            "height": 38.328125,
+            "bottom": 600.828125,
+            "right": 1068.8125
+          },
+          ".booking-description": {
+            "x": 107.625,
+            "y": 620.046875,
+            "width": 718.359375,
+            "height": 75.3125,
+            "bottom": 695.359375,
+            "right": 825.984375
+          },
+          ".booking-benefits": {
+            "x": 107.625,
+            "y": 714.578125,
+            "width": 961.1875,
+            "height": 36.1875,
+            "bottom": 750.765625,
+            "right": 1068.8125
+          },
+          ".booking-contact": {
+            "x": 107.625,
+            "y": 769.984375,
+            "width": 961.1875,
+            "height": 37.390625,
+            "bottom": 807.375,
+            "right": 1068.8125
+          },
+          ".booking-cta": {
+            "x": 1136.46875,
+            "y": 729.125,
+            "width": 662.90625,
+            "height": 42.921875,
+            "bottom": 772.046875,
+            "right": 1799.375
+          },
+          ".booking-url": {
+            "x": 1136.46875,
+            "y": 785.296875,
+            "width": 662.90625,
+            "height": 27.84375,
+            "bottom": 813.140625,
+            "right": 1799.375
+          },
+          ".booking-qr svg": {
+            "x": 1322.859375,
+            "y": 372.734375,
+            "width": 290.109375,
+            "height": 290.109375,
+            "bottom": 662.84375,
+            "right": 1612.96875
+          }
+        },
+        "qr": [
+          {
+            "target": "https://philgud.events/",
+            "box": {
+              "x": 1322.859375,
+              "y": 372.734375,
+              "width": 290.109375,
+              "height": 290.109375,
+              "bottom": 662.84375,
+              "right": 1612.96875
+            }
+          }
+        ],
+        "fonts": {
+          "h2": {
+            "family": "Arial, Helvetica, sans-serif",
+            "size": "70.528px"
+          },
+          ".booking-description": {
+            "family": "Arial, Helvetica, sans-serif",
+            "size": "26.912px"
+          }
+        },
+        "overflow": false,
+        "visible": "BUCHUNG UND KONTAKT 04 / 04\n\nQUIZABEND BUCHEN\n\nEUER ANLASS. UNSER QUIZ.\n\nEin Abend, der Menschen zusammenbringt.\n\nOb Firmenfeier, Teamevent oder privater Anlass: Wir gestalten einen Quizabend für euch.\n\nGemeinsam rätseln\nPersönlich moderiert\nPassend zu eurem Anlass\n\nInstagram · @philgud.events\n\nJetzt euren Quizabend anfragen\n\nhttps://philgud.events/\n\nLOVD PUBQUIZ\nLOVD × Phil Gud"
+      },
+      "quiz": {
+        "layout": {
+          "roots": 1,
+          "texts": 10,
+          "issues": []
+        },
+        "canvas": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080,
+          "bottom": 1080,
+          "right": 1920
+        },
+        "stage": {
+          "x": 0,
+          "y": 129.59375,
+          "width": 1920,
+          "height": 894.40625,
+          "bottom": 1024,
+          "right": 1920
+        },
+        "clipped": [],
+        "boxes": {
+          ".booking-slide h2": {
+            "x": 107.625,
+            "y": 396.59375,
+            "width": 705.953125,
+            "height": 146.6875,
+            "bottom": 543.28125,
+            "right": 813.578125
+          },
+          ".booking-subheadline": {
+            "x": 107.625,
+            "y": 562.5,
+            "width": 961.1875,
+            "height": 38.328125,
+            "bottom": 600.828125,
+            "right": 1068.8125
+          },
+          ".booking-description": {
+            "x": 107.625,
+            "y": 620.046875,
+            "width": 718.359375,
+            "height": 75.3125,
+            "bottom": 695.359375,
+            "right": 825.984375
+          },
+          ".booking-benefits": {
+            "x": 107.625,
+            "y": 714.578125,
+            "width": 961.1875,
+            "height": 36.1875,
+            "bottom": 750.765625,
+            "right": 1068.8125
+          },
+          ".booking-contact": {
+            "x": 107.625,
+            "y": 769.984375,
+            "width": 961.1875,
+            "height": 37.390625,
+            "bottom": 807.375,
+            "right": 1068.8125
+          },
+          ".booking-cta": {
+            "x": 1136.46875,
+            "y": 729.125,
+            "width": 662.90625,
+            "height": 42.921875,
+            "bottom": 772.046875,
+            "right": 1799.375
+          },
+          ".booking-url": {
+            "x": 1136.46875,
+            "y": 785.296875,
+            "width": 662.90625,
+            "height": 27.84375,
+            "bottom": 813.140625,
+            "right": 1799.375
+          },
+          ".booking-qr svg": {
+            "x": 1322.859375,
+            "y": 372.734375,
+            "width": 290.109375,
+            "height": 290.109375,
+            "bottom": 662.84375,
+            "right": 1612.96875
+          }
+        },
+        "qr": [
+          {
+            "target": "https://philgud.events/",
+            "box": {
+              "x": 1322.859375,
+              "y": 372.734375,
+              "width": 290.109375,
+              "height": 290.109375,
+              "bottom": 662.84375,
+              "right": 1612.96875
+            }
+          }
+        ],
+        "fonts": {
+          "h2": {
+            "family": "Arial, Helvetica, sans-serif",
+            "size": "70.528px"
+          },
+          ".booking-description": {
+            "family": "Arial, Helvetica, sans-serif",
+            "size": "26.912px"
+          }
+        },
+        "overflow": false,
+        "visible": "BUCHUNG UND KONTAKT 04 / 04\n\nQUIZABEND BUCHEN\n\nEUER ANLASS. UNSER QUIZ.\n\nEin Abend, der Menschen zusammenbringt.\n\nOb Firmenfeier, Teamevent oder privater Anlass: Wir gestalten einen Quizabend für euch.\n\nGemeinsam rätseln\nPersönlich moderiert\nPassend zu eurem Anlass\n\nInstagram · @philgud.events\n\nJetzt euren Quizabend anfragen\n\nhttps://philgud.events/\n\nLOVD PUBQUIZ\nLOVD × Phil Gud"
+      }
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "style": "phil-gud",
+      "bingo": {
+        "layout": {
+          "roots": 1,
+          "texts": 10,
+          "issues": []
+        },
+        "canvas": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080,
+          "bottom": 1080,
+          "right": 1920
+        },
+        "stage": {
+          "x": 0,
+          "y": 112,
+          "width": 1920,
+          "height": 920,
+          "bottom": 1032,
+          "right": 1920
+        },
+        "clipped": [],
+        "boxes": {
+          ".booking-slide h2": {
+            "x": 99.265625,
+            "y": 373.921875,
+            "width": 925.859375,
+            "height": 151.71875,
+            "bottom": 525.640625,
+            "right": 1025.125
+          },
+          ".booking-subheadline": {
+            "x": 99.265625,
+            "y": 545.03125,
+            "width": 969.546875,
+            "height": 39.640625,
+            "bottom": 584.671875,
+            "right": 1068.8125
+          },
+          ".booking-description": {
+            "x": 99.265625,
+            "y": 604.0625,
+            "width": 743.1875,
+            "height": 77.9375,
+            "bottom": 682,
+            "right": 842.453125
+          },
+          ".booking-benefits": {
+            "x": 99.265625,
+            "y": 701.390625,
+            "width": 969.546875,
+            "height": 37.421875,
+            "bottom": 738.8125,
+            "right": 1068.8125
+          },
+          ".booking-contact": {
+            "x": 99.265625,
+            "y": 758.203125,
+            "width": 969.546875,
+            "height": 38.671875,
+            "bottom": 796.875,
+            "right": 1068.8125
+          },
+          ".booking-cta": {
+            "x": 1137.0625,
+            "y": 710.828125,
+            "width": 668.671875,
+            "height": 44.390625,
+            "bottom": 755.21875,
+            "right": 1805.734375
+          },
+          ".booking-url": {
+            "x": 1137.0625,
+            "y": 768.578125,
+            "width": 668.671875,
+            "height": 28.796875,
+            "bottom": 797.375,
+            "right": 1805.734375
+          },
+          ".booking-qr svg": {
+            "x": 1326.625,
+            "y": 354.4375,
+            "width": 289.546875,
+            "height": 289.546875,
+            "bottom": 643.984375,
+            "right": 1616.171875
+          }
+        },
+        "qr": [
+          {
+            "target": "https://philgud.events/",
+            "box": {
+              "x": 1326.625,
+              "y": 354.4375,
+              "width": 289.546875,
+              "height": 289.546875,
+              "bottom": 643.984375,
+              "right": 1616.171875
+            }
+          }
+        ],
+        "fonts": {
+          "h2": {
+            "family": "\"Phil Gud Display\", Arial, sans-serif",
+            "size": "72.96px"
+          },
+          ".booking-description": {
+            "family": "Arial, Helvetica, sans-serif",
+            "size": "27.84px"
+          }
+        },
+        "overflow": false,
+        "visible": "Buchung und Kontakt\nPhil Gud\n04\n/\n04\n\nQUIZABEND BUCHEN\n\nEuer Anlass. Unser Quiz.\n\nEin Abend, der Menschen zusammenbringt.\n\nOb Firmenfeier, Teamevent oder privater Anlass: Wir gestalten einen Quizabend für euch.\n\nGemeinsam rätseln\nPersönlich moderiert\nPassend zu eurem Anlass\n\nInstagram · @philgud.events\n\nJetzt euren Quizabend anfragen\n\nhttps://philgud.events/\n\nPhil Gud\nGute Leute. Gute Fragen. Guter Abend."
+      },
+      "quiz": {
+        "layout": {
+          "roots": 1,
+          "texts": 10,
+          "issues": []
+        },
+        "canvas": {
+          "x": 0,
+          "y": 0,
+          "width": 1920,
+          "height": 1080,
+          "bottom": 1080,
+          "right": 1920
+        },
+        "stage": {
+          "x": 0,
+          "y": 112,
+          "width": 1920,
+          "height": 920,
+          "bottom": 1032,
+          "right": 1920
+        },
+        "clipped": [],
+        "boxes": {
+          ".booking-slide h2": {
+            "x": 99.265625,
+            "y": 373.921875,
+            "width": 925.859375,
+            "height": 151.71875,
+            "bottom": 525.640625,
+            "right": 1025.125
+          },
+          ".booking-subheadline": {
+            "x": 99.265625,
+            "y": 545.03125,
+            "width": 969.546875,
+            "height": 39.640625,
+            "bottom": 584.671875,
+            "right": 1068.8125
+          },
+          ".booking-description": {
+            "x": 99.265625,
+            "y": 604.0625,
+            "width": 743.1875,
+            "height": 77.9375,
+            "bottom": 682,
+            "right": 842.453125
+          },
+          ".booking-benefits": {
+            "x": 99.265625,
+            "y": 701.390625,
+            "width": 969.546875,
+            "height": 37.421875,
+            "bottom": 738.8125,
+            "right": 1068.8125
+          },
+          ".booking-contact": {
+            "x": 99.265625,
+            "y": 758.203125,
+            "width": 969.546875,
+            "height": 38.671875,
+            "bottom": 796.875,
+            "right": 1068.8125
+          },
+          ".booking-cta": {
+            "x": 1137.0625,
+            "y": 710.828125,
+            "width": 668.671875,
+            "height": 44.390625,
+            "bottom": 755.21875,
+            "right": 1805.734375
+          },
+          ".booking-url": {
+            "x": 1137.0625,
+            "y": 768.578125,
+            "width": 668.671875,
+            "height": 28.796875,
+            "bottom": 797.375,
+            "right": 1805.734375
+          },
+          ".booking-qr svg": {
+            "x": 1326.625,
+            "y": 354.4375,
+            "width": 289.546875,
+            "height": 289.546875,
+            "bottom": 643.984375,
+            "right": 1616.171875
+          }
+        },
+        "qr": [
+          {
+            "target": "https://philgud.events/",
+            "box": {
+              "x": 1326.625,
+              "y": 354.4375,
+              "width": 289.546875,
+              "height": 289.546875,
+              "bottom": 643.984375,
+              "right": 1616.171875
+            }
+          }
+        ],
+        "fonts": {
+          "h2": {
+            "family": "\"Phil Gud Display\", Arial, sans-serif",
+            "size": "72.96px"
+          },
+          ".booking-description": {
+            "family": "Arial, Helvetica, sans-serif",
+            "size": "27.84px"
+          }
+        },
+        "overflow": false,
+        "visible": "Buchung und Kontakt\nPhil Gud\n04\n/\n04\n\nQUIZABEND BUCHEN\n\nEuer Anlass. Unser Quiz.\n\nEin Abend, der Menschen zusammenbringt.\n\nOb Firmenfeier, Teamevent oder privater Anlass: Wir gestalten einen Quizabend für euch.\n\nGemeinsam rätseln\nPersönlich moderiert\nPassend zu eurem Anlass\n\nInstagram · @philgud.events\n\nJetzt euren Quizabend anfragen\n\nhttps://philgud.events/\n\nPhil Gud\nGute Leute. Gute Fragen. Guter Abend."
+      }
+    },
+    {
+      "width": 900,
+      "height": 1000,
+      "style": "lovd-ungegoogelt",
+      "bingo": {
+        "layout": {
+          "roots": 1,
+          "texts": 10,
+          "issues": []
+        },
+        "canvas": {
+          "x": 0,
+          "y": 0,
+          "width": 900,
+          "height": 1000,
+          "bottom": 1000,
+          "right": 900
+        },
+        "stage": {
+          "x": 0,
+          "y": 120,
+          "width": 900,
+          "height": 840,
+          "bottom": 960,
+          "right": 900
+        },
+        "clipped": [],
+        "boxes": {
+          ".booking-slide h2": {
+            "x": 66.828125,
+            "y": 423.5,
+            "width": 320.34375,
+            "height": 66.53125,
+            "bottom": 490.03125,
+            "right": 387.171875
+          },
+          ".booking-subheadline": {
+            "x": 66.828125,
+            "y": 498.578125,
+            "width": 428.015625,
+            "height": 22.65625,
+            "bottom": 521.234375,
+            "right": 494.84375
+          },
+          ".booking-description": {
+            "x": 66.828125,
+            "y": 529.78125,
+            "width": 427.125,
+            "height": 44.78125,
+            "bottom": 574.5625,
+            "right": 493.953125
+          },
+          ".booking-benefits": {
+            "x": 66.828125,
+            "y": 583.109375,
+            "width": 428.015625,
+            "height": 56,
+            "bottom": 639.109375,
+            "right": 494.84375
+          },
+          ".booking-contact": {
+            "x": 66.828125,
+            "y": 647.65625,
+            "width": 428.015625,
+            "height": 24.796875,
+            "bottom": 672.453125,
+            "right": 494.84375
+          },
+          ".booking-cta": {
+            "x": 524.96875,
+            "y": 624.625,
+            "width": 295.203125,
+            "height": 24,
+            "bottom": 648.625,
+            "right": 820.171875
+          },
+          ".booking-url": {
+            "x": 524.96875,
+            "y": 654.515625,
+            "width": 295.203125,
+            "height": 20.390625,
+            "bottom": 674.90625,
+            "right": 820.171875
+          },
+          ".booking-qr svg": {
+            "x": 576.625,
+            "y": 403.234375,
+            "width": 191.890625,
+            "height": 191.890625,
+            "bottom": 595.125,
+            "right": 768.515625
+          }
+        },
+        "qr": [
+          {
+            "target": "https://philgud.events/",
+            "box": {
+              "x": 576.625,
+              "y": 403.234375,
+              "width": 191.890625,
+              "height": 191.890625,
+              "bottom": 595.125,
+              "right": 768.515625
+            }
+          }
+        ],
+        "fonts": {
+          "h2": {
+            "family": "Arial, Helvetica, sans-serif",
+            "size": "32px"
+          },
+          ".booking-description": {
+            "family": "Arial, Helvetica, sans-serif",
+            "size": "16px"
+          }
+        },
+        "overflow": false,
+        "visible": "BUCHUNG UND KONTAKT 04 / 04\n\nQUIZABEND BUCHEN\n\nEUER ANLASS. UNSER QUIZ.\n\nEin Abend, der Menschen zusammenbringt.\n\nOb Firmenfeier, Teamevent oder privater Anlass: Wir gestalten einen Quizabend für euch.\n\nGemeinsam rätseln\nPersönlich moderiert\nPassend zu eurem Anlass\n\nInstagram · @philgud.events\n\nJetzt euren Quizabend anfragen\n\nhttps://philgud.events/\n\nLOVD PUBQUIZ\nLOVD × Phil Gud"
+      },
+      "quiz": {
+        "layout": {
+          "roots": 1,
+          "texts": 10,
+          "issues": []
+        },
+        "canvas": {
+          "x": 0,
+          "y": 0,
+          "width": 900,
+          "height": 1000,
+          "bottom": 1000,
+          "right": 900
+        },
+        "stage": {
+          "x": 0,
+          "y": 120,
+          "width": 900,
+          "height": 840,
+          "bottom": 960,
+          "right": 900
+        },
+        "clipped": [],
+        "boxes": {
+          ".booking-slide h2": {
+            "x": 66.828125,
+            "y": 423.5,
+            "width": 320.34375,
+            "height": 66.53125,
+            "bottom": 490.03125,
+            "right": 387.171875
+          },
+          ".booking-subheadline": {
+            "x": 66.828125,
+            "y": 498.578125,
+            "width": 428.015625,
+            "height": 22.65625,
+            "bottom": 521.234375,
+            "right": 494.84375
+          },
+          ".booking-description": {
+            "x": 66.828125,
+            "y": 529.78125,
+            "width": 427.125,
+            "height": 44.78125,
+            "bottom": 574.5625,
+            "right": 493.953125
+          },
+          ".booking-benefits": {
+            "x": 66.828125,
+            "y": 583.109375,
+            "width": 428.015625,
+            "height": 56,
+            "bottom": 639.109375,
+            "right": 494.84375
+          },
+          ".booking-contact": {
+            "x": 66.828125,
+            "y": 647.65625,
+            "width": 428.015625,
+            "height": 24.796875,
+            "bottom": 672.453125,
+            "right": 494.84375
+          },
+          ".booking-cta": {
+            "x": 524.96875,
+            "y": 624.625,
+            "width": 295.203125,
+            "height": 24,
+            "bottom": 648.625,
+            "right": 820.171875
+          },
+          ".booking-url": {
+            "x": 524.96875,
+            "y": 654.515625,
+            "width": 295.203125,
+            "height": 20.390625,
+            "bottom": 674.90625,
+            "right": 820.171875
+          },
+          ".booking-qr svg": {
+            "x": 576.625,
+            "y": 403.234375,
+            "width": 191.890625,
+            "height": 191.890625,
+            "bottom": 595.125,
+            "right": 768.515625
+          }
+        },
+        "qr": [
+          {
+            "target": "https://philgud.events/",
+            "box": {
+              "x": 576.625,
+              "y": 403.234375,
+              "width": 191.890625,
+              "height": 191.890625,
+              "bottom": 595.125,
+              "right": 768.515625
+            }
+          }
+        ],
+        "fonts": {
+          "h2": {
+            "family": "Arial, Helvetica, sans-serif",
+            "size": "32px"
+          },
+          ".booking-description": {
+            "family": "Arial, Helvetica, sans-serif",
+            "size": "16px"
+          }
+        },
+        "overflow": false,
+        "visible": "BUCHUNG UND KONTAKT 04 / 04\n\nQUIZABEND BUCHEN\n\nEUER ANLASS. UNSER QUIZ.\n\nEin Abend, der Menschen zusammenbringt.\n\nOb Firmenfeier, Teamevent oder privater Anlass: Wir gestalten einen Quizabend für euch.\n\nGemeinsam rätseln\nPersönlich moderiert\nPassend zu eurem Anlass\n\nInstagram · @philgud.events\n\nJetzt euren Quizabend anfragen\n\nhttps://philgud.events/\n\nLOVD PUBQUIZ\nLOVD × Phil Gud"
+      }
+    },
+    {
+      "width": 900,
+      "height": 1000,
+      "style": "phil-gud",
+      "bingo": {
+        "layout": {
+          "roots": 1,
+          "texts": 10,
+          "issues": []
+        },
+        "canvas": {
+          "x": 0,
+          "y": 0,
+          "width": 900,
+          "height": 1000,
+          "bottom": 1000,
+          "right": 900
+        },
+        "stage": {
+          "x": 0,
+          "y": 104,
+          "width": 900,
+          "height": 848,
+          "bottom": 952,
+          "right": 900
+        },
+        "clipped": [],
+        "boxes": {
+          ".booking-slide h2": {
+            "x": 58.46875,
+            "y": 404.4375,
+            "width": 433.984375,
+            "height": 71.125,
+            "bottom": 475.5625,
+            "right": 492.453125
+          },
+          ".booking-subheadline": {
+            "x": 58.46875,
+            "y": 484.28125,
+            "width": 436.375,
+            "height": 22.65625,
+            "bottom": 506.9375,
+            "right": 494.84375
+          },
+          ".booking-description": {
+            "x": 58.46875,
+            "y": 515.65625,
+            "width": 427.125,
+            "height": 44.78125,
+            "bottom": 560.4375,
+            "right": 485.59375
+          },
+          ".booking-benefits": {
+            "x": 58.46875,
+            "y": 569.15625,
+            "width": 436.375,
+            "height": 56,
+            "bottom": 625.15625,
+            "right": 494.84375
+          },
+          ".booking-contact": {
+            "x": 58.46875,
+            "y": 633.875,
+            "width": 436.375,
+            "height": 24.796875,
+            "bottom": 658.671875,
+            "right": 494.84375
+          },
+          ".booking-cta": {
+            "x": 525.5625,
+            "y": 610.375,
+            "width": 300.96875,
+            "height": 24,
+            "bottom": 634.375,
+            "right": 826.53125
+          },
+          ".booking-url": {
+            "x": 525.5625,
+            "y": 640.390625,
+            "width": 300.96875,
+            "height": 20.390625,
+            "bottom": 660.78125,
+            "right": 826.53125
+          },
+          ".booking-qr svg": {
+            "x": 578.234375,
+            "y": 384.65625,
+            "width": 195.625,
+            "height": 195.625,
+            "bottom": 580.28125,
+            "right": 773.859375
+          }
+        },
+        "qr": [
+          {
+            "target": "https://philgud.events/",
+            "box": {
+              "x": 578.234375,
+              "y": 384.65625,
+              "width": 195.625,
+              "height": 195.625,
+              "bottom": 580.28125,
+              "right": 773.859375
+            }
+          }
+        ],
+        "fonts": {
+          "h2": {
+            "family": "\"Phil Gud Display\", Arial, sans-serif",
+            "size": "34.2px"
+          },
+          ".booking-description": {
+            "family": "Arial, Helvetica, sans-serif",
+            "size": "16px"
+          }
+        },
+        "overflow": false,
+        "visible": "Buchung und Kontakt\nPhil Gud\n04\n/\n04\n\nQUIZABEND BUCHEN\n\nEuer Anlass. Unser Quiz.\n\nEin Abend, der Menschen zusammenbringt.\n\nOb Firmenfeier, Teamevent oder privater Anlass: Wir gestalten einen Quizabend für euch.\n\nGemeinsam rätseln\nPersönlich moderiert\nPassend zu eurem Anlass\n\nInstagram · @philgud.events\n\nJetzt euren Quizabend anfragen\n\nhttps://philgud.events/\n\nPhil Gud\nGute Leute. Gute Fragen. Guter Abend."
+      },
+      "quiz": {
+        "layout": {
+          "roots": 1,
+          "texts": 10,
+          "issues": []
+        },
+        "canvas": {
+          "x": 0,
+          "y": 0,
+          "width": 900,
+          "height": 1000,
+          "bottom": 1000,
+          "right": 900
+        },
+        "stage": {
+          "x": 0,
+          "y": 104,
+          "width": 900,
+          "height": 848,
+          "bottom": 952,
+          "right": 900
+        },
+        "clipped": [],
+        "boxes": {
+          ".booking-slide h2": {
+            "x": 58.46875,
+            "y": 404.4375,
+            "width": 433.984375,
+            "height": 71.125,
+            "bottom": 475.5625,
+            "right": 492.453125
+          },
+          ".booking-subheadline": {
+            "x": 58.46875,
+            "y": 484.28125,
+            "width": 436.375,
+            "height": 22.65625,
+            "bottom": 506.9375,
+            "right": 494.84375
+          },
+          ".booking-description": {
+            "x": 58.46875,
+            "y": 515.65625,
+            "width": 427.125,
+            "height": 44.78125,
+            "bottom": 560.4375,
+            "right": 485.59375
+          },
+          ".booking-benefits": {
+            "x": 58.46875,
+            "y": 569.15625,
+            "width": 436.375,
+            "height": 56,
+            "bottom": 625.15625,
+            "right": 494.84375
+          },
+          ".booking-contact": {
+            "x": 58.46875,
+            "y": 633.875,
+            "width": 436.375,
+            "height": 24.796875,
+            "bottom": 658.671875,
+            "right": 494.84375
+          },
+          ".booking-cta": {
+            "x": 525.5625,
+            "y": 610.375,
+            "width": 300.96875,
+            "height": 24,
+            "bottom": 634.375,
+            "right": 826.53125
+          },
+          ".booking-url": {
+            "x": 525.5625,
+            "y": 640.390625,
+            "width": 300.96875,
+            "height": 20.390625,
+            "bottom": 660.78125,
+            "right": 826.53125
+          },
+          ".booking-qr svg": {
+            "x": 578.234375,
+            "y": 384.65625,
+            "width": 195.625,
+            "height": 195.625,
+            "bottom": 580.28125,
+            "right": 773.859375
+          }
+        },
+        "qr": [
+          {
+            "target": "https://philgud.events/",
+            "box": {
+              "x": 578.234375,
+              "y": 384.65625,
+              "width": 195.625,
+              "height": 195.625,
+              "bottom": 580.28125,
+              "right": 773.859375
+            }
+          }
+        ],
+        "fonts": {
+          "h2": {
+            "family": "\"Phil Gud Display\", Arial, sans-serif",
+            "size": "34.2px"
+          },
+          ".booking-description": {
+            "family": "Arial, Helvetica, sans-serif",
+            "size": "16px"
+          }
+        },
+        "overflow": false,
+        "visible": "Buchung und Kontakt\nPhil Gud\n04\n/\n04\n\nQUIZABEND BUCHEN\n\nEuer Anlass. Unser Quiz.\n\nEin Abend, der Menschen zusammenbringt.\n\nOb Firmenfeier, Teamevent oder privater Anlass: Wir gestalten einen Quizabend für euch.\n\nGemeinsam rätseln\nPersönlich moderiert\nPassend zu eurem Anlass\n\nInstagram · @philgud.events\n\nJetzt euren Quizabend anfragen\n\nhttps://philgud.events/\n\nPhil Gud\nGute Leute. Gute Fragen. Guter Abend."
+      }
+    }
+  ]
+}

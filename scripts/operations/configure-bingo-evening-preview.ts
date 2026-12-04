@@ -18,7 +18,7 @@ export function safePreviewConfigurationFailure(error: unknown) {
 }
 
 export function centralPreviewAuthVariable(branch: string, metadata: Variable[], create = () => randomBytes(48).toString('base64url')) {
-  assert.ok(['codex/bingo-central-content','codex/bingloeckchen-preparation'].includes(branch));
+  assert.ok(['codex/bingo-central-content','codex/bingloeckchen-preparation','codex/bingo-event-operations'].includes(branch));
   const existing = metadata.filter(v => v.key === 'AUTH_SECRET' && v.gitBranch === branch);
   assert.ok(existing.length <= 1, 'PREVIEW_AUTH_AMBIGUOUS');
   if (existing.length) {
@@ -26,7 +26,7 @@ export function centralPreviewAuthVariable(branch: string, metadata: Variable[],
     assert.ok(existing[0].type === 'sensitive' || existing[0].type === 'encrypted' && existing[0].visibility === 'secret');
     return null; // Preserve this branch's existing identity without decrypting or rotating it.
   }
-  // Explicitly approved for this exact branch on 2026-12-03. No shared or Production secret is read.
+  // Explicitly approved for these exact isolated branches; event-operations on 2026-12-04. No shared or Production secret is read.
   const value = create();
   assert.ok(/^[A-Za-z0-9_-]{64}$/.test(value), 'PREVIEW_AUTH_RANDOM_VALUE_INVALID');
   return { key: 'AUTH_SECRET', value, type: 'sensitive', target: ['preview'], gitBranch: branch };
@@ -80,7 +80,7 @@ async function main() {
     const response = await request(base + "&decrypt=false");
     return Array.isArray(response) ? response : response.envs;
   };
-  const central=['codex/bingo-central-content','codex/bingloeckchen-preparation'].includes(review.branch);
+  const central=['codex/bingo-central-content','codex/bingloeckchen-preparation','codex/bingo-event-operations'].includes(review.branch);
   const own = (variable: Variable) => variable.gitBranch === review.branch && (keys.includes(variable.key)||central&&variable.key==='AUTH_SECRET');
   configurationStage = "READ_ENVIRONMENT_METADATA";
   const before = await read();

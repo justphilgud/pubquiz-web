@@ -6,11 +6,11 @@ export const enRenderingMessages: WidenMessageCatalog<
 > = {
   templates: {
     presentationDefault: {
-      label: "ungegoogelt Neon",
-      description: "A multicolour neon stage derived from the official ungegoogelt logo.",
+      label: "philgud.events Neon",
+      description: "A multicolour neon stage for philgud.events.",
     },
     presentationDark: {
-      label: "ungegoogelt Dark",
+      label: "philgud.events Dark",
       description: "A calmer and distinctly darker projector variant.",
     },
     presentationCorporate: { label: "Corporate", description: "Calm professional design with a clear hierarchy." },
@@ -20,8 +20,8 @@ export const enRenderingMessages: WidenMessageCatalog<
     answerPhilGud: { label: "Phil Gud", description: "Readable Phil Gud answer form, applied only through explicit template selection." },
     presentationKommOne: { label: "Komm.ONE PubQuiz", description: "Modern quiz stage using Midnight, Lagoon, and focused Amarillo accents." },
     answerDefault: {
-      label: "ungegoogelt Neon",
-      description: "The mobile-first answer form using the updated ungegoogelt colour system.",
+      label: "philgud.events Neon",
+      description: "The mobile-first answer form for philgud.events.",
     },
     answerMinimal: {
       label: "Minimal",

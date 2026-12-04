@@ -1,7 +1,7 @@
 'use client';
 import WinnerNickname from './WinnerNickname';
 import {journalDateTime} from './journalTime';
-import Link from 'next/link';
+import Link from '@/app/bingo/BingoLink';
 import CardCodeFields,{numericCheckCode,type NumericCodeContext} from './CardCodeFields';
 import { useEffect, useRef, useState } from 'react';
 import { resolveCardCode } from './actions';

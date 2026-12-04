@@ -18,7 +18,7 @@ import { PairsSlide } from "./PairsSlide";
 import { FactsPresentation } from "./FactsPresentation";
 import { TeamJoinWelcome } from "./TeamJoinWelcome";
 import { SponsorMoment } from "./SponsorMoment";
-import { BookingSlide } from "./BookingSlide";
+import { FixedArrivalSlide, FixedStartSequenceSlide, FixedPrizesSlide, FixedEditorialSlide } from "./FixedEventSlideContent";
 import { parseQuestionSponsor } from "./questionSponsor";
 import { pixelRules } from "@/app/fragen/editor/templates/pixelRules";
 
@@ -27,7 +27,6 @@ import {
   buildPublicCalendarSubscriptionUrl,
 } from "@/app/calendar/publicCalendar";
 import { buildQuestionTemplateRuntimeModel } from "@/app/fragen/editor/templates/questionTemplateRuntime";
-import {PrizeReveal} from "../ceremony/PrizeReveal";
 import { parsePrizeSlots } from "@/app/quiz/fixedSlidesPolicy";
 import type { QuizPraesentationResult } from "../../quiz/actions";
 import { formatQuizPoints } from "../../quiz/formatQuizPoints";
@@ -1790,35 +1789,7 @@ function renderBekanntmachungenSlide() {
   );
 }
 
-function renderAnkommenSlide() {
-  return (
-    <div className="vor-dem-start-player presentation-arrival-slide relative h-full min-h-0 w-full overflow-hidden rounded-[1.5rem] bg-black">
-      {praesentationQuiz.intro_video_url && (
-        <video
-          autoPlay
-          muted
-          loop
-          playsInline
-          className="absolute inset-0 h-full w-full object-contain"
-        >
-          <source
-            src={praesentationQuiz.intro_video_url}
-            type="video/mp4"
-          />
-        </video>
-      )}
-
-      {praesentationQuiz.intro_wartetext && (
-        <p className="presentation-arrival-message absolute inset-x-8 top-8 z-20 max-h-[calc(100%_-_10rem)] overflow-auto whitespace-pre-line rounded-2xl bg-black/70 px-7 py-4 text-3xl font-bold text-white">
-          {praesentationQuiz.intro_wartetext}
-        </p>
-      )}
-      <div className="presentation-arrival-time absolute bottom-8 right-8 z-20 rounded-2xl border-4 border-yellow-300 bg-black/70 px-7 py-4 text-3xl font-black text-yellow-200 shadow-[5px_5px_0_#ff00aa]">
-        Beginn: {praesentationQuiz.intro_startzeit ?? "19:30"} Uhr
-      </div>
-    </div>
-  );
-}
+function renderAnkommenSlide() { return <FixedArrivalSlide videoUrl={praesentationQuiz.intro_video_url} startTime={praesentationQuiz.intro_startzeit} text={praesentationQuiz.intro_wartetext}/>; }
 
 function renderStartsequenzSlide() {
   const editorial = theme.design.stylePreset === "EDITORIAL";
@@ -1837,28 +1808,7 @@ function renderStartsequenzSlide() {
     countdownClassName={editorial ? "lovd-start-countdown" : undefined}
     resumeContext={`${quiz.quiz_id}:${displayState.mediaPlaybackRevision ?? 0}`}
   />;
-  return (
-    <section className="presentation-start-sequence relative flex h-full min-h-0 w-full items-center justify-center overflow-hidden rounded-[1.5rem] bg-[var(--quiz-background)] text-[var(--quiz-text)]">
-      <div className="presentation-start-sequence-backdrop absolute inset-0" />
-      <div className="presentation-start-sequence-content relative flex h-full w-full flex-col items-center justify-center rounded-[1.5rem] border-4 border-[var(--quiz-secondary)] bg-[var(--quiz-surface-strong)] p-12 text-center text-[var(--quiz-surface-strong-text)]">
-        {editorial && <>
-          {introMedia && <div className="lovd-start-countdown-slot">{introMedia}</div>}
-          <h2 className="lovd-start-title">Gleich geht’s los</h2>
-        </>}
-        <p className="mb-10 max-w-5xl text-5xl font-black leading-tight">
-          {praesentationQuiz.intro_startsequenz_text?.trim() ||
-            "Ein guter Zeitpunkt, um seine Grundbedürfnisse zu befriedigen."}
-        </p>
-        {!editorial && introMedia && <div
-          aria-hidden="true"
-          className="presentation-start-play-mark rounded-3xl border-4 border-[var(--quiz-primary)] px-20 py-10 text-[7rem] font-black leading-none text-[var(--quiz-surface-strong-accent)]"
-        >
-          ▶
-        </div>}
-        {!editorial && introMedia}
-      </div>
-    </section>
-  );
+  return <FixedStartSequenceSlide editorial={editorial} text={praesentationQuiz.intro_startsequenz_text} introMedia={introMedia}/>;
 }
 
 function renderFixenSlide(slide: Extract<Slide, { typ: "fixer-slide" }>) {
@@ -1994,21 +1944,7 @@ function renderBlockSlide(slide: Extract<Slide, { typ: "block" }>) {
     return renderQrCodeSlide();
   }
 
-  if (abschnitt.abschnitt_typ === "intro_preise") {
-    return (
-      <div className="presentation-legacy-slide presentation-prizes-slide flex h-full min-h-0 flex-col items-center justify-center rounded-[1.5rem] border-4 border-yellow-300 bg-black/60 p-10 text-center shadow-[8px_8px_0_#ff00aa]">
-        <div className="presentation-legacy-kicker mb-6 inline-flex rotate-[-2deg] rounded-xl bg-pink-500 px-5 py-3 text-sm font-black uppercase tracking-[0.3em] text-yellow-200 shadow-[4px_4px_0_#00e5ff]">
-          Preise
-        </div>
-
-        <h2 className="text-7xl font-black uppercase tracking-tight text-yellow-200 drop-shadow-[6px_6px_0_#ff00aa]">
-          Heute gibt es was zu gewinnen
-        </h2>
-
-        <PrizeReveal prizes={preise} revealCount={endstandRevealCount}/>
-      </div>
-    );
-  }
+  if (abschnitt.abschnitt_typ === "intro_preise") { return <FixedPrizesSlide prizes={preise} revealCount={endstandRevealCount}/>; }
 
   if (abschnitt.abschnitt_typ === "intro_vor_dem_start") {
     return (
@@ -2394,6 +2330,10 @@ function renderFlowContentSlide(slide: Extract<Slide, { typ: "ablauf" }>) {
   const { config, type } = slide.element;
   const activeRules = config.rules?.filter((rule) => rule.enabled) ?? [];
 
+  if (["WELCOME", "RULES", "CLOSING", "CALENDAR_SUBSCRIPTION", "QUESTION_SUBMISSION_QR", "BOOKING_CONTACT"].includes(type)) {
+    return <FixedEditorialSlide type={type as import("./FixedEventSlideContent").FixedEditorialType} config={(["WELCOME","RULES","CLOSING"].includes(type))?{...config,title:config.title??slide.element.label??"Quizabend"}:config} questionSubmissionUrl={questionSubmissionUrl} calendarUrl={calendarUrl} welcomeTitleCase={type === "WELCOME" && slide.element.isStandard && quiz.intro_begruessungstitel != null} media={type === "CLOSING" && praesentationQuiz.outro_musik_url ? <SynchronizedMedia kind="audio" src={praesentationQuiz.outro_musik_url} loop command={playbackCommand} commandId={playbackCommandId} renderMode={renderMode}/> : undefined}/>;
+  }
+
   if (type === "LIVE_POLL") {
     const poll = livePollState;
     return <section className="presentation-flow-slide presentation-live-poll" data-flow-type="LIVE_POLL" data-poll-type={poll?.type ?? slide.element.livePoll?.type}>
@@ -2531,55 +2471,6 @@ function renderFlowContentSlide(slide: Extract<Slide, { typ: "ablauf" }>) {
     );
   }
 
-  if (type === "CALENDAR_SUBSCRIPTION") {
-    return (
-      <section
-        className="presentation-flow-slide"
-        data-flow-type={type}
-      >
-        <p className="presentation-flow-kicker">Nächste Termine</p>
-        <h2>{config.title ?? "Kein PubQuiz mehr verpassen"}</h2>
-        <p className="presentation-flow-lead">
-          {config.body ??
-            "Scanne den QR-Code und abonniere unsere nächsten öffentlichen PubQuiz-Termine direkt in deinem Kalender."}
-        </p>
-        <div className="presentation-flow-qr-layout">
-          <div className="presentation-flow-qr">
-            <QRCode value={calendarUrl} size={400} />
-          </div>
-          <div>
-            <strong>PubQuiz-Termine</strong>
-            <p>{config.teamHint ?? "Ein Kalender für alle öffentlichen ungegoogelt Quizabende."}</p>
-            <p className="mt-5 break-all text-base opacity-80">{calendarUrl}</p>
-          </div>
-        </div>
-      </section>
-    );
-  }
-
-  if (type === "BOOKING_CONTACT") return <BookingSlide content={config.booking} />;
-
-  if (type === "QUESTION_SUBMISSION_QR") {
-    return (
-      <section className="presentation-flow-slide" data-flow-type={type}>
-        <p className="presentation-flow-kicker">Mitmachen</p>
-        <h2>{config.title ?? "Eure Frage fürs nächste Quiz"}</h2>
-        <p className="presentation-flow-lead">
-          {config.body ?? "Scanne den QR-Code und reiche deine eigene Quizfrage ein."}
-        </p>
-        <div className="presentation-flow-qr-layout">
-          <div className="presentation-flow-qr">
-            <QRCode value={questionSubmissionUrl} size={400} />
-          </div>
-          <div>
-            <strong>Quizfrage einreichen</strong>
-            <p>{config.teamHint ?? "Anonym möglich · jede Frage wird redaktionell geprüft."}</p>
-            <p className="mt-5 break-all text-base opacity-80">{questionSubmissionUrl}</p>
-          </div>
-        </div>
-      </section>
-    );
-  }
 
   return (
     <section className="presentation-flow-slide" data-flow-type={type}>

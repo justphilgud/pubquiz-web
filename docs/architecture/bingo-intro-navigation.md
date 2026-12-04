@@ -166,3 +166,8 @@ separat zu prüfen. Es erfolgt keine Journalreparatur oder automatische Rückmig
 
 Tatsächlich ausgeführte Prüfungen und reale Geräte-/Deploymentgrenzen stehen im
 [Abnahmebericht](../acceptance/bingo-outro-layout-2026-11-27.md).
+
+
+## Aktualisierung: Quiz-Folien direkt wiederverwenden
+
+Die zuvor eigene Pflege/Renderer-Oberfläche für feste Folien wird durch den [gemeinsamen Vertrag](bingo-event-operations.md#gemeinsame-feste-quiz-bingo-folien-04122026) ersetzt: tatsächlicher Quiz-Editor und gemeinsame Quiz-Design-/Inhaltskomponenten, je Folie eigener Speicherentwurf und gespeicherte rein lesende Vorschau. Die zusätzliche Bingo-Gewinnerrunde, unabhängiges Outro, zwei öffentliche Kalender und sämtliche Bingo-Rechte-/Journalgrenzen bleiben erhalten. Optionales slideOverrides im vorhandenen JSON; keine neue Migration oder Änderung an Karten/Matching.

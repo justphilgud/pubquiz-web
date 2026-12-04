@@ -1,5 +1,5 @@
 import { PHIL_GUD } from "@/app/branding/philGud";
-import type { ElementType, ReactNode } from "react";
+import type { ElementType, ReactNode, CSSProperties } from "react";
 
 import { quizThemeStyle, type ResolvedQuizTheme } from "./quizTheme";
 
@@ -12,6 +12,7 @@ type Props<TElement extends ElementType> = {
   theme: ResolvedQuizTheme;
   children: ReactNode;
   className?: string;
+  style?: CSSProperties;
 } & DataAttributes;
 
 export function QuizThemeScope<TElement extends ElementType = "div">({
@@ -19,6 +20,7 @@ export function QuizThemeScope<TElement extends ElementType = "div">({
   theme,
   children,
   className,
+  style,
   ...dataAttributes
 }: Props<TElement>) {
   const Component = as ?? "div";
@@ -41,7 +43,7 @@ export function QuizThemeScope<TElement extends ElementType = "div">({
       data-answer-treatment={theme.design.composition.answerTreatment}
       data-solution-treatment={theme.design.composition.solutionTreatment}
       data-decoration={theme.design.composition.decoration}
-      style={quizThemeStyle(theme)}
+      style={{...quizThemeStyle(theme),...style}}
     >
       {children}
     </Component>

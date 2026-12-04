@@ -16,6 +16,8 @@ test('Bingo workstation, editable history, seven Full-HD colour schemes and ten 
  import WinnerRoundSlide from './app/bingo/live/WinnerRoundSlide';import Audience from './app/bingo/live/AudienceClient';import Framing from './app/bingo/CeremonyControls';import Board from './app/bingo/live/BingoBoard';import Panel from './app/bingo/live/EventModerationPanel';import Ceremony from './app/rendering/ceremony/CeremonySlide';import Preparation from './app/bingo/preparation/PreparationPanel';import CeremonyEditor from './app/bingo/CeremonyEditor';
  import{getPresentationTemplate}from'./app/rendering/templateRegistry';import{generateCard,evaluateCard}from'./app/bingo/core/cards';
  import{applyEventRunEvent,initialEventRun,currentEventRound,blockingCalls}from'./app/bingo/live/eventRun';import{defaultCeremony}from'./app/rendering/ceremony/ceremony';
+ import MatchingModeration from './app/bingo/live/MatchingModeration';import moderationStyles from './app/bingo/live/EventModerationPanel.module.css';import{PHIL_GUD}from'./app/branding/philGud';
+ import UserMenu from './app/components/UserMenu';
  const root=createRoot(document.getElementById('app')),id=n=>'00000000-0000-4000-8000-'+String(n).padStart(12,'0');
  const t=getPresentationTemplate('lovd-ungegoogelt'),design={version:1,templateId:'lovd-ungegoogelt',name:'LOVD',config:{version:1,tokens:t.tokens,design:t.design,surfaces:{presentation:t.variant,answerForm:'BRANDED',moderation:'BRANDED'}}};
  const card={...generateCard(id(900),()=>0),code:'BG-SYNTHETIC-001',shortCode:'A-001',ordinal:1};let mount=0,seq=100,ceremony=defaultCeremony(),state,blockedTheme=false;
@@ -23,7 +25,7 @@ test('Bingo workstation, editable history, seven Full-HD colour schemes and ten 
  const activeCards=[card,...Array.from({length:99},(_,i)=>({...generateCard(id(901+i),random),code:'BG-SYNTHETIC-'+(i+2),shortCode:'A-'+String(i+2).padStart(3,'0'),ordinal:i+2}))];
  const round={id:id(3),label:'Binglöckchen · Runde 1',target:30,issued:null,seriesIds:[id(4)]};
  function command(c,requestId){seq++;state=applyEventRunEvent(state,{id:requestId??id(seq),at:2000+seq,actorId:1,command:c,...((c.kind==='navigateRound'||c.kind==='showRound')&&!state.frozen.some(f=>f.id===c.roundId)?{frozen:{...round,id:c.roundId,label:c.roundId===id(5)?'Musikrunde':'Runde 3',seriesIds:[id(6)]}}:{})},[card]);}
- function view(){const r=currentEventRound(state);return{protocol:2,gameId:id(2),title:'Binglöckchen · 08.12.2026',seriesId:10,archived:false,preparationRevision:0,rounds:[{id:round.id,position:1,label:round.label,series:[{series_id:id(4),series:{code:'DECK-A',card_count:100}}]},{id:id(5),position:2,label:'Musikrunde',series:[{series_id:id(6),series:{code:'DECK-B',card_count:80}}]},...(blockedTheme?[{id:id(7),position:3,label:'Runde 3',series:[]}]:[])],frozenDecks:[{roundId:round.id,id:id(4),code:'DECK-A',count:100,prefix:1,firstOrdinal:1,lastOrdinal:100},{roundId:id(5),id:id(6),code:'DECK-B',count:80,prefix:2,firstOrdinal:1,lastOrdinal:80}],plan:[{round_id:round.id,position:1},{round_id:id(5),position:2},...(blockedTheme?[{round_id:id(7),position:3}]:[])],runs:[],preparation:{rounds:[]},ceremony,live:{id:id(1),revision:seq,startedAt:1000,round:state.frozen.find(f=>f.id===r.id),state,events:[],cards:activeCards,checkCards:[card],matchingEntry:null,design,serverAt:Date.now(),elapsedMs:100000,roundElapsedMs:100000,callContext:'a'.repeat(64),blocked:blockingCalls(state),between:false,summary:[],raffle:{count:0,max:0,overCapacity:false,needsReview:false,voidNumbers:[],entries:[]}}};}
+ function view(){const r=currentEventRound(state);return{protocol:2,gameId:id(2),title:'Binglöckchen · 08.12.2026',seriesId:10,archived:false,preparationRevision:0,rounds:[{id:round.id,position:1,label:round.label,series:[{series_id:id(4),series:{code:'DECK-A',card_count:100}}]},{id:id(5),position:2,label:'Musikrunde',series:[{series_id:id(6),series:{code:'DECK-B',card_count:80}}]},...(blockedTheme?[{id:id(7),position:3,label:'Runde 3',series:[]}]:[])],frozenDecks:[{roundId:round.id,id:id(4),code:'DECK-A',count:100,prefix:1,firstOrdinal:1,lastOrdinal:100},{roundId:id(5),id:id(6),code:'DECK-B',count:80,prefix:2,firstOrdinal:1,lastOrdinal:80}],plan:[{round_id:round.id,position:1},{round_id:id(5),position:2},...(blockedTheme?[{round_id:id(7),position:3}]:[])],runs:[],preparation:{rounds:[]},ceremony,live:{id:id(1),revision:seq,startedAt:1000,round:state.frozen.find(f=>f.id===r.id),state,events:[],cards:activeCards,checkCards:[card],matchingEntry:null,design,serverAt:Date.now(),elapsedMs:100000,roundElapsedMs:100000,callContext:'a'.repeat(64),blocked:blockingCalls(state),between:r.status==='CLOSED'&&state.run.status!=='ENDED',summary:[],raffle:{count:0,max:0,overCapacity:false,needsReview:false,voidNumbers:[],entries:[]}}};}
  let preparationOrder=[round.id,id(5)];
  const prep=()=>({gameId:id(2),title:'Synthetischer Abend',seriesId:10,revision:0,archived:false,roundCount:2,seriesCount:0,page:1,seriesPage:1,available:[],templates:[],termSets:[],rounds:preparationOrder.map((rid,index)=>({id:rid,position:index+1,label:rid===round.id?'Runde A':'Runde B',target:30,cardCount:0,issued:null,strategy:'NEW',series:[],history:[],locked:false}))});
  window.showEditor=placement=>flushSync(()=>root.render(<CeremonyEditor key={++mount} gameId={id(2)} initial={ceremony} placement={placement==='outro'?'outro':undefined} label={placement==='outro'?'Outro':'Intro'}/>));
@@ -36,7 +38,7 @@ test('Bingo workstation, editable history, seven Full-HD colour schemes and ten 
   if(input.operation==='command')command(input.command,input.requestId);
   return{success:true};
  };
- window.fakeCeremony=async(_g,_r,c)=>{ceremony={...ceremony,...(c.kind==='configure'?{config:c.config}:{}),revision:ceremony.revision+1,slide:c.slide??ceremony.slide,revealCount:c.kind==='reveal'?ceremony.revealCount+1:0};return{success:true,state:ceremony};};
+ window.fakeCeremony=async(_g,_r,c)=>{window.lastCeremonyCommand=c;ceremony={...ceremony,...(c.kind==='configure'?{config:c.config}:{}),revision:ceremony.revision+1,slide:c.slide??ceremony.slide,revealCount:c.kind==='reveal'?ceremony.revealCount+1:0};return{success:true,state:ceremony};};
  window.fetch=async()=>({ok:true,status:200,json:async()=>view(),headers:new Headers()});
  window.showModeration=(blockTheme=false,fullHistory=false)=>{blockedTheme=blockTheme;seq=100;state=initialEventRun(id(1),id(2),round,1000);for(const number of [1,16,31,46,61,2,17,32,47,62])command({kind:'draw',number});if(fullHistory)for(const number of [3,4,5,6,7,8,9,10,11,12,13,14,15,18,19])command({kind:'draw',number});flushSync(()=>root.render(<Panel key={++mount} initial={view()}/>));};
  window.showDrawStability=(themed=false)=>{seq=100;state=initialEventRun(id(1),id(2),round,1000);for(const number of [4,71])command({kind:'draw',number});if(themed)state={...state,frozen:[{...state.frozen[0],terms:{version:1,name:'Theme',publication:'DIRECT',entries:Array.from({length:75},(_,i)=>({number:i+1,text:'Begriff '+(i+1)}))}}]};flushSync(()=>root.render(<Panel key={++mount} initial={view()}/>));};
@@ -45,10 +47,15 @@ test('Bingo workstation, editable history, seven Full-HD colour schemes and ten 
  window.showIntermission=()=>flushSync(()=>root.render(<Audience key={++mount} initial={{id:'audience',revision:4,startedAt:1,status:'PAUSED',phase:'BETWEEN',label:'Runde 1',roundNumber:1,nextRound:{number:2,label:'Musikrunde'},design,assetBase:null,draws:[],claims:[],target:30}}/>));
  window.showCeremony=(slide,revealCount=0)=>{const state={...defaultCeremony(),slide,revealCount,config:{...defaultCeremony().config,prizes:['Goldpreis','Silberpreis','Bronzepreis']}};flushSync(()=>root.render(<div style={{height:'100dvh'}}><Ceremony state={state} title="Binglöckchen" winner={{number:23,cardCode:'B-045',roundLabel:'Runde 2'}}/></div>));};
  window.showCompactFraming=slide=>{const framing={...defaultCeremony(),slide,config:{...defaultCeremony().config,prizes:['Gold','Silber']}};flushSync(()=>root.render(<Framing compact gameId={id(2)} state={framing} runId={id(1)} ended={true} disabled={false} onSaved={async()=>{}} raffle={{count:1,max:1,overCapacity:false,needsReview:false,voidNumbers:[],entries:[{number:1,cardCode:'A-001',roundLabel:'Runde 1',valid:true}]}}/>));};
+ window.showOutroFromIntro=ready=>{window.outroCommands=[];const framing={...defaultCeremony(),slide:'countdown',config:{...defaultCeremony().config,outro:{...defaultCeremony().config,enabled:['announcements','calendar'],announcements:'Nur das Outro'}}};flushSync(()=>root.render(<Framing key={++mount} compact section="outro" outroReady={ready} gameId={id(2)} state={framing} ended={false} disabled={false} onSaved={async()=>{}}/>));};
+ window.showLastRoundClosed=()=>{blockedTheme=false;seq=100;ceremony={...defaultCeremony(),slide:'countdown'};state=initialEventRun(id(1),id(2),round,1000);command({kind:'draw',number:1});command({kind:'showRound',roundId:id(5),preparationRevision:0});command({kind:'beginRound'});command({kind:'closeRound'});window.savedCommands=[];flushSync(()=>root.render(<Panel key={++mount} initial={view()}/>));};
+ window.showAudienceScene=scene=>{const frame={...defaultCeremony(),slide:scene,placement:['announcements','calendar','booking'].includes(scene)?'outro':undefined};const data={id:'audience-'+scene,revision:0,startedAt:Date.now(),status:'PAUSED',label:'Film und Musik',eventTitle:'Binglöckchen',roundNumber:2,themed:true,draws:[],claims:[],target:25,design,...(scene==='roundTitle'?{presentation:'ROUND_TITLE'}:scene==='winner'?{winnerRound:{place:1,prize:'Hauptpreis',result:{cardCode:'A-001',nickname:'Testteam',revealKey:1}}}:{ceremony:frame})};flushSync(()=>root.render(<Audience key={++mount} initial={data}/>));};
  window.setInput=(input,value)=>flushSync(()=>{Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(input,value);input.dispatchEvent(new Event('input',{bubbles:true}));});
  window.setSelect=(select,value)=>flushSync(()=>{select.value=value;select.dispatchEvent(new Event('change',{bubbles:true}));});
  window.showWinner=(place,shown=false,remount=false)=>flushSync(()=>root.render(<div key={remount?'reload'+place:place} style={{height:'100dvh'}}><WinnerRoundSlide data={{place,prize:['Reisegutschein','Abendessen','Überraschung'][place-1],...(shown?{result:{cardCode:'A-001',nickname:'Agatha',revealKey:place}}:{})}}/></div>));
  window.errors=[];window.onerror=m=>window.errors.push(m);window.showModeration();
+ window.showProfile=dark=>flushSync(()=>root.render(<div {...(dark?{'data-admin-ui':'phil-gud'}:{})}><header className={dark?'admin-brand-header':undefined} style={{background:dark?'black':'white',minHeight:120,padding:20,display:'flex',justifyContent:'flex-end'}}><UserMenu email="synthetic@example.invalid" name="Test Person" roleLabel="Admin" isAdmin={true} logoutAction={async()=>{}}/></header></div>));
+ window.showPixelControls=(stage=2,disabled=false)=>{const sources=['pixel_stage_1_image','pixel_stage_2_image','pixel_stage_3_image','pixel_original_image'].map((variant,i)=>({questionId:99,revision:'a'.repeat(64),mediaId:i+1,variant,kind:'IMAGE',assetId:id(80+i)})),entry={number:1,text:'Private answer',keepNumber:false,sameText:false,answerKey:'custom',presentation:{kind:'MEDIA',source:sources[1]},pixelSources:sources};flushSync(()=>root.render(<div className={moderationStyles.root} style={{'--bingo-pink':PHIL_GUD.colors.pink,'--bingo-ink':PHIL_GUD.colors.ink,'--bingo-paper':PHIL_GUD.colors.paper,'--bingo-yellow':PHIL_GUD.colors.yellow}}><MatchingModeration gameId={id(2)} runId={id(1)} number={null} entry={entry} drawId={id(100)} publication="HIDDEN" revealed={false} disabled={disabled} special={true} playback={{id:id(101),drawId:id(100),action:'REPLAY',pixelStage:stage}} onCommand={command=>{window.lastPixelCommand=command;window.showPixelControls(command.pixelStage);}}/></div>));};
  `;
  const bundle=await build({stdin:{contents:source,resolveDir:process.cwd(),loader:'tsx'},bundle:true,write:false,platform:'browser',format:'iife',outdir:'out',loader:{'.css':'local-css'},define:{'process.env.NODE_ENV':'"production"','process.env':'{}'},plugins:[{name:'synthetic-boundaries',setup(b){
   b.onResolve({filter:/^(next\/link|next\/navigation)$/},a=>({path:a.path,namespace:'test'}));
@@ -200,6 +207,18 @@ test('Bingo workstation, editable history, seven Full-HD colour schemes and ten 
   await shot('preise-aufgedeckt');await evaluate(`window.showCeremony('raffle',2)`);await shot('abschlussverlosung');
   await evaluate(`window.showCompactFraming('prizes')`);assert.deepEqual(await evaluate(`({selectors:document.querySelectorAll('select').length,navigation:!!document.querySelector('[aria-label="Foliennavigation"]'),prizes:document.body.textContent.includes('Nächsten Preis aufdecken')})`),{selectors:0,navigation:true,prizes:true});
   await evaluate(`window.showCompactFraming('raffle')`);assert.equal(await evaluate(`document.body.textContent.includes('Abschlussziehung ankündigen')`),true);
+  await evaluate('window.showOutroFromIntro(false)');assert.equal(await evaluate(`document.querySelector('[aria-label="Ablaufsteuerung"] h2').textContent`),'Outro');assert.equal(await evaluate(`document.querySelector('[aria-label="Foliennavigation"]')===null&&document.body.innerText.includes('noch Runden offen')`),true);
+  await evaluate('window.showOutroFromIntro(true)');await evaluate(`[...document.querySelectorAll('button')].find(e=>e.textContent==='Outro anzeigen').click()`);await new Promise(r=>setTimeout(r,50));assert.deepEqual(await evaluate('window.lastCeremonyCommand'),{kind:'show',slide:'announcements',placement:'outro'});
+  await evaluate('window.showLastRoundClosed()');assert.equal(await evaluate(`document.querySelector('[aria-label="Ablaufsteuerung"] h2').textContent`),'Outro');assert.equal(await evaluate(`document.body.innerText.includes('noch Runden offen')`),true);
+  await evaluate(`[...document.querySelectorAll('button')].find(e=>e.textContent==='Abend abschließen und Outro anzeigen').click()`);assert.equal(await evaluate('window.savedCommands.length'),0);assert.equal(await evaluate(`document.querySelector('[role="dialog"]').textContent.includes('Dieser Durchlauf wird endgültig beendet')`),true);
+  await evaluate(`[...document.querySelector('[role="dialog"]').querySelectorAll('button')].find(e=>e.textContent==='Bestätigen').click()`);await new Promise(r=>setTimeout(r,100));assert.equal(await evaluate('window.savedCommands.at(-1).command.kind'),'end');
+  for(const scene of ['roundTitle','welcome','rules','announcements','calendar','booking','winner']){
+   await evaluate(`window.showAudienceScene(${JSON.stringify(scene)});document.fonts.ready`);await new Promise(r=>setTimeout(r,80));
+   const issues=await evaluate(`(()=>{const root=document.querySelector('[data-bingo-presentation]');if(root.dataset.sharedFixedSlide==='true'){const scope=root.querySelector('.presentation-template.presentation-readable[data-quiz-theme-version="1"]');return scope&&scope.querySelector('.presentation-stage')&&getComputedStyle(scope).fontFamily!=='"Bingo Audience Display", sans-serif'?[]:['Missing shared Quiz canvas'];}return [...root.querySelectorAll('*')].filter(e=>e.getClientRects().length&&!e.closest('svg,style,script')&&[...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim())).map(e=>({text:e.textContent.slice(0,55),font:getComputedStyle(e).fontFamily})).filter(e=>!['Bingo Audience Display','Bingo Winner Display','Bingo Card Display'].some(f=>e.font.includes(f)));})()`);
+   assert.deepEqual(issues,[],`Phil Gud audience font: ${scene}`);
+   if(['roundTitle','winner'].includes(scene))assert.equal(await evaluate(`document.fonts.check('24px "Bingo Audience Display"')`),true);
+   if(scene==='announcements'){assert.equal(await evaluate(`!!document.querySelector('[data-ceremony-slide="announcements"]')&&document.body.innerText.includes('Danke fürs Mitspielen!')&&!document.body.innerText.includes('Willkommen zum Bingoabend')`),true);await shot('outro-announcements-font');}
+  }
   await evaluate('window.showModeration()');
   await evaluate(`document.querySelector('[aria-label="Rundennavigation"] button:last-child').click()`);
   assert.ok((await evaluate(`document.querySelector('[role="dialog"]').textContent`) as string).includes('10 von 30'));
@@ -239,13 +258,13 @@ test('Bingo workstation, editable history, seven Full-HD colour schemes and ten 
   await evaluate(`document.querySelector('form label:not([hidden]) input[type=checkbox]').click();[...document.querySelectorAll('button')].find(b=>b.textContent.includes('Bekanntmachungen')).click()`);
 
   assert.equal(await evaluate(`document.querySelector('nav').querySelectorAll('button').length`),5);
-  await evaluate(`(()=>{const input=[...document.querySelectorAll('textarea')].find(e=>e.closest('label').textContent.startsWith('Bekanntmachungen'));Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value').set.call(input,'Nur im Outro');input.dispatchEvent(new Event('input',{bubbles:true}));})()`);
+  await evaluate(`(()=>{const input=document.querySelector('textarea[name=bekanntmachungen]');Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value').set.call(input,'Nur im Outro');input.dispatchEvent(new Event('input',{bubbles:true}));})()`);
   await shot('outro-konfiguration');
-  await evaluate(`document.querySelector('form').requestSubmit()`);await new Promise(r=>setTimeout(r,100));
+  await evaluate(`document.querySelector('textarea[name="bekanntmachungen"]').closest('form').requestSubmit()`);await new Promise(r=>setTimeout(r,100));
   assert.equal(await evaluate(`window.fixtureView().ceremony.config.outro.announcements`),'Nur im Outro');
   assert.equal(await evaluate(`window.fixtureView().ceremony.config.welcome`),'Willkommen zum Bingoabend');
-  assert.ok((await evaluate(`window.lastRoute`) as string).endsWith('/00000000-0000-4000-8000-000000000002'));
-  assert.equal(await evaluate(`document.querySelectorAll('textarea').length`),0);
+  assert.equal(await evaluate(`document.querySelector('textarea[name="bekanntmachungen"]').value`),'Nur im Outro');
+  assert.equal(await evaluate(`document.body.innerText.includes('Slide gespeichert.')`),true);
   await evaluate('window.showPreparation()');
   for(const [width,height] of [[390,844],[1280,720]]){
    await call('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false},sessionId);
@@ -253,11 +272,11 @@ test('Bingo workstation, editable history, seven Full-HD colour schemes and ten 
    await evaluate(`window.showEditor('intro')`);assert.equal(await evaluate('document.documentElement.scrollWidth<=innerWidth'),true);await shot(`intro-editor-${width}`);
   }
   await call('Emulation.setDeviceMetricsOverride',{width:1920,height:1080,deviceScaleFactor:1,mobile:false},sessionId);
-  await evaluate(`window.showEditor('intro');window.confirm=()=>false;(()=>{const input=document.querySelector('label:not([hidden]) textarea');Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value').set.call(input,'Nicht speichern');input.dispatchEvent(new Event('input',{bubbles:true}));})()`);
-  await evaluate(`[...document.querySelectorAll('button')].find(b=>b.textContent==='Abbrechen').click()`);
-  assert.equal(await evaluate(`document.querySelector('label:not([hidden]) textarea').value`),'Nicht speichern');
-  await evaluate(`window.confirm=()=>true;[...document.querySelectorAll('button')].find(b=>b.textContent==='Abbrechen').click()`);
-  assert.equal(await evaluate(`document.querySelectorAll('textarea').length`),0);
+  await evaluate(`window.showEditor('intro');window.setInput(document.querySelector('input[name="wartetext"]'),'Nicht speichern')`);
+  await evaluate(`[...document.querySelectorAll('nav button')].find(b=>b.textContent.includes('Begrüßung')).click()`);
+  await evaluate(`[...document.querySelectorAll('nav button')].find(b=>b.textContent.includes('Wartebildschirm')).click()`);
+  assert.equal(await evaluate(`document.querySelector('input[name="wartetext"]').value`),'Nicht speichern');
+  assert.equal(await evaluate(`document.querySelector('a').textContent.trim()`),'Zurück zur Bingo-Vorbereitung');
   assert.equal(await evaluate(`window.fixtureView().ceremony.config.waiting`),'Schön, dass ihr da seid!');
   await evaluate('window.showPreparation()');
   await evaluate('window.scrollTo(0,0)');await new Promise(r=>setTimeout(r,150));
@@ -276,6 +295,21 @@ test('Bingo workstation, editable history, seven Full-HD colour schemes and ten 
   assert.equal(await evaluate('window.prepCommands.at(-1)?.roundId'),'00000000-0000-4000-8000-000000000003');
   assert.ok((await evaluate('window.lastConfirmation') as string).includes('Runde A wirklich löschen?'));
 
+  await evaluate('window.showPixelControls()');
+  for(const label of ['Stufe 3','Stufe 1','Originalbild anzeigen','Stufe 2']){
+   await evaluate(`[...document.querySelectorAll('[aria-label="Pixelsteuerung"] button')].find(e=>e.textContent===${JSON.stringify(label)}).click()`);
+   const selected=await evaluate(`(()=>{const buttons=[...document.querySelectorAll('[aria-label="Pixelsteuerung"] button')],active=buttons.find(e=>e.getAttribute('aria-pressed')==='true'),style=getComputedStyle(active);return {label:active.textContent,background:style.backgroundColor,underline:style.boxShadow,otherPink:buttons.filter(e=>e!==active).some(e=>getComputedStyle(e).backgroundColor===style.backgroundColor)}})()`) as {label:string;background:string;underline:string;otherPink:boolean};
+   assert.equal(selected.label,label);assert.equal(selected.background,'rgb(246, 196, 220)');assert.match(selected.underline,/inset/);assert.equal(selected.otherPink,false);
+   assert.equal(await evaluate('window.lastPixelCommand.drawId'),'00000000-0000-4000-8000-000000000100');
+  }
+  await shot('pixel-selected-control');await evaluate('window.showPixelControls(2,true)');assert.equal(await evaluate(`[...document.querySelectorAll('[aria-label="Pixelsteuerung"] button')].every(e=>e.disabled&&getComputedStyle(e).backgroundColor!=='rgb(246, 196, 220)')`),true);
+  for(const dark of [true,false]){
+   await evaluate(`window.showProfile(${dark})`);await call('Input.dispatchMouseEvent',{type:'mouseMoved',x:1,y:1},sessionId);
+   assert.deepEqual(await evaluate(`(()=>{const b=document.querySelector('.profile-menu-trigger');return {background:getComputedStyle(b).backgroundColor,arrow:getComputedStyle(b.querySelector('svg')).color,avatar:getComputedStyle(b.querySelector('div')).backgroundColor}})()`),{background:'rgb(0, 0, 0)',arrow:'rgb(255, 255, 255)',avatar:'rgb(246, 196, 220)'});
+   assert.equal(await evaluate(`(async()=>{const b=document.querySelector('.profile-menu-trigger');b.click();for(let i=0;i<100&&b.getAttribute('aria-expanded')!=='true';i++)await new Promise(r=>setTimeout(r,10));return b.getAttribute('aria-expanded')==='true'&&b.parentElement.innerText.includes('Abmelden')})()`),true);
+   await call('Input.dispatchKeyEvent',{type:'keyDown',key:'Escape'},sessionId);assert.equal(await evaluate(`(async()=>{const b=document.querySelector('.profile-menu-trigger');for(let i=0;i<100&&b.getAttribute('aria-expanded')!=='false';i++)await new Promise(r=>setTimeout(r,10));return b.getAttribute('aria-expanded')})()`),'false');
+   await shot(dark?'profile-dark-contrast':'profile-light-contrast');
+  }
   assert.deepEqual(await evaluate('window.errors'),[]);
  }finally{socket?.close();browser.kill();if(browser.exitCode===null)await new Promise(r=>browser.once('exit',r));await new Promise<void>(r=>server.close(()=>r()));rmSync(profile,{recursive:true,force:true,maxRetries:10,retryDelay:100});}
 });

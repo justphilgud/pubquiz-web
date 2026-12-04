@@ -1,3 +1,6 @@
+import {isGameId} from '@/app/games/gameDraft';
+import {preparationContext} from '@/app/bingo/preparation/access.server';
+import {isAllowedBingoSlideMediaPath} from '@/app/bingo/slideMediaUpload';
 import { isAllowedQuizEventImagePath } from "@/app/quiz/quizEventImage";
 import { requireEventSeriesEditor } from "@/app/eventreihen/eventSeriesAccess.server";
 import { eventSeriesLogoRule, isAllowedEventSeriesLogoPath } from "@/app/eventreihen/eventSeriesLogo";
@@ -40,6 +43,7 @@ import {
 } from "@/app/quiz/slideMediaUpload";
 
 type UploadContext =
+  | {target:"BINGO_SLIDE";gameId:string;slot:SlideMediaUploadSlot}
   | { target: "QUIZ_EVENT_IMAGE"; quizId: number }
   | { target: "EVENT_SERIES_LOGO"; eventSeriesId: number }
   | {
@@ -139,6 +143,11 @@ function parseUploadContext(clientPayload: string | null): UploadContext {
     return { target, templateId, assetRole };
   }
 
+  if(target==="BINGO_SLIDE"){
+    const gameId=Reflect.get(value,"gameId"),slot=Reflect.get(value,"slot");
+    if(typeof gameId!=="string"||!isGameId(gameId)||!isSlideMediaUploadSlot(slot)||Object.keys(value).sort().join()!=="gameId,slot,target")throw new Error("Bingo-Slide-Medienkontext ist ungültig.");
+    return {target,gameId,slot};
+  }
   if (target === "QUIZ_SLIDE") {
     const slot = Reflect.get(value, "slot");
     if (!isSlideMediaUploadSlot(slot)) {
@@ -334,15 +343,12 @@ export async function POST(request: Request) {
             },
           };
         }
-        if (context.target === "QUIZ_SLIDE") {
-          await requireQuizEditor(context.quizId);
+        if (context.target === "QUIZ_SLIDE"||context.target === "BINGO_SLIDE") {
+          if(context.target==="BINGO_SLIDE")await prisma.$transaction(tx=>preparationContext(tx,Number(session.user.id),context.gameId,true));
+          else await requireQuizEditor(context.quizId);
           const definition = slideMediaUploadDefinitions[context.slot];
           if (
-            !isAllowedSlideMediaUploadPathname(
-              pathname,
-              uploadConfig.environmentPrefix,
-              context.slot,
-            )
+            !(context.target==="BINGO_SLIDE"?isAllowedBingoSlideMediaPath(pathname,uploadConfig.environmentPrefix,context.gameId,context.slot):isAllowedSlideMediaUploadPathname(pathname,uploadConfig.environmentPrefix,context.slot))
           ) {
             throw new Error("Slide-Medienpfad oder Dateiendung ist ungültig.");
           }

@@ -1,6 +1,6 @@
 import 'server-only';
 import type {Prisma} from '@/app/generated/prisma/client';
-import {MatchingError,type MatchingSet,type MatchingEntry,type MatchingSource,type SourceAnswer} from '../preparation/matching';
+import {matchingEntrySources,MatchingError,type MatchingSet,type MatchingEntry,type MatchingSource,type SourceAnswer} from '../preparation/matching';
 import {specialAnswerError} from '../preparation/specialBingo';
 import {canonical} from '../preparation/printSnapshot';
 import {authorizedSources,authorizedPlannedSources} from './source.server';
@@ -8,18 +8,22 @@ import {authorizedSources,authorizedPlannedSources} from './source.server';
 type Asset={id:string;questionId:number;mediaId:number;revision:string;kind:MatchingSource['kind'];variant:string;answers:SourceAnswer[]};
 /** Bounded metadata only. Never fetch media bytes or cache authorization across transactions. */
 export async function prepareMatchingValidation(tx:Prisma.TransactionClient,userId:number,gameId:string,seriesId:number,draft:MatchingSet){
- const assetIds=[...new Set(draft.entries.flatMap(e=>e.presentation.kind==='MEDIA'&&e.presentation.source?.assetId?[e.presentation.source.assetId]:[]))];
+ const assetIds=[...new Set(draft.entries.flatMap(e=>matchingEntrySources(e).flatMap(s=>s.assetId?[s.assetId]:[])))];
  const speeches=draft.entries.filter(e=>e.presentation.kind==='SPEECH').map(e=>e.presentation);
  const [assets,retained]=await Promise.all([
   assetIds.length?tx.$queryRaw<Asset[]>`SELECT id,source_question_id AS "questionId",source_media_id AS "mediaId",source_revision AS revision,kind,variant,answers FROM pubquiz.bingo_matching_assets WHERE game_id=${gameId}::uuid AND id IN (SELECT jsonb_array_elements_text(${JSON.stringify(assetIds)}::jsonb)::uuid)`:Promise.resolve([] as Asset[]),
   speeches.length?tx.$queryRaw<{presentation:unknown}[]>`SELECT DISTINCT e->'presentation' AS presentation FROM pubquiz.bingo_term_sets s CROSS JOIN LATERAL jsonb_array_elements(s.config->'entries') e WHERE s.game_id=${gameId}::uuid AND e->'presentation' IN (SELECT value FROM jsonb_array_elements(${JSON.stringify(speeches)}::jsonb))`:Promise.resolve([] as {presentation:unknown}[]),
  ]);
  const retainedSpeech=new Set(retained.map(r=>canonical(r.presentation)));
- const ids=draft.entries.flatMap(e=>e.presentation.kind==='SPEECH'&&!retainedSpeech.has(canonical(e.presentation))?[e.presentation.source.questionId]:e.presentation.kind==='MEDIA'&&e.presentation.source&&!e.presentation.source.assetId?[e.presentation.source.questionId]:[]);
+ const ids=draft.entries.flatMap(e=>e.presentation.kind==='SPEECH'&&!retainedSpeech.has(canonical(e.presentation))?[e.presentation.source.questionId]:matchingEntrySources(e).filter(s=>!s.assetId).map(s=>s.questionId));
  return {assets:new Map(assets.map(a=>[a.id.toLowerCase(),a])),retainedSpeech,sources:await authorizedSources(tx,userId,seriesId,ids),planned:await authorizedPlannedSources(tx,userId,seriesId,draft.entries.flatMap(e=>e.plannedQuestion?[e.plannedQuestion.questionId]:[]))};
 }
 /** Preserve every per-entry identity, revision and answer check after batched reads. */
 export function validateMatchingEntry(entry:MatchingEntry,special:boolean,validation:Awaited<ReturnType<typeof prepareMatchingValidation>>){
+ for(const source of entry.pixelSources??[]){
+  const asset=source.assetId?validation.assets.get(source.assetId.toLowerCase()):undefined,q=validation.sources.get(source.questionId);
+  if(source.assetId?(!asset||asset.questionId!==source.questionId||asset.mediaId!==source.mediaId||asset.revision!==source.revision||asset.kind!==source.kind||asset.variant!==source.variant):(!q||q.view.revision!==source.revision||!q.view.pixelMedia.some(m=>m.id===source.mediaId&&m.kind===source.kind&&m.variant===source.variant)))throw new MatchingError(`Kugel ${entry.number}: Pixelvariante fehlt, ist geändert oder nicht berechtigt.`);
+ }
  if(entry.plannedQuestion){
   const q=validation.planned.get(entry.plannedQuestion.questionId);
   if(!q||q.view.revision!==entry.plannedQuestion.revision)throw new MatchingError(`Kugel ${entry.number}: Vorgemerkte Frage geändert. Bitte erneut auswählen.`);

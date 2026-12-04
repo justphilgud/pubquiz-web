@@ -1,6 +1,6 @@
 'use client';
 import {useRef,useState,useTransition} from 'react';
-import {useRouter} from 'next/navigation';
+import {useBingoRouter as useRouter} from '@/app/bingo/BingoLink';
 import {assignContentEvening} from './actions';
 import {membershipRevision,type Membership} from './eveningMembership';
 

@@ -14,7 +14,7 @@ export function programmeQuery(params:URLSearchParams){
  return {...parsePublicEventQuery(params),format:value as ProgrammeFilter};
 }
 export function programmeSubscribe(origin:string,format:ProgrammeFilter){return new URL(programmeFeedPaths[format],origin).toString().replace(/^https?:/,'webcal:');}
-export type PublicBingoSource={seriesName?:string|null;gameId:string;seriesId:number;seriesPublic:boolean;seriesArchived:boolean;productEnabled:boolean;gameArchived:boolean;workspace:boolean;visible:boolean;title:string;date:string|null;time:string|null;description:string|null;venue:string|null;publicUrl:string|null;endsAt:string|null;cancelled:boolean;revision:number;updatedAt:string};
+export type PublicBingoSource={imageUrl?:string|null;reservationUrl?:string|null;seriesName?:string|null;gameId:string;seriesId:number;seriesPublic:boolean;seriesArchived:boolean;productEnabled:boolean;gameArchived:boolean;workspace:boolean;visible:boolean;title:string;date:string|null;time:string|null;description:string|null;venue:string|null;publicUrl:string|null;endsAt:string|null;cancelled:boolean;revision:number;updatedAt:string};
 export type ProgrammeEvent={imageUrl:string|null;reservationUrl:string|null;mapUrl:string|null;uid:string;id:string;format:ProgrammeFormat;seriesId:number;title:string;date:string;time:string|null;startsAt:string|null;endsAt:string|null;allDay:boolean;description:string|null;location:string|null;eventUrl:string|null;cancelled:boolean;sequence:number|null;updatedAt:string|null};
 export function projectProgramme(quizzes:readonly PublicSeriesSource[],bingos:readonly PublicBingoSource[],options:ReturnType<typeof programmeQuery>,now=new Date()){
  const events:ProgrammeEvent[]=[],quizProjection=projectPublicEvents(quizzes,options,now);
@@ -25,7 +25,7 @@ export function projectProgramme(quizzes:readonly PublicSeriesSource[],bingos:re
   if(!b.visible||!b.seriesPublic||b.seriesArchived||!b.productEnabled||b.gameArchived||b.workspace||!b.date||!b.title.trim()||options.seriesIds.length&&!options.seriesIds.includes(b.seriesId)||options.upcoming&&b.date<today)continue;
   const startsAt=b.time?berlinStart(b.date,b.time):null;if(b.time&&!startsAt)continue;
   series.set(b.seriesId,{id:b.seriesId,name:b.seriesName?.trim()||'Bingo'});
-  events.push({imageUrl:null,reservationUrl:null,mapUrl:null,uid:`bingo-${b.gameId}@pubquiz`,id:b.gameId,format:'BINGO',seriesId:b.seriesId,title:b.title,date:b.date,time:b.time,startsAt,endsAt:b.endsAt,allDay:!b.time,description:b.description,location:b.venue,eventUrl:publicHttpUrl(b.publicUrl),cancelled:b.cancelled,sequence:b.revision,updatedAt:b.updatedAt});
+  events.push({imageUrl:publicHttpUrl(b.imageUrl),reservationUrl:publicHttpUrl(b.reservationUrl),mapUrl:null,uid:`bingo-${b.gameId}@pubquiz`,id:b.gameId,format:'BINGO',seriesId:b.seriesId,title:b.title,date:b.date,time:b.time,startsAt,endsAt:b.endsAt,allDay:!b.time,description:b.description,location:b.venue,eventUrl:publicHttpUrl(b.publicUrl),cancelled:b.cancelled,sequence:b.revision,updatedAt:b.updatedAt});
  }
  return {version:1,timeZone:'Europe/Berlin' as const,series:[...series.values()],events:[...new Map(events.map(e=>[e.uid,e])).values()].sort((a,b)=>a.date.localeCompare(b.date)||(a.time??'').localeCompare(b.time??'')||a.uid.localeCompare(b.uid))};
 }
@@ -44,12 +44,13 @@ export function programmeCalendar(events:readonly ProgrammeEvent[],format:Progra
 }
 export function publicEndLocal(value:Date|null){return value?new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Berlin',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(value).replace(' ','T'):'';}
 export class PublicEventError extends Error {}
-export function parsePublicSettings(value:{visible:boolean;title:string;description:string;venue:string;url:string;end:string;cancelled:boolean}){
+export function parsePublicSettings(value:{imageUrl?:string;visible:boolean;title:string;description:string;venue:string;url:string;end:string;cancelled:boolean}){
  if(typeof value.visible!=='boolean'||typeof value.cancelled!=='boolean'||typeof value.title!=='string'||!value.title.trim()||value.title.trim().length>150)throw new PublicEventError('Bitte einen öffentlichen Titel mit 1–150 Zeichen angeben.');
  for(const [key,max] of [['description',2000],['venue',200],['url',2048]] as const)if(typeof value[key]!=='string'||value[key].length>max)throw new PublicEventError('Öffentliche Angaben sind zu lang oder ungültig.');
+ if(value.imageUrl!==undefined&&(typeof value.imageUrl!=='string'||value.imageUrl.length>2048||value.imageUrl&&!publicHttpUrl(value.imageUrl)))throw new PublicEventError('Bitte eine öffentliche Bild-URL ohne Zugangsdaten angeben.');
  if(value.url&&!publicHttpUrl(value.url))throw new PublicEventError('Bitte eine öffentliche HTTP(S)-URL ohne Zugangsdaten angeben.');
  if(typeof value.end!=='string'||value.end&&!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value.end))throw new PublicEventError('Bitte eine gültige Berliner Endzeit angeben.');
  const end=value.end?berlinStart(value.end.slice(0,10),value.end.slice(11)):null;
  if(value.end&&!end)throw new PublicEventError('Die Endzeit existiert in Europe/Berlin nicht.');
- return {visible:value.visible,title:value.title.trim(),description:value.description.trim()||null,venue:value.venue.trim()||null,public_url:publicHttpUrl(value.url),ends_at:end?new Date(end):null,cancelled:value.cancelled};
+ return {...(value.imageUrl!==undefined?{image_url:publicHttpUrl(value.imageUrl)}:{}),visible:value.visible,title:value.title.trim(),description:value.description.trim()||null,venue:value.venue.trim()||null,public_url:publicHttpUrl(value.url),ends_at:end?new Date(end):null,cancelled:value.cancelled};
 }

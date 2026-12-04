@@ -3,6 +3,8 @@ import {parseSpecialBingo,type SpecialBingo} from './specialBingo';
 /** Matching is preparation content; the AP1 draw pool remains 1–75. */
 export type MatchingSource = { questionId: number; revision: string; mediaId: number; variant: string; kind: 'AUDIO' | 'IMAGE' | 'VIDEO'; assetId?: string };
 export type MatchingEntry = {
+  initialPixelStage?:1|2|3;
+  pixelSources?:MatchingSource[];
   /** Editorial reference only; never a playable source or an invented asset. */
   plannedQuestion?: {questionId:number;revision:string};
   answerType?:'ARTIST'|'SONG'|'PERSON'|'FILM';
@@ -34,6 +36,7 @@ export function printedMatchingText(entry: MatchingEntry): string { return entry
 export function matchingErrors(entries: MatchingEntry[]): Map<number, string> {
   const errors = new Map<number,string>(), labels = new Map<string,number>();
   for (const entry of entries) {
+    if(entry.initialPixelStage!==undefined&&!pixelSource(entry,entry.initialPixelStage))errors.set(entry.number,'Die gewählte Pixelstufe fehlt. Bitte die tatsächlichen Pixeldateien im Frageneditor erzeugen und erneut auswählen.');
     if(invalidMatchingText(entry.text)||entry.presentation.kind==='TEXT'&&invalidMatchingText(entry.presentation.text))errors.set(entry.number,'Bitte höchstens 120 Zeichen ohne unzulässige Steuerzeichen verwenden. Zusätzlich gelten die Druckgrenzen.');
     if(!entry.keepNumber&&entry.presentation.kind==='TEXT'&&!entry.presentation.text.trim())errors.set(entry.number,'Präsentationstext fehlt.');
     if (!entry.keepNumber && entry.presentation.kind === 'MEDIA' && !entry.presentation.source && !entry.plannedQuestion) errors.set(entry.number, 'Bitte ein tatsächlich vorhandenes Medium auswählen. Browser-Sprachausgabe ist keine Aufnahme.');
@@ -52,7 +55,7 @@ export function parseMatchingSet(value: unknown): MatchingSet {
   if (!object(value) || !exact(value,'version,name,publication,entries'+(Object.hasOwn(value,'special')?',special':'')) || value.version !== 2 || typeof value.name !== 'string' || !value.name.trim() || value.name.trim().length > 80 || !['DIRECT','APPROVAL','HIDDEN'].includes(String(value.publication)) || !Array.isArray(value.entries) || value.entries.length !== 90) throw new MatchingError('Der Zuordnungssatz benötigt einen Namen und 90 eindeutige Kugelnummern. Gespielt werden weiterhin nur 1–75.');
   const numbers = new Set<number>();
   const entries = value.entries.map((v): MatchingEntry => {
-    if (!object(v) || !exact(v,'number,text,keepNumber,sameText,presentation,answerKey'+(Object.hasOwn(v,'answerType')?',answerType':'')+(Object.hasOwn(v,'plannedQuestion')?',plannedQuestion':'')) || v.answerType!==undefined&&!['ARTIST','SONG','PERSON','FILM'].includes(String(v.answerType)) || !Number.isInteger(v.number) || Number(v.number)<1 || Number(v.number)>90 || numbers.has(Number(v.number)) || typeof v.keepNumber !== 'boolean' || typeof v.sameText !== 'boolean' || typeof v.answerKey !== 'string' || v.answerKey.length>120 || !object(v.presentation)) throw new MatchingError('Jede Kugelnummer von 1 bis 90 muss genau einmal vorkommen.');
+    if (!object(v) || !exact(v,'number,text,keepNumber,sameText,presentation,answerKey'+(Object.hasOwn(v,'initialPixelStage')?',initialPixelStage':'')+(Object.hasOwn(v,'pixelSources')?',pixelSources':'')+(Object.hasOwn(v,'answerType')?',answerType':'')+(Object.hasOwn(v,'plannedQuestion')?',plannedQuestion':'')) || v.answerType!==undefined&&!['ARTIST','SONG','PERSON','FILM'].includes(String(v.answerType)) || !Number.isInteger(v.number) || Number(v.number)<1 || Number(v.number)>90 || numbers.has(Number(v.number)) || typeof v.keepNumber !== 'boolean' || typeof v.sameText !== 'boolean' || typeof v.answerKey !== 'string' || v.answerKey.length>120 || !object(v.presentation)) throw new MatchingError('Jede Kugelnummer von 1 bis 90 muss genau einmal vorkommen.');
     const n=Number(v.number); numbers.add(n);
     let presentation: MatchingEntry['presentation'];
     if(v.presentation.kind==='TEXT' && exact(v.presentation,'kind,text')) presentation={kind:'TEXT',text:checkedText(v.presentation.text,n,!v.keepNumber)};
@@ -65,10 +68,25 @@ export function parseMatchingSet(value: unknown): MatchingSet {
       if(!object(p)||!exact(p,'questionId,revision')||!Number.isSafeInteger(p.questionId)||Number(p.questionId)<1||typeof p.revision!=='string'||!/^[a-f0-9]{64}$/.test(p.revision)||presentation.kind!=='MEDIA'||presentation.source!==null||v.keepNumber||v.sameText)throw new MatchingError(`Kugel ${n}: Ungültige vorgemerkte Frage.`);
       plannedQuestion={questionId:Number(p.questionId),revision:p.revision};
     }
-    return {number:n,text:checkedText(v.text,n,!v.keepNumber && !v.sameText),keepNumber:v.keepNumber,sameText:v.sameText,presentation,answerKey:v.answerKey,...(plannedQuestion?{plannedQuestion}:{}),...(v.answerType?{answerType:v.answerType as MatchingEntry['answerType']}:{})};
+    if(Object.hasOwn(v,'initialPixelStage')&&![1,2,3].includes(Number(v.initialPixelStage))||Object.hasOwn(v,'initialPixelStage')&&typeof v.initialPixelStage!=='number')throw new MatchingError(`Kugel ${n}: Pixelstufe muss 1, 2 oder 3 sein.`);
+    const pixelSources=Object.hasOwn(v,'pixelSources')?parsePixelSources(v.pixelSources,presentation):undefined;
+    if(v.initialPixelStage!==undefined&&(presentation.kind!=='MEDIA'||!presentation.source?.variant.startsWith('pixel_')))throw new MatchingError(`Kugel ${n}: Pixelstufe benötigt eine Pixelaufgabe.`);
+    return {number:n,text:checkedText(v.text,n,!v.keepNumber && !v.sameText),keepNumber:v.keepNumber,sameText:v.sameText,presentation,answerKey:v.answerKey,...(pixelSources?{pixelSources}:{}),...(v.initialPixelStage!==undefined?{initialPixelStage:v.initialPixelStage as 1|2|3}:{}),...(plannedQuestion?{plannedQuestion}:{}),...(v.answerType?{answerType:v.answerType as MatchingEntry['answerType']}:{})};
   }).sort((a,b)=>a.number-b.number);
   const errors=matchingErrors(entries); if(errors.size) { const [n,message]=errors.entries().next().value!; throw new MatchingError(`Kugel ${n}: ${message}`); }
   return {version:2,name:value.name.trim(),publication:value.publication as MatchingSet['publication'],entries,...(value.special!==undefined?{special:parseSpecialBingo(value.special)}:{})};
+}
+export const pixelVariants=['pixel_stage_1_image','pixel_stage_2_image','pixel_stage_3_image','pixel_original_image'] as const;
+function parsePixelSources(value:unknown,presentation:MatchingEntry['presentation']):MatchingSource[]{
+ if(!Array.isArray(value)||!value.length||value.length>4||presentation.kind!=='MEDIA'||!presentation.source?.variant.startsWith('pixel_'))throw new MatchingError('Ungültige Pixelvarianten.');
+ const sources=value.map(parseMatchingSource),primary=presentation.source;
+ if(new Set(sources.map(s=>s.variant)).size!==sources.length||sources.some(s=>s.kind!=='IMAGE'||!pixelVariants.some(v=>v===s.variant)||s.questionId!==primary.questionId||s.revision!==primary.revision))throw new MatchingError('Pixelvarianten müssen zur selben Quellfassung gehören.');
+ return sources;
+}
+export function matchingEntrySources(entry:MatchingEntry):MatchingSource[]{return [...(entry.presentation.kind==='MEDIA'&&entry.presentation.source?[entry.presentation.source]:[]),...(entry.pixelSources??[])];}
+export function pixelSource(entry:MatchingEntry,stage:1|2|3|'ORIGINAL'=entry.initialPixelStage??2):MatchingSource|null {
+ const variant=stage==='ORIGINAL'?'pixel_original_image':`pixel_stage_${stage}_image`;
+ return matchingEntrySources(entry).find(s=>s.variant===variant)??null;
 }
 export function initialMatchingEntries(existing?: {entries:{number:number;text:string}[]} | null): MatchingEntry[] {
   return Array.from({length:90},(_,i)=>{ const number=i+1,old=existing?.entries.find(e=>e.number===number); if(old && 'keepNumber' in old)return structuredClone(old) as MatchingEntry; return {number,text:old?.text??'',keepNumber:!old,sameText:true,presentation:{kind:'TEXT',text:old?.text??''},answerKey:'custom'}; });

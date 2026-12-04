@@ -1,4 +1,11 @@
-# ungegoogelt — Designmanifest
+# philgud.events — Designmanifest
+
+**Markenkorrektur vom 04.12.2026:** Die öffentliche Marke heißt `philgud.events`,
+die Website `https://philgud.events/` und das Instagramprofil `@philgud.events`.
+Die folgenden historischen Nennungen von „ungegoogelt“ beschreiben die Herkunft
+des Manifests, keine gültigen aktuellen Kontaktangaben. Gestaltungsgrundsätze,
+bestehende Template-IDs und historische Dateinamen bleiben erhalten. Quiz und
+Bingo beziehen aktuelle Standardkontakte gemeinsam aus `app/branding/appBrand.ts`.
 
 ## Auftrag dieses Dokuments
 

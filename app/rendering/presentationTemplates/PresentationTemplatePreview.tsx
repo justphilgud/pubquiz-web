@@ -412,7 +412,7 @@ function buildPreviewFlowConfig(type: QuizFlowItemType): QuizFlowConfig {
     ...base,
     title: "Kein PubQuiz mehr verpassen",
     body: "Abonniert die nächsten Termine direkt in eurem Kalender.",
-    teamHint: "Ein Kalender für alle öffentlichen ungegoogelt Quizabende.",
+    teamHint: "Ein Kalender für alle öffentlichen Quizabende von philgud.events.",
   };
   if (type === "CLOSING") return {
     ...base,

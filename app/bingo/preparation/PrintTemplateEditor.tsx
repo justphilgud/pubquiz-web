@@ -1,7 +1,7 @@
 "use client";
 import {useState,useTransition} from 'react';
-import {useRouter} from 'next/navigation';
-import Link from 'next/link';
+import {useBingoRouter as useRouter} from '@/app/bingo/BingoLink';
+import Link from '@/app/bingo/BingoLink';
 import {useContentNavigationGuard} from '@/app/components/content/useContentNavigationGuard';
 import {savePresentationTemplate} from '@/app/rendering/presentationTemplates/actions';
 import type {ManagedPresentationTemplate,PresentationTemplateStatus} from '@/app/rendering/presentationTemplates/presentationTemplate';

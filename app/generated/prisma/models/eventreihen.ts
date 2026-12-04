@@ -35,6 +35,7 @@ export type EventreihenSumAggregateOutputType = {
 }
 
 export type EventreihenMinAggregateOutputType = {
+  veranstaltungsort: string | null
   reservierungs_url: string | null
   logo_url: string | null
   eventreihe_id: number | null
@@ -54,6 +55,7 @@ export type EventreihenMinAggregateOutputType = {
 }
 
 export type EventreihenMaxAggregateOutputType = {
+  veranstaltungsort: string | null
   reservierungs_url: string | null
   logo_url: string | null
   eventreihe_id: number | null
@@ -73,6 +75,7 @@ export type EventreihenMaxAggregateOutputType = {
 }
 
 export type EventreihenCountAggregateOutputType = {
+  veranstaltungsort: number
   bingo_print_config: number
   reservierungs_url: number
   logo_url: number
@@ -103,6 +106,7 @@ export type EventreihenSumAggregateInputType = {
 }
 
 export type EventreihenMinAggregateInputType = {
+  veranstaltungsort?: true
   reservierungs_url?: true
   logo_url?: true
   eventreihe_id?: true
@@ -122,6 +126,7 @@ export type EventreihenMinAggregateInputType = {
 }
 
 export type EventreihenMaxAggregateInputType = {
+  veranstaltungsort?: true
   reservierungs_url?: true
   logo_url?: true
   eventreihe_id?: true
@@ -141,6 +146,7 @@ export type EventreihenMaxAggregateInputType = {
 }
 
 export type EventreihenCountAggregateInputType = {
+  veranstaltungsort?: true
   bingo_print_config?: true
   reservierungs_url?: true
   logo_url?: true
@@ -248,6 +254,7 @@ export type eventreihenGroupByArgs<ExtArgs extends runtime.Types.Extensions.Inte
 }
 
 export type EventreihenGroupByOutputType = {
+  veranstaltungsort: string | null
   bingo_print_config: runtime.JsonValue | null
   reservierungs_url: string | null
   logo_url: string | null
@@ -291,6 +298,7 @@ export type eventreihenWhereInput = {
   AND?: Prisma.eventreihenWhereInput | Prisma.eventreihenWhereInput[]
   OR?: Prisma.eventreihenWhereInput[]
   NOT?: Prisma.eventreihenWhereInput | Prisma.eventreihenWhereInput[]
+  veranstaltungsort?: Prisma.StringNullableFilter<"eventreihen"> | string | null
   bingo_print_config?: Prisma.JsonNullableFilter<"eventreihen">
   reservierungs_url?: Prisma.StringNullableFilter<"eventreihen"> | string | null
   logo_url?: Prisma.StringNullableFilter<"eventreihen"> | string | null
@@ -324,6 +332,7 @@ export type eventreihenWhereInput = {
 }
 
 export type eventreihenOrderByWithRelationInput = {
+  veranstaltungsort?: Prisma.SortOrderInput | Prisma.SortOrder
   bingo_print_config?: Prisma.SortOrderInput | Prisma.SortOrder
   reservierungs_url?: Prisma.SortOrderInput | Prisma.SortOrder
   logo_url?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -362,6 +371,7 @@ export type eventreihenWhereUniqueInput = Prisma.AtLeast<{
   AND?: Prisma.eventreihenWhereInput | Prisma.eventreihenWhereInput[]
   OR?: Prisma.eventreihenWhereInput[]
   NOT?: Prisma.eventreihenWhereInput | Prisma.eventreihenWhereInput[]
+  veranstaltungsort?: Prisma.StringNullableFilter<"eventreihen"> | string | null
   bingo_print_config?: Prisma.JsonNullableFilter<"eventreihen">
   reservierungs_url?: Prisma.StringNullableFilter<"eventreihen"> | string | null
   logo_url?: Prisma.StringNullableFilter<"eventreihen"> | string | null
@@ -393,6 +403,7 @@ export type eventreihenWhereUniqueInput = Prisma.AtLeast<{
 }, "eventreihe_id" | "slug">
 
 export type eventreihenOrderByWithAggregationInput = {
+  veranstaltungsort?: Prisma.SortOrderInput | Prisma.SortOrder
   bingo_print_config?: Prisma.SortOrderInput | Prisma.SortOrder
   reservierungs_url?: Prisma.SortOrderInput | Prisma.SortOrder
   logo_url?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -421,6 +432,7 @@ export type eventreihenScalarWhereWithAggregatesInput = {
   AND?: Prisma.eventreihenScalarWhereWithAggregatesInput | Prisma.eventreihenScalarWhereWithAggregatesInput[]
   OR?: Prisma.eventreihenScalarWhereWithAggregatesInput[]
   NOT?: Prisma.eventreihenScalarWhereWithAggregatesInput | Prisma.eventreihenScalarWhereWithAggregatesInput[]
+  veranstaltungsort?: Prisma.StringNullableWithAggregatesFilter<"eventreihen"> | string | null
   bingo_print_config?: Prisma.JsonNullableWithAggregatesFilter<"eventreihen">
   reservierungs_url?: Prisma.StringNullableWithAggregatesFilter<"eventreihen"> | string | null
   logo_url?: Prisma.StringNullableWithAggregatesFilter<"eventreihen"> | string | null
@@ -441,6 +453,7 @@ export type eventreihenScalarWhereWithAggregatesInput = {
 }
 
 export type eventreihenCreateInput = {
+  veranstaltungsort?: string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   reservierungs_url?: string | null
   logo_url?: string | null
@@ -473,6 +486,7 @@ export type eventreihenCreateInput = {
 }
 
 export type eventreihenUncheckedCreateInput = {
+  veranstaltungsort?: string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   reservierungs_url?: string | null
   logo_url?: string | null
@@ -506,6 +520,7 @@ export type eventreihenUncheckedCreateInput = {
 }
 
 export type eventreihenUpdateInput = {
+  veranstaltungsort?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   reservierungs_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logo_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -538,6 +553,7 @@ export type eventreihenUpdateInput = {
 }
 
 export type eventreihenUncheckedUpdateInput = {
+  veranstaltungsort?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   reservierungs_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logo_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -571,6 +587,7 @@ export type eventreihenUncheckedUpdateInput = {
 }
 
 export type eventreihenCreateManyInput = {
+  veranstaltungsort?: string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   reservierungs_url?: string | null
   logo_url?: string | null
@@ -591,6 +608,7 @@ export type eventreihenCreateManyInput = {
 }
 
 export type eventreihenUpdateManyMutationInput = {
+  veranstaltungsort?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   reservierungs_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logo_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -610,6 +628,7 @@ export type eventreihenUpdateManyMutationInput = {
 }
 
 export type eventreihenUncheckedUpdateManyInput = {
+  veranstaltungsort?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   reservierungs_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logo_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -635,6 +654,7 @@ export type EventreihenScalarRelationFilter = {
 }
 
 export type eventreihenCountOrderByAggregateInput = {
+  veranstaltungsort?: Prisma.SortOrder
   bingo_print_config?: Prisma.SortOrder
   reservierungs_url?: Prisma.SortOrder
   logo_url?: Prisma.SortOrder
@@ -659,6 +679,7 @@ export type eventreihenAvgOrderByAggregateInput = {
 }
 
 export type eventreihenMaxOrderByAggregateInput = {
+  veranstaltungsort?: Prisma.SortOrder
   reservierungs_url?: Prisma.SortOrder
   logo_url?: Prisma.SortOrder
   eventreihe_id?: Prisma.SortOrder
@@ -678,6 +699,7 @@ export type eventreihenMaxOrderByAggregateInput = {
 }
 
 export type eventreihenMinOrderByAggregateInput = {
+  veranstaltungsort?: Prisma.SortOrder
   reservierungs_url?: Prisma.SortOrder
   logo_url?: Prisma.SortOrder
   eventreihe_id?: Prisma.SortOrder
@@ -894,6 +916,7 @@ export type eventreihenUpdateOneRequiredWithoutBingo_round_templatesNestedInput 
 }
 
 export type eventreihenCreateWithoutQuizInput = {
+  veranstaltungsort?: string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   reservierungs_url?: string | null
   logo_url?: string | null
@@ -925,6 +948,7 @@ export type eventreihenCreateWithoutQuizInput = {
 }
 
 export type eventreihenUncheckedCreateWithoutQuizInput = {
+  veranstaltungsort?: string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   reservierungs_url?: string | null
   logo_url?: string | null
@@ -973,6 +997,7 @@ export type eventreihenUpdateToOneWithWhereWithoutQuizInput = {
 }
 
 export type eventreihenUpdateWithoutQuizInput = {
+  veranstaltungsort?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   reservierungs_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logo_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1004,6 +1029,7 @@ export type eventreihenUpdateWithoutQuizInput = {
 }
 
 export type eventreihenUncheckedUpdateWithoutQuizInput = {
+  veranstaltungsort?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   reservierungs_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logo_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1036,6 +1062,7 @@ export type eventreihenUncheckedUpdateWithoutQuizInput = {
 }
 
 export type eventreihenCreateWithoutStory_elementeInput = {
+  veranstaltungsort?: string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   reservierungs_url?: string | null
   logo_url?: string | null
@@ -1067,6 +1094,7 @@ export type eventreihenCreateWithoutStory_elementeInput = {
 }
 
 export type eventreihenUncheckedCreateWithoutStory_elementeInput = {
+  veranstaltungsort?: string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   reservierungs_url?: string | null
   logo_url?: string | null
@@ -1115,6 +1143,7 @@ export type eventreihenUpdateToOneWithWhereWithoutStory_elementeInput = {
 }
 
 export type eventreihenUpdateWithoutStory_elementeInput = {
+  veranstaltungsort?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   reservierungs_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logo_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1146,6 +1175,7 @@ export type eventreihenUpdateWithoutStory_elementeInput = {
 }
 
 export type eventreihenUncheckedUpdateWithoutStory_elementeInput = {
+  veranstaltungsort?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   reservierungs_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logo_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1178,6 +1208,7 @@ export type eventreihenUncheckedUpdateWithoutStory_elementeInput = {
 }
 
 export type eventreihenCreateWithoutLive_pollsInput = {
+  veranstaltungsort?: string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   reservierungs_url?: string | null
   logo_url?: string | null
@@ -1209,6 +1240,7 @@ export type eventreihenCreateWithoutLive_pollsInput = {
 }
 
 export type eventreihenUncheckedCreateWithoutLive_pollsInput = {
+  veranstaltungsort?: string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   reservierungs_url?: string | null
   logo_url?: string | null
@@ -1257,6 +1289,7 @@ export type eventreihenUpdateToOneWithWhereWithoutLive_pollsInput = {
 }
 
 export type eventreihenUpdateWithoutLive_pollsInput = {
+  veranstaltungsort?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   reservierungs_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logo_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1288,6 +1321,7 @@ export type eventreihenUpdateWithoutLive_pollsInput = {
 }
 
 export type eventreihenUncheckedUpdateWithoutLive_pollsInput = {
+  veranstaltungsort?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   reservierungs_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logo_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1320,6 +1354,7 @@ export type eventreihenUncheckedUpdateWithoutLive_pollsInput = {
 }
 
 export type eventreihenCreateWithoutRollenzuweisungenInput = {
+  veranstaltungsort?: string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   reservierungs_url?: string | null
   logo_url?: string | null
@@ -1351,6 +1386,7 @@ export type eventreihenCreateWithoutRollenzuweisungenInput = {
 }
 
 export type eventreihenUncheckedCreateWithoutRollenzuweisungenInput = {
+  veranstaltungsort?: string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   reservierungs_url?: string | null
   logo_url?: string | null
@@ -1399,6 +1435,7 @@ export type eventreihenUpdateToOneWithWhereWithoutRollenzuweisungenInput = {
 }
 
 export type eventreihenUpdateWithoutRollenzuweisungenInput = {
+  veranstaltungsort?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   reservierungs_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logo_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1430,6 +1467,7 @@ export type eventreihenUpdateWithoutRollenzuweisungenInput = {
 }
 
 export type eventreihenUncheckedUpdateWithoutRollenzuweisungenInput = {
+  veranstaltungsort?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   reservierungs_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logo_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1462,6 +1500,7 @@ export type eventreihenUncheckedUpdateWithoutRollenzuweisungenInput = {
 }
 
 export type eventreihenCreateWithoutBenutzerrollenInput = {
+  veranstaltungsort?: string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   reservierungs_url?: string | null
   logo_url?: string | null
@@ -1493,6 +1532,7 @@ export type eventreihenCreateWithoutBenutzerrollenInput = {
 }
 
 export type eventreihenUncheckedCreateWithoutBenutzerrollenInput = {
+  veranstaltungsort?: string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   reservierungs_url?: string | null
   logo_url?: string | null
@@ -1541,6 +1581,7 @@ export type eventreihenUpdateToOneWithWhereWithoutBenutzerrollenInput = {
 }
 
 export type eventreihenUpdateWithoutBenutzerrollenInput = {
+  veranstaltungsort?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   reservierungs_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logo_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1572,6 +1613,7 @@ export type eventreihenUpdateWithoutBenutzerrollenInput = {
 }
 
 export type eventreihenUncheckedUpdateWithoutBenutzerrollenInput = {
+  veranstaltungsort?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   reservierungs_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logo_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1604,6 +1646,7 @@ export type eventreihenUncheckedUpdateWithoutBenutzerrollenInput = {
 }
 
 export type eventreihenCreateWithoutFragenInput = {
+  veranstaltungsort?: string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   reservierungs_url?: string | null
   logo_url?: string | null
@@ -1635,6 +1678,7 @@ export type eventreihenCreateWithoutFragenInput = {
 }
 
 export type eventreihenUncheckedCreateWithoutFragenInput = {
+  veranstaltungsort?: string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   reservierungs_url?: string | null
   logo_url?: string | null
@@ -1683,6 +1727,7 @@ export type eventreihenUpdateToOneWithWhereWithoutFragenInput = {
 }
 
 export type eventreihenUpdateWithoutFragenInput = {
+  veranstaltungsort?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   reservierungs_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logo_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1714,6 +1759,7 @@ export type eventreihenUpdateWithoutFragenInput = {
 }
 
 export type eventreihenUncheckedUpdateWithoutFragenInput = {
+  veranstaltungsort?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   reservierungs_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logo_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1746,6 +1792,7 @@ export type eventreihenUncheckedUpdateWithoutFragenInput = {
 }
 
 export type eventreihenCreateWithoutEventartenInput = {
+  veranstaltungsort?: string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   reservierungs_url?: string | null
   logo_url?: string | null
@@ -1777,6 +1824,7 @@ export type eventreihenCreateWithoutEventartenInput = {
 }
 
 export type eventreihenUncheckedCreateWithoutEventartenInput = {
+  veranstaltungsort?: string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   reservierungs_url?: string | null
   logo_url?: string | null
@@ -1825,6 +1873,7 @@ export type eventreihenUpdateToOneWithWhereWithoutEventartenInput = {
 }
 
 export type eventreihenUpdateWithoutEventartenInput = {
+  veranstaltungsort?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   reservierungs_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logo_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1856,6 +1905,7 @@ export type eventreihenUpdateWithoutEventartenInput = {
 }
 
 export type eventreihenUncheckedUpdateWithoutEventartenInput = {
+  veranstaltungsort?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   reservierungs_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logo_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1888,6 +1938,7 @@ export type eventreihenUncheckedUpdateWithoutEventartenInput = {
 }
 
 export type eventreihenCreateWithoutEventartrollenInput = {
+  veranstaltungsort?: string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   reservierungs_url?: string | null
   logo_url?: string | null
@@ -1919,6 +1970,7 @@ export type eventreihenCreateWithoutEventartrollenInput = {
 }
 
 export type eventreihenUncheckedCreateWithoutEventartrollenInput = {
+  veranstaltungsort?: string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   reservierungs_url?: string | null
   logo_url?: string | null
@@ -1967,6 +2019,7 @@ export type eventreihenUpdateToOneWithWhereWithoutEventartrollenInput = {
 }
 
 export type eventreihenUpdateWithoutEventartrollenInput = {
+  veranstaltungsort?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   reservierungs_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logo_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1998,6 +2051,7 @@ export type eventreihenUpdateWithoutEventartrollenInput = {
 }
 
 export type eventreihenUncheckedUpdateWithoutEventartrollenInput = {
+  veranstaltungsort?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   reservierungs_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logo_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2030,6 +2084,7 @@ export type eventreihenUncheckedUpdateWithoutEventartrollenInput = {
 }
 
 export type eventreihenCreateWithoutVerwalterInput = {
+  veranstaltungsort?: string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   reservierungs_url?: string | null
   logo_url?: string | null
@@ -2061,6 +2116,7 @@ export type eventreihenCreateWithoutVerwalterInput = {
 }
 
 export type eventreihenUncheckedCreateWithoutVerwalterInput = {
+  veranstaltungsort?: string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   reservierungs_url?: string | null
   logo_url?: string | null
@@ -2109,6 +2165,7 @@ export type eventreihenUpdateToOneWithWhereWithoutVerwalterInput = {
 }
 
 export type eventreihenUpdateWithoutVerwalterInput = {
+  veranstaltungsort?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   reservierungs_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logo_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2140,6 +2197,7 @@ export type eventreihenUpdateWithoutVerwalterInput = {
 }
 
 export type eventreihenUncheckedUpdateWithoutVerwalterInput = {
+  veranstaltungsort?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   reservierungs_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logo_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2172,6 +2230,7 @@ export type eventreihenUncheckedUpdateWithoutVerwalterInput = {
 }
 
 export type eventreihenCreateWithoutReihenrollenInput = {
+  veranstaltungsort?: string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   reservierungs_url?: string | null
   logo_url?: string | null
@@ -2203,6 +2262,7 @@ export type eventreihenCreateWithoutReihenrollenInput = {
 }
 
 export type eventreihenUncheckedCreateWithoutReihenrollenInput = {
+  veranstaltungsort?: string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   reservierungs_url?: string | null
   logo_url?: string | null
@@ -2251,6 +2311,7 @@ export type eventreihenUpdateToOneWithWhereWithoutReihenrollenInput = {
 }
 
 export type eventreihenUpdateWithoutReihenrollenInput = {
+  veranstaltungsort?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   reservierungs_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logo_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2282,6 +2343,7 @@ export type eventreihenUpdateWithoutReihenrollenInput = {
 }
 
 export type eventreihenUncheckedUpdateWithoutReihenrollenInput = {
+  veranstaltungsort?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   reservierungs_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logo_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2314,6 +2376,7 @@ export type eventreihenUncheckedUpdateWithoutReihenrollenInput = {
 }
 
 export type eventreihenCreateWithoutGame_draftsInput = {
+  veranstaltungsort?: string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   reservierungs_url?: string | null
   logo_url?: string | null
@@ -2345,6 +2408,7 @@ export type eventreihenCreateWithoutGame_draftsInput = {
 }
 
 export type eventreihenUncheckedCreateWithoutGame_draftsInput = {
+  veranstaltungsort?: string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   reservierungs_url?: string | null
   logo_url?: string | null
@@ -2393,6 +2457,7 @@ export type eventreihenUpdateToOneWithWhereWithoutGame_draftsInput = {
 }
 
 export type eventreihenUpdateWithoutGame_draftsInput = {
+  veranstaltungsort?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   reservierungs_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logo_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2424,6 +2489,7 @@ export type eventreihenUpdateWithoutGame_draftsInput = {
 }
 
 export type eventreihenUncheckedUpdateWithoutGame_draftsInput = {
+  veranstaltungsort?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   reservierungs_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logo_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2456,6 +2522,7 @@ export type eventreihenUncheckedUpdateWithoutGame_draftsInput = {
 }
 
 export type eventreihenCreateWithoutBingo_live_runsInput = {
+  veranstaltungsort?: string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   reservierungs_url?: string | null
   logo_url?: string | null
@@ -2487,6 +2554,7 @@ export type eventreihenCreateWithoutBingo_live_runsInput = {
 }
 
 export type eventreihenUncheckedCreateWithoutBingo_live_runsInput = {
+  veranstaltungsort?: string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   reservierungs_url?: string | null
   logo_url?: string | null
@@ -2535,6 +2603,7 @@ export type eventreihenUpdateToOneWithWhereWithoutBingo_live_runsInput = {
 }
 
 export type eventreihenUpdateWithoutBingo_live_runsInput = {
+  veranstaltungsort?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   reservierungs_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logo_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2566,6 +2635,7 @@ export type eventreihenUpdateWithoutBingo_live_runsInput = {
 }
 
 export type eventreihenUncheckedUpdateWithoutBingo_live_runsInput = {
+  veranstaltungsort?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   reservierungs_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logo_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2598,6 +2668,7 @@ export type eventreihenUncheckedUpdateWithoutBingo_live_runsInput = {
 }
 
 export type eventreihenCreateWithoutBingo_round_templatesInput = {
+  veranstaltungsort?: string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   reservierungs_url?: string | null
   logo_url?: string | null
@@ -2629,6 +2700,7 @@ export type eventreihenCreateWithoutBingo_round_templatesInput = {
 }
 
 export type eventreihenUncheckedCreateWithoutBingo_round_templatesInput = {
+  veranstaltungsort?: string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   reservierungs_url?: string | null
   logo_url?: string | null
@@ -2677,6 +2749,7 @@ export type eventreihenUpdateToOneWithWhereWithoutBingo_round_templatesInput = {
 }
 
 export type eventreihenUpdateWithoutBingo_round_templatesInput = {
+  veranstaltungsort?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   reservierungs_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logo_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2708,6 +2781,7 @@ export type eventreihenUpdateWithoutBingo_round_templatesInput = {
 }
 
 export type eventreihenUncheckedUpdateWithoutBingo_round_templatesInput = {
+  veranstaltungsort?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bingo_print_config?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   reservierungs_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logo_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2879,6 +2953,7 @@ export type EventreihenCountOutputTypeCountLive_pollsArgs<ExtArgs extends runtim
 
 
 export type eventreihenSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  veranstaltungsort?: boolean
   bingo_print_config?: boolean
   reservierungs_url?: boolean
   logo_url?: boolean
@@ -2913,6 +2988,7 @@ export type eventreihenSelect<ExtArgs extends runtime.Types.Extensions.InternalA
 }, ExtArgs["result"]["eventreihen"]>
 
 export type eventreihenSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  veranstaltungsort?: boolean
   bingo_print_config?: boolean
   reservierungs_url?: boolean
   logo_url?: boolean
@@ -2933,6 +3009,7 @@ export type eventreihenSelectCreateManyAndReturn<ExtArgs extends runtime.Types.E
 }, ExtArgs["result"]["eventreihen"]>
 
 export type eventreihenSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  veranstaltungsort?: boolean
   bingo_print_config?: boolean
   reservierungs_url?: boolean
   logo_url?: boolean
@@ -2953,6 +3030,7 @@ export type eventreihenSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.E
 }, ExtArgs["result"]["eventreihen"]>
 
 export type eventreihenSelectScalar = {
+  veranstaltungsort?: boolean
   bingo_print_config?: boolean
   reservierungs_url?: boolean
   logo_url?: boolean
@@ -2972,7 +3050,7 @@ export type eventreihenSelectScalar = {
   default_answer_form_template_id?: boolean
 }
 
-export type eventreihenOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"bingo_print_config" | "reservierungs_url" | "logo_url" | "eventreihe_id" | "name" | "slug" | "oeffentlicher_name" | "beschreibung" | "interne_bemerkung" | "ist_oeffentlich" | "ist_archiviert" | "archiviert_am" | "created_at" | "updated_at" | "shared_design_template_id" | "default_presentation_template_id" | "default_answer_form_template_id", ExtArgs["result"]["eventreihen"]>
+export type eventreihenOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"veranstaltungsort" | "bingo_print_config" | "reservierungs_url" | "logo_url" | "eventreihe_id" | "name" | "slug" | "oeffentlicher_name" | "beschreibung" | "interne_bemerkung" | "ist_oeffentlich" | "ist_archiviert" | "archiviert_am" | "created_at" | "updated_at" | "shared_design_template_id" | "default_presentation_template_id" | "default_answer_form_template_id", ExtArgs["result"]["eventreihen"]>
 export type eventreihenInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   bingo_round_templates?: boolean | Prisma.eventreihen$bingo_round_templatesArgs<ExtArgs>
   bingo_live_runs?: boolean | Prisma.eventreihen$bingo_live_runsArgs<ExtArgs>
@@ -3010,6 +3088,7 @@ export type $eventreihenPayload<ExtArgs extends runtime.Types.Extensions.Interna
     live_polls: Prisma.$live_pollsPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
+    veranstaltungsort: string | null
     bingo_print_config: runtime.JsonValue | null
     reservierungs_url: string | null
     logo_url: string | null
@@ -3110,8 +3189,8 @@ export interface eventreihenDelegate<ExtArgs extends runtime.Types.Extensions.In
    * // Get first 10 Eventreihens
    * const eventreihens = await prisma.eventreihen.findMany({ take: 10 })
    *
-   * // Only select the `bingo_print_config`
-   * const eventreihenWithBingo_print_configOnly = await prisma.eventreihen.findMany({ select: { bingo_print_config: true } })
+   * // Only select the `veranstaltungsort`
+   * const eventreihenWithVeranstaltungsortOnly = await prisma.eventreihen.findMany({ select: { veranstaltungsort: true } })
    *
    */
   findMany<T extends eventreihenFindManyArgs>(args?: Prisma.SelectSubset<T, eventreihenFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$eventreihenPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
@@ -3155,9 +3234,9 @@ export interface eventreihenDelegate<ExtArgs extends runtime.Types.Extensions.In
    *   ]
    * })
    *
-   * // Create many Eventreihens and only return the `bingo_print_config`
-   * const eventreihenWithBingo_print_configOnly = await prisma.eventreihen.createManyAndReturn({
-   *   select: { bingo_print_config: true },
+   * // Create many Eventreihens and only return the `veranstaltungsort`
+   * const eventreihenWithVeranstaltungsortOnly = await prisma.eventreihen.createManyAndReturn({
+   *   select: { veranstaltungsort: true },
    *   data: [
    *     // ... provide data here
    *   ]
@@ -3246,9 +3325,9 @@ export interface eventreihenDelegate<ExtArgs extends runtime.Types.Extensions.In
    *   ]
    * })
    *
-   * // Update zero or more Eventreihens and only return the `bingo_print_config`
-   * const eventreihenWithBingo_print_configOnly = await prisma.eventreihen.updateManyAndReturn({
-   *   select: { bingo_print_config: true },
+   * // Update zero or more Eventreihens and only return the `veranstaltungsort`
+   * const eventreihenWithVeranstaltungsortOnly = await prisma.eventreihen.updateManyAndReturn({
+   *   select: { veranstaltungsort: true },
    *   where: {
    *     // ... provide filter here
    *   },
@@ -3463,6 +3542,7 @@ export interface Prisma__eventreihenClient<T, Null = never, ExtArgs extends runt
  * Fields of the eventreihen model
  */
 export interface eventreihenFieldRefs {
+  readonly veranstaltungsort: Prisma.FieldRef<"eventreihen", 'String'>
   readonly bingo_print_config: Prisma.FieldRef<"eventreihen", 'Json'>
   readonly reservierungs_url: Prisma.FieldRef<"eventreihen", 'String'>
   readonly logo_url: Prisma.FieldRef<"eventreihen", 'String'>

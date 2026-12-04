@@ -30,7 +30,7 @@ import {
 const rendererSource = readFileSync(
   new URL("./PresentationSlideRenderer.tsx", import.meta.url),
   "utf8",
-);
+) + readFileSync(new URL("./FixedEventSlideContent.tsx",import.meta.url),"utf8");
 
 test("LOVD November: every registered question template exposes the shared block number", () => {
   for (const templateId of Object.values(questionTemplateIds)) {
@@ -591,8 +591,9 @@ test("renderer covers the central slide types without player orchestration", () 
   }
   assert.match(rendererSource, /SynchronizedMedia kind="audio"/);
   assert.match(rendererSource, /SynchronizedMedia kind="video"/);
-  assert.match(rendererSource, /type === "CALENDAR_SUBSCRIPTION"/);
-  assert.match(rendererSource, /QRCode value=\{calendarUrl\}/);
+  assert.match(rendererSource, /CALENDAR_SUBSCRIPTION/);
+  assert.match(rendererSource, /url:calendarUrl/);
+  assert.match(rendererSource, /QRCode value=\{target.url\}/);
   assert.doesNotMatch(rendererSource, /statusActions/);
   assert.doesNotMatch(
     rendererSource,
@@ -1144,7 +1145,8 @@ test("calendar CTA leaves the team join QR payload and overflow UI intact", () =
 
 test("question submission QR uses the public route and remains separate from join", () => {
   assert.match(rendererSource, /relativeQuestionSubmissionUrl = "\/frage-einreichen"/);
-  assert.match(rendererSource, /QRCode value=\{questionSubmissionUrl\}/);
+  assert.match(rendererSource, /url:questionSubmissionUrl/);
+  assert.match(rendererSource, /QRCode value=\{target.url\}/);
   assert.match(rendererSource, /Anonym möglich/);
 });
 

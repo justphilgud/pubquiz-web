@@ -1,4 +1,5 @@
-import Link from "next/link";
+import {resolveBingoParams} from '@/app/bingo/routeId.server';
+import Link from "@/app/bingo/BingoLink";
 import { notFound } from "next/navigation";
 import AppHeader from "@/app/components/AppHeader";
 import { requireActor } from "@/app/lib/permissions";
@@ -9,7 +10,7 @@ import { prisma } from "@/app/lib/prisma";
 import { readCeremony } from "../../ceremonyRepository.server";
 
 export default async function Page({ params, searchParams }: { params: Promise<{ gameId: string }>; searchParams: Promise<{ page?: string; seriesPage?: string }> }) {
-  const { actor } = await requireActor(), { gameId } = await params, q = await searchParams;
+  const { actor } = await requireActor(), { gameId } = await resolveBingoParams(params), q = await searchParams;
   const data = await (async () => readPreparation(actor.userId, gameId, pageNumber(q.page), pageNumber(q.seriesPage)))().catch(e => { if (e instanceof BingoPreparationError) notFound(); throw e; });
   // Match the main event editor: authorization completes before reading framing.
   const ceremony = await prisma.$transaction(tx => readCeremony(tx, gameId));

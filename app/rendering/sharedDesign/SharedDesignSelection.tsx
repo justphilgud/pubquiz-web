@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import Link from "@/app/bingo/BingoLink";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Button, Select } from "@/components/ui";

@@ -1,0 +1,15 @@
+{
+  "status": "PASS",
+  "sha": "41e0527404362fe7a19325eba1142abc169fbaa7",
+  "scope": "new synthetic event only",
+  "cards": 24,
+  "cardsSha256": "a0e01a27ec0b4b7148785db34777523e638850c6e36cea87f93b4e59cb472c1d",
+  "cardRowsAndCodesUnchanged": true,
+  "allNinetyLabelsUnchanged": true,
+  "initialStagesPreserved": true,
+  "runs": 2,
+  "firstRunResetJournalEvents": 1,
+  "preparedForReview": true,
+  "ap6QuestionsCreated": 0,
+  "productionWrites": 0
+}

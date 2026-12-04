@@ -63,8 +63,12 @@ oder vollständigen Tabellen im Polling; aktuelle Berechtigungen bleiben nötig.
 2. Der Player wartet bis zur gespeicherten Cue-Zeit plus Verzögerung. Pollantworten
    starten denselben Cue nicht neu. Serverzeit plus lokale monotone Interpolation
    bestimmen den Wiederanschluss; es gibt keine Timer-Schreibbefehle.
-3. Audio läuft einmal bis ended; Bild bis zur konfigurierten Dauer. Danach ist der
-   Inhalt ausgehängt und ein neutraler Zwischenscreen sichtbar. Runde, Motto,
+3. Audio läuft einmal bis ended; andere Bilder bis zur konfigurierten Dauer. Die
+   ausdrückliche Preview-Korrektur vom 04.12.2026 ersetzt diese Zeitgrenze für
+   Pixelbilder einschließlich manuell gewähltem Original: Sie bleiben bis zum
+   nächsten Rätsel oder bewussten Wechsel sichtbar, auch nach Polling/Reload mit
+   bereits verstrichener alter Bilddauer. Bestehende Pause-/Stopp-/Verbindungsgrenzen
+   bleiben erhalten. Danach ist der Inhalt ausgehängt. Runde, Motto,
    Fortschritt und Logos bleiben im bestehenden Boardheader erhalten.
 4. Audio benötigt die verständlich beschriftete Aktivierung im Publikumsfenster;
    falls der Browser play ablehnt, bleibt der vorhandene Aktivierungsbutton des

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/app/bingo/BingoLink";
 import { Cog6ToothIcon, DocumentArrowDownIcon, MegaphoneIcon, PaintBrushIcon, PencilSquareIcon, PlayIcon, UsersIcon } from "@heroicons/react/24/outline";
 const actions={
  prepare:{icon:PencilSquareIcon,style:"bg-slate-900 p-2 text-white"},

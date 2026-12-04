@@ -421,6 +421,7 @@ model meme_archive_entries {
 }
 
 model eventreihen {
+  veranstaltungsort String? @db.VarChar(200)
   bingo_round_templates bingo_round_templates[]
 
   bingo_live_runs bingo_live_runs[]
@@ -1591,6 +1592,7 @@ model benutzer_reihenrollen {
 
 /// Standalone non-playable game instances. No Quiz identity or live state.
 model game_drafts {
+  public_id Int @unique @default(autoincrement())
   is_content_workspace Boolean @default(false)
   archived_at DateTime? @db.Timestamptz(3)
   content_assignments bingo_content_assignments[]
@@ -2044,6 +2046,7 @@ model bingo_content_assignments {
 
 /// Explicit public metadata; no internal game fields are exposed implicitly.
 model game_public_events {
+ image_url String? @db.VarChar(2048)
  game_id String @id @db.Uuid
  visible Boolean @default(false)
  title String @db.VarChar(150)

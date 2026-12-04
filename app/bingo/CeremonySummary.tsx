@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/app/bingo/BingoLink';
 import {EventPreparationBlock} from '@/app/events/EventPreparationBlock';
 import {CEREMONY_SLIDES,outroConfig,type CeremonyState} from '@/app/rendering/ceremony/ceremony';
 

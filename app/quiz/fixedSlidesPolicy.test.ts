@@ -30,9 +30,9 @@ test("the outro contains announcements, optional question submission and calenda
 });
 
 test("the calendar outro edits and renders its existing flow configuration", () => {
-  const editor = readFileSync("app/quiz/[quizId]/slides/outro/page.tsx", "utf8");
+  const editor = readFileSync("app/quiz/[quizId]/slides/outro/page.tsx", "utf8")+readFileSync("app/quiz/[quizId]/slides/FixedSlideFields.tsx","utf8");
   const action = readFileSync("app/quiz/[quizId]/slides/fixedSlideActions.ts", "utf8");
-  const renderer = readFileSync("app/rendering/presentation/PresentationSlideRenderer.tsx", "utf8");
+  const renderer = readFileSync("app/rendering/presentation/PresentationSlideRenderer.tsx", "utf8")+readFileSync("app/rendering/presentation/FixedEventSlideContent.tsx","utf8");
 
   assert.match(editor, /name="title"/);
   assert.match(editor, /name="body"/);

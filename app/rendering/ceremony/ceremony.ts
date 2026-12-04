@@ -1,3 +1,4 @@
+import {parseFixedSlideOverrides,type FixedSlideOverrides} from './fixedSlideConfig';
 import {parseWinnerRound,cleanWinnerName,parseTicketWithdrawals,type TicketWithdrawal,type WinnerRound} from '@/app/bingo/live/winnerRound';
 export const CEREMONY_SLIDES = [
   {id:'waiting',label:'Wartebildschirm',phase:'INTRO'},
@@ -12,7 +13,7 @@ export const CEREMONY_SLIDES = [
   {id:'booking',label:'Buchung und Kontakt',phase:'OUTRO'},
 ] as const;
 export type CeremonySlideId=typeof CEREMONY_SLIDES[number]['id'];
-export type CeremonyConfig={winnerRoundEnabled?:boolean;outro?:CeremonyConfig;insertions?:Record<string,CeremonyConfig>;version:1;enabled:CeremonySlideId[];waiting:string;startsAt:string;welcome:string;rules:string;prizes:string[];announcements:string;mainPrize:string;introVideoUrl?:string;introMusicUrl?:string;outroMusicUrl?:string};
+export type CeremonyConfig={slideOverrides?:FixedSlideOverrides;winnerRoundEnabled?:boolean;outro?:CeremonyConfig;insertions?:Record<string,CeremonyConfig>;version:1;enabled:CeremonySlideId[];waiting:string;startsAt:string;welcome:string;rules:string;prizes:string[];announcements:string;mainPrize:string;introVideoUrl?:string;introMusicUrl?:string;outroMusicUrl?:string};
 export type CeremonyState={ticketWithdrawals?:TicketWithdrawal[];winnerRound?:WinnerRound;nicknames?:Record<string,string>;placement?:string;revision:number;config:CeremonyConfig;slide:CeremonySlideId|null;revealCount:number;raffleNumber:number|null;runId:string|null;raffleRevealCount?:number;media?:{action:'play'|'pause'|'stop';commandId:number}};
 export function defaultCeremony():CeremonyState{return {revision:0,config:{version:1,enabled:CEREMONY_SLIDES.map(s=>s.id),waiting:'Schön, dass ihr da seid!',startsAt:'',welcome:'Willkommen zum Bingoabend',rules:'Zahlen markieren. Bei einer vollständigen Reihe, Spalte oder Diagonale laut Bingo rufen. Gewinne werden von der Moderation geprüft.',prizes:[],announcements:'Danke fürs Mitspielen!',mainPrize:'Gutschein für das LOVD'},slide:'waiting',revealCount:0,raffleNumber:null,runId:null};}
 export function parseCeremonyConfig(value:unknown):CeremonyConfig{
@@ -20,7 +21,7 @@ export function parseCeremonyConfig(value:unknown):CeremonyConfig{
   const c=value as CeremonyConfig;
   if(Object.hasOwn(c,'winnerRoundEnabled')&&typeof c.winnerRoundEnabled!=='boolean')throw Error('INVALID_CEREMONY');
   const mediaKeys=['introVideoUrl','introMusicUrl','outroMusicUrl'] as const;
-  const expected=('announcements,enabled,mainPrize,prizes,rules,startsAt,version,waiting,welcome'+(Object.hasOwn(c,'outro')?',outro':'')+(Object.hasOwn(c,'insertions')?',insertions':'')+(Object.hasOwn(c,'winnerRoundEnabled')?',winnerRoundEnabled':'')+mediaKeys.filter(k=>Object.hasOwn(c,k)).map(k=>','+k).join('')).split(',').sort().join();
+  const expected=('announcements,enabled,mainPrize,prizes,rules,startsAt,version,waiting,welcome'+(Object.hasOwn(c,'slideOverrides')?',slideOverrides':'')+(Object.hasOwn(c,'outro')?',outro':'')+(Object.hasOwn(c,'insertions')?',insertions':'')+(Object.hasOwn(c,'winnerRoundEnabled')?',winnerRoundEnabled':'')+mediaKeys.filter(k=>Object.hasOwn(c,k)).map(k=>','+k).join('')).split(',').sort().join();
   if(Object.keys(c).sort().join()!==expected||c.version!==1||!Array.isArray(c.enabled)||new Set(c.enabled).size!==c.enabled.length||c.enabled.some(id=>!CEREMONY_SLIDES.some(s=>s.id===id))||!Array.isArray(c.prizes)||c.prizes.length>20||c.prizes.some(p=>typeof p!=='string'||p.length>300))throw Error('INVALID_CEREMONY');
   for(const key of mediaKeys){const ref=c[key];if(ref!==undefined&&(typeof ref!=='string'||ref.length>2000||ref!==''&&!/^\/(?!\/)[^\s\\]*$|^https:\/\/[^\s]+$/i.test(ref)))throw Error('INVALID_CEREMONY');}
   for(const key of ['waiting','welcome','rules','announcements','mainPrize'] as const)if(typeof c[key]!=='string'||c[key].length>4000)throw Error('INVALID_CEREMONY');
@@ -30,6 +31,7 @@ export function parseCeremonyConfig(value:unknown):CeremonyConfig{
     for(const [key,config] of Object.entries(c.insertions)){if(!/^[a-f0-9-]{36}$/i.test(key)||!config||(Object.hasOwn(config,'insertions')||Object.hasOwn(config,'outro')))throw Error('INVALID_CEREMONY');parseCeremonyConfig(config);}
   }
   if(c.outro!==undefined){if(!c.outro||Object.hasOwn(c.outro,'insertions')||Object.hasOwn(c.outro,'outro'))throw Error('INVALID_CEREMONY');parseCeremonyConfig(c.outro);}
+  if(c.slideOverrides!==undefined)parseFixedSlideOverrides(c.slideOverrides);
   return structuredClone(c);
 }
 export function parseCeremony(value:unknown):CeremonyState{

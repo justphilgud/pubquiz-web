@@ -1,7 +1,8 @@
 import QRCode from "react-qr-code";
-import { DEFAULT_BOOKING, type BookingContent } from "@/app/quiz/bookingSlide";
+import { DEFAULT_BOOKING, currentBookingBranding, type BookingContent } from "@/app/quiz/bookingSlide";
 
-export function BookingSlide({ content = DEFAULT_BOOKING }: { content?: BookingContent }) {
+export function BookingSlide({ content: storedContent = DEFAULT_BOOKING }: { content?: BookingContent }) {
+  const content=currentBookingBranding(storedContent);
   return <section className="presentation-flow-slide booking-slide" data-flow-type="BOOKING_CONTACT">
     <div className="booking-copy">
       <p className="presentation-flow-kicker">Quizabend buchen</p>

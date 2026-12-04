@@ -1,7 +1,7 @@
 "use client";
-import Link from "next/link";
+import Link from "@/app/bingo/BingoLink";
 import { useState,useTransition,useSyncExternalStore } from "react";
-import { useRouter } from "next/navigation";
+import {useBingoRouter as useRouter} from "@/app/bingo/BingoLink";
 import { useContentNavigationGuard } from "@/app/components/content/useContentNavigationGuard";
 import { Button } from "@/components/ui";
 import type {PrintLayout} from './printFormats';

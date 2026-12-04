@@ -1,0 +1,302 @@
+{
+  "origin": "https://pubquiz-61xfyn79s-just-phil-gud.vercel.app",
+  "sha": "a909317ceabc274ba7065d9092a44a2bf8d05fbe",
+  "status": "PASS",
+  "checks": [
+    "Hosted browser has no CSS hover capability; physical yellow-hover contract covered by the separate actual-component/built-CSS Chrome check, not claimed as hosted hover proof.",
+    "One settings form above the list; no Bingo team UI; atomic public save/date update with stable calendar UID and inherited metadata without starting; UUID and numeric paths work. Profile evidence and independent failures recorded separately.",
+    "Actual shared Quiz editor, all nine BookingFields, per-slide save and reload, custom QR destination persisted, saved preview read-only with identical live ceremony revision/config; synthetic defaults restored through the application.",
+    "Automatic configured audio; explicit forward/reverse/repeat/stop in presentation only; decoded reversed WAV and old element paused, one audio node; actual same-browser playback and stop confirmation; existing 8-bit replay retained. Synthetic tones only, no real-song claim.",
+    "Per-entry initial pixel stage saves/reloads; default two; configured one used on draw and still decoded/visible beyond the stored five-second image duration; arbitrary 3 → 1 → original → 2, selected-state feedback, original without solution text, no new draw.",
+    "Actual Outro uses the shared Quiz frame, headings/body typography and frozen logo. Question submission, both public calendar targets and booking QR decode from the rendered screenshot, remain wholly visible and use the exact expected destinations.",
+    "Explicit reset confirmation; both windows clear media/state; fresh restart follows in already open presentation and reuses the same cards. Database postcheck verifies all card rows and codes byte-identical."
+  ],
+  "softFailures": [],
+  "fixedSlides": [
+    {
+      "label": "Outro announcements",
+      "shared": true,
+      "design": "CORPORATE",
+      "fonts": [
+        {
+          "text": "Zum Abschluss",
+          "font": "\"Bingo Fixed Body\", sans-serif"
+        },
+        {
+          "text": "Bis zum nächsten Mal",
+          "font": "\"Bingo Fixed Display\", Arial, sans-serif"
+        },
+        {
+          "text": "Danke fürs Mitspielen!",
+          "font": "\"Bingo Fixed Body\", sans-serif"
+        },
+        {
+          "text": "Überlänge: Weitere Inhalte durch Scrollen",
+          "font": "\"Bingo Fixed Body\", sans-serif"
+        },
+        {
+          "text": "Phil GudGute Leute. Gute Fragen. Guter Abend.",
+          "font": "\"Bingo Fixed Body\", sans-serif"
+        }
+      ],
+      "logoLoaded": true,
+      "overflow": false,
+      "layout": {
+        "roots": 1,
+        "texts": 3,
+        "issues": []
+      },
+      "decoded": [],
+      "rectangles": []
+    },
+    {
+      "label": "question submission",
+      "shared": true,
+      "design": "CORPORATE",
+      "fonts": [
+        {
+          "text": "Mitmachen",
+          "font": "\"Bingo Fixed Body\", sans-serif"
+        },
+        {
+          "text": "Eure Frage fürs nächste Quiz",
+          "font": "\"Bingo Fixed Display\", Arial, sans-serif"
+        },
+        {
+          "text": "Scanne den QR-Code und reiche deine eigene Quizfrage ei",
+          "font": "\"Bingo Fixed Body\", sans-serif"
+        },
+        {
+          "text": "Anonym möglich · jede Frage wird redaktionell geprüft.",
+          "font": "\"Bingo Fixed Body\", sans-serif"
+        },
+        {
+          "text": "https://pubquiz-61xfyn79s-just-phil-gud.vercel.app/frag",
+          "font": "\"Bingo Fixed Body\", sans-serif"
+        },
+        {
+          "text": "Überlänge: Weitere Inhalte durch Scrollen",
+          "font": "\"Bingo Fixed Body\", sans-serif"
+        },
+        {
+          "text": "Phil GudGute Leute. Gute Fragen. Guter Abend.",
+          "font": "\"Bingo Fixed Body\", sans-serif"
+        }
+      ],
+      "logoLoaded": true,
+      "overflow": false,
+      "layout": {
+        "roots": 1,
+        "texts": 6,
+        "issues": []
+      },
+      "decoded": [
+        "https://pubquiz-61xfyn79s-just-phil-gud.vercel.app/frage-einreichen"
+      ],
+      "rectangles": [
+        {
+          "x": 77,
+          "y": 354,
+          "width": 223,
+          "height": 223,
+          "right": 299.828125,
+          "bottom": 577.5625
+        }
+      ]
+    },
+    {
+      "label": "calendar",
+      "shared": true,
+      "design": "CORPORATE",
+      "fonts": [
+        {
+          "text": "Nächste Termine",
+          "font": "\"Bingo Fixed Body\", sans-serif"
+        },
+        {
+          "text": "Keinen Bingoabend verpassen",
+          "font": "\"Bingo Fixed Display\", Arial, sans-serif"
+        },
+        {
+          "text": "Einmal abonnieren. Neue öffentliche Termine, Änderungen",
+          "font": "\"Bingo Fixed Body\", sans-serif"
+        },
+        {
+          "text": "Unsere öffentlichen Bingoabende",
+          "font": "\"Bingo Fixed Body\", sans-serif"
+        },
+        {
+          "text": "webcal://pubquiz-61xfyn79s-just-phil-gud.vercel.app/cal",
+          "font": "\"Bingo Fixed Body\", sans-serif"
+        },
+        {
+          "text": "PubQuiz und Bingo gemeinsam",
+          "font": "\"Bingo Fixed Body\", sans-serif"
+        },
+        {
+          "text": "webcal://pubquiz-61xfyn79s-just-phil-gud.vercel.app/cal",
+          "font": "\"Bingo Fixed Body\", sans-serif"
+        },
+        {
+          "text": "Überlänge: Weitere Inhalte durch Scrollen",
+          "font": "\"Bingo Fixed Body\", sans-serif"
+        },
+        {
+          "text": "Phil GudGute Leute. Gute Fragen. Guter Abend.",
+          "font": "\"Bingo Fixed Body\", sans-serif"
+        }
+      ],
+      "logoLoaded": true,
+      "overflow": false,
+      "layout": {
+        "roots": 1,
+        "texts": 9,
+        "issues": []
+      },
+      "decoded": [
+        "webcal://pubquiz-61xfyn79s-just-phil-gud.vercel.app/calendar/bingo.ics",
+        "webcal://pubquiz-61xfyn79s-just-phil-gud.vercel.app/calendar/all.ics"
+      ],
+      "rectangles": [
+        {
+          "x": 77,
+          "y": 356,
+          "width": 216,
+          "height": 216,
+          "right": 292.140625,
+          "bottom": 571.859375
+        },
+        {
+          "x": 687,
+          "y": 356,
+          "width": 216,
+          "height": 216,
+          "right": 902.484375,
+          "bottom": 571.859375
+        }
+      ]
+    },
+    {
+      "label": "booking",
+      "shared": true,
+      "design": "CORPORATE",
+      "fonts": [
+        {
+          "text": "Quizabend buchen",
+          "font": "\"Bingo Fixed Body\", sans-serif"
+        },
+        {
+          "text": "Euer Anlass. Unser Quiz.",
+          "font": "\"Bingo Fixed Display\", Arial, sans-serif"
+        },
+        {
+          "text": "Ein Abend, der Menschen zusammenbringt.",
+          "font": "\"Bingo Fixed Body\", sans-serif"
+        },
+        {
+          "text": "Ob Firmenfeier, Teamevent oder privater Anlass: Wir ges",
+          "font": "\"Bingo Fixed Body\", sans-serif"
+        },
+        {
+          "text": "Gemeinsam rätseln",
+          "font": "\"Bingo Fixed Body\", sans-serif"
+        },
+        {
+          "text": "Persönlich moderiert",
+          "font": "\"Bingo Fixed Body\", sans-serif"
+        },
+        {
+          "text": "Passend zu eurem Anlass",
+          "font": "\"Bingo Fixed Body\", sans-serif"
+        },
+        {
+          "text": "Instagram · @philgud.events",
+          "font": "\"Bingo Fixed Body\", sans-serif"
+        },
+        {
+          "text": "Jetzt euren Quizabend anfragen",
+          "font": "\"Bingo Fixed Body\", sans-serif"
+        },
+        {
+          "text": "https://philgud.events/",
+          "font": "\"Bingo Fixed Body\", sans-serif"
+        },
+        {
+          "text": "Überlänge: Weitere Inhalte durch Scrollen",
+          "font": "\"Bingo Fixed Body\", sans-serif"
+        },
+        {
+          "text": "Phil GudGute Leute. Gute Fragen. Guter Abend.",
+          "font": "\"Bingo Fixed Body\", sans-serif"
+        }
+      ],
+      "logoLoaded": true,
+      "overflow": false,
+      "layout": {
+        "roots": 1,
+        "texts": 10,
+        "issues": []
+      },
+      "decoded": [
+        "https://philgud.events/"
+      ],
+      "rectangles": [
+        {
+          "x": 912,
+          "y": 230,
+          "width": 254,
+          "height": 254,
+          "right": 1166.125,
+          "bottom": 483.484375
+        }
+      ]
+    }
+  ],
+  "browserErrors": [],
+  "pixelImages": [
+    {
+      "variant": "pixel_stage_3_image",
+      "complete": true,
+      "naturalWidth": 256,
+      "naturalHeight": 256,
+      "width": 442.4375,
+      "height": 442.4375
+    },
+    {
+      "variant": "pixel_stage_1_image",
+      "complete": true,
+      "naturalWidth": 256,
+      "naturalHeight": 256,
+      "width": 442.4375,
+      "height": 442.4375
+    },
+    {
+      "variant": "pixel_original_image",
+      "complete": true,
+      "naturalWidth": 256,
+      "naturalHeight": 256,
+      "width": 442.4375,
+      "height": 442.4375
+    },
+    {
+      "variant": "pixel_stage_2_image",
+      "complete": true,
+      "naturalWidth": 256,
+      "naturalHeight": 256,
+      "width": 442.4375,
+      "height": 442.4375
+    }
+  ],
+  "reverseEvidence": {
+    "seconds": 12,
+    "frames": 192000,
+    "channels": 1,
+    "playing": true,
+    "audioElements": 1
+  },
+  "browserCapabilities": {
+    "timeZone": "UTC",
+    "speechSupported": true,
+    "voiceLanguages": []
+  }
+}
