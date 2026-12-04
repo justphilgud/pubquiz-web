@@ -1,0 +1,90 @@
+{
+  "origin": "https://pubquiz-jjqtri4t7-just-phil-gud.vercel.app",
+  "sha": "41e0527404362fe7a19325eba1142abc169fbaa7",
+  "gameId": "09c5f259-e3be-4969-b335-7ac936853225",
+  "checks": [
+    "Hosted browser has no CSS hover capability; physical yellow-hover contract covered by the separate actual-component/built-CSS Chrome check, not claimed as hosted hover proof.",
+    "One settings form above the list; no Bingo team UI; atomic public save/date update with stable calendar UID and inherited metadata without starting; UUID and numeric paths work. Profile evidence and independent failures recorded separately.",
+    "Automatic configured audio; explicit forward/reverse/repeat/stop in presentation only; decoded reversed WAV and old element paused, one audio node; actual same-browser playback and stop confirmation; existing 8-bit replay retained. Synthetic tones only, no real-song claim.",
+    "Per-entry initial pixel stage saves/reloads; default two; configured one used on draw; arbitrary 3 → 1 → original → 2 after automatic hiding, selected-state feedback, original without solution text, no new draw.",
+    "Explicit reset confirmation; both windows clear media/state; fresh restart follows in already open presentation and reuses the same cards. Database postcheck verifies all card rows and codes byte-identical."
+  ],
+  "downloads": [],
+  "softFailures": [],
+  "browserCapabilities": {
+    "timeZone": "UTC",
+    "speechSupported": true,
+    "voiceLanguages": []
+  },
+  "profileEvidence": {
+    "background": "rgb(0, 0, 0)",
+    "arrow": "rgb(255, 255, 255)",
+    "x": 1274.5,
+    "y": 40,
+    "hoverCapable": false,
+    "pointHitsTrigger": true,
+    "avatar": [
+      "rgb(246, 196, 220)",
+      "rgba(0, 0, 0, 0)",
+      "rgba(0, 0, 0, 0)"
+    ],
+    "afterMove": {
+      "hovered": true,
+      "background": "rgb(0, 0, 0)"
+    }
+  },
+  "reverseEvidence": {
+    "seconds": 12,
+    "frames": 192000,
+    "channels": 1,
+    "playing": true,
+    "audioElements": 1
+  },
+  "pixelImages": [
+    {
+      "variant": "pixel_stage_3_image",
+      "complete": true,
+      "naturalWidth": 256,
+      "naturalHeight": 256,
+      "width": 498,
+      "height": 498
+    },
+    {
+      "variant": "pixel_stage_1_image",
+      "complete": true,
+      "naturalWidth": 256,
+      "naturalHeight": 256,
+      "width": 498,
+      "height": 498
+    },
+    {
+      "variant": "pixel_original_image",
+      "complete": true,
+      "naturalWidth": 256,
+      "naturalHeight": 256,
+      "width": 498,
+      "height": 498
+    },
+    {
+      "variant": "pixel_stage_2_image",
+      "complete": true,
+      "naturalWidth": 256,
+      "naturalHeight": 256,
+      "width": 498,
+      "height": 498
+    }
+  ],
+  "lightProfileEvidence": {
+    "background": "rgb(0, 0, 0)",
+    "arrow": "rgb(255, 255, 255)"
+  },
+  "status": "PASS",
+  "transportEvidence": {
+    "mode": "fixed-origin-loopback-header-proxy",
+    "requests": 379,
+    "clientCanceled": 31,
+    "denied": 0,
+    "errors": []
+  },
+  "browserErrors": []
+}

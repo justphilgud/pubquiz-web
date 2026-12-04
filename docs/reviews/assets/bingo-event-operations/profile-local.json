@@ -1,0 +1,13 @@
+{
+  "status": "PASS",
+  "background": "rgb(0, 0, 0)",
+  "arrow": "rgb(255, 255, 255)",
+  "x": 1290,
+  "y": 45,
+  "hover": true,
+  "anchorReproduced": true,
+  "hoverYellow": true,
+  "dropdownAndEscape": true,
+  "darkHeaderContrast": true,
+  "lightHeaderContrast": true
+}
