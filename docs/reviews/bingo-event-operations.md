@@ -1,59 +1,56 @@
 # Bingo-Betrieb – gemeinsamer Umsetzungs- und Abnahmebericht
 
-Stand: 04.12.2026. Branch `codex/bingo-event-operations`, Basis `53640c9e96d1ef9f958860850ba40e046dc1b711`. AP1–AP5 und AP7–AP9 implementiert und technisch in der gemeinsamen Preview abgenommen; AP6-Bestandsanalyse abgeschlossen, Inhaltsänderungen bleiben offen. Fachliche Freigabe steht aus. **Kein Merge, kein Production-Deployment und keine produktiven Inhaltsänderungen.**
+Stand: 04.12.2026. Branch `codex/bingo-event-operations`, Basis `53640c9e96d1ef9f958860850ba40e046dc1b711`. **Technische Preview-Abnahme bestanden; fachliche Freigabe steht aus. Kein Merge, kein Production-Deployment und keine produktiven Inhaltsänderungen.** AP1–AP5 und AP7–AP9 sind umgesetzt. AP6 bleibt ausschließlich lesend analysiert und zur redaktionellen Freigabe offen.
 
-**Früherer Zwischenstand vor dem unten dokumentierten Layoutbefund:** Pixelbilder bleiben dauerhaft sichtbar; Outro-Einstieg und Phil-Gud-Typografie wurden gezielt korrigiert. Aktueller gehosteter Anwendungsstand ist `7c6f3e769424abd6793633c6f6b8e843d3bbd9df`. Die weiter unten dokumentierte Abnahme von `41e05274` bleibt der frühere Ausgangsstand. Keine erneute AP6-Inhaltsbearbeitung oder neue Migration. Fachliche Freigabe steht weiterhin aus.
+## Aktueller gemeinsamer Preview-Stand
 
-## Neue Rückmeldung: feste Folien wie im Quiz
+Geprüfter Anwendungscode: `a909317ceabc274ba7065d9092a44a2bf8d05fbe`. Alle **26 CI-Checks grün**: [CI 47394764370](https://github.com/justphilgud/pubquiz-web/actions/runs/47394764370), [Safety 47394764430](https://github.com/justphilgud/pubquiz-web/actions/runs/47394764430), [Bridge 47394764494](https://github.com/justphilgud/pubquiz-web/actions/runs/47394764494). [Gemeinsamer isolierter Preview-Lauf 47396862975](https://github.com/justphilgud/pubquiz-web/actions/runs/47396862975) einschließlich Browserprüfung und Kartenvergleich erfolgreich.
 
-**Erneute technische Abnahme nach Sichtprüfung erforderlich.** Der neue Screenshot widerlegt die frühere vollständige Layoutabnahme der Buchungsfolie: Geprüft war die Schrift, nicht deren vollständiger Rahmen. Die früheren Nachweise bleiben historische Belege für Pixel/Outro/Integrität, ersetzen keine aktuelle Layoutprüfung.
+- [Gespeicherte Buchungsfolie ansehen](https://pubquiz-61xfyn79s-just-phil-gud.vercel.app/bingo/102/slides/outro/preview?slide=booking)
+- [Outro mit denselben Feldern wie im Quiz bearbeiten](https://pubquiz-61xfyn79s-just-phil-gud.vercel.app/bingo/102/slides/outro?slide=booking)
+- [Synthetischen Testabend 102 öffnen](https://pubquiz-61xfyn79s-just-phil-gud.vercel.app/bingo/102/moderation)
 
-Bingo verwendet nun die echten Quiz-Editorbausteine und dieselben Präsentationskomponenten für alle neun festen Folien. Buchungsfelder und QR-Ziel sind individuell pflegbar. Die tatsächliche gemeinsame FixedSlideFields-Komponente wird auch von beiden Quiz-Pflegeseiten verwendet. Gespeicherte Einzelvorschauen ändern keinen Livezustand. Zwei öffentliche Bingo-/Gesamtkalender und die eigene Gewinnerrunde bleiben fachlich getrennt. Keine neue Migration/Abhängigkeit, keine produktiven Inhaltsänderungen; AP6 bleibt unverändert offen.
+Bestehende Preview-Benutzer bleiben erhalten; keine neuen Zugangsdaten oder Rücksetzung. Die automatisierte Prüfung verwendet ausschließlich ihren neu angelegten synthetischen Testabend 102 (UUID `36d8ca06-e6b3-4ab7-aae9-17df7326abd8`). Der bisherige manuelle Testabend 99 wurde nicht verändert. Testabend 102 steht nach zwei Testdurchläufen wieder vorbereitet bereit.
 
-Lokale Nachweise: 199 Tests bestanden, eine PostgreSQL-Prüfung lokal mangels Test-DB übersprungen (Pflicht in der CI); Einzelfolien-/Legacy-/Validierungstests und drei Tests der signierten Upload-Route bestanden. Nativer Chrome vergleicht neun Folien in zwei Designs bei 1280×720, 1366×768, 1920×1080 und 900×1000 (72 Kombinationen, jeweils Quiz/Bingo). Buchungselemente sind vollständig sichtbar, Schriftrollen und Buchungsgeometrie stimmen überein, QR-Codes werden in tatsächlicher gerenderter Größe decodiert. Der zusätzliche native Audiovergleich zeigt mit echter zweisekündiger WAV-Metadatenquelle in Quiz und Bingo denselben sichtbaren Intro-Countdown `00:02`, ohne Spielstart oder hörbare Wiedergabe. Die Wiederaufnahme ist an den Bingo-Durchlauf gebunden. Der bestehende Bingo-Abend-Browsertest besteht mit Einzel-Speicherung, erhaltenen Panelentwürfen und den bisherigen Outro-/Moderationsregressionen.
+## Gemeinsame Quiz-/Bingo-Folien und philgud.events
 
-Zusätzliche Markenkorrektur: Website `https://philgud.events/`, Instagram `@philgud.events`, neues Standard-QR-Ziel Website. Exakt bekannte ehemalige Instagram-Standardkontakte werden beim Lesen auf das neue Instagramprofil abgebildet; eigene Ziele/Leerwerte bleiben erhalten. Bekannte alte Kalender-Standardtexte und sichtbare Vorlagenbezeichnungen sind aktualisiert. Technische Template-IDs und gespeicherte Design-/Kartensnapshots behalten ihre Identität. Keine produktive Datenkorrektur.
+Bingo verwendet die **echten Quiz-Editorbausteine und dieselben Präsentationskomponenten** für alle neun festen Folien. Einzelfolien werden getrennt gespeichert; andere Panelentwürfe bleiben erhalten. Buchungsfelder und QR-Ziel sind individuell pflegbar. Gespeicherte Einzelvorschauen ändern keinen Livezustand. Bingo behält seine eigenen Rechte, Writer, Revisionen, Medienbefehle und Durchläufe. Die zwei öffentlichen Bingo-/Gesamtkalender und die Gewinnerrunde bleiben formatbezogene Funktionen. Leere Bingo-Regeln bleiben leer und erben keine Quiz-Teamregeln.
 
-TypeScript und ESLint aller geänderten Quelldateien ohne Warnungen bestanden. Drei native Browserprüfungen (72 Folienkombinationen, persistente Pixelbilder und Bingo-Abend mit Folienpflege) bestanden. Der zusätzliche Audiotest traf einmal auf einen ausschließlich beim Aufräumen gesperrten Windows-Chrome-Profilordner; separat unverändert erneut bestanden. [Lokaler Layout-/QR-Bericht](assets/bingo-event-operations-fixed-slides/local-report.json).
+Die sichtbaren Standardkontakte in Quiz und Bingo lauten **Website `https://philgud.events/` und Instagram `@philgud.events`**. Standard-QR-Ziel ist die Website. Exakt bekannte ehemalige Instagram-Standardkontakte werden beim Lesen auf das neue Instagramprofil abgebildet; eigene Ziele und explizite Leerwerte bleiben erhalten. Bekannte alte Kalender-Standardtexte und sichtbare Vorlagenbezeichnungen sind aktualisiert. Technische Template-IDs und gespeicherte Design-/Kartensnapshots behalten ihre Identität. Keine produktive Datenkorrektur.
 
-![LOVD: dieselbe Buchungsfolie wie im Quiz, mit aktueller Website/Instagram](assets/bingo-event-operations-fixed-slides/lovd-ungegoogelt-booking-1280.png)
+Die gemeinsamen Folien verwenden dieselben Überschriften-/Leseschriften, Rahmen und Layouts wie Quiz. Der frühere pauschale Bingo-Schrift-Override gilt nur noch für die übrigen Bingo-Szenen. Gemeinsame QR-Raster begrenzen Codes nach dem tatsächlich verfügbaren Inhaltsbereich. Die alte Ein-Kalender-CSS gilt ausschließlich für unmarkierte Legacy-Folien. Keine automatische Textkürzung.
 
-![Phil Gud: geteilte Überschriften-/Leseschriften und vollständiger QR-Code](assets/bingo-event-operations-fixed-slides/phil-gud-booking-1280.png)
-
-Zusätzlicher Regressionsfall: Leere Bingo-Regeln bleiben leer und erben niemals Quiz-Standardregeln mit Teamhinweisen. Der erste Preview-Anlauf 47386468236 wurde dafür noch während npm ci, vor Deployment und synthetischer Datenanlage, beendet. Der vorherige Commit 166e7922 bestand alle 26 CI-Checks; der abschließende Adapterstand erhält eine eigene vollständige CI.
-
-Zwischenpreview [47391172971](https://github.com/justphilgud/pubquiz-web/actions/runs/47391172971), Anwendung `13f9554e`: Workflow, Speicherung, reine Vorschau, QR-Decodierung und Kartenintegrität bestanden. **Die Sichtprüfung hat die Kalenderfolie dennoch ausdrücklich nicht abgenommen**, weil alte, spezifischere Ein-Kalender-Regeln die neue Zweieransicht überlagerten. Dieser Zwischenstand ist kein Layout-Abnahmenachweis.
-
-Die korrigierte gemeinsame QR-Komponente besitzt nun ihre eigene Größen-/Rasterberechnung; unmarkierte Legacy-Kalender behalten ihre bisherigen Regeln. Der neue DOM-Range-Prüfer kontrolliert echte Textflächen, Clipping-Vorfahren und Überlagerung durch QR-Codes. Er läuft lokal und gehostet identisch. 72 gepaarte Varianten sowie 20 weitere Quiz-Designfälle mit tatsächlicher Komm.ONE-CSS bestanden; ein absichtlich erzeugter alter Fehler wird zuverlässig abgewiesen. QR-Größen hängen auch vom tatsächlich verfügbaren Inhaltsbereich ab. Keine Textänderung, keine Kartenänderung.
-
-![Korrigierter Kalender im Phil-Gud-Design](assets/bingo-event-operations-fixed-slides/phil-gud-calendar-1280.png)
-
-Neue CI, gemeinsame Preview und gehostete Abnahme werden nach erfolgreichem Abschluss hier ergänzt. Kein Merge oder Production-Deployment.
-
-## Nachtrag: Pixelbild, tatsächliches Outro und durchgängige Publikumsschrift
-
-- **Pixelbild:** Der Server projiziert für echte Pixelquellen einschließlich explizitem Original `persistUntilNextDraw`. Der Player hält das Bild ohne Ablauf nach `imageSeconds` sichtbar. Startverzögerung sowie Pause/Stopp/Verbindungs- und Rundengrenzen bleiben erhalten. Andere Bilder und Audio behalten ihre bisherigen Enden; gedruckte Karten und gespeicherte Matching-/Druckfassungen werden nicht verändert. Der Editor erklärt diese Unterscheidung.
-- **Outro-Befund:** Der konkret lesend geprüfte synthetische Testabend 99 hatte die zweite Runde geschlossen, die erste aber noch offen. Die letzte Zwischenansicht leitete ihre kompakte Foliennavigation vom noch gespeicherten Intro ab und konnte so wieder „countdown“ anzeigen. Sie richtet sich jetzt ausdrücklich auf Outro aus. Offene Runden werden erklärt; ein sichtbarer endgültiger Abschluss verwendet den vorhandenen `end`-Befehl mit ausdrücklicher Bestätigung und allen bisherigen Sperren. Bei freiem Outro wird die bestehende Ceremony-Action mit `placement: outro` verwendet. Kein stiller Abschluss, keine Änderung an Rechten, CAS oder Gewinnprüfung.
-- **Schrift:** Ein CSS-Modul am bestehenden `AudienceClient` begrenzt die Phil-Gud-Schrift auf die gesamte Bingo-Publikumsfläche. Rundentitel, Intro-/Outrotexte, Kalender, Buchung und Gewinnerrunde verwenden dieselbe vorhandene WOFF-Datei. Verwaltung, Moderation, Quiz und Druck bleiben getrennt. Keine neue Schriftdatei oder Abhängigkeit.
-
-Lokale Regressionen: **20 gezielte Prüfungen bestanden**, einschließlich echter Chrome-Prüfungen mit gebauter App-CSS, dauerhafter Sichtbarkeit über die alte Bilddauer hinaus, Polling, Wiederverbindung und erneutem Mounten, allen vier Pixelvarianten ohne Lösungsleck, konkretem offenen-Vorrundenfall samt unbestätigt wirkungslosem Abschlussbutton, expliziter Outro-Auswahl statt Intro sowie geladener Phil-Gud-Schrift auf allen Publikumsfolien. TypeScript und ESLint sämtlicher geänderter Quelldateien ohne Warnungen bestanden. Der lokale Outro-Screenshot wurde visuell geprüft.
-
-**Aktuelle gemeinsame Preview:** [Bingo-Übersicht, synthetische Reihe 15](https://pubquiz-hz2x7op6c-just-phil-gud.vercel.app/bingo?series=15) · [frisch geprüfter Testabend 100](https://pubquiz-hz2x7op6c-just-phil-gud.vercel.app/bingo/100/moderation) · [bisheriger manueller Testabend 99 auf der neuen Version](https://pubquiz-hz2x7op6c-just-phil-gud.vercel.app/bingo/99/moderation). Der bisherige manuelle Testabend wurde durch die neue Abnahme nicht zurückgesetzt. Der neue Abnahmeabend ist wieder vorbereitet. Bestehende Preview-Benutzer bleiben erhalten.
-
-Alle **26 CI-Checks des exakten Anwendungsstands grün**: [CI 47369190598](https://github.com/justphilgud/pubquiz-web/actions/runs/47369190598), [Safety 47369190557](https://github.com/justphilgud/pubquiz-web/actions/runs/47369190557), [Bridge 47369190795](https://github.com/justphilgud/pubquiz-web/actions/runs/47369190795). [Isolierter Preview-Lauf 47371608303](https://github.com/justphilgud/pubquiz-web/actions/runs/47371608303) vollständig erfolgreich.
-
-| Gehosteter Nachweis der Korrekturen | Ergebnis |
+| Gehostete Prüfung | Ergebnis |
 |---|---|
-| Pixelbild | Nach 6,2 Sekunden bei gespeicherter Bilddauer von 5 Sekunden weiter sichtbar; danach vollständiger Präsentations-Reload und dieselbe alte Bildstufe weiter sichtbar |
-| Freie Pixelwahl | 3 → 1 → Original → 2 mit tatsächlich geladenen 256×256-Dateien und jeweils rund 442×442 sichtbaren Pixeln; keine Kartenlösung; neue Ziehung verwendet wieder die konfigurierte Startstufe |
-| Konkreter Outro-Fehlerfall | Letzte Runde geschlossen, frühere noch offen: ausdrücklicher Outro-Hinweis statt Intro-Navigation; bestätigter regulärer Abendabschluss zeigt tatsächlich „Bis zum nächsten Mal / Danke fürs Mitspielen!“ |
-| Outro-Folge und Schrift | Danach Frageneinreichung, Bingo-Kalender und Buchung erfolgreich angezeigt; auf allen vier Flächen Phil-Gud-Schrift geladen und tatsächliche Schriftfamilie des sichtbaren Textes geprüft |
-| Regressionen | Ursprüngliche Verwaltungs-, Kalender-, Audio-/Richtungs-/Stopp-, Reset- und Fensterprüfungen erneut bestanden; keine Browserausnahmen, Proxyfehler oder verweigerten Transportanfragen |
-| Kartenintegrität | Alle 24 neuen synthetischen Karten und Kennungen sowie 90 Beschriftungsslots unverändert; SHA-256 `38e16a5866c65e259dc411448f5ab1231f37e33c10c67b3b1fb6c81ecb84e43e`; zwei beendete Testdurchläufe, anschließend wieder vorbereitet |
+| Echte gemeinsame Pflege | Alle neun Buchungsfelder, Einzel-Speicherung, Neuladen und individuelles QR-Ziel geprüft; synthetische Standardwerte anschließend regulär wiederhergestellt |
+| Gespeicherte Vorschau | Gleiche gespeicherte Konfiguration; Live-Ceremony und Revision durch Vorschau unverändert |
+| Buchung / Kontakt | Vollständiger Text und QR, `@philgud.events` sichtbar, QR aus Screenshot als `https://philgud.events/` decodiert |
+| Kalender / Frageneinreichung | Beide Kalenderziele und Einreichungsziel aus tatsächlichen gerenderten Codes decodiert; Text vollständig sichtbar, keine QR-/Textüberlagerung |
+| Schrift / Rahmen / Logo | Geteilte Quiz-Komponenten und tatsächliche Schriftrollen geprüft; eingefrorenes synthetisches Logo geladen; Screenshots zusätzlich visuell kontrolliert |
+| Pixel / Outro | Pixelbild über die gespeicherte Anzeigedauer hinaus und nach Reload sichtbar; freie Stufenwahl ohne Lösungsleck; letzte geschlossene Runde bei offener Vorrunde zeigt ausdrücklichen Outro-Hinweis, bestätigter regulärer Abschluss zeigt das tatsächliche Outro |
+| Audio / Neustart | Vorwärts, rückwärts, Wiederholung, Stopp nur in Präsentation; synthetische Testtöne; frische Empfangsbestätigung; Reset mit Bestätigung und Synchronisierung beider Fenster |
+| Kartenintegrität | Alle 24 synthetischen Karten, Kennungen und 90 Beschriftungsslots unverändert; SHA-256 `8f067b4613d3d41395ff0de1de79100d68958e0947b7ab6398dc1a795f6375ca`; 0 AP6-Fragen, 0 Production-Schreibzugriffe |
+| Browserfehler | Keine Browserausnahmen, keine verweigerten Transportanfragen oder Proxyfehler |
 
-Sichtgeprüfte Nachweise: [dauerhaft sichtbare anfängliche Pixelstufe](assets/bingo-event-operations-feedback/pixel-persistent-initial.png) · [Original ohne Lösung](assets/bingo-event-operations-feedback/pixel-original-no-answer.png) · [tatsächliches Outro mit Phil-Gud-Schrift](assets/bingo-event-operations-feedback/outro-announcements.png). Maschinenlesbar: [gehosteter Bericht](assets/bingo-event-operations-feedback/report.json), [Kartenvergleich](assets/bingo-event-operations-feedback/integrity.json).
+Maschinenlesbar: [gehosteter Bericht](assets/bingo-event-operations-fixed-slides-hosted/report.json), [Kartenvergleich](assets/bingo-event-operations-fixed-slides-hosted/integrity.json).
 
-Der abschließende Nachweiscommit ergänzt ausschließlich diesen Bericht und diese Bilder/JSON-Dateien. Die geprüfte Anwendung der Preview bleibt unverändert; dafür wird kein zusätzlicher Vercel-Build gestartet. Seine CI ist unter den [aktuellen PR-Checks](https://github.com/justphilgud/pubquiz-web/pull/216/checks) nachvollziehbar. Kein Merge, kein Production-Deployment und kein Production-Backup.
+![Gehostete Buchungsfolie mit philgud.events und vollständig sichtbarem QR](assets/bingo-event-operations-fixed-slides-hosted/shared-outro-booking.png)
+
+![Gehosteter Kalender mit zwei vollständigen QR-Codes ohne Überlagerung](assets/bingo-event-operations-fixed-slides-hosted/shared-outro-calendar.png)
+
+[Gemeinsamer Editor](assets/bingo-event-operations-fixed-slides-hosted/shared-booking-editor.png) · [gespeicherte Einzelvorschau](assets/bingo-event-operations-fixed-slides-hosted/shared-booking-saved-preview.png). Das absichtlich einfache Logo im gehosteten Test ist ein synthetisches Fixture; die lokalen Designprüfungen verwenden die vorhandenen Designvorlagen.
+
+## Zusätzliche lokale Nachweise und Grenzen
+
+199 gezielte Tests bestanden; eine PostgreSQL-Prüfung lokal mangels Test-DB übersprungen und in der verbindlichen CI erfolgreich ausgeführt. TypeScript sowie ESLint sämtlicher geänderter Quelldateien ohne Warnungen bestanden. Drei native Browserprüfungen für feste Folien, persistente Pixelbilder und Bingo-Abend mit Folienpflege bestanden. Die eigentliche Upload-Route ist mit drei signierten Route-Tests abgesichert; ein externer Blob-Upload wurde hier nicht Ende-zu-Ende ausgeführt.
+
+Nativer Chrome vergleicht neun Folien in zwei Designs bei 1280×720, 1366×768, 1920×1080 und 900×1000 (**72 gepaarte Varianten**), zusätzlich 20 Quiz-Designfälle einschließlich tatsächlicher Komm.ONE-CSS. Schriftrollen und Buchungsgeometrie stimmen überein. QR-Codes werden in tatsächlicher gerenderter Größe decodiert. Derselbe DOM-Range-Prüfer prüft lokal und gehostet echte Textflächen, Clipping-Vorfahren und Überlagerungen; ein absichtlich erzeugter alter Fehler wird zuverlässig abgewiesen. Mit echter zweisekündiger WAV-Metadatenquelle zeigen Quiz und Bingo denselben Intro-Countdown `00:02`, ohne Spielstart oder hörbare Wiedergabe. Die Wiederaufnahme ist an den Bingo-Durchlauf gebunden. Ein separater unverändert wiederholter Audiotest bestand nach einmaligem Windows-Profil-Aufräumfehler.
+
+[Lokaler Layout-/QR-Bericht](assets/bingo-event-operations-fixed-slides/local-report.json) · [LOVD-Buchung](assets/bingo-event-operations-fixed-slides/lovd-ungegoogelt-booking-1280.png) · [Phil-Gud-Buchung](assets/bingo-event-operations-fixed-slides/phil-gud-booking-1280.png) · [Phil-Gud-Kalender](assets/bingo-event-operations-fixed-slides/phil-gud-calendar-1280.png).
+
+Physische Lautsprecher, echte Songs und browserübergreifende Geräteausgabe sind nicht durch synthetische Töne belegt. Physischer gelber Profil-Hover wurde lokal geprüft; der gehostete Browser meldet keine Hover-Fähigkeit. Individuelle besonders lange Redaktionstexte sind in der gespeicherten Vorschau zu prüfen. Diese Folienergänzung benötigt keine neue SQL-Migration und keine neue Abhängigkeit; die bereits im PR vorhandene additive AP1-Migration bleibt unverändert. AP6, Produktionsdaten und Schutzregeln bleiben unberührt.
+
+**Audit-Hinweis:** Die Zwischenpreview [47391172971](https://github.com/justphilgud/pubquiz-web/actions/runs/47391172971) zu `13f9554e` bestand Speicherung, QR-Decodierung und Integrität, wurde wegen des bei manueller Sichtprüfung erkannten Kalender-Overlays jedoch ausdrücklich nicht visuell abgenommen. Sie ist durch die obige korrigierte Preview ersetzt. Frühere Nachweise unten sind historische Ausgangsstände. Der abschließende Nachweiscommit ändert nur Dokumentation und Prüfartefakte; dafür wird kein zusätzlicher Preview-Build gestartet. Seine CI ist unter den [aktuellen PR-Checks](https://github.com/justphilgud/pubquiz-web/pull/216/checks) nachvollziehbar.
 
 ## Arbeitspakete
 
