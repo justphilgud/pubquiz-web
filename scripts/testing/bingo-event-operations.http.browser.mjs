@@ -57,7 +57,7 @@ try{
   const point=await evaluate(targetSession,`(()=>{const b=${find};b.scrollIntoView({block:'center'});const r=b.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}})()`);
   await call('Input.dispatchMouseEvent',{type:'mousePressed',...point,button:'left',clickCount:1},targetSession);await call('Input.dispatchMouseEvent',{type:'mouseReleased',...point,button:'left',clickCount:1},targetSession);
  };
- const startBingo=async()=>{await click('Bingo starten');await until(()=>evaluate(s,'document.querySelector("[role=dialog]")?.innerText.includes("Bingoabend starten?")'),'explicit start confirmation');await click('Bestätigen');await until(()=>evaluate(s,'document.body.innerText.includes("Intro läuft")'),'intro');};
+ const startBingo=async()=>{await click('Bingo starten');await until(()=>evaluate(s,'document.querySelector("[role=dialog]")?.innerText.includes("Bingoabend starten?")'),'explicit start confirmation');await click('Bestätigen');await until(async()=>{if(await evaluate(s,'document.body.innerText.includes("Nicht gespeichert.")'))throw Error('START_REJECTED_BY_APPLICATION');return evaluate(s,'document.body.innerText.includes("Intro läuft")');},'intro');};
  assert.ok(Number.isInteger(fixture.publicId));assert.ok(fixture.title.includes('synthetische'));
  const navigate=async(path,targetSession=s)=>{
   // Full reloads deliberately discard any late RSC navigation from the preceding save.
@@ -92,6 +92,7 @@ try{
  }catch(error){report.softFailures.push({phase,error:error.message});report.profileFailureState=await evaluate(s,`(()=>{const e=document.querySelector('.profile-menu-trigger');return {hovered:e.matches(':hover'),hoverCapable:matchMedia('(hover:hover)').matches,background:getComputedStyle(e).backgroundColor}})()`);await call('Input.dispatchKeyEvent',{type:'keyDown',key:'Escape'},s);}
  phase='ATOMIC_PUBLIC_SETTINGS';
  await setInput('#bingo-public-title','Öffentliche Bingo-Betrieb QA');
+ await setInput('#bingo-public-image',origin+'/medien/synthetic-bingo-operations/original.png');
  await evaluate(s,`(()=>{const e=document.querySelector('#bingo-settings input[type=checkbox]');if(!e.checked)e.click()})()`);
  await click('Veranstaltung speichern');
  await until(()=>evaluate(s,'!document.querySelector("#bingo-settings")'),'combined save returns to list');

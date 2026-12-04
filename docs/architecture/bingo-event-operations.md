@@ -22,9 +22,9 @@ Moderation und Präsentation übernehmen den neutralen Zustand und nach bewusste
 
 Auch die Bingo- und allgemeine Eventübersicht zeigen einen zuletzt zurückgesetzten Durchlauf wieder als „Vorbereitung“. Der reine Status-Reader erkennt dafür das bestehende Reset-Journalereignis, ohne einen neuen Durchlauf zu erzeugen. Ein normal abgeschlossener Durchlauf bleibt „Beendet“.
 
-## AP6: 15 neue Audiofragen
+## AP6: lesender Bestandsabgleich; Audiofragen zurückgestellt
 
-Vor Anlegen oder Zuordnen gilt der genaue Bestandsabgleich. Der lesend bestätigte Bestand weicht von der Auftragstabelle ab (u.a. Kugel 32 Eye of the Tiger, 38 I Wanna Dance with Somebody). Bis zur fachlichen Klärung werden diese Zuordnungen nicht umgeschrieben. Alte Songtextfragen, Weihnachtsinhalte, Karten und Antworttexte bleiben erhalten. Neue Fragen und Zuordnungen sind ausschließlich über authentifizierte Anwendungsoperationen mit redaktioneller Berechtigung und Validierung vorgesehen, zunächst isoliert. Fehlende Medien werden offen ausgewiesen; keine erfundenen Quellen und keine Production-Anlage vor eigener Freigabe.
+Die nachträgliche Auftragskorrektur ersetzt die ursprüngliche Anlage von 15 Audiofragen zunächst durch eine ausschließlich lesende Analyse aller 75 tatsächlichen Veranstaltungszuordnungen einschließlich Fragen, Templates, Dateien und Abspielrichtung sowie den Vergleich mit Content- und Druckfassungen. Der lesend bestätigte Bestand weicht von der Auftragstabelle ab (u.a. Kugel 32 Eye of the Tiger, 38 I Wanna Dance with Somebody). Bis zur ausdrücklichen redaktionellen Freigabe werden keine AP6-Fragen angelegt und keine Referenzen ersetzt. Alte Songtextfragen, Weihnachtsinhalte, Karten und Antworttexte bleiben erhalten. Eine spätere Anlage ist ausschließlich über authentifizierte Anwendungsoperationen mit redaktioneller Berechtigung und Validierung vorgesehen. Fehlende Medien werden offen ausgewiesen; keine erfundenen Quellen oder alternativen Songs.
 
 ## AP7–9: Medienzustand und Inhalte
 

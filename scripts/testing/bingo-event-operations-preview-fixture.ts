@@ -8,6 +8,7 @@ import {Prisma,PrismaClient} from '@/app/generated/prisma/client';
 import {PrismaPg} from '@prisma/adapter-pg';
 import {initialMatchingEntries,pixelVariants,type MatchingSet,type MatchingSource} from '@/app/bingo/preparation/matching';
 import {previewFixtureError} from './preview-fixture-error';
+import {isSafeTemplateAssetReference} from '@/app/rendering/presentationTemplates/presentationTemplateAssets';
 let phase='CONTEXT';
 const out='.artifacts/bingo-event-operations-preview';
 async function main(){
@@ -55,7 +56,11 @@ async function main(){
   await api.links.saveContentAssignment(user.id,{templateId:template.id,templateRevision:1,gameId:game.id,roundId:round.id});
   for(const r of prep.rounds){const current=await api.prep.readPreparation(user.id,game.id);await api.prep.writePreparation(user.id,{gameId:game.id,expectedSeriesId:series.id,revision:current.revision,operation:'generate',roundId:r.id,count:12,requestId:randomUUID()});}
   const previewOrigin=process.env.BINGO_EVENING_PREVIEW_URL;assert.match(previewOrigin??'',/^https:\/\/pubquiz-[a-z0-9]+-just-phil-gud\.vercel\.app$/);
-  await prisma.eventreihen.update({where:{eventreihe_id:series.id},data:{logo_url:previewOrigin+'/medien/synthetic-bingo-operations/original.png'}});
+  // Live design snapshots accept local or managed Blob assets, never an arbitrary
+  // Preview URL. The public calendar image is an independent HTTP override.
+  const liveLogo='/medien/synthetic-bingo-operations/original.png';
+  assert.ok(isSafeTemplateAssetReference(liveLogo));
+  await prisma.eventreihen.update({where:{eventreihe_id:series.id},data:{logo_url:liveLogo}});
   const cards=await prisma.bingo_cards.findMany({where:{series:{game_id:game.id}},orderBy:{id:'asc'}});
   mkdirSync(out,{recursive:true});writeFileSync(out+'/fixture.json',JSON.stringify({sha:process.env.DEPLOYMENT_SHA,gameId:game.id,publicId:game.publicId,title:game.title,seriesId:series.id,date:available.date,roundId:round.id,templateId:template.id,musicQuestionId:music.fragen_id,pixelQuestionId:pixel.fragen_id,pixelAssets:Object.fromEntries(pixelVariants.map(v=>[v,refs.get(v)!.assetId])),cards:cards.length,cardsSha256:createHash('sha256').update(JSON.stringify(cards)).digest('hex')},null,2));
   console.info('Created only new synthetic event-operations fixtures in the exact isolated Review database. No Production access and no AP6 song changes.');
