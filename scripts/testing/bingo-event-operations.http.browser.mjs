@@ -1,3 +1,4 @@
+/* eslint no-use-before-define: ["error", {"functions": false, "classes": true, "variables": true}] */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -70,9 +71,9 @@ try{
  assert.equal(await evaluate(s,'document.querySelectorAll("#bingo-settings form").length'),1);
  assert.equal(await evaluate(s,'document.querySelectorAll("[aria-label*=Teamzuordnung]").length'),0);
  phase='PROFILE_MENU';
- const profile=await evaluate(s,`(()=>{const e=document.querySelector('[aria-label="Benutzermenü öffnen"]'),r=e.getBoundingClientRect();return {background:getComputedStyle(e).backgroundColor,arrow:getComputedStyle(e.querySelector('svg')).color,x:r.x+r.width/2,y:r.y+r.height/2,avatar:[...e.querySelectorAll('*')].map(n=>getComputedStyle(n).backgroundColor)}})()`);
- assert.ok(['rgba(0, 0, 0, 0)','rgb(0, 0, 0)'].includes(profile.background));assert.equal(profile.arrow,'rgb(255, 255, 255)');assert.ok(profile.avatar.includes('rgb(246, 196, 220)'));
- await call('Input.dispatchMouseEvent',{type:'mouseMoved',x:profile.x,y:profile.y},s);
+ const profileStyle=await evaluate(s,`(()=>{const e=document.querySelector('[aria-label="Benutzermenü öffnen"]'),r=e.getBoundingClientRect();return {background:getComputedStyle(e).backgroundColor,arrow:getComputedStyle(e.querySelector('svg')).color,x:r.x+r.width/2,y:r.y+r.height/2,avatar:[...e.querySelectorAll('*')].map(n=>getComputedStyle(n).backgroundColor)}})()`);
+ assert.ok(['rgba(0, 0, 0, 0)','rgb(0, 0, 0)'].includes(profileStyle.background));assert.equal(profileStyle.arrow,'rgb(255, 255, 255)');assert.ok(profileStyle.avatar.includes('rgb(246, 196, 220)'));
+ await call('Input.dispatchMouseEvent',{type:'mouseMoved',x:profileStyle.x,y:profileStyle.y},s);
  await until(()=>evaluate(s,`getComputedStyle(document.querySelector('[aria-label="Benutzermenü öffnen"]')).backgroundColor==='rgb(240, 252, 22)'`),'yellow profile hover');
  await evaluate(s,`document.querySelector('[aria-label="Benutzermenü öffnen"]').click()`);assert.equal(await evaluate(s,'!!document.querySelector("[role=menu]")'),true);await evaluate(s,`document.querySelector('[aria-label="Benutzermenü öffnen"]').click()`);
  await call('Input.dispatchMouseEvent',{type:'mouseMoved',x:1,y:1},s);

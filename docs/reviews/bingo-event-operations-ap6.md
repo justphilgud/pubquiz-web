@@ -106,3 +106,5 @@ Die historischen 31–45-Kartentitel entsprechen bis auf den dokumentierten Tite
 ### Zusätzlicher vorlagenübergreifender Abgleich
 
 Alle drei aktuell gespeicherten Content-Definitionen wurden zusätzlich unabhängig vom Namen auf die 15 gebundenen Songtext-Fragen und auf normalisierte Kartenbegriffe der gewünschten 15er-Liste geprüft. Nur die bereits dokumentierte Definition „Film und Musik“ traf zu. Es gibt damit im geprüften zentralen Vorlagenbestand keinen weiteren Beleg für die neun fehlenden gewünschten Songtext-Zuordnungen. Diese Prüfung blieb ebenfalls strikt lesend mit `pubquiz_backup_reader`.
+
+Abschließende erneute Reader-Prüfung am 04.12.2026 um 10:35 Uhr Europe/Berlin: `transaction_read_only=on`, weiterhin 840 Karten mit identischer obiger Prüfsumme, zentrale Revision 3 und Veranstaltungszuordnung weiterhin exakt gleich; Konfigurationsprüfsumme ebenfalls unverändert. Keine AP6-Inhalte geändert.

@@ -64,7 +64,11 @@ Bei Zahl 38 ist die **bereits bestehende** Differenz zwischen langer eingefroren
 
 ## Gemeinsame Preview und noch offene Abnahme
 
-CI, PR-Link, Preview-Link, gehostete Ergebnisse und Screenshots werden nach deren tatsächlicher Ausführung eingetragen. Noch keine fachliche Abnahme oder Production-Empfehlung für AP6.
+[PR #216](https://github.com/justphilgud/pubquiz-web/pull/216). Anwendungsstand `8264f843521a23c782583f2c3435ff83b5db40e5`: sämtliche 26 Checks grün, darunter [CI](https://github.com/justphilgud/pubquiz-web/actions/runs/47305994941), [Safety](https://github.com/justphilgud/pubquiz-web/actions/runs/47305994834) und [Bridge](https://github.com/justphilgud/pubquiz-web/actions/runs/47305994988).
+
+Erste [isolierte Preview](https://pubquiz-2tfqvocpl-just-phil-gud.vercel.app), [Workflow 47307528181](https://github.com/justphilgud/pubquiz-web/actions/runs/47307528181): Herkunft, SHA, Review-Identität, additive Migration und Deployment erfolgreich. Die fehlende Preview-Environment-Branchregel wurde ausschließlich um den ausdrücklich genehmigten exakten Branch ergänzt; alle vorherigen Regeln und Schutzmetadaten sind unverändert. Kein Production-Environment verändert.
+
+Der erste gehostete Test brach noch vor dem Login an einem lokalen Variablenschatten im neuen Abnahmeskript ab. Browser-Profilpfad und Profilbutton-Messung tragen jetzt unterschiedliche Namen; eine strenge `no-use-before-define`-Prüfung schützt diesen Test zusätzlich. Die Anwendung war dabei noch nicht fachlich geprüft. Die korrigierte gehostete Prüfung und Screenshots werden nach tatsächlicher Ausführung ergänzt. Noch keine fachliche Abnahme oder Production-Empfehlung für AP6.
 
 Die gehostete Prüfung verwendet ausschließlich neue synthetische Veranstaltungen, Testtöne und geometrische Pixelbilder in der ausdrücklich freigegebenen Review-Datenbank. Sie verändert keinen echten Spielstand und keine echten Bewertungen.
 
