@@ -47,7 +47,7 @@ async function main(){
   }
   phase='AUTHORIZED_CENTRAL_MATCHING';
   const entries=initialMatchingEntries().map(e=>({...e,text:'QA Kartenbegriff '+e.number,keepNumber:false,sameText:false,answerKey:'custom',answerType:'PERSON' as const,presentation:{kind:'MEDIA' as const,source:refs.get('pixel_stage_2_image')!},pixelSources:pixelVariants.map(v=>refs.get(v)!)}));
-  const config:MatchingSet={version:2,name:'Mediensteuerung · synthetische QA',publication:'HIDDEN',special:{motto:'Geometrie und Testtöne',delaySeconds:0,imageSeconds:2},entries};
+  const config:MatchingSet={version:2,name:'Mediensteuerung · synthetische QA',publication:'HIDDEN',special:{motto:'Geometrie und Testtöne',delaySeconds:0,imageSeconds:5},entries};
   for(let i=0;i<3;i++){delete config.entries[i].pixelSources;config.entries[i].answerType=i===2?'SONG':'ARTIST';config.entries[i].presentation={kind:'MEDIA',source:refs.get(['music_original_audio','music_reverse_audio','music_bitcrush_audio'][i])!};}
   config.entries[3].initialPixelStage=1;
   const template=await api.content.saveRoundTemplate(user.id,{seriesId:series.id,name:config.name,target:25,config:null,sourceGameId:game.id});

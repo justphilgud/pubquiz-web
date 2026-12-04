@@ -37,7 +37,7 @@ try{
  ws=new WebSocket(endpoint);await new Promise((r,j)=>{ws.onopen=r;ws.onerror=j;});
  ws.onmessage=e=>{const m=JSON.parse(String(e.data));
  if(m.method==='Page.javascriptDialogOpening'){void call('Page.handleJavaScriptDialog',{accept:true},m.sessionId);return;}if(m.method==='Runtime.exceptionThrown'){const e=m.params.exceptionDetails;errors.push({phase,text:e.text,description:e.exception?.description??null,url:e.url??null,stack:e.stackTrace?.callFrames.slice(0,8).map(f=>({url:f.url,functionName:f.functionName,lineNumber:f.lineNumber}))??[]});}if(!m.id)return;const p=pending.get(m.id);pending.delete(m.id);if(m.error)p?.reject(Error(m.error.message));else p?.resolve(m.result??{});};
- const target=await call('Target.createTarget',{url:'about:blank'}),s=(await call('Target.attachToTarget',{targetId:target.targetId,flatten:true})).sessionId;moderatorSession=s;
+ const target=await call('Target.createTarget',{url:'about:blank',newWindow:true}),s=(await call('Target.attachToTarget',{targetId:target.targetId,flatten:true})).sessionId;moderatorSession=s;
  await call('Page.enable',{},s);await call('Runtime.enable',{},s);await call('Network.enable',{},s);await call('Emulation.setTimezoneOverride',{timezoneId:process.env.DEPLOYMENT_BRANCH==='codex/bingo-matching-hydration'?'Europe/Berlin':'UTC'},s);
  await call('Emulation.setDeviceMetricsOverride',{width:1366,height:1000,deviceScaleFactor:1,mobile:false},s);
  const matchingPath=`/bingo/${fixture.publicId}`;
@@ -49,6 +49,7 @@ try{
  report.browserCapabilities=await evaluate(s,`({timeZone:Intl.DateTimeFormat().resolvedOptions().timeZone,speechSupported:typeof window.speechSynthesis?.speak==='function'&&typeof SpeechSynthesisUtterance==='function',voiceLanguages:[...new Set((window.speechSynthesis?.getVoices()??[]).map(v=>v.lang))]})`);
  const runtime=await evaluate(s,"fetch('/api/admin/monitoring',{cache:'no-store'}).then(r=>r.json())");assert.equal(runtime.release,fixture.sha);assert.equal(runtime.environment,'preview');assert.equal(runtime.db.ok,true);
  const click=async(text,targetSession=s)=>{
+  await call('Page.bringToFront',{},targetSession);
   // Every Quiz card keeps its own closed dialog in the DOM. Only a visible
   // button can be the user's intended target; hidden copies may be disabled.
   const find=`[...document.querySelectorAll('button')].find(e=>e.textContent.trim()===${JSON.stringify(text)}&&e.getClientRects().length>0)`;
@@ -56,6 +57,7 @@ try{
   const point=await evaluate(targetSession,`(()=>{const b=${find};b.scrollIntoView({block:'center'});const r=b.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}})()`);
   await call('Input.dispatchMouseEvent',{type:'mousePressed',...point,button:'left',clickCount:1},targetSession);await call('Input.dispatchMouseEvent',{type:'mouseReleased',...point,button:'left',clickCount:1},targetSession);
  };
+ const startBingo=async()=>{await click('Bingo starten');await until(()=>evaluate(s,'document.querySelector("[role=dialog]")?.innerText.includes("Bingoabend starten?")'),'explicit start confirmation');await click('Bestätigen');await until(()=>evaluate(s,'document.body.innerText.includes("Intro läuft")'),'intro');};
  assert.ok(Number.isInteger(fixture.publicId));assert.ok(fixture.title.includes('synthetische'));
  const navigate=async(path,targetSession=s)=>{
   // Full reloads deliberately discard any late RSC navigation from the preceding save.
@@ -63,7 +65,7 @@ try{
   const marker=randomUUID();await evaluate(targetSession,`window.__operationsNavigation=${JSON.stringify(marker)}`);await call('Page.navigate',{url:origin+path},targetSession);await until(()=>evaluate(targetSession,`window.__operationsNavigation!==${JSON.stringify(marker)}&&document.readyState==='complete'`),'new document '+path);
  };
  const setInput=async(selector,value)=>evaluate(s,`(()=>{const e=document.querySelector(${JSON.stringify(selector)});if(!e)throw Error('Missing input');Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(e,${JSON.stringify(value)});e.dispatchEvent(new Event('input',{bubbles:true}));})()`);
- const shot=async(name,targetSession=s)=>{const image=await call('Page.captureScreenshot',{format:'png',captureBeyondViewport:false},targetSession);fs.writeFileSync(`${out}/${name}.png`,Buffer.from(image.data,'base64'));};
+ const shot=async(name,targetSession=s)=>{await call('Page.bringToFront',{},targetSession);const image=await call('Page.captureScreenshot',{format:'png',captureBeyondViewport:false},targetSession);fs.writeFileSync(`${out}/${name}.png`,Buffer.from(image.data,'base64'));};
  phase='NAVIGATION_AND_TEAMS';
  assert.equal(await evaluate(s,'!!document.querySelector("#game-teams")'),false);
  assert.equal(await evaluate(s,'document.body.innerText.includes("Kalenderangaben speichern")'),false);
@@ -112,9 +114,9 @@ try{
  await selectStage(5,2);await click('Zuordnungssatz speichern');await until(()=>evaluate(s,'document.body.innerText.includes("Keine ungespeicherten Änderungen")'),'default restored');await shot('initial-pixel-stage');
  phase='TWO_WINDOWS_START';
  await navigate(`/bingo/${fixture.publicId}/moderation`);await until(()=>evaluate(s,'[...document.querySelectorAll("button")].some(b=>b.textContent==="Bingo starten")'),'start header');
- const publicTarget=await call('Target.createTarget',{url:origin+`/bingo/${fixture.publicId}/praesentation`}),audience=(await call('Target.attachToTarget',{targetId:publicTarget.targetId,flatten:true})).sessionId;
+ const publicTarget=await call('Target.createTarget',{url:origin+`/bingo/${fixture.publicId}/praesentation`,newWindow:true}),audience=(await call('Target.attachToTarget',{targetId:publicTarget.targetId,flatten:true})).sessionId;
  await call('Page.enable',{},audience);await call('Runtime.enable',{},audience);await call('Emulation.setDeviceMetricsOverride',{width:1366,height:768,deviceScaleFactor:1,mobile:false},audience);
- await click('Bingo starten');await until(()=>evaluate(s,'document.body.innerText.includes("Intro läuft")'),'intro');await click('Runde 1 anzeigen');await click('Runde starten');
+ await startBingo();await click('Runde 1 anzeigen');await click('Runde starten');
  const draw=async number=>{await setInput('[aria-label="Neue Zahl"]',String(number));await until(()=>evaluate(s,'!document.querySelector("[aria-label=\\\"Zahl veröffentlichen\\\"]").disabled'),'publish enabled');await evaluate(s,'document.querySelector("[aria-label=\\\"Zahl veröffentlichen\\\"]").click()');await until(()=>evaluate(s,'document.querySelector("[aria-label=\\\"Neue Zahl\\\"]").value===""'),'draw acknowledged');};
  await draw(7);await click('Nächste Runde →');
  await until(()=>evaluate(s,'!!document.querySelector("[role=dialog]")||document.body.innerText.includes("Runde starten")'),'round transition');
@@ -127,9 +129,9 @@ try{
  await click('Vorwärts abspielen');await until(()=>evaluate(audience,'!!document.querySelector("audio")&&!document.querySelector("audio").paused&&document.querySelector("audio").currentTime>0'),'forward plays');
  await until(()=>evaluate(s,'document.body.innerText.includes("Wiedergabe läuft")'),'confirmed audio status');
  await evaluate(audience,'window.__priorAudio=document.querySelector("audio")');await click('Rückwärts abspielen');
- await until(()=>evaluate(audience,'!!document.querySelector("audio")&&document.querySelector("audio")!==window.__priorAudio&&document.querySelector("audio").currentSrc.startsWith("blob:")'),'reversed actual clip');assert.equal(await evaluate(audience,'window.__priorAudio.paused'),true);
- const reverseEvidence=await evaluate(audience,`(async()=>{const a=document.querySelector('audio'),c=new OfflineAudioContext(1,1,16000),d=await c.decodeAudioData(await (await fetch(a.currentSrc)).arrayBuffer());return {seconds:d.duration,frames:d.length,channels:d.numberOfChannels,playing:!a.paused,audioElements:document.querySelectorAll('audio').length}})()`);assert.equal(reverseEvidence.audioElements,1);assert.ok(Math.abs(reverseEvidence.seconds-3)<.01);report.reverseEvidence=reverseEvidence;
- await click('Stopp');await until(()=>evaluate(audience,'!document.querySelector("audio")'),'stopped audio removed');assert.equal(await evaluate(audience,'window.__priorAudio.paused'),true);await until(()=>evaluate(s,'document.body.innerText.includes("Gestoppt")'),'confirmed stop');
+ await until(()=>evaluate(audience,'!!document.querySelector("audio")&&document.querySelector("audio")!==window.__priorAudio&&document.querySelector("audio").currentSrc.startsWith("blob:")&&!document.querySelector("audio").paused&&document.querySelector("audio").currentTime>0'),'reversed actual clip');assert.equal(await evaluate(audience,'window.__priorAudio.paused'),true);await evaluate(audience,'window.__reverseAudio=document.querySelector("audio")');
+ const reverseEvidence=await evaluate(audience,`(async()=>{const a=document.querySelector('audio'),c=new OfflineAudioContext(1,1,16000),d=await c.decodeAudioData(await (await fetch(a.currentSrc)).arrayBuffer());return {seconds:d.duration,frames:d.length,channels:d.numberOfChannels,playing:!a.paused,audioElements:document.querySelectorAll('audio').length}})()`);assert.equal(reverseEvidence.audioElements,1);assert.ok(Math.abs(reverseEvidence.seconds-12)<.01);assert.equal(reverseEvidence.playing,true);report.reverseEvidence=reverseEvidence;
+ await click('Stopp');await until(()=>evaluate(audience,'!document.querySelector("audio")'),'stopped audio removed');assert.equal(await evaluate(audience,'window.__reverseAudio.paused'),true);await until(()=>evaluate(s,'document.body.innerText.includes("Gestoppt")'),'confirmed stop');
  await draw(2);await until(()=>evaluate(audience,'!!document.querySelector("audio")'),'configured reverse first play');await click('Vorwärts abspielen');await until(()=>evaluate(audience,'document.querySelector("audio")?.currentSrc.startsWith("blob:")'),'reverse source played forward');
  await draw(3);await until(()=>evaluate(s,'document.body.innerText.includes("Rätsel erneut zeigen/abspielen")'),'8bit replay remains');await click('Rätsel erneut zeigen/abspielen');
  report.checks.push('Automatic configured audio; explicit forward/reverse/repeat/stop in presentation only; decoded reversed WAV and old element paused, one audio node; actual same-browser playback and stop confirmation; existing 8-bit replay retained. Synthetic tones only, no real-song claim.');
@@ -148,7 +150,7 @@ try{
  phase='RESET_AND_RESTART';
  await click('Bingo zurücksetzen');await until(()=>evaluate(s,'!!document.querySelector("[role=dialog]")'),'reset confirmation');assert.ok(await evaluate(s,'document.querySelector("[role=dialog]").innerText.includes("Karten, Prüfcodes, Inhalte, Medien und Einstellungen bleiben erhalten")'));await click('Bestätigen');
  await until(()=>evaluate(s,'document.body.innerText.includes("Bereit zum Start")'),'moderation reset');await until(()=>evaluate(audience,'!document.querySelector("audio")&&!document.querySelector("[alt=\\\"Rätselbild\\\"]")'),'presentation reset');
- await click('Bingo starten');await click('Runde 1 anzeigen');await click('Runde starten');await draw(7);
+ await startBingo();await click('Runde 1 anzeigen');await click('Runde starten');await draw(7);
  await until(()=>evaluate(audience,'document.querySelector("[data-number=\\\"7\\\"]")?.getAttribute("data-state")==="current"'),'already open presentation follows fresh run');
  await shot('fresh-run-same-cards');await shot('fresh-presentation',audience);
  report.checks.push('Explicit reset confirmation; both windows clear media/state; fresh restart follows in already open presentation and reuses the same cards. Database postcheck verifies all card rows and codes byte-identical.');
@@ -159,7 +161,7 @@ try{
  assert.deepEqual(transport.state.errors,[]);assert.equal(transport.state.denied,0);assert.deepEqual(errors,[]);assert.deepEqual(report.softFailures,[]);report.status='PASS';
 }catch(error){
  report.status='FAIL';report.error=error.message;report.phase=phase;
- if(moderatorSession){try{report.visibleText=await evaluate(moderatorSession,'document.body?.innerText.slice(0,6000)');report.controls=await evaluate(moderatorSession,'({selects:[...document.querySelectorAll("select")].map(e=>({label:e.closest("label")?.firstChild?.textContent,value:e.value})),buttons:[...document.querySelectorAll("button")].slice(0,35).map(e=>({text:e.textContent,disabled:e.disabled}))})');const failure=await call('Page.captureScreenshot',{format:'png',captureBeyondViewport:false,fromSurface:false},moderatorSession,15000);fs.writeFileSync(`${out}/failure.png`,Buffer.from(failure.data,'base64'));}catch{report.diagnosticsUnavailable=true;}}
+ if(moderatorSession){try{report.visibleText=await evaluate(moderatorSession,'document.body?.innerText.slice(0,6000)');report.controls=await evaluate(moderatorSession,'({selects:[...document.querySelectorAll("select")].map(e=>({label:e.closest("label")?.firstChild?.textContent,value:e.value})),buttons:[...document.querySelectorAll("button")].slice(0,35).map(e=>({text:e.textContent,disabled:e.disabled}))})');await call('Page.bringToFront',{},moderatorSession);const failure=await call('Page.captureScreenshot',{format:'png',captureBeyondViewport:false},moderatorSession,15000);fs.writeFileSync(`${out}/failure.png`,Buffer.from(failure.data,'base64'));}catch{report.diagnosticsUnavailable=true;}}
  throw error;
 }
 finally{
