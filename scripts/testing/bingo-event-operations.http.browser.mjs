@@ -57,7 +57,11 @@ try{
   await call('Input.dispatchMouseEvent',{type:'mousePressed',...point,button:'left',clickCount:1},targetSession);await call('Input.dispatchMouseEvent',{type:'mouseReleased',...point,button:'left',clickCount:1},targetSession);
  };
  assert.ok(Number.isInteger(fixture.publicId));assert.ok(fixture.title.includes('synthetische'));
- const navigate=async(path,targetSession=s)=>{const marker=randomUUID();await evaluate(targetSession,`window.__operationsNavigation=${JSON.stringify(marker)}`);await call('Page.navigate',{url:origin+path},targetSession);await until(()=>evaluate(targetSession,`window.__operationsNavigation!==${JSON.stringify(marker)}&&document.readyState==='complete'`),'new document '+path);};
+ const navigate=async(path,targetSession=s)=>{
+  // Full reloads deliberately discard any late RSC navigation from the preceding save.
+  await call('Page.navigate',{url:'about:blank'},targetSession);await until(()=>evaluate(targetSession,"location.href==='about:blank'&&document.readyState==='complete'"),'neutral document');
+  const marker=randomUUID();await evaluate(targetSession,`window.__operationsNavigation=${JSON.stringify(marker)}`);await call('Page.navigate',{url:origin+path},targetSession);await until(()=>evaluate(targetSession,`window.__operationsNavigation!==${JSON.stringify(marker)}&&document.readyState==='complete'`),'new document '+path);
+ };
  const setInput=async(selector,value)=>evaluate(s,`(()=>{const e=document.querySelector(${JSON.stringify(selector)});if(!e)throw Error('Missing input');Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(e,${JSON.stringify(value)});e.dispatchEvent(new Event('input',{bubbles:true}));})()`);
  const shot=async(name,targetSession=s)=>{const image=await call('Page.captureScreenshot',{format:'png',captureBeyondViewport:false},targetSession);fs.writeFileSync(`${out}/${name}.png`,Buffer.from(image.data,'base64'));};
  phase='NAVIGATION_AND_TEAMS';
@@ -94,6 +98,7 @@ try{
  assert.equal(firstPublic.location,'Synthetischer Reihenort');assert.equal(firstPublic.description,'Öffentliche synthetische Reihenbeschreibung');assert.equal(firstPublic.imageUrl,origin+'/medien/synthetic-bingo-operations/original.png');assert.equal(firstPublic.reservationUrl,'https://example.invalid/reservieren');
  await navigate(`/bingo?series=${fixture.seriesId}&edit=${fixture.publicId}#bingo-settings`);await until(()=>evaluate(s,'!!document.querySelector("#bingo-event-date")'),'settings reopen');
  const nextDate=fixture.date.slice(0,8)+'02';await setInput('#bingo-event-date',nextDate);await setInput('#bingo-public-venue','Eigener synthetischer Ort');await click('Veranstaltung speichern');
+ await until(()=>evaluate(s,'!document.querySelector("#bingo-settings")'),'date save returns to list');
  await until(async()=>(await published())?.date===nextDate,'published date change');const nextPublic=await published();assert.equal(nextPublic.uid,firstPublic.uid);assert.equal(nextPublic.location,'Eigener synthetischer Ort');assert.ok(nextPublic.sequence>firstPublic.sequence);
  await navigate(`/bingo?series=${fixture.seriesId}&edit=${fixture.publicId}#bingo-settings`);await until(()=>evaluate(s,'!!document.querySelector("#bingo-event-title")'),'settings reloaded');await shot('settings-and-profile');
  report.checks.push('One settings form above the list; no Bingo team UI; atomic public save/date update with stable calendar UID and inherited metadata without starting; UUID and numeric paths work. Profile evidence and independent failures recorded separately.');
@@ -148,6 +153,8 @@ try{
  await shot('fresh-run-same-cards');await shot('fresh-presentation',audience);
  report.checks.push('Explicit reset confirmation; both windows clear media/state; fresh restart follows in already open presentation and reuses the same cards. Database postcheck verifies all card rows and codes byte-identical.');
  await click('Bingo zurücksetzen');await click('Bestätigen');await until(()=>evaluate(s,'document.body.innerText.includes("Bereit zum Start")'),'prepared handoff after fresh-run proof');
+ await navigate(`/bingo?series=${fixture.seriesId}`);
+ await until(()=>evaluate(s,`[...document.querySelectorAll('article')].some(e=>e.innerText.includes(${JSON.stringify(fixture.title)})&&e.innerText.includes('Vorbereitung')&&!e.innerText.includes('Beendet'))`),'reset overview is prepared');await shot('reset-overview-prepared');
  await navigate(`/bingo/${fixture.publicId}/karten`);await until(()=>evaluate(s,'document.body.innerText.includes("Karten und PDF")'),'numeric cards path');await shot('numeric-card-navigation');
  assert.deepEqual(transport.state.errors,[]);assert.equal(transport.state.denied,0);assert.deepEqual(errors,[]);assert.deepEqual(report.softFailures,[]);report.status='PASS';
 }catch(error){

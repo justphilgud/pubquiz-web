@@ -15,7 +15,7 @@ Geprüft mit `pubquiz_backup_reader` in einer ausdrücklich schreibgeschützten 
 
 Fragen anhand akzeptierter Lösungen und tatsächlicher Vorlagen gesucht, einschließlich strukturierter Antwortfelder und klassischer Antworten. Erweiterte Suche toleriert Satzzeichen, Groß-/Kleinschreibung und Titelzusätze. Die Interpreten stammen aus dem Auftrag; sie sind im gefundenen Songtextbestand kein unabhängig bestätigtes separates Antwortfeld.
 
-| Gewünschter Song | Interpret laut Auftrag | Richtung | Tatsächlich gebundene Kugel / Frage |
+| Gewünschter Song | Interpret laut Auftrag | Gewünschte Audio-Richtung | Tatsächlich gebundene Kugel / Frage |
 |---|---|---|---|
 | It's Raining Men | The Weather Girls | rückwärts | 31 / #1947 |
 | I Will Survive | Gloria Gaynor | rückwärts | 35 / #1951 |
@@ -33,7 +33,7 @@ Fragen anhand akzeptierter Lösungen und tatsächlicher Vorlagen gesucht, einsch
 | Love Shack | The B-52s | vorwärts | Kein passender Fund |
 | Let Me Entertain You | Robbie Williams | vorwärts | Kein passender Fund |
 
-Die sechs gebundenen Fragen verwenden `uebersetzt_vorgelesen`. Zusätzlich existieren ungebundene Titel-Dubletten #1995/#1996/#1997/#1998/#1999/#2003 mit derselben Vorlage; sie ersetzen keine bestätigte Abendzuordnung. Für Livin' on a Prayer finden sich außerdem #1382 (`musik`) und #1817 (dynamische Vorlage), ebenfalls kein Beleg für weitere gebundene Songtext-Aufgaben.
+Die Richtungsspalte enthält den redaktionellen Wunsch, keine vorhandene Audio-Konfiguration. Die sechs gebundenen Fragen verwenden derzeit `uebersetzt_vorgelesen` und Browser-Vorlesen. Zusätzlich existieren ungebundene Titel-Dubletten #1995/#1996/#1997/#1998/#1999/#2003 mit derselben Vorlage; sie ersetzen keine bestätigte Abendzuordnung. Für Livin' on a Prayer finden sich außerdem #1382 (`musik`) und #1817 (dynamische Vorlage), ebenfalls kein Beleg für weitere gebundene Songtext-Aufgaben.
 
 ## Die übrigen unverändert zu erhaltenden Aufgaben
 
@@ -108,3 +108,5 @@ Die historischen 31–45-Kartentitel entsprechen bis auf den dokumentierten Tite
 Alle drei aktuell gespeicherten Content-Definitionen wurden zusätzlich unabhängig vom Namen auf die 15 gebundenen Songtext-Fragen und auf normalisierte Kartenbegriffe der gewünschten 15er-Liste geprüft. Nur die bereits dokumentierte Definition „Film und Musik“ traf zu. Es gibt damit im geprüften zentralen Vorlagenbestand keinen weiteren Beleg für die neun fehlenden gewünschten Songtext-Zuordnungen. Diese Prüfung blieb ebenfalls strikt lesend mit `pubquiz_backup_reader`.
 
 Abschließende erneute Reader-Prüfung am 04.12.2026 um 10:35 Uhr Europe/Berlin: `transaction_read_only=on`, weiterhin 840 Karten mit identischer obiger Prüfsumme, zentrale Revision 3 und Veranstaltungszuordnung weiterhin exakt gleich; Konfigurationsprüfsumme ebenfalls unverändert. Keine AP6-Inhalte geändert.
+
+**Folge für spätere Inhaltsbearbeitung:** Der bestehende Writer `assertPrintedContent` vergleicht über `samePrintedCardTerms` sämtliche 75 Beschriftungen exakt mit den eingefrorenen Kartensätzen, bevor eine zentrale Änderung weitergegeben wird. Aus dem lesenden Befund und diesem Codevertrag folgt, dass die bestehende Differenz bei 38 auch das Speichern nur ergänzter Pixelvarianten blockieren würde. Dies wurde nicht durch einen produktiven Schreibversuch erprobt. Keine Lockerung des Guards, keine nachträgliche Druckfassung und keine Textkorrektur vorgenommen. Die Anwendungen aus AP7–AP9 können isoliert mit konsistenten synthetischen Zuordnungen geprüft werden; der konkrete Film-und-Musik-Bestand benötigt vor späterer Inhaltsbearbeitung eine ausdrückliche Klärung dieser Druckreferenz.

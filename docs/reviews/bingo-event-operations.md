@@ -36,10 +36,12 @@ Wesentliche Dateigruppen:
 | Prüfung | Ergebnis |
 |---|---|
 | TypeScript `tsc --noEmit` | Bestanden |
-| ESLint geänderte Quelldateien, keine Warnungen erlaubt | Bestanden: 105 Quelldateien, 0 Fehler und 0 Warnungen |
+| ESLint geänderte Quelldateien, keine Warnungen erlaubt | Bestanden, einschließlich der inkrementellen Korrekturen: 0 Fehler und 0 Warnungen |
 | Next.js Production-Build | Bestanden mit ausschließlich lokaler synthetischer Datenbankkonfiguration |
 | Fach-/Plan-/Workflow-/Browser-Ausdrucktests | 68 gezielte Tests bestanden; zusätzliche gezielte Zustands-, Matching-, Kalender- und Renderingtests bestanden |
 | Echte Chrome-Regressionen | Fünf Prüfungen bestanden: Matching-Wiedergabe, Spezialpräsentation, Matching-Editor, Hydrierung mit fremder Zeitzone, SourcePicker |
+| Lokales Profilmenü mit gebautem CSS | Formular-Anker reproduziert; Sichtbar-Scrollen, echter gelber Maus-Hover, Dropdown und Escape bestanden |
+| Reset-Status der Übersichten | Lokale Regression bestanden: neuester Reset = Vorbereitung, normales Ende = Beendet; Lauf-/Pause-/Zwischenrundenstatus unverändert; keine Initialisierung durch Listenlesen |
 | Gesamte PostgreSQL-Bingo-Abnahme | Bestanden, einschließlich bestehender Lifecycle-, Karten-, Wildcard-, Content-, Berechtigungs- und synthetischer Dump/Restore-Prüfungen |
 | Exakte Schema-Delta-/Rückprobe | Bestanden in wegwerfbarer lokaler Datenbank |
 | AP6-CSV | 75 eindeutige Zahlen 1–75, 15 Spalten, Referenzen gegen Reader-Nachweis geprüft, UTF-8/BOM und Semikolon; keine Formelfelder |
@@ -70,6 +72,10 @@ Erste [isolierte Preview](https://pubquiz-2tfqvocpl-just-phil-gud.vercel.app), [
 
 Der erste gehostete Test brach noch vor dem Login an einem lokalen Variablenschatten im neuen Abnahmeskript ab. Browser-Profilpfad und Profilbutton-Messung tragen jetzt unterschiedliche Namen; eine strenge `no-use-before-define`-Prüfung schützt diesen Test zusätzlich. Die Anwendung war dabei noch nicht fachlich geprüft. Die korrigierte gehostete Prüfung und Screenshots werden nach tatsächlicher Ausführung ergänzt. Noch keine fachliche Abnahme oder Production-Empfehlung für AP6.
 
+Weiterer gehosteter Teilnachweis für `cf4d5308`, [Lauf 47316685322](https://github.com/justphilgud/pubquiz-web/actions/runs/47316685322): Login, geschützte Runtime-/DB-Identität, UUID-/Kurzpfade, gemeinsames Formular, Profilfarben/Dropdown, Veröffentlichung mit vererbten Angaben und Datumsänderung erfolgreich. Dieser Linux-Headless-Browser meldet `(hover:hover)=false`; trotz echtem DOM-Hover bleibt deshalb die CSS-Hover-Regel inaktiv. Die physische gelbe Hover-Farbe ist separat lokal mit realer Komponente und gebautem CSS geprüft, kein behaupteter gehosteter Hover-Nachweis. Der Browserlauf stoppte anschließend beim konkurrierenden Wechsel nach dem Speichern; der Test wartet jetzt auf die Rückkehr zur Liste und trennt bewusste Voll-Reloads über ein neutrales Dokument von verspäteter RSC-Navigation. Unabhängige Profilfehler werden gesammelt und lassen die Abnahme weiterhin fehlschlagen.
+
+Beim ergänzenden Read-Model-Abgleich wurde eine tatsächliche Reset-Anzeige korrigiert: Der bestehende Status-Reader erkannte den fachlich zurückgesetzten, technisch beendeten Durchlauf bislang nur als „Beendet“. Er zeigt ihn nun in beiden Übersichten wieder als „Vorbereitung“, ohne einen Durchlauf anzulegen. Eigene Regression und zusätzlicher gehosteter Nachweis sind Bestandteil desselben PRs.
+
 Die gehostete Prüfung verwendet ausschließlich neue synthetische Veranstaltungen, Testtöne und geometrische Pixelbilder in der ausdrücklich freigegebenen Review-Datenbank. Sie verändert keinen echten Spielstand und keine echten Bewertungen.
 
 Bekannte Grenzen:
@@ -77,7 +83,9 @@ Bekannte Grenzen:
 - Browser-Autoplay kann eine bewusste Aktivierung im Präsentationsfenster verlangen. Der vorhandene Aktivierungsablauf bleibt erhalten. Physische Lautsprecher und echte Musikaufnahmen sind durch synthetische Audiotests nicht abgenommen.
 - Die Moderation zeigt nur bei frischer Rückmeldung im selben Browser einen bestätigten Wiedergabestatus. Über andere Geräte meldet sie wahrheitsgemäß den angeforderten Zustand; kein vorgetäuschtes Abspielsignal.
 - Bestehende Pixelzuordnungen mit nur einer eingefrorenen Stufe benötigen das bewusste Ergänzen tatsächlich vorhandener Varianten und Speichern vor dem Spielstart. Fehlende Dateien bleiben gesperrt. Laufende und historische Fassungen werden nicht verändert.
+- Im konkreten Film-und-Musik-Bestand würde die bestehende Drucktext-Differenz bei Zahl 38 nach dem unveränderten exakten Karten-Guard auch das Speichern ergänzter Pixelvarianten blockieren. Das ist aus lesendem Bestand und Writer-Code abgeleitet, kein produktiver Schreibversuch. Vor einer späteren Inhaltsbearbeitung ist die Druckreferenz redaktionell zu klären; keine automatische Reparatur oder Lockerung.
 - Neue Abendbefehle betreffen V2; Legacy-V1-Journale werden nicht umgeschrieben. Ein Reset erhält das Hintergrundjournal und bindet private historische Zusatzdaten weiter an deren alten Durchlauf.
+- Nach einer später freigegebenen Veröffentlichung müssen noch auf altem Anwendungscode laufende Browserfenster neu geladen werden, bevor neue Matchingfelder oder Journalbefehle genutzt werden. Die automatische Reset-/Neustart-Synchronisierung ist für Fenster der neuen Anwendung geprüft; alte strenge Parser kennen die Erweiterungen nicht.
 - Die tatsächliche physisch gedruckte Datei lässt sich aus Datenbankeinträgen allein nicht bestätigen.
 
 Production bleibt unverändert. Eine spätere Veröffentlichung braucht fachliche Freigabe und den bestehenden geschützten Release-Ablauf.

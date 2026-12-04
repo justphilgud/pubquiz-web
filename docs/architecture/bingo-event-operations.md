@@ -20,6 +20,8 @@ Der vorhandene V2-Start bleibt zuständig. Zurücksetzen erfordert Sicherheitsab
 
 Moderation und Präsentation übernehmen den neutralen Zustand und nach bewusstem Start den neuen Durchlauf. Verschiedene Run-IDs dürfen nur aufgrund bestätigten Serverzustands gewechselt werden; verspätete alte Antworten dürfen keinen neueren Stand überschreiben.
 
+Auch die Bingo- und allgemeine Eventübersicht zeigen einen zuletzt zurückgesetzten Durchlauf wieder als „Vorbereitung“. Der reine Status-Reader erkennt dafür das bestehende Reset-Journalereignis, ohne einen neuen Durchlauf zu erzeugen. Ein normal abgeschlossener Durchlauf bleibt „Beendet“.
+
 ## AP6: 15 neue Audiofragen
 
 Vor Anlegen oder Zuordnen gilt der genaue Bestandsabgleich. Der lesend bestätigte Bestand weicht von der Auftragstabelle ab (u.a. Kugel 32 Eye of the Tiger, 38 I Wanna Dance with Somebody). Bis zur fachlichen Klärung werden diese Zuordnungen nicht umgeschrieben. Alte Songtextfragen, Weihnachtsinhalte, Karten und Antworttexte bleiben erhalten. Neue Fragen und Zuordnungen sind ausschließlich über authentifizierte Anwendungsoperationen mit redaktioneller Berechtigung und Validierung vorgesehen, zunächst isoliert. Fehlende Medien werden offen ausgewiesen; keine erfundenen Quellen und keine Production-Anlage vor eigener Freigabe.
