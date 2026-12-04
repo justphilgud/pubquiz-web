@@ -25,7 +25,7 @@ function systemTemplates(): ManagedPresentationTemplate[] {
         name:
           ({
             "phil-gud": "Phil Gud",
-            "ungegoogelt-default": "ungegoogelt Neon",
+            "ungegoogelt-default": "philgud.events Neon",
             "birthday-reference": "Storybook",
             "lovd-ungegoogelt": "LOVD × Phil Gud",
             "komm-one-pubquiz": "Komm.ONE PubQuiz",
@@ -33,7 +33,7 @@ function systemTemplates(): ManagedPresentationTemplate[] {
         description:
           ({
             "phil-gud": "Originale Phil-Gud-Markenwelt der Website mit lokal geladener Markenschrift.",
-            "ungegoogelt-default": "Mehrfarbige ungegoogelt-Neonbühne auf dunkler Fläche.",
+            "ungegoogelt-default": "Mehrfarbige philgud.events-Neonbühne auf dunkler Fläche.",
             "birthday-reference":
               "Persönliches Referenzdesign für hochwertige, redaktionelle Erinnerungsquizze.",
             "lovd-ungegoogelt":

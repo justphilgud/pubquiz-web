@@ -13,7 +13,7 @@ const INITIAL_FIXED_SLIDE_ACTION_STATE: FixedSlideActionState = {
   message: "",
 };
 
-type EditorItem = {
+export type EditorItem = {
   id: string;
   title: string;
   description: string;
@@ -28,6 +28,7 @@ export function FixedSlideEditor({
   initialItemId,
   items,
   backHref,
+  backLabel="Zurück zur Quizpflege",
 }: {
   eyebrow: string;
   title: string;
@@ -35,6 +36,7 @@ export function FixedSlideEditor({
   initialItemId: string;
   items: EditorItem[];
   backHref: string;
+  backLabel?: string;
 }) {
   const [activeItemId, setActiveItemId] = useState(initialItemId);
 
@@ -55,7 +57,7 @@ export function FixedSlideEditor({
             href={backHref}
             className="mt-4 inline-flex min-h-11 items-center rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold shadow-sm"
           >
-            Zurück zur Quizpflege
+            {backLabel}
           </a>
         </header>
 
@@ -133,13 +135,13 @@ export function FixedSlideEditor({
   );
 }
 
-function SaveButton() {
+function SaveButton({disabled=false}:{disabled?:boolean}) {
   const { pending } = useFormStatus();
 
   return (
     <button
       type="submit"
-      disabled={pending}
+      disabled={pending||disabled}
       className="min-h-11 rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-bold text-white disabled:cursor-wait disabled:opacity-60"
     >
       {pending ? "Wird gespeichert …" : "Slide speichern"}
@@ -151,6 +153,9 @@ export function FixedSlideForm({
   action,
   previewHref,
   children,
+  readOnly=false,
+  busy=false,
+  onDirtyChange,
 }: {
   action: (
     state: FixedSlideActionState,
@@ -158,24 +163,26 @@ export function FixedSlideForm({
   ) => Promise<FixedSlideActionState>;
   previewHref: string;
   children: ReactNode;
+  readOnly?:boolean;
+  busy?:boolean;
+  onDirtyChange?:(dirty:boolean)=>void;
 }) {
-  const [state, formAction] = useActionState(
-    action,
+  const [dirty, setDirty] = useState(false);
+  const [state, formAction,pending] = useActionState(
+    async(previous:FixedSlideActionState,data:FormData)=>{const result=await action(previous,data);if(result.status==="success"){setDirty(false);onDirtyChange?.(false);}return result;},
     INITIAL_FIXED_SLIDE_ACTION_STATE,
   );
-  const [dirty, setDirty] = useState(false);
 
   return (
     <form
       action={formAction}
-      onChange={() => setDirty(true)}
-      onSubmit={() => setDirty(false)}
+      onChange={() => {setDirty(true);onDirtyChange?.(true);}}
       className="space-y-5"
     >
-      {children}
+      <fieldset disabled={readOnly||pending||busy} className="space-y-5">{children}</fieldset>
 
       <div className="flex flex-wrap items-center gap-3 border-t border-slate-200 pt-5">
-        <SaveButton />
+        <SaveButton disabled={readOnly||busy} />
         <a
           href={previewHref}
           target="_blank"

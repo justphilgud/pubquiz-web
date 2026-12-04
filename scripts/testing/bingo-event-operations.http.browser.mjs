@@ -1,3 +1,5 @@
+import jsQR from 'jsqr';
+import sharp from 'sharp';
 /* eslint no-use-before-define: ["error", {"functions": false, "classes": true, "variables": true}] */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -108,6 +110,23 @@ try{
  await until(async()=>(await published())?.date===nextDate,'published date change');const nextPublic=await published();assert.equal(nextPublic.uid,firstPublic.uid);assert.equal(nextPublic.location,'Eigener synthetischer Ort');assert.ok(nextPublic.sequence>firstPublic.sequence);
  await navigate(`/bingo?series=${fixture.seriesId}&edit=${fixture.publicId}#bingo-settings`);await until(()=>evaluate(s,'!!document.querySelector("#bingo-event-title")'),'settings reloaded');await shot('settings-and-profile');
  report.checks.push('One settings form above the list; no Bingo team UI; atomic public save/date update with stable calendar UID and inherited metadata without starting; UUID and numeric paths work. Profile evidence and independent failures recorded separately.');
+ phase='FIXED_SLIDES_EDITOR';
+ await navigate(`/bingo/${fixture.publicId}/slides/outro?slide=booking`);
+ await until(()=>evaluate(s,'!!document.querySelector("[name=booking_headline]")'),'shared Quiz booking fields');
+ const originalBooking=await evaluate(s,'Object.fromEntries([...document.querySelectorAll("[name^=booking_]")].map(e=>[e.name,e.value]))');
+ assert.equal(Object.keys(originalBooking).length,9);
+ await setInput('[name=booking_headline]','Synthetische Buchung');await setInput('[name=booking_qrUrl]','https://example.invalid/bingo-test');await shot('shared-booking-editor');await click('Slide speichern');
+ await until(()=>evaluate(s,'document.body.innerText.includes("Slide gespeichert.")'),'independent slide save');
+ assert.equal(await evaluate(s,'document.querySelector("[name=booking_headline]").value'),'Synthetische Buchung');
+ await navigate(`/bingo/${fixture.publicId}/slides/outro?slide=booking`);assert.equal(await evaluate(s,'document.querySelector("[name=booking_qrUrl]").value'),'https://example.invalid/bingo-test');
+ const beforePreview=await evaluate(s,`fetch('/api/bingo/presentation-game/${fixture.gameId}',{cache:'no-store'}).then(r=>r.json()).then(v=>v.ceremony)`);
+ await navigate(`/bingo/${fixture.publicId}/slides/outro/preview?slide=booking`);await until(()=>evaluate(s,'!!document.querySelector(".booking-qr svg")'),'saved read-only booking preview');
+ assert.ok(await evaluate(s,'document.body.innerText.includes("Synthetische Buchung")'));await shot('shared-booking-saved-preview');
+ const afterPreview=await evaluate(s,`fetch('/api/bingo/presentation-game/${fixture.gameId}',{cache:'no-store'}).then(r=>r.json()).then(v=>v.ceremony)`);assert.deepEqual(afterPreview,beforePreview);
+ await navigate(`/bingo/${fixture.publicId}/slides/outro?slide=booking`);
+ for(const [name,value]of Object.entries(originalBooking))await evaluate(s,`(()=>{const e=document.querySelector('[name=${name}]'),prototype=e.tagName==='TEXTAREA'?HTMLTextAreaElement.prototype:HTMLInputElement.prototype;Object.getOwnPropertyDescriptor(prototype,'value').set.call(e,${JSON.stringify(value)});e.dispatchEvent(new Event('input',{bubbles:true}));})()`);
+ await click('Slide speichern');await until(()=>evaluate(s,'document.body.innerText.includes("Slide gespeichert.")'),'restore synthetic booking defaults');
+ report.checks.push('Actual shared Quiz editor, all nine BookingFields, per-slide save and reload, custom QR destination persisted, saved preview read-only with identical live ceremony revision/config; synthetic defaults restored through the application.');
  phase='INITIAL_PIXEL_STAGE';
  await navigate(`/bingo/content/${fixture.templateId}`);await until(()=>evaluate(s,'document.querySelectorAll("tr[data-matching-number]").length===75'),'central matching');
  await click('Verfügbare Pixelstufen ergänzen');await until(()=>evaluate(s,'document.body.innerText.includes("Verfügbare Pixelstufen übernommen")'),'fresh authorized pixel variants');
@@ -164,10 +183,21 @@ try{
  await click('Abend abschließen und Outro anzeigen');await until(()=>evaluate(s,'document.querySelector("[role=dialog]")?.innerText.includes("Dieser Durchlauf wird endgültig beendet")'),'explicit finalization confirmation');await click('Bestätigen');
  await until(()=>evaluate(s,'document.body.innerText.includes("Bingo beendet")'),'confirmed finalization');
  await until(()=>evaluate(audience,'document.querySelector("[data-ceremony-slide=announcements]")&&document.body.innerText.includes("Danke fürs Mitspielen!")'),'actual outro, not intro');
- const audienceFonts=async(label)=>{await until(()=>evaluate(audience,`[...document.fonts].some(f=>f.family.includes('Bingo Audience Display')&&f.status==='loaded')`),'actual Phil Gud font loaded');const fonts=await evaluate(audience,`(()=>{const root=document.querySelector('[data-bingo-presentation]');return root?[...root.querySelectorAll('h1,h2,p,li,footer')].filter(e=>e.getClientRects().length&&e.textContent.trim()).map(e=>({text:e.textContent.slice(0,55),font:getComputedStyle(e).fontFamily})):[]})()`);assert.ok(fonts.length,label+' visible text');assert.ok(fonts.every(e=>e.font.includes('Bingo Audience Display')),label+' Phil Gud typography');(report.audienceFonts??=[]).push({label,fonts,fontLoaded:true});};
- await audienceFonts('Outro announcements');await shot('outro-announcements',audience);
- for(const [slide,label]of [['questionSubmission','question submission'],['calendar','calendar'],['booking','booking']]){await click('Nächste Slide →');await until(()=>evaluate(audience,slide==='calendar'?'!!document.querySelector("[aria-label=\\\"Bingo und Veranstaltungskalender\\\"]")':`!!document.querySelector('[data-ceremony-slide="${slide}"]')`),'outro '+slide);await audienceFonts(label);}
- report.checks.push('Last round with an earlier open round shows Outro guidance, no Intro navigation. Explicit confirmed finalization publishes actual announcements, then question submission, calendar and booking; all visible audience copy uses the loaded Phil Gud font.');
+ const audienceFrame=async(label)=>{
+  await evaluate(audience,'document.fonts.ready');
+  const frame=await evaluate(audience,`(()=>{const root=document.querySelector('[data-bingo-fixed-slide]'),logo=root?.querySelector('header img'),fonts=root?[...root.querySelectorAll('h2,p,li,footer')].filter(e=>e.getClientRects().length&&e.textContent.trim()).map(e=>({text:e.textContent.slice(0,55),font:getComputedStyle(e).fontFamily})):[];return {shared:!!root?.querySelector('.presentation-stage'),design:root?.dataset.designStyle,fonts,logoLoaded:!logo||logo.complete&&logo.naturalWidth>0,overflow:document.documentElement.scrollWidth>innerWidth+1}})()`);
+  assert.ok(frame.shared,label+' actual shared Quiz canvas');assert.ok(frame.logoLoaded,label+' retained design logo');assert.equal(frame.overflow,false,label+' horizontal overflow');assert.ok(frame.fonts.length,label+' visible content');
+  const rectangles=await evaluate(audience,`[...document.querySelectorAll('.booking-qr,[data-fixed-editorial-qr] .presentation-flow-qr')].map(e=>{const r=e.getBoundingClientRect();return {x:Math.floor(r.x),y:Math.floor(r.y),width:Math.ceil(r.width),height:Math.ceil(r.height),right:r.right,bottom:r.bottom}})`);
+  const decoded=[];
+  for(const rect of rectangles){assert.ok(rect.x>=0&&rect.y>=0&&rect.right<=1367&&rect.bottom<=769,label+' complete QR visible');const screenshot=await call('Page.captureScreenshot',{format:'png',clip:{x:rect.x,y:rect.y,width:rect.width,height:rect.height,scale:1}},audience);const pixels=await sharp(Buffer.from(screenshot.data,'base64')).ensureAlpha().raw().toBuffer({resolveWithObject:true});const qr=jsQR(new Uint8ClampedArray(pixels.data),pixels.info.width,pixels.info.height);assert.ok(qr,label+' QR decodes from actual browser screenshot');decoded.push(qr.data);}
+  if(label==='calendar'){assert.equal(decoded.length,2);assert.ok(decoded[0].endsWith('/calendar/bingo.ics'));assert.ok(decoded[1].endsWith('/calendar/all.ics'));}
+  if(label==='booking')assert.deepEqual(decoded,['https://philgud.events/']);
+  if(label==='question submission')assert.deepEqual(decoded,[origin+'/frage-einreichen']);
+  (report.fixedSlides??=[]).push({label,...frame,decoded,rectangles});
+ };
+ await audienceFrame('Outro announcements');await shot('outro-announcements',audience);
+ for(const [slide,label]of [['questionSubmission','question submission'],['calendar','calendar'],['booking','booking']]){await click('Nächste Slide →');await until(()=>evaluate(audience,`!!document.querySelector('[data-ceremony-slide="${slide}"]')`),'outro '+slide);await audienceFrame(label);await shot('shared-outro-'+slide,audience);}
+ report.checks.push('Actual Outro uses the shared Quiz frame, headings/body typography and frozen logo. Question submission, both public calendar targets and booking QR decode from the rendered screenshot, remain wholly visible and use the exact expected destinations.');
  phase='RESET_AND_RESTART';
  await click('Bingo zurücksetzen');await until(()=>evaluate(s,'!!document.querySelector("[role=dialog]")'),'reset confirmation');assert.ok(await evaluate(s,'document.querySelector("[role=dialog]").innerText.includes("Karten, Prüfcodes, Inhalte, Medien und Einstellungen bleiben erhalten")'));await click('Bestätigen');
  await until(()=>evaluate(s,'document.body.innerText.includes("Bereit zum Start")'),'moderation reset');await until(()=>evaluate(audience,'!document.querySelector("audio")&&!document.querySelector("[alt=\\\"Rätselbild\\\"]")'),'presentation reset');

@@ -1,12 +1,16 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { renderToStaticMarkup } from "react-dom/server";
-import { DEFAULT_BOOKING, validateBooking } from "./bookingSlide";
+import { DEFAULT_BOOKING, validateBooking, currentBookingBranding } from "./bookingSlide";
+import {APP_BRAND} from '@/app/branding/appBrand';
+import {publicCalendarHint} from '@/app/branding/publicSlideCopy';
+import {BookingFields} from './[quizId]/slides/outro/BookingFields';
 import { BookingSlide } from "../rendering/presentation/BookingSlide";
 import { getQuizFlowAnswerStatus, parseStoredQuizFlowItem, validateQuizFlowConfig } from "./flow/quizFlow";
 
 test("booking defaults include Instagram but no invented phone/email", () => {
-  assert.equal(DEFAULT_BOOKING.instagram, "@ungegoogelt");
+  assert.equal(DEFAULT_BOOKING.instagram, "@philgud.events");
+  assert.equal(DEFAULT_BOOKING.qrUrl,"https://philgud.events/");
   assert.equal(DEFAULT_BOOKING.phone, "");
   assert.equal(DEFAULT_BOOKING.email, "");
   assert.deepEqual(validateBooking({}), { ok: true, value: DEFAULT_BOOKING });
@@ -25,7 +29,19 @@ test("QR target rejects unsafe URLs and credentials; optional contacts are valid
   assert.equal(validateBooking({ qrUrl: "https://example.com/booking?event=quiz" }).ok, true);
   for (const data of [{ email: "invalid" }, { phone: "call me" }, { instagram: "https://instagram.com/ungegoogelt" }, { headline: "x".repeat(91) }, { benefits: "a\nb\nc\nd" }, { constructor: "unexpected" }]) assert.equal(validateBooking(data).ok, false);
   const parsed = validateBooking({ instagram: "ungegoogelt" });
-  assert.ok(parsed.ok); if (parsed.ok) assert.equal(parsed.value.instagram, "@ungegoogelt");
+  assert.ok(parsed.ok); if (parsed.ok) assert.equal(parsed.value.instagram, "@philgud.events");
+});
+
+test('former generated contacts display the current brand in both shared editor and slide, without writes',()=>{
+ const old={...DEFAULT_BOOKING,instagram:'@ungegoogelt',qrUrl:'https://www.instagram.com/ungegoogelt/'};
+ const before=JSON.stringify(old),current=currentBookingBranding(old);
+ assert.equal(current.instagram,APP_BRAND.instagramHandle);assert.equal(current.qrUrl,APP_BRAND.instagramUrl);
+ for(const html of [renderToStaticMarkup(<BookingSlide content={old}/>),renderToStaticMarkup(<BookingFields content={old}/>)] ){
+  assert.match(html,/philgud\.events/);assert.doesNotMatch(html,/@ungegoogelt|instagram\.com\/ungegoogelt/);
+ }
+ assert.equal(JSON.stringify(old),before);
+ const own={...DEFAULT_BOOKING,instagram:'@eigene_reihe',qrUrl:'https://example.org/kontakt'};assert.deepEqual(currentBookingBranding(own),own);
+ assert.equal(publicCalendarHint('Ein Kalender für alle öffentlichen ungegoogelt Quizabende.'),publicCalendarHint());assert.equal(publicCalendarHint('Eigener Hinweis'),'Eigener Hinweis');assert.equal(publicCalendarHint(''),'');
 });
 test("booking JSON is preserved through storage reload, independently of other slides", () => {
   const booking = { ...DEFAULT_BOOKING, headline: "Individuelles Teamquiz", phone: "+49 123 456", email: "quiz@example.com", qrUrl: "https://example.com/quiz" };

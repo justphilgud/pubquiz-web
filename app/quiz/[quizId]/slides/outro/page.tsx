@@ -1,3 +1,4 @@
+import {FixedSlideFields} from "../FixedSlideFields";
 import { notFound } from "next/navigation";
 import {
   getQuizDetails,
@@ -6,7 +7,6 @@ import {
 import {
   FixedSlideEditor,
   FixedSlideEnabledField,
-  FixedSlideField,
   FixedSlideForm,
 } from "../FixedSlideEditor";
 import { getFixedSlideConfig, saveOutroSlide } from "../fixedSlideActions";
@@ -16,7 +16,6 @@ import {
   OUTRO_SLIDES,
 } from "@/app/quiz/fixedSlidesPolicy";
 import { PUBLIC_CALENDAR_LANDING_PATH } from "@/app/calendar/publicCalendar";
-import { BookingFields } from "./BookingFields";
 
 type Props = {
   params: Promise<{ quizId: string }>;
@@ -64,32 +63,18 @@ export default async function OutroEditorPage({ params, searchParams }: Props) {
               action={saveOutroSlide}
               previewHref={`/quiz/${quizIdValue}/show/bekanntmachungen`}
             >
-              <input type="hidden" name="quizId" value={quizIdValue} />
-              <input type="hidden" name="slideId" value="announcements" />
-              <FixedSlideEnabledField defaultEnabled={slideVisibility.announcements} />
-              <BlobUploadField
+<input type="hidden" name="quizId" value={quizIdValue} />
+<input type="hidden" name="slideId" value="announcements" />
+<FixedSlideEnabledField defaultEnabled={slideVisibility.announcements} />
+<FixedSlideFields id="announcements" config={{version:1,body:quiz.outro_bekanntmachungen??undefined}} media={<BlobUploadField
                 label="Outro-Musik"
                 quizId={quizIdValue}
                 hiddenFieldName="outroMusikUrl"
                 currentUrl={quiz.outro_musik_url}
                 slot="OUTRO_AUDIO"
                 accept=".mp3,audio/mpeg,audio/mp3"
-              />
-              <FixedSlideField
-                label="Bekanntmachungstext"
-                helpText="Ein Punkt pro Zeile. Leerzeilen werden in der Präsentation ausgelassen."
-              >
-                <textarea
-                  name="bekanntmachungen"
-                  rows={14}
-                  defaultValue={
-                    quiz.outro_bekanntmachungen ??
-                    "Danke fürs Mitspielen!\n\nNächster Quizabend:\n..."
-                  }
-                  className="rounded-xl border border-slate-300 px-4 py-3 text-base outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-100"
-                />
-              </FixedSlideField>
-            </FixedSlideForm>
+              />}/>
+</FixedSlideForm>
           ),
         },
         {
@@ -102,32 +87,11 @@ export default async function OutroEditorPage({ params, searchParams }: Props) {
               action={saveOutroSlide}
               previewHref="/frage-einreichen"
             >
-              <input type="hidden" name="quizId" value={quizIdValue} />
-              <input type="hidden" name="slideId" value="questionSubmission" />
-              <FixedSlideEnabledField defaultEnabled={slideVisibility.questionSubmission} />
-              <FixedSlideField label="Überschrift">
-                <input
-                  name="title"
-                  defaultValue={questionSubmissionSlide.title ?? "Eure Frage fürs nächste Quiz"}
-                  className="rounded-xl border border-slate-300 px-4 py-3 text-base outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-100"
-                />
-              </FixedSlideField>
-              <FixedSlideField label="Beschreibung / Subline">
-                <textarea
-                  name="body"
-                  rows={4}
-                  defaultValue={questionSubmissionSlide.body ?? "Scanne den QR-Code und reiche deine eigene Quizfrage ein."}
-                  className="rounded-xl border border-slate-300 px-4 py-3 text-base outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-100"
-                />
-              </FixedSlideField>
-              <FixedSlideField label="CTA- / Hinweistext">
-                <input
-                  name="ctaText"
-                  defaultValue={questionSubmissionSlide.teamHint ?? "Anonym möglich · jede Frage wird redaktionell geprüft."}
-                  className="rounded-xl border border-slate-300 px-4 py-3 text-base outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-100"
-                />
-              </FixedSlideField>
-            </FixedSlideForm>
+<input type="hidden" name="quizId" value={quizIdValue} />
+<input type="hidden" name="slideId" value="questionSubmission" />
+<FixedSlideEnabledField defaultEnabled={slideVisibility.questionSubmission} />
+<FixedSlideFields id="questionSubmission" config={questionSubmissionSlide}/>
+</FixedSlideForm>
           ),
         },
         {
@@ -140,32 +104,10 @@ export default async function OutroEditorPage({ params, searchParams }: Props) {
               action={saveOutroSlide}
               previewHref={PUBLIC_CALENDAR_LANDING_PATH}
             >
-              <input type="hidden" name="quizId" value={quizIdValue} />
-              <input type="hidden" name="slideId" value="calendar" />
-              <FixedSlideEnabledField defaultEnabled={slideVisibility.calendar} />
-              <FixedSlideField label="Überschrift">
-                <input
-                  name="title"
-                  defaultValue={calendarSlide.title ?? "Kein PubQuiz mehr verpassen"}
-                  className="rounded-xl border border-slate-300 px-4 py-3 text-base outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-100"
-                />
-              </FixedSlideField>
-              <FixedSlideField label="Beschreibung / Subline">
-                <textarea
-                  name="body"
-                  rows={5}
-                  defaultValue={calendarSlide.body ?? "Scanne den QR-Code und abonniere unsere nächsten öffentlichen PubQuiz-Termine direkt in deinem Kalender."}
-                  className="rounded-xl border border-slate-300 px-4 py-3 text-base outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-100"
-                />
-              </FixedSlideField>
-              <FixedSlideField label="CTA- / Hinweistext">
-                <input
-                  name="ctaText"
-                  defaultValue={calendarSlide.teamHint ?? "Ein Kalender für alle öffentlichen ungegoogelt Quizabende."}
-                  className="rounded-xl border border-slate-300 px-4 py-3 text-base outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-100"
-                />
-              </FixedSlideField>
-              <div className="rounded-2xl border border-cyan-200 bg-cyan-50 p-5 text-sm text-cyan-950">
+<input type="hidden" name="quizId" value={quizIdValue} />
+<input type="hidden" name="slideId" value="calendar" />
+<FixedSlideEnabledField defaultEnabled={slideVisibility.calendar} />
+<div className="rounded-2xl border border-cyan-200 bg-cyan-50 p-5 text-sm text-cyan-950">
                 <p className="font-black">Kein PubQuiz mehr verpassen</p>
                 <p className="mt-2 leading-6">
                   Der Slide zeigt einen großen QR-Code zum allgemeinen öffentlichen
@@ -173,18 +115,19 @@ export default async function OutroEditorPage({ params, searchParams }: Props) {
                   niemals private Termine.
                 </p>
               </div>
-            </FixedSlideForm>
+<FixedSlideFields id="calendar" config={calendarSlide}/>
+</FixedSlideForm>
           ),
         },
         {
           id: "booking", title: "Buchung / Kontakt", description: "Quizabend anfragen, Kontakt und dynamischer QR-Code",
           status: slideVisibility.booking ? "configured" : "notice",
           panel: <FixedSlideForm action={saveOutroSlide} previewHref={`/quiz/${quizIdValue}/test`}>
-            <input type="hidden" name="quizId" value={quizIdValue} />
-            <input type="hidden" name="slideId" value="booking" />
-            <FixedSlideEnabledField defaultEnabled={slideVisibility.booking} />
-            <BookingFields content={bookingSlide.booking} />
-          </FixedSlideForm>,
+<input type="hidden" name="quizId" value={quizIdValue} />
+<input type="hidden" name="slideId" value="booking" />
+<FixedSlideEnabledField defaultEnabled={slideVisibility.booking} />
+<FixedSlideFields id="booking" config={bookingSlide}/>
+</FixedSlideForm>,
         },
       ]}
     />

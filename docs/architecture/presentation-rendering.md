@@ -463,3 +463,8 @@ synchronizedMedia.browser.test.ts (fehlende niederländische Stimme, unveränder
 Text, Stimme/Tempo, bestehende Play/Pause/Stop/Replay- und Quellenwechselverträge).
 Die simulierte Sprach-API belegt den Aufrufvertrag, keine akustische Qualitätsabnahme
 oder auf jedem Zielgerät installierte Systemstimmen.
+
+
+## Feste Veranstaltungsfolien: Quiz und Bingo
+
+Die neun festen Intro-/Outrofolien verwenden gemeinsame Inhalte in `FixedEventSlideContent.tsx` und denselben Quiz-Theme-/Header-/Stage-/Footer-Scope. BookingSlide wird ausschließlich innerhalb dieses vollständigen Scopes verwendet. `FixedSlideEditor`, Formularfelder, BookingFields und Upload-UI werden tatsächlich wiederverwendet; Formatwriter, Rechte und Ablauf bleiben getrennt. Bingo liefert seine eigene Ceremony-Konfiguration und Medienbefehle, keine künstlichen Quizdatensätze. Zwei öffentliche Bingo-/Gesamtkalender bleiben die dokumentierte Formatabweichung. Die Quiz-Schriftrollen gelten auch hier, statt sämtliche Texte mit einer Displayschrift zu überschreiben. Details, Persistenz und Regressionen: [Bingo-Vertrag](bingo-event-operations.md#gemeinsame-feste-quiz-bingo-folien-04122026). Die bestehende Template-Oberflächenmatrix und Fragen-/Lösungs-/Teilnahmeverträge bleiben unverändert.

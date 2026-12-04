@@ -2,7 +2,7 @@ import { presentationDesigns, templateRegistry, type PresentationDesignStyle, ty
 import type { PresentationTemplateConfig } from "./presentationTemplate";
 
 export const presentationStylePresets = [
-  { id: "NEON", name: "ungegoogelt Neon", description: "Mehrfarbige Neonbühne mit der offiziellen ungegoogelt-Logofarbwelt.", useCase: "Pubquiz, Bühne und Live-Event", swatches: ["#008BFF", "#00FF57", "#FF009C"] },
+  { id: "NEON", name: "philgud.events Neon", description: "Mehrfarbige Neonbühne für philgud.events.", useCase: "Pubquiz, Bühne und Live-Event", swatches: ["#008BFF", "#00FF57", "#FF009C"] },
   { id: "BIRTHDAY", name: "Storybook", description: "Eine ruhige, persönliche Fotobuch-Welt mit redaktioneller Typografie und kuratierten Erinnerungen.", useCase: "Geburtstag, Jubiläum und gemeinsamer Rückblick", swatches: ["#f5f0e8", "#8f2f4f", "#b89a68"] },
   { id: "EDITORIAL", name: "LOVD × Phil Gud", description: "Warme Venue-Atmosphäre mit offener Fläche, präziser Typografie und ruhigen Akzenten.", useCase: "Gastronomie, Kultur und hochwertige Kollaborationen", swatches: ["#6A241C", "#FFF9E9", "#C64D3B"] },
   { id: "KOMM_ONE", name: "Komm.ONE PubQuiz", description: "Digitale Markenbühne mit Midnight, Lagoon und präzisen Amarillo-Akzenten.", useCase: "Komm.ONE Veranstaltungen, Workshops und Quizabende", swatches: ["#003A40", "#00B2A9", "#F1C400"] },

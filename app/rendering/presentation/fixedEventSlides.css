@@ -1,0 +1,20 @@
+/* One Quiz/Bingo QR layout inside the shared, bounded presentation stage. */
+.presentation-template[data-design-style] .presentation-flow-slide[data-fixed-editorial-qr] {
+ justify-content: flex-start;
+ padding: 1.5% 4%;
+}
+.presentation-template[data-design-style] [data-fixed-editorial-qr] .presentation-flow-kicker {margin-bottom: .5rem;}
+.presentation-template[data-design-style] [data-fixed-editorial-qr] h2 {font-size: var(--pres-title);max-width: 32ch;}
+.presentation-template[data-design-style] [data-fixed-editorial-qr] .presentation-flow-lead {font-size: var(--pres-info);margin-top: .6rem;max-width: 70ch;}
+.presentation-template[data-design-style] [data-fixed-editorial-qr] .presentation-flow-qr-layout {grid-template-columns: auto minmax(0,1fr);gap: 1.5rem;margin-top: 1rem;font-size: var(--pres-info);min-width: 0;}
+.presentation-template[data-design-style] [data-fixed-editorial-qr] .presentation-flow-qr {width: min(27cqw,29vh);height: min(27cqw,29vh);padding: .8rem;flex-shrink: 0;}
+.presentation-template[data-design-style] [data-fixed-editorial-qr] .presentation-flow-qr svg {display: block;width: 100%;height: 100%;}
+.presentation-template[data-design-style] .presentation-flow-calendar-pair {display: grid;grid-template-columns: repeat(2,minmax(0,1fr));gap: 2rem;min-height: 0;}
+.presentation-template[data-design-style] .presentation-flow-calendar-pair .presentation-flow-qr-layout {display: flex;flex-direction: column;gap: .7rem;align-items: start;}
+.presentation-template[data-design-style] .presentation-flow-calendar-pair .presentation-flow-qr {width: min(20cqw,23vh);height: min(20cqw,23vh);}
+.presentation-template[data-design-style] .presentation-flow-calendar-pair .presentation-flow-qr-layout p {margin-top: .4rem;}
+@container presentation (max-width: 600px) {
+ .presentation-template[data-design-style] .presentation-flow-calendar-pair {grid-template-columns: minmax(0,1fr);}
+}
+
+.presentation-template[data-bingo-frozen-assets="true"][data-phil-gud-template="true"] :is(h1,h2,h3,.presentation-corporate-title,.presentation-flow-title) {font-family: "Bingo Fixed Display", Arial, sans-serif;}

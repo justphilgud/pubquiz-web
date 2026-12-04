@@ -214,9 +214,9 @@ test('Bingo workstation, editable history, seven Full-HD colour schemes and ten 
   await evaluate(`[...document.querySelector('[role="dialog"]').querySelectorAll('button')].find(e=>e.textContent==='Bestätigen').click()`);await new Promise(r=>setTimeout(r,100));assert.equal(await evaluate('window.savedCommands.at(-1).command.kind'),'end');
   for(const scene of ['roundTitle','welcome','rules','announcements','calendar','booking','winner']){
    await evaluate(`window.showAudienceScene(${JSON.stringify(scene)});document.fonts.ready`);await new Promise(r=>setTimeout(r,80));
-   const issues=await evaluate(`(()=>{const root=document.querySelector('[data-bingo-presentation]');return [...root.querySelectorAll('*')].filter(e=>e.getClientRects().length&&!e.closest('svg,style,script')&&[...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim())).map(e=>({text:e.textContent.slice(0,55),font:getComputedStyle(e).fontFamily})).filter(e=>!['Bingo Audience Display','Bingo Winner Display','Bingo Card Display'].some(f=>e.font.includes(f)));})()`);
+   const issues=await evaluate(`(()=>{const root=document.querySelector('[data-bingo-presentation]');if(root.dataset.sharedFixedSlide==='true'){const scope=root.querySelector('.presentation-template.presentation-readable[data-quiz-theme-version="1"]');return scope&&scope.querySelector('.presentation-stage')&&getComputedStyle(scope).fontFamily!=='"Bingo Audience Display", sans-serif'?[]:['Missing shared Quiz canvas'];}return [...root.querySelectorAll('*')].filter(e=>e.getClientRects().length&&!e.closest('svg,style,script')&&[...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim())).map(e=>({text:e.textContent.slice(0,55),font:getComputedStyle(e).fontFamily})).filter(e=>!['Bingo Audience Display','Bingo Winner Display','Bingo Card Display'].some(f=>e.font.includes(f)));})()`);
    assert.deepEqual(issues,[],`Phil Gud audience font: ${scene}`);
-   assert.equal(await evaluate(`document.fonts.check('24px "Bingo Audience Display"')`),true);
+   if(['roundTitle','winner'].includes(scene))assert.equal(await evaluate(`document.fonts.check('24px "Bingo Audience Display"')`),true);
    if(scene==='announcements'){assert.equal(await evaluate(`!!document.querySelector('[data-ceremony-slide="announcements"]')&&document.body.innerText.includes('Danke fürs Mitspielen!')&&!document.body.innerText.includes('Willkommen zum Bingoabend')`),true);await shot('outro-announcements-font');}
   }
   await evaluate('window.showModeration()');
@@ -258,13 +258,13 @@ test('Bingo workstation, editable history, seven Full-HD colour schemes and ten 
   await evaluate(`document.querySelector('form label:not([hidden]) input[type=checkbox]').click();[...document.querySelectorAll('button')].find(b=>b.textContent.includes('Bekanntmachungen')).click()`);
 
   assert.equal(await evaluate(`document.querySelector('nav').querySelectorAll('button').length`),5);
-  await evaluate(`(()=>{const input=[...document.querySelectorAll('textarea')].find(e=>e.closest('label').textContent.startsWith('Bekanntmachungen'));Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value').set.call(input,'Nur im Outro');input.dispatchEvent(new Event('input',{bubbles:true}));})()`);
+  await evaluate(`(()=>{const input=document.querySelector('textarea[name=bekanntmachungen]');Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value').set.call(input,'Nur im Outro');input.dispatchEvent(new Event('input',{bubbles:true}));})()`);
   await shot('outro-konfiguration');
-  await evaluate(`document.querySelector('form').requestSubmit()`);await new Promise(r=>setTimeout(r,100));
+  await evaluate(`document.querySelector('textarea[name="bekanntmachungen"]').closest('form').requestSubmit()`);await new Promise(r=>setTimeout(r,100));
   assert.equal(await evaluate(`window.fixtureView().ceremony.config.outro.announcements`),'Nur im Outro');
   assert.equal(await evaluate(`window.fixtureView().ceremony.config.welcome`),'Willkommen zum Bingoabend');
-  assert.ok((await evaluate(`window.lastRoute`) as string).endsWith('/00000000-0000-4000-8000-000000000002'));
-  assert.equal(await evaluate(`document.querySelectorAll('textarea').length`),0);
+  assert.equal(await evaluate(`document.querySelector('textarea[name="bekanntmachungen"]').value`),'Nur im Outro');
+  assert.equal(await evaluate(`document.body.innerText.includes('Slide gespeichert.')`),true);
   await evaluate('window.showPreparation()');
   for(const [width,height] of [[390,844],[1280,720]]){
    await call('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false},sessionId);
@@ -272,11 +272,11 @@ test('Bingo workstation, editable history, seven Full-HD colour schemes and ten 
    await evaluate(`window.showEditor('intro')`);assert.equal(await evaluate('document.documentElement.scrollWidth<=innerWidth'),true);await shot(`intro-editor-${width}`);
   }
   await call('Emulation.setDeviceMetricsOverride',{width:1920,height:1080,deviceScaleFactor:1,mobile:false},sessionId);
-  await evaluate(`window.showEditor('intro');window.confirm=()=>false;(()=>{const input=document.querySelector('label:not([hidden]) textarea');Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value').set.call(input,'Nicht speichern');input.dispatchEvent(new Event('input',{bubbles:true}));})()`);
-  await evaluate(`[...document.querySelectorAll('button')].find(b=>b.textContent==='Abbrechen').click()`);
-  assert.equal(await evaluate(`document.querySelector('label:not([hidden]) textarea').value`),'Nicht speichern');
-  await evaluate(`window.confirm=()=>true;[...document.querySelectorAll('button')].find(b=>b.textContent==='Abbrechen').click()`);
-  assert.equal(await evaluate(`document.querySelectorAll('textarea').length`),0);
+  await evaluate(`window.showEditor('intro');window.setInput(document.querySelector('input[name="wartetext"]'),'Nicht speichern')`);
+  await evaluate(`[...document.querySelectorAll('nav button')].find(b=>b.textContent.includes('Begrüßung')).click()`);
+  await evaluate(`[...document.querySelectorAll('nav button')].find(b=>b.textContent.includes('Wartebildschirm')).click()`);
+  assert.equal(await evaluate(`document.querySelector('input[name="wartetext"]').value`),'Nicht speichern');
+  assert.equal(await evaluate(`document.querySelector('a').textContent.trim()`),'Zurück zur Bingo-Vorbereitung');
   assert.equal(await evaluate(`window.fixtureView().ceremony.config.waiting`),'Schön, dass ihr da seid!');
   await evaluate('window.showPreparation()');
   await evaluate('window.scrollTo(0,0)');await new Promise(r=>setTimeout(r,150));

@@ -1,5 +1,6 @@
 "use client";
 
+import {buildBingoSlideMediaPath} from "@/app/bingo/slideMediaUpload";
 import { useState } from "react";
 import { uploadPresigned } from "@vercel/blob/client";
 import {
@@ -20,17 +21,21 @@ import {
 
 type BlobUploadFieldClientProps = {
   label: string;
-  quizId: number;
+  onBusyChange?: (busy:boolean)=>void;
+  onDirtyChange?: ()=>void;
   hiddenFieldName: string;
   currentUrl?: string | null;
   slot: SlideMediaUploadSlot;
   accept: string;
   environmentPrefix: BlobEnvironmentPrefix;
-};
+} & ({quizId:number;gameId?:never}|{gameId:string;quizId?:never});
 
 export default function BlobUploadFieldClient({
   label,
   quizId,
+  gameId,
+  onBusyChange,
+  onDirtyChange,
   hiddenFieldName,
   currentUrl,
   slot,
@@ -50,29 +55,21 @@ export default function BlobUploadFieldClient({
       return;
     }
 
-    setUploading(true);
+    setUploading(true);onBusyChange?.(true);
     setErrorMessage("");
 
     try {
       const blob = await uploadPresigned(
-        buildSlideMediaUploadPathname(
-          environmentPrefix,
-          slot,
-          `${crypto.randomUUID()}-${sanitizeSlideMediaFileName(file.name)}`,
-        ),
+        gameId?buildBingoSlideMediaPath(environmentPrefix,gameId,slot,`${crypto.randomUUID()}-${sanitizeSlideMediaFileName(file.name)}`):buildSlideMediaUploadPathname(environmentPrefix,slot,`${crypto.randomUUID()}-${sanitizeSlideMediaFileName(file.name)}`),
         file,
         {
           access: "public",
           handleUploadUrl: "/api/question-media-upload",
-          clientPayload: JSON.stringify({
-            target: "QUIZ_SLIDE",
-            quizId,
-            slot,
-          }),
+          clientPayload: JSON.stringify(gameId?{target:"BINGO_SLIDE",gameId,slot}:{target:"QUIZ_SLIDE",quizId,slot}),
         },
       );
 
-      setUrl(blob.url);
+      setUrl(blob.url);onDirtyChange?.();
     } catch (error) {
       const isAuthorizationFailure =
         error instanceof Error &&
@@ -95,7 +92,7 @@ export default function BlobUploadFieldClient({
             : "Bitte erneut versuchen."),
       );
     } finally {
-      setUploading(false);
+      setUploading(false);onBusyChange?.(false);
     }
   }
 
@@ -162,7 +159,8 @@ export default function BlobUploadFieldClient({
       {url && (
         <button
           type="button"
-          onClick={() => setUrl("")}
+          disabled={uploading}
+          onClick={() => {setUrl("");onDirtyChange?.();}}
           className="mt-3 rounded-xl bg-red-600 px-4 py-2 text-sm font-semibold text-white"
         >
           Datei entfernen

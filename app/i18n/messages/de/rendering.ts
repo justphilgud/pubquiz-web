@@ -1,11 +1,11 @@
 export const deRenderingMessages = {
   templates: {
     presentationDefault: {
-      label: "ungegoogelt Neon",
-      description: "Mehrfarbige Neonbühne auf Basis des offiziellen ungegoogelt-Logos.",
+      label: "philgud.events Neon",
+      description: "Mehrfarbige Neonbühne für philgud.events.",
     },
     presentationDark: {
-      label: "ungegoogelt Dunkel",
+      label: "philgud.events Dunkel",
       description: "Eine ruhigere, deutlich dunklere Beamer-Variante.",
     },
     presentationCorporate: { label: "Corporate", description: "Ruhiges, professionelles Design mit klarer Hierarchie." },
@@ -15,8 +15,8 @@ export const deRenderingMessages = {
     answerPhilGud: { label: "Phil Gud", description: "Lesbares Phil-Gud-Antwortformular mit bewusster Templateauswahl." },
     presentationKommOne: { label: "Komm.ONE PubQuiz", description: "Moderne Quizbühne mit Midnight, Lagoon und gezielten Amarillo-Akzenten." },
     answerDefault: {
-      label: "ungegoogelt Neon",
-      description: "Das mobil optimierte Antwortformular in der neuen ungegoogelt-Farbwelt.",
+      label: "philgud.events Neon",
+      description: "Das mobil optimierte Antwortformular für philgud.events.",
     },
     answerMinimal: {
       label: "Minimal",
