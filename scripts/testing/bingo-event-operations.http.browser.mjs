@@ -71,6 +71,7 @@ try{
  assert.equal(await evaluate(s,'document.querySelectorAll("#bingo-settings form").length'),1);
  assert.equal(await evaluate(s,'document.querySelectorAll("[aria-label*=Teamzuordnung]").length'),0);
  phase='PROFILE_MENU';
+ await evaluate(s,`document.querySelector('.profile-menu-trigger').scrollIntoView({block:'center',behavior:'instant'})`);
  const profileStyle=await evaluate(s,`(()=>{const e=document.querySelector('[aria-label="Benutzermenü öffnen"]'),r=e.getBoundingClientRect();return {background:getComputedStyle(e).backgroundColor,arrow:getComputedStyle(e.querySelector('svg')).color,x:r.x+r.width/2,y:r.y+r.height/2,avatar:[...e.querySelectorAll('*')].map(n=>getComputedStyle(n).backgroundColor)}})()`);
  assert.ok(['rgba(0, 0, 0, 0)','rgb(0, 0, 0)'].includes(profileStyle.background));assert.equal(profileStyle.arrow,'rgb(255, 255, 255)');assert.ok(profileStyle.avatar.includes('rgb(246, 196, 220)'));
  await call('Input.dispatchMouseEvent',{type:'mouseMoved',x:profileStyle.x,y:profileStyle.y},s);
