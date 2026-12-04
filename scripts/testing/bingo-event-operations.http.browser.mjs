@@ -64,7 +64,10 @@ try{
   await call('Page.navigate',{url:'about:blank'},targetSession);await until(()=>evaluate(targetSession,"location.href==='about:blank'&&document.readyState==='complete'"),'neutral document');
   const marker=randomUUID();await evaluate(targetSession,`window.__operationsNavigation=${JSON.stringify(marker)}`);await call('Page.navigate',{url:origin+path},targetSession);await until(()=>evaluate(targetSession,`window.__operationsNavigation!==${JSON.stringify(marker)}&&document.readyState==='complete'`),'new document '+path);
  };
- const setInput=async(selector,value)=>evaluate(s,`(()=>{const e=document.querySelector(${JSON.stringify(selector)});if(!e)throw Error('Missing input');Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(e,${JSON.stringify(value)});e.dispatchEvent(new Event('input',{bubbles:true}));})()`);
+ const setInput=async(selector,value)=>{
+  await until(()=>evaluate(s,`(()=>{const e=document.querySelector(${JSON.stringify(selector)});return document.readyState==='complete'&&!!e&&e.getClientRects().length>0&&!e.disabled})()`),'editable input '+selector);
+  await evaluate(s,`(()=>{const e=document.querySelector(${JSON.stringify(selector)});Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(e,${JSON.stringify(value)});e.dispatchEvent(new Event('input',{bubbles:true}));})()`);
+ };
  const shot=async(name,targetSession=s)=>{await call('Page.bringToFront',{},targetSession);const image=await call('Page.captureScreenshot',{format:'png',captureBeyondViewport:false},targetSession);fs.writeFileSync(`${out}/${name}.png`,Buffer.from(image.data,'base64'));};
  phase='NAVIGATION_AND_TEAMS';
  assert.equal(await evaluate(s,'!!document.querySelector("#game-teams")'),false);
@@ -112,13 +115,13 @@ try{
  assert.equal(await evaluate(s,'document.querySelector("[aria-label=\\\"Initiale Pixelstufe Kugel 4\\\"]").value'),'1');assert.equal(await evaluate(s,'document.querySelector("[aria-label=\\\"Initiale Pixelstufe Kugel 5\\\"]").value'),'2');
  await selectStage(5,3);await click('Zuordnungssatz speichern');await until(()=>evaluate(s,'document.body.innerText.includes("Keine ungespeicherten Änderungen")'),'pixel save');
  await navigate(`/bingo/content/${fixture.templateId}`);await until(()=>evaluate(s,'!!document.querySelector("[aria-label=\\\"Initiale Pixelstufe Kugel 5\\\"]")'),'pixel reload');assert.equal(await evaluate(s,'document.querySelector("[aria-label=\\\"Initiale Pixelstufe Kugel 5\\\"]").value'),'3');
- await selectStage(5,2);await click('Zuordnungssatz speichern');await until(()=>evaluate(s,'document.body.innerText.includes("Keine ungespeicherten Änderungen")'),'default restored');await shot('initial-pixel-stage');
+ await selectStage(5,2);await click('Zuordnungssatz speichern');await until(()=>evaluate(s,'document.body.innerText.includes("Keine ungespeicherten Änderungen")'),'default restored');await evaluate(s,'document.querySelector("tr[data-matching-number=\\\"4\\\"]").scrollIntoView({block:"start"})');await shot('initial-pixel-stage');
  phase='TWO_WINDOWS_START';
  await navigate(`/bingo/${fixture.publicId}/moderation`);await until(()=>evaluate(s,'[...document.querySelectorAll("button")].some(b=>b.textContent==="Bingo starten")'),'start header');
  const publicTarget=await call('Target.createTarget',{url:origin+`/bingo/${fixture.publicId}/praesentation`,newWindow:true}),audience=(await call('Target.attachToTarget',{targetId:publicTarget.targetId,flatten:true})).sessionId;
  await call('Page.enable',{},audience);await call('Runtime.enable',{},audience);await call('Emulation.setDeviceMetricsOverride',{width:1366,height:768,deviceScaleFactor:1,mobile:false},audience);
  await startBingo();await click('Runde 1 anzeigen');await click('Runde starten');
- const draw=async number=>{await setInput('[aria-label="Neue Zahl"]',String(number));await until(()=>evaluate(s,'!document.querySelector("[aria-label=\\\"Zahl veröffentlichen\\\"]").disabled'),'publish enabled');await evaluate(s,'document.querySelector("[aria-label=\\\"Zahl veröffentlichen\\\"]").click()');await until(()=>evaluate(s,'document.querySelector("[aria-label=\\\"Neue Zahl\\\"]").value===""'),'draw acknowledged');};
+ const draw=async number=>{await setInput('[aria-label="Neue Zahl"]',String(number));await until(()=>evaluate(s,'!document.querySelector("[aria-label=\\\"Zahl veröffentlichen\\\"]").disabled'),'publish enabled');await evaluate(s,'document.querySelector("[aria-label=\\\"Zahl veröffentlichen\\\"]").click()');await until(()=>evaluate(s,`(()=>{const e=document.querySelector('[aria-label="Neue Zahl"]'),current=[...document.querySelectorAll('span')].find(e=>e.textContent==='Aktuelle Zahl')?.parentElement.querySelector('strong')?.textContent;return !!e&&e.value===''&&!e.disabled&&current===${JSON.stringify('BINGO'[Math.floor((number-1)/15)]+' '+number)}})()`),'draw committed and controls ready');};
  await draw(7);await click('Nächste Runde →');
  await until(()=>evaluate(s,'!!document.querySelector("[role=dialog]")||document.body.innerText.includes("Runde starten")'),'round transition');
  if(await evaluate(s,'!!document.querySelector("[role=dialog]")'))await click('Wechsel fortsetzen');await click('Runde starten');
@@ -146,7 +149,7 @@ try{
   assert.equal(await evaluate(audience,'document.body.innerText.includes("QA Kartenbegriff")'),false);
   if(variant==='pixel_original_image')await shot('pixel-original-no-answer',audience);
  }
- await draw(5);await until(async()=>(await imageAsset())?.endsWith(fixture.pixelAssets.pixel_stage_2_image),'default stage two');await shot('media-controls');
+ await evaluate(audience,'window.__priorImage=document.querySelector("[alt=\\\"Rätselbild\\\"]")');await draw(5);await until(async()=>(await imageAsset())?.endsWith(fixture.pixelAssets.pixel_stage_2_image)&&await evaluate(audience,'document.querySelector("[alt=\\\"Rätselbild\\\"]")!==window.__priorImage'),'new draw uses default stage two');await shot('media-controls');
  report.checks.push('Per-entry initial pixel stage saves/reloads; default two; configured one used on draw; arbitrary 3 → 1 → original → 2 after automatic hiding, selected-state feedback, original without solution text, no new draw.');
  phase='RESET_AND_RESTART';
  await click('Bingo zurücksetzen');await until(()=>evaluate(s,'!!document.querySelector("[role=dialog]")'),'reset confirmation');assert.ok(await evaluate(s,'document.querySelector("[role=dialog]").innerText.includes("Karten, Prüfcodes, Inhalte, Medien und Einstellungen bleiben erhalten")'));await click('Bestätigen');

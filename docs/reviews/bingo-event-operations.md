@@ -82,6 +82,8 @@ Die gehostete Prüfung verwendet ausschließlich neue synthetische Veranstaltung
 
 Lauf `47323321345` erreichte den regulär bestätigten Spielstart, der vom bestehenden Design-Guard abgewiesen wurde: Die synthetische Reihe hatte eine absolute Preview-URL als Live-Logo, obwohl die bestehende Asset-Policy nur lokale oder verwaltete Blob-Dateien erlaubt. Die Fixture nutzt jetzt eine tatsächlich enthaltene lokale Bilddatei; das öffentliche Kalenderbild wird separat über das dafür vorgesehene HTTP-URL-Feld gespeichert und geprüft. Keine Änderung oder Abschwächung der Asset-Policy. Die verbleibende gehostete Laufzeitprüfung ist weiterhin offen.
 
+Lauf `47326064221` bestätigte anschließend den erfolgreichen regulären Spielstart. Der Treiber griff nach „Runde starten“ noch vor der Serverbestätigung auf das noch nicht gerenderte Zahlenfeld zu. Eingaben warten jetzt auf ein sichtbares, freigegebenes Feld; nach der Ziehung wird zusätzlich der bestätigte aktuelle Zahlenwert und das Ende des Schreibzustands geprüft. Der Standard-Pixeltest verlangt außerdem ein neues Bildelement der neuen Ziehung, damit die vorherige Stufe 2 nicht als Beleg genügt. Die Anwendungslogik bleibt unverändert.
+
 Bekannte Grenzen:
 
 - Browser-Autoplay kann eine bewusste Aktivierung im Präsentationsfenster verlangen. Der vorhandene Aktivierungsablauf bleibt erhalten. Physische Lautsprecher und echte Musikaufnahmen sind durch synthetische Audiotests nicht abgenommen.
