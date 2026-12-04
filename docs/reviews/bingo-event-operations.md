@@ -46,6 +46,8 @@ Wesentliche Dateigruppen:
 
 Lokale PostgreSQL-Version 18; CI verwendet die verbindliche Version 17 und prüft das Delta erneut. Ein lokaler Build wurde durch die Sandbox blockiert; derselbe Build lief anschließend regulär außerhalb der Sandbox erfolgreich. Ein unter gleichzeitigem Build auftretender Transaktions-Wartefehler wurde ohne Änderung der Zeitlimits durch sequenzielle Wiederholung vollständig grün geprüft. Keine Prüfgrenze oder Schutzregel wurde gelockert.
 
+Der erste PR-CI-Lauf deckte drei anzupassende Testannahmen auf: Der historische PR180-Test verglich den aktuellen Player noch wortwörtlich mit der alten Implementierung; jetzt prüft er die weiterhin geltenden Aktivierungs-/Timing-/Playerverträge einschließlich der ausdrücklich beauftragten Erweiterung, während die historische Laufzeit unverändert gepinnt bleibt. Die Repository-Fixtures erhalten nach ihren historischen Erhaltungsprüfungen das aktuelle additive Schema. Der Importgrenzen-Test ergänzt lediglich den Router-Export seiner Next-Fixture; die strengen Ausschlüsse für Mediengenerierung bleiben erhalten. Alle betroffenen Prüfungen sind lokal erneut bestanden, die vollständige CI wird am korrigierten Head wieder geprüft.
+
 ## Migration und Rückweg
 
 `20261204100000_bingo_event_operations` ergänzt `game_drafts.public_id` (eindeutig, positiv, automatisch vergeben), `eventreihen.veranstaltungsort` und `game_public_events.image_url`. Bestehende UUIDs, Kartenzeilen und Beziehungen bleiben erhalten. Vollständiges Manifest und Schema-Hash sind im eng validierten `release/plan.json` gebunden; erwartete Basis ist `53640c9e` mit 87 Migrationen, danach 88.
