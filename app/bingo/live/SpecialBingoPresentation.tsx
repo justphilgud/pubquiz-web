@@ -10,6 +10,7 @@ import styles from './SpecialBingoPresentation.module.css';
 export default function SpecialBingoPresentation({data,connected}:{data:AudienceView&{special:SpecialAudience};connected:boolean}) {
  const special=data.special,cue=special.cue,media=special.media;
  const delaySeconds=cue?.direction||cue?.pixelStage?0:special.delaySeconds;
+ const persistentImage=media?.kind==='IMAGE'&&media.persistUntilNextDraw===true;
  const [failure,setFailure]=useState<string|null>(null);
  const [enabled,setEnabled]=useState(false),[phase,setPhase]=useState<{id:string;value:'PLAY'|'DONE'}|null>(null);
  const root=useRef<HTMLDivElement>(null),received=useRef({id:'',serverAt:0,local:0});
@@ -24,14 +25,14 @@ export default function SpecialBingoPresentation({data,connected}:{data:Audience
   const offset=Math.max(0,clock.serverAt-cue.at),delay=delaySeconds*1000;
   let end:ReturnType<typeof setTimeout>|undefined;
   const start=setTimeout(()=>{
-   if(media.kind==='IMAGE'&&offset>=delay+special.imageSeconds*1000){setPhase({id,value:'DONE'});return;}
+   if(media.kind==='IMAGE'&&!persistentImage&&offset>=delay+special.imageSeconds*1000){setPhase({id,value:'DONE'});return;}
    setPhase({id,value:'PLAY'});
-   if(media.kind==='IMAGE')end=setTimeout(()=>setPhase({id,value:'DONE'}),Math.max(0,special.imageSeconds*1000-Math.max(0,offset-delay)));
+   if(media.kind==='IMAGE'&&!persistentImage)end=setTimeout(()=>setPhase({id,value:'DONE'}),Math.max(0,special.imageSeconds*1000-Math.max(0,offset-delay)));
   },Math.max(0,delay-offset));
   return()=>{clearTimeout(start);clearTimeout(end);};
  // Each persisted cue is applied once. A poll must not restart its timer.
  // eslint-disable-next-line react-hooks/exhaustive-deps
- },[id,active,delaySeconds,special.imageSeconds]);
+ },[id,active,delaySeconds,special.imageSeconds,persistentImage]);
  const speechVisible=media?.kind==='SPEECH'&&phase?.id===id&&phase.value==='PLAY';
  const showing=active&&phase?.id===id&&phase.value==='PLAY';
  useEffect(()=>{

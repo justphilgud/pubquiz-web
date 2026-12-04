@@ -43,3 +43,18 @@ test('automatic cue and replay preserve numeric draws, checks, context and round
  const latest=currentEventRound(state).draws.at(-1)!;send({kind:'correct',drawId:latest.id,number:9,reason:'Korrektur'});assert.equal(state.playback,undefined);
  send({kind:'closeRound'});assert.equal(state.playback,undefined);
 });
+
+test('only Pixel images persist, including an explicit original; ordinary images keep their duration',()=>{
+ for(const variant of ['pixel_stage_1_image','pixel_stage_2_image','pixel_stage_3_image','pixel_result_image']){
+  const entry=specialEntry(variant,'IMAGE');entry.initialPixelStage=variant==='pixel_stage_1_image'?1:variant==='pixel_stage_3_image'?3:2;
+  const media=specialAudience(settings,1,entry,id(5)).media;
+  assert.ok(media?.kind==='IMAGE');assert.equal(media.persistUntilNextDraw,true);
+ }
+ const entry=specialEntry('pixel_stage_2_image','IMAGE');
+ assert.ok(entry.presentation.kind==='MEDIA'&&entry.presentation.source);
+ entry.pixelSources=[{...entry.presentation.source,variant:'pixel_original_image',mediaId:322,assetId:id(100)}];
+ const original=specialAudience(settings,1,entry,id(5),{id:id(6),drawId:id(7),action:'REPLAY',pixelStage:'ORIGINAL',at:1,sequence:1,position:0,restartId:null}).media;
+ assert.ok(original?.kind==='IMAGE');assert.equal(original.persistUntilNextDraw,true);
+ const ordinary=specialAudience(settings,1,specialEntry('question_image','IMAGE'),id(5)).media;
+ assert.ok(ordinary?.kind==='IMAGE');assert.equal(ordinary.persistUntilNextDraw,undefined);
+});

@@ -146,7 +146,8 @@ try{
  phase='PIXEL_SWITCHES';
  await draw(4);const imageAsset=()=>evaluate(audience,`(()=>{const img=document.querySelector('[alt="Rätselbild"]');if(!img)return null;const r=img.getBoundingClientRect();return img.complete&&img.naturalWidth>0&&!img.hidden&&r.width>=80&&r.height>=80?img.getAttribute('src'):null})()`);
  await until(async()=>(await imageAsset())?.endsWith(fixture.pixelAssets.pixel_stage_1_image),'configured initial stage one');
- await until(()=>evaluate(audience,'!document.querySelector("[alt=\\\"Rätselbild\\\"]")'),'automatic image hide');
+ await delay(6200);assert.ok((await imageAsset())?.endsWith(fixture.pixelAssets.pixel_stage_1_image),'Pixel must remain visible beyond its configured five-second image duration');await shot('pixel-persistent-initial',audience);
+ await navigate(`/bingo/${fixture.publicId}/praesentation`,audience);await until(async()=>(await imageAsset())?.endsWith(fixture.pixelAssets.pixel_stage_1_image),'same old Pixel survives full presentation reload');
  for(const [button,variant]of [['Stufe 3','pixel_stage_3_image'],['Stufe 1','pixel_stage_1_image'],['Originalbild anzeigen','pixel_original_image'],['Stufe 2','pixel_stage_2_image']]){
   await click(button);await idleModeration();await until(async()=>(await imageAsset())?.endsWith(fixture.pixelAssets[variant]),'pixel '+variant);
   await until(()=>evaluate(s,`[...document.querySelectorAll('[aria-label="Pixelsteuerung"] button')].find(b=>b.textContent===${JSON.stringify(button)})?.getAttribute('aria-pressed')==='true'`),'confirmed selected pixel control '+button);
@@ -156,7 +157,17 @@ try{
   if(variant==='pixel_original_image')await shot('pixel-original-no-answer',audience);
  }
  await evaluate(audience,'void(window.__priorImage=document.querySelector("[alt=\\\"Rätselbild\\\"]"))');await draw(5);await until(async()=>(await imageAsset())?.endsWith(fixture.pixelAssets.pixel_stage_2_image)&&await evaluate(audience,'document.querySelector("[alt=\\\"Rätselbild\\\"]")!==window.__priorImage'),'new draw uses default stage two');await shot('media-controls');
- report.checks.push('Per-entry initial pixel stage saves/reloads; default two; configured one used on draw; arbitrary 3 → 1 → original → 2 after automatic hiding, selected-state feedback, original without solution text, no new draw.');
+ report.checks.push('Per-entry initial pixel stage saves/reloads; default two; configured one used on draw and still decoded/visible beyond the stored five-second image duration; arbitrary 3 → 1 → original → 2, selected-state feedback, original without solution text, no new draw.');
+ phase='OUTRO_AND_TYPOGRAPHY';
+ await click('Runde abschließen');await click('Bestätigen');await until(()=>evaluate(s,'document.body.innerText.includes("Das Outro ist noch nicht bereit")'),'explicit pending earlier round');
+ assert.equal(await evaluate(s,'document.querySelector("[aria-label=\\\"Ablaufsteuerung\\\"] h2")?.textContent'),'Outro');await shot('outro-open-rounds');
+ await click('Abend abschließen und Outro anzeigen');await until(()=>evaluate(s,'document.querySelector("[role=dialog]")?.innerText.includes("Dieser Durchlauf wird endgültig beendet")'),'explicit finalization confirmation');await click('Bestätigen');
+ await until(()=>evaluate(s,'document.body.innerText.includes("Bingo beendet")'),'confirmed finalization');
+ await until(()=>evaluate(audience,'document.querySelector("[data-ceremony-slide=announcements]")&&document.body.innerText.includes("Danke fürs Mitspielen!")'),'actual outro, not intro');
+ const audienceFonts=async(label)=>{await until(()=>evaluate(audience,`[...document.fonts].some(f=>f.family.includes('Bingo Audience Display')&&f.status==='loaded')`),'actual Phil Gud font loaded');const fonts=await evaluate(audience,`(()=>{const root=document.querySelector('[data-bingo-presentation]');return root?[...root.querySelectorAll('h1,h2,p,li,footer')].filter(e=>e.getClientRects().length&&e.textContent.trim()).map(e=>({text:e.textContent.slice(0,55),font:getComputedStyle(e).fontFamily})):[]})()`);assert.ok(fonts.length,label+' visible text');assert.ok(fonts.every(e=>e.font.includes('Bingo Audience Display')),label+' Phil Gud typography');(report.audienceFonts??=[]).push({label,fonts,fontLoaded:true});};
+ await audienceFonts('Outro announcements');await shot('outro-announcements',audience);
+ for(const [slide,label]of [['questionSubmission','question submission'],['calendar','calendar'],['booking','booking']]){await click('Nächste Slide →');await until(()=>evaluate(audience,slide==='calendar'?'!!document.querySelector("[aria-label=\\\"Bingo und Veranstaltungskalender\\\"]")':`!!document.querySelector('[data-ceremony-slide="${slide}"]')`),'outro '+slide);await audienceFonts(label);}
+ report.checks.push('Last round with an earlier open round shows Outro guidance, no Intro navigation. Explicit confirmed finalization publishes actual announcements, then question submission, calendar and booking; all visible audience copy uses the loaded Phil Gud font.');
  phase='RESET_AND_RESTART';
  await click('Bingo zurücksetzen');await until(()=>evaluate(s,'!!document.querySelector("[role=dialog]")'),'reset confirmation');assert.ok(await evaluate(s,'document.querySelector("[role=dialog]").innerText.includes("Karten, Prüfcodes, Inhalte, Medien und Einstellungen bleiben erhalten")'));await click('Bestätigen');
  await until(()=>evaluate(s,'document.body.innerText.includes("Bereit zum Start")'),'moderation reset');await until(()=>evaluate(audience,'!document.querySelector("audio")&&!document.querySelector("[alt=\\\"Rätselbild\\\"]")'),'presentation reset');

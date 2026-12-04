@@ -1,0 +1,8 @@
+/* One audience-only boundary also covers nested calendar, booking and outro text.
+   Administration, moderation, Quiz templates and print fonts remain independent. */
+.stage[data-bingo-presentation],
+.stage[data-bingo-presentation] :is(h1,h2,h3,h4,p,span,strong,li,button,a,label,small,figcaption,footer) {
+ font-family: "Bingo Audience Display", sans-serif;
+ font-weight: 400;
+ font-synthesis: none;
+}

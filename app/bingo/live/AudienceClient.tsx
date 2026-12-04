@@ -5,11 +5,14 @@ import RoundTitle from './RoundTitle';
 import BingoBoard from "./BingoBoard";
 import type { AudienceView } from "./repository.server";
 import { useLivePolling } from "./useLivePolling";
+import styles from './AudienceClient.module.css';
+import {PHIL_GUD} from '@/app/branding/philGud';
 
 export default function AudienceClient({ initial, audienceKey, gameId }: { initial: AudienceView; audienceKey?: string; gameId?: string }) {
   const { data, connected } = useLivePolling(gameId ? `/api/bingo/presentation-game/${gameId}` : `/api/bingo/presentation/${audienceKey}`, initial);
   const showTitle = data.presentation === 'ROUND_TITLE' && data.status !== 'ENDED' && data.phase !== 'BETWEEN';
-  return <main style={{ position: "fixed", inset: 0, background: "#fff" }}>
+  return <main className={styles.stage} data-bingo-presentation style={{ position: "fixed", inset: 0, background: "#fff" }}>
+    <style>{`@font-face{font-family:"Bingo Audience Display";src:url("${PHIL_GUD.displayFontSource}") format("woff");font-display:swap}`}</style>
     {data.winnerRound ? <WinnerRoundSlide key={data.winnerRound.place} data={data.winnerRound}/> : showTitle ? <RoundTitle data={data}/> : data.ceremony?.slide
       ? <CeremonySlide calendarFormat="BINGO" state={data.ceremony} title={data.eventTitle??data.label} winner={data.winner}/>
       : data.phase === 'BETWEEN' ? <RoundTitle data={data} between/> : <BingoBoard data={data} connected={connected} />}

@@ -2,6 +2,16 @@
 
 Stand: 04.12.2026. Branch `codex/bingo-event-operations`, Basis `53640c9e96d1ef9f958860850ba40e046dc1b711`. AP1–AP5 und AP7–AP9 implementiert und technisch in der gemeinsamen Preview abgenommen; AP6-Bestandsanalyse abgeschlossen, Inhaltsänderungen bleiben offen. Fachliche Freigabe steht aus. **Kein Merge, kein Production-Deployment und keine produktiven Inhaltsänderungen.**
 
+**Nachtrag zur fachlichen Preview-Rückmeldung vom 04.12.2026:** Pixelbilder bleiben dauerhaft sichtbar; Outro-Einstieg und Phil-Gud-Typografie wurden gezielt korrigiert. Die unten dokumentierte gehostete Abnahme von `41e05274` ist der frühere Ausgangsstand. Für die Korrekturen sind lokale Browserprüfung, TypeScript und ESLint bestanden; die erneute CI und gemeinsame gehostete Abnahme folgen. Keine erneute AP6-Inhaltsbearbeitung oder neue Migration.
+
+## Nachtrag: Pixelbild, tatsächliches Outro und durchgängige Publikumsschrift
+
+- **Pixelbild:** Der Server projiziert für echte Pixelquellen einschließlich explizitem Original `persistUntilNextDraw`. Der Player hält das Bild ohne Ablauf nach `imageSeconds` sichtbar. Startverzögerung sowie Pause/Stopp/Verbindungs- und Rundengrenzen bleiben erhalten. Andere Bilder und Audio behalten ihre bisherigen Enden; gedruckte Karten und gespeicherte Matching-/Druckfassungen werden nicht verändert. Der Editor erklärt diese Unterscheidung.
+- **Outro-Befund:** Der konkret lesend geprüfte synthetische Testabend 99 hatte die zweite Runde geschlossen, die erste aber noch offen. Die letzte Zwischenansicht leitete ihre kompakte Foliennavigation vom noch gespeicherten Intro ab und konnte so wieder „countdown“ anzeigen. Sie richtet sich jetzt ausdrücklich auf Outro aus. Offene Runden werden erklärt; ein sichtbarer endgültiger Abschluss verwendet den vorhandenen `end`-Befehl mit ausdrücklicher Bestätigung und allen bisherigen Sperren. Bei freiem Outro wird die bestehende Ceremony-Action mit `placement: outro` verwendet. Kein stiller Abschluss, keine Änderung an Rechten, CAS oder Gewinnprüfung.
+- **Schrift:** Ein CSS-Modul am bestehenden `AudienceClient` begrenzt die Phil-Gud-Schrift auf die gesamte Bingo-Publikumsfläche. Rundentitel, Intro-/Outrotexte, Kalender, Buchung und Gewinnerrunde verwenden dieselbe vorhandene WOFF-Datei. Verwaltung, Moderation, Quiz und Druck bleiben getrennt. Keine neue Schriftdatei oder Abhängigkeit.
+
+Lokale Regressionen prüfen die dauerhafte Sichtbarkeit über die alte Bilddauer hinaus, Polling, Wiederverbindung und erneutes Mounten, alle vier Pixelvarianten ohne Lösungsleck, den konkreten offenen-Vorrundenfall samt unbestätigt wirkungslosem Abschlussbutton, die explizite Outro-Auswahl statt Intro sowie tatsächliche geladene Phil-Gud-Schrift auf allen Publikumsfolien. Der Screenshot `outro-announcements-font.png` der lokalen Browserprüfung wurde visuell geprüft. Die gehostete Abnahme ergänzt einen echten Präsentations-Reload nach alter Bilddauer, Outro bis Buchung und den erneuten Kartenvergleich.
+
 ## Arbeitspakete
 
 | AP | Implementierter Stand | Prüfung / Grenze |
