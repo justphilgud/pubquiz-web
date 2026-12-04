@@ -15,7 +15,7 @@ import {ceremonyFixedSlide,isFixedSlideId} from '@/app/rendering/ceremony/fixedS
 import {programmeSubscribe} from '@/app/calendar/programme';
 
 /** Bingo owns navigation/media commands. Quiz owns the actual fixed-slide canvas. */
-export default function BingoFixedSlide({state,title,design,assetBase,preview=false}:{state:CeremonyState;title:string;design:SharedDesign;assetBase?:string|null;preview?:boolean}){
+export default function BingoFixedSlide({state,title,design,assetBase,preview=false,mediaContext}:{state:CeremonyState;title:string;design:SharedDesign;assetBase?:string|null;preview?:boolean;mediaContext?:string}){
  const [origin,setOrigin]=useState('');
  useEffect(()=>{const timer=setTimeout(()=>setOrigin(window.location.origin),0);return()=>clearTimeout(timer);},[]);
  const id=state.slide;
@@ -26,7 +26,7 @@ export default function BingoFixedSlide({state,title,design,assetBase,preview=fa
  const fontStyle=assetBase?{'--brand-font-family':'"Bingo Fixed Body", sans-serif','--quiz-font-family':'"Bingo Fixed Body", sans-serif',fontFamily:'"Bingo Fixed Body", sans-serif'} as CSSProperties:undefined;
  const slides=CEREMONY_SLIDES.filter(slide=>slide.id!=='raffle'&&slide.phase===(CEREMONY_SLIDES.find(slide=>slide.id===id)!.phase));
  const label=CEREMONY_SLIDES.find(slide=>slide.id===id)!.label;
- const media=c.audioUrl?<SynchronizedMedia key={`${id}:${c.audioUrl}`} kind="audio" src={c.audioUrl} command={preview?'stop':state.media?.action??'stop'} commandId={state.media?.commandId??0} renderMode="PRESENTATION" loop={id==='announcements'}/>:undefined;
+ const media=c.audioUrl?<SynchronizedMedia key={`${id}:${c.audioUrl}`} kind="audio" src={c.audioUrl} command={preview?'stop':state.media?.action??'stop'} commandId={state.media?.commandId??0} renderMode="PRESENTATION" loop={id==='announcements'} showCountdown={id==='countdown'} countdownClassName={id==='countdown'&&theme.design.stylePreset==='EDITORIAL'?'lovd-start-countdown':undefined} activationClassName={id==='countdown'?'presentation-start-media-activation':undefined} resumeContext={id==='countdown'?`bingo:${mediaContext??state.runId??title}`:undefined}/>:undefined;
  return <QuizThemeScope theme={theme} className="presentation-template presentation-readable relative flex h-full min-h-0 flex-col text-white" data-ceremony-slide={id} data-bingo-fixed-slide data-bingo-frozen-assets={Boolean(assetBase)} style={fontStyle}>
   {assetBase&&<style>{`@font-face{font-family:"Bingo Fixed Body";font-display:swap;src:url("${assetBase}/body")}@font-face{font-family:"Bingo Fixed Display";font-display:swap;src:url("${assetBase}/display")}`}</style>}
   <PresentationDesignBackdrop theme={theme} images={[]}/>

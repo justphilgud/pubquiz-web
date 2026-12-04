@@ -8,7 +8,7 @@ import { build } from "esbuild";
 import { createServer } from "node:http";
 import { spawn } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, rmSync, mkdirSync, writeFileSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { join, resolve, dirname, basename } from "node:path";
 import { tmpdir } from "node:os";
 test("Quiz and Bingo use the same fixed-slide canvas, booking layout and scannable QR codes",async()=>{
  const chrome=[process.env.CHROME_BIN,"/usr/bin/google-chrome","/usr/bin/chromium","C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe"].find(p=>p&&existsSync(p));assert.ok(chrome,"Chrome required");
@@ -25,14 +25,15 @@ import{getPresentationTemplate}from'./app/rendering/templateRegistry';
 import{resolveQuizTheme}from'./app/rendering/theme/quizTheme';
 import{toRuntimePresentationTemplate,toRuntimeAnswerFormTemplate}from'./app/rendering/presentationTemplates/presentationTemplate';
 const root=createRoot(document.getElementById('app'));
-window.renderCase=async(id,kind,style)=>{
+window.renderCase=async(id,kind,style,withAudio=false)=>{
  const t=getPresentationTemplate(style),managed={id:t.id,name:t.displayName,config:{version:1,tokens:t.tokens,design:t.design,surfaces:{presentation:t.variant,moderation:'BRANDED',answerForm:'BRANDED'}}};
  const design={version:1,templateId:t.id,name:managed.name,config:managed.config},title='Binglöckchen',state={...defaultCeremony(),slide:id,revealCount:3};
+ if(withAudio)state.config.introMusicUrl='/fixture-intro.wav';
  state.config.prizes=['Ein Abendessen','Zwei Kinokarten','Eine Überraschung'];
  const config=ceremonyFixedSlide(state.config,id,title),theme=resolveQuizTheme({displayName:title,presentation:{template:toRuntimePresentationTemplate(managed),source:'EVENT_SERIES',requestedId:t.id,usedFallback:false},answerForm:{template:toRuntimeAnswerFormTemplate(managed),source:'EVENT_SERIES',requestedId:t.id,usedFallback:false}});
  const fixture=buildPresentationQualityFixture('booking',style==='phil-gud'?'PHIL_GUD':'EDITORIAL');
  const section=CEREMONY_SLIDES.filter(s=>s.id!=='raffle'&&s.phase===CEREMONY_SLIDES.find(s=>s.id===id).phase);
- fixture.quiz.titel=title;fixture.quiz.intro_begruessungstitel=title;fixture.quiz.intro_preise=state.config.prizes.join('\n');fixture.quiz.intro_wartetext=config.body;fixture.quiz.intro_startzeit=config.startTime;fixture.quiz.intro_startsequenz_text=config.body;
+ fixture.quiz.intro_musik_url=withAudio?'/fixture-intro.wav':'';fixture.quiz.titel=title;fixture.quiz.intro_begruessungstitel=title;fixture.quiz.intro_preise=state.config.prizes.join('\n');fixture.quiz.intro_wartetext=config.body;fixture.quiz.intro_startzeit=config.startTime;fixture.quiz.intro_startsequenz_text=config.body;
  const slide={...fixture.slide,element:{...fixture.slide.element,type:FIXED_SLIDE_FLOW_TYPES[id],label:config.title,config,isStandard:true}};
  const props={...fixture,quiz:fixture.quiz,slide,slides:Array.from({length:section.length},()=>slide),slideIndex:section.findIndex(s=>s.id===id),slideLabel:id==='waiting'?'VOR DEM START':CEREMONY_SLIDES.find(s=>s.id===id).label,theme,displayState:{...fixture.displayState,renderMode:'DESIGN_PREVIEW',templateRevealCount:3}};
  flushSync(()=>root.render(<div style={{height:'100vh',width:'100vw'}}>{kind==='bingo'?<Bingo state={state} title={title} design={design} preview/>:<Quiz {...props}/>}</div>));
@@ -62,7 +63,7 @@ window.measureCase=async()=>{
   const compiler=await compile(readFileSync('app/globals.css','utf8'),{base:resolve('app'),onDependency(){}});
   const scanner=new Scanner({sources:[{base:process.cwd(),pattern:'{app,components}/**/*.{ts,tsx}',negated:false}]});
   const styles=compiler.build(scanner.scan())+'\n'+readFileSync('app/branding/philGud.css','utf8')+'\n'+(bundle.outputFiles.find(f=>f.path.endsWith('.css'))?.text??'');
-  const server=createServer((request,response)=>{if(request.url?.startsWith('/branding/')&&!request.url.includes('..')&&existsSync('public'+request.url)){response.setHeader('Content-Type',request.url.endsWith('.png')?'image/png':request.url.endsWith('.svg')?'image/svg+xml':'font/woff');response.end(readFileSync('public'+request.url));}else if(request.url===PHIL_GUD.displayFontSource){response.setHeader('Content-Type','font/woff');response.end(readFileSync('public'+PHIL_GUD.displayFontSource));}else if(request.url==='/style.css'){response.setHeader('Content-Type','text/css');response.end(styles);}else if(request.url==='/bundle.js'){response.setHeader('Content-Type','application/javascript');response.end(bundle.outputFiles.find(f=>f.path.endsWith('.js'))!.contents);}else{response.setHeader('Content-Type','text/html');response.end('<meta charset="utf-8"><link rel="stylesheet" href="/style.css"><style>html,body,#app{margin:0;width:100%;height:100%}</style><div id="app"></div><script>window.__errors=[];window.onerror=message=>window.__errors.push(message);</script><script src="/bundle.js"></script>');}});
+  const server=createServer((request,response)=>{if(request.url==='/fixture-intro.wav'){const rate=8000,data=rate*2*2,wav=Buffer.alloc(44+data);wav.write('RIFF');wav.writeUInt32LE(36+data,4);wav.write('WAVEfmt ',8);wav.writeUInt32LE(16,16);wav.writeUInt16LE(1,20);wav.writeUInt16LE(1,22);wav.writeUInt32LE(rate,24);wav.writeUInt32LE(rate*2,28);wav.writeUInt16LE(2,32);wav.writeUInt16LE(16,34);wav.write('data',36);wav.writeUInt32LE(data,40);response.setHeader('Content-Type','audio/wav');response.end(wav);}else if(request.url?.startsWith('/branding/')&&!request.url.includes('..')&&existsSync('public'+request.url)){response.setHeader('Content-Type',request.url.endsWith('.png')?'image/png':request.url.endsWith('.svg')?'image/svg+xml':'font/woff');response.end(readFileSync('public'+request.url));}else if(request.url===PHIL_GUD.displayFontSource){response.setHeader('Content-Type','font/woff');response.end(readFileSync('public'+PHIL_GUD.displayFontSource));}else if(request.url==='/style.css'){response.setHeader('Content-Type','text/css');response.end(styles);}else if(request.url==='/bundle.js'){response.setHeader('Content-Type','application/javascript');response.end(bundle.outputFiles.find(f=>f.path.endsWith('.js'))!.contents);}else{response.setHeader('Content-Type','text/html');response.end('<meta charset="utf-8"><link rel="stylesheet" href="/style.css"><style>html,body,#app{margin:0;width:100%;height:100%}</style><div id="app"></div><script>window.__errors=[];window.onerror=message=>window.__errors.push(message);</script><script src="/bundle.js"></script>');}});
   await new Promise<void>(resolve=>server.listen(0,'127.0.0.1',resolve));const address=server.address();assert.ok(address&&typeof address!=='string');
   const profile = mkdtempSync(join(tmpdir(), "pubquiz-night-media-"));
   const browser = spawn(chrome, ["--headless=new", "--no-sandbox", "--disable-gpu", "--disable-background-networking", "--no-first-run", "--autoplay-policy=no-user-gesture-required", `--user-data-dir=${profile}`, "--remote-debugging-port=0", "about:blank"], { stdio: "ignore" });
@@ -117,6 +118,12 @@ window.measureCase=async()=>{
       results.push({width,height,style,id,measurements});
      }
     }
+    await call('Emulation.setDeviceMetricsOverride',{width:1280,height:720,deviceScaleFactor:1,mobile:false},sessionId);
+    for(const kind of ['quiz','bingo']){
+     await evaluate("window.renderCase('countdown',"+JSON.stringify(kind)+",'lovd-ungegoogelt',true)");
+     for(let attempt=0;attempt<100;attempt++){if(await evaluate('!!document.querySelector(\'[aria-label="Verbleibende Intro-Musik"]\')'))break;await new Promise(r=>setTimeout(r,30));}
+     assert.equal(await evaluate('document.querySelector(\'[aria-label="Verbleibende Intro-Musik"]\')?.textContent'),'00:02',kind+' actual intro music duration');
+    }
     assert.deepEqual(await evaluate('window.__errors'),[]);
     writeFileSync(out+'/report.json',JSON.stringify({status:'PASS',results},null,2));
 
@@ -127,6 +134,7 @@ window.measureCase=async()=>{
     if (browser.exitCode === null) await new Promise(resolve => browser.once("exit", resolve));
     await new Promise<void>(resolve => server.close(() => resolve()));
     // Fresh, test-owned directory under tmpdir, never a user browser profile.
+    assert.equal(dirname(resolve(profile)),resolve(tmpdir()));assert.ok(basename(profile).startsWith('pubquiz-night-media-'));
     try{rmSync(profile, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 });}catch(error){if(!["EPERM","EBUSY"].includes((error as NodeJS.ErrnoException).code??""))throw error;process.emitWarning("Temporary Chrome profile remains locked by Windows.");}
   }
 });
