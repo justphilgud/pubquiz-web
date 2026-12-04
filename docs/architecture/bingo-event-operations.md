@@ -55,3 +55,5 @@ Der Legacy-V1-Verlauf bleibt unverändert; die neuen Abendbefehle gehören zum v
 ## Abnahme und aktuelle Grenzen
 
 Typecheck, geänderte-Dateien-ESLint, Build, Fach-/PostgreSQL-/Zwei-Fenster-Browsertests, UUID-/Kurz-URL-Kompatibilität, Reset/Neustart mit denselben Karten und Wildcards, Kalenderänderung ohne Spielstart, Medienwiederholung/Richtungswechsel/Stopp und freie Pixelstufenwahl. Alle neun AP werden im gemeinsamen PR und der gemeinsamen Preview mit Grenzen einzeln dokumentiert. Kein Merge oder Production-Deployment ohne nachfolgende Freigabe.
+
+Bildnachweise prüfen zusätzlich erfolgreiche Decodierung (`complete`, positive natürliche Abmessungen) und eine sichtbare Bildfläche. Ein vorhandener Bildpfad allein ist kein Darstellungsnachweis. Screenshots werden nach dem nächsten tatsächlichen Browser-Paint aufgenommen.

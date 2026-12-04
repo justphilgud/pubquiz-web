@@ -27,7 +27,7 @@ const transport=await startPreviewHeaderProxy(origin,bypass,profile).catch(()=>{
  fs.rmSync(profile,{recursive:true,force:true,maxRetries:10,retryDelay:100});throw Error('PREVIEW_HEADER_PROXY_SETUP_FAILED');
 });
 const browser=spawn(chrome,['--headless=new','--no-sandbox','--disable-gpu','--no-first-run','--disable-background-timer-throttling','--disable-renderer-backgrounding',...transport.browserArgs,`--user-data-dir=${profile}`,'--remote-debugging-port=0','about:blank'],{stdio:'ignore',windowsHide:true,env:{...process.env,VERCEL_TOKEN:'',VERCEL_AUTOMATION_BYPASS_SECRET:'',DATABASE_URL:'',BINGO_EVENING_ACCOUNTS:''}});
-let ws,id=0,phase='LOGIN',moderatorSession;const pending=new Map(),errors=[],delay=ms=>new Promise(r=>setTimeout(r,ms));
+let ws,id=0,phase='LOGIN',moderatorSession,audienceSession;const pending=new Map(),errors=[],delay=ms=>new Promise(r=>setTimeout(r,ms));
 const call=(method,params={},sessionId,timeoutMs=150000)=>new Promise((resolve,reject)=>{const key=++id,timer=setTimeout(()=>{pending.delete(key);reject(Error(`CDP timeout ${method}`));},timeoutMs);pending.set(key,{resolve:r=>{clearTimeout(timer);resolve(r);},reject:e=>{clearTimeout(timer);reject(e);}});ws.send(JSON.stringify({id:key,method,params,sessionId}));});
 const evaluate=async(s,expression)=>{const r=await call('Runtime.evaluate',{expression,awaitPromise:true,returnByValue:true},s);if(r.exceptionDetails)throw Error(r.exceptionDetails.exception?.description??r.exceptionDetails.text);return r.result?.value;};
 async function until(check,label){const end=Date.now()+60000;while(Date.now()<end){try{if(await check())return;}catch(error){if(!/Execution context was destroyed|Cannot find context|Inspected target navigated/.test(error.message))throw error;}await delay(150);}throw Error(`Timeout ${label}`);}
@@ -68,7 +68,7 @@ try{
   await until(()=>evaluate(s,`(()=>{const e=document.querySelector(${JSON.stringify(selector)});return document.readyState==='complete'&&!!e&&e.getClientRects().length>0&&!e.disabled})()`),'editable input '+selector);
   await evaluate(s,`(()=>{const e=document.querySelector(${JSON.stringify(selector)});Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(e,${JSON.stringify(value)});e.dispatchEvent(new Event('input',{bubbles:true}));})()`);
  };
- const shot=async(name,targetSession=s)=>{await call('Page.bringToFront',{},targetSession);const image=await call('Page.captureScreenshot',{format:'png',captureBeyondViewport:false},targetSession);fs.writeFileSync(`${out}/${name}.png`,Buffer.from(image.data,'base64'));};
+ const shot=async(name,targetSession=s)=>{await call('Page.bringToFront',{},targetSession);await evaluate(targetSession,'new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))');const image=await call('Page.captureScreenshot',{format:'png',captureBeyondViewport:false},targetSession);fs.writeFileSync(`${out}/${name}.png`,Buffer.from(image.data,'base64'));};
  phase='NAVIGATION_AND_TEAMS';
  assert.equal(await evaluate(s,'!!document.querySelector("#game-teams")'),false);
  assert.equal(await evaluate(s,'document.body.innerText.includes("Kalenderangaben speichern")'),false);
@@ -119,6 +119,7 @@ try{
  phase='TWO_WINDOWS_START';
  await navigate(`/bingo/${fixture.publicId}/moderation`);await until(()=>evaluate(s,'[...document.querySelectorAll("button")].some(b=>b.textContent==="Bingo starten")'),'start header');
  const publicTarget=await call('Target.createTarget',{url:origin+`/bingo/${fixture.publicId}/praesentation`,newWindow:true}),audience=(await call('Target.attachToTarget',{targetId:publicTarget.targetId,flatten:true})).sessionId;
+ audienceSession=audience;
  await call('Page.enable',{},audience);await call('Runtime.enable',{},audience);await call('Emulation.setDeviceMetricsOverride',{width:1366,height:768,deviceScaleFactor:1,mobile:false},audience);
  await startBingo();await click('Runde 1 anzeigen');await click('Runde starten');
  // The reset control reflects all in-flight commands, whereas the number input
@@ -143,7 +144,7 @@ try{
  await draw(3);await until(()=>evaluate(s,'document.body.innerText.includes("Rätsel erneut zeigen/abspielen")'),'8bit replay remains');await click('Rätsel erneut zeigen/abspielen');
  report.checks.push('Automatic configured audio; explicit forward/reverse/repeat/stop in presentation only; decoded reversed WAV and old element paused, one audio node; actual same-browser playback and stop confirmation; existing 8-bit replay retained. Synthetic tones only, no real-song claim.');
  phase='PIXEL_SWITCHES';
- await draw(4);const imageAsset=()=>evaluate(audience,'document.querySelector("[alt=\\\"Rätselbild\\\"]")?.getAttribute("src")');
+ await draw(4);const imageAsset=()=>evaluate(audience,`(()=>{const img=document.querySelector('[alt="Rätselbild"]');if(!img)return null;const r=img.getBoundingClientRect();return img.complete&&img.naturalWidth>0&&!img.hidden&&r.width>=80&&r.height>=80?img.getAttribute('src'):null})()`);
  await until(async()=>(await imageAsset())?.endsWith(fixture.pixelAssets.pixel_stage_1_image),'configured initial stage one');
  await until(()=>evaluate(audience,'!document.querySelector("[alt=\\\"Rätselbild\\\"]")'),'automatic image hide');
  for(const [button,variant]of [['Stufe 3','pixel_stage_3_image'],['Stufe 1','pixel_stage_1_image'],['Originalbild anzeigen','pixel_original_image'],['Stufe 2','pixel_stage_2_image']]){
@@ -151,6 +152,7 @@ try{
   await until(()=>evaluate(s,`[...document.querySelectorAll('[aria-label="Pixelsteuerung"] button')].find(b=>b.textContent===${JSON.stringify(button)})?.getAttribute('aria-pressed')==='true'`),'confirmed selected pixel control '+button);
   assert.equal(await evaluate(s,`getComputedStyle([...document.querySelectorAll('[aria-label="Pixelsteuerung"] button')].find(b=>b.textContent===${JSON.stringify(button)})).backgroundColor`),'rgb(246, 196, 220)');
   assert.equal(await evaluate(audience,'document.body.innerText.includes("QA Kartenbegriff")'),false);
+  const imageProof=await evaluate(audience,`(()=>{const img=document.querySelector('[alt="Rätselbild"]'),r=img.getBoundingClientRect();return {complete:img.complete,naturalWidth:img.naturalWidth,naturalHeight:img.naturalHeight,width:r.width,height:r.height}})()`);(report.pixelImages??=[]).push({variant,...imageProof});
   if(variant==='pixel_original_image')await shot('pixel-original-no-answer',audience);
  }
  await evaluate(audience,'void(window.__priorImage=document.querySelector("[alt=\\\"Rätselbild\\\"]"))');await draw(5);await until(async()=>(await imageAsset())?.endsWith(fixture.pixelAssets.pixel_stage_2_image)&&await evaluate(audience,'document.querySelector("[alt=\\\"Rätselbild\\\"]")!==window.__priorImage'),'new draw uses default stage two');await shot('media-controls');
@@ -169,6 +171,7 @@ try{
  assert.deepEqual(transport.state.errors,[]);assert.equal(transport.state.denied,0);assert.deepEqual(errors,[]);assert.deepEqual(report.softFailures,[]);report.status='PASS';
 }catch(error){
  report.status='FAIL';report.error=error.message;report.phase=phase;
+ if(audienceSession)try{report.audienceFailureState=await evaluate(audienceSession,`(()=>{const img=document.querySelector('[alt="Rätselbild"]'),r=img?.getBoundingClientRect();return {text:document.body.innerText.slice(0,2500),image:img?{complete:img.complete,naturalWidth:img.naturalWidth,naturalHeight:img.naturalHeight,width:r.width,height:r.height,hidden:img.hidden}:null}})()`);}catch{report.audienceDiagnosticsUnavailable=true;}
  if(moderatorSession){try{report.visibleText=await evaluate(moderatorSession,'document.body?.innerText.slice(0,6000)');report.controls=await evaluate(moderatorSession,'({selects:[...document.querySelectorAll("select")].map(e=>({label:e.closest("label")?.firstChild?.textContent,value:e.value})),buttons:[...document.querySelectorAll("button")].slice(0,35).map(e=>({text:e.textContent,disabled:e.disabled}))})');await call('Page.bringToFront',{},moderatorSession);const failure=await call('Page.captureScreenshot',{format:'png',captureBeyondViewport:false},moderatorSession,15000);fs.writeFileSync(`${out}/failure.png`,Buffer.from(failure.data,'base64'));}catch{report.diagnosticsUnavailable=true;}}
  throw error;
 }
