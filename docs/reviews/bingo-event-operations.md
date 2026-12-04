@@ -2,7 +2,7 @@
 
 Stand: 04.12.2026. Branch `codex/bingo-event-operations`, Basis `53640c9e96d1ef9f958860850ba40e046dc1b711`. AP1–AP5 und AP7–AP9 implementiert und technisch in der gemeinsamen Preview abgenommen; AP6-Bestandsanalyse abgeschlossen, Inhaltsänderungen bleiben offen. Fachliche Freigabe steht aus. **Kein Merge, kein Production-Deployment und keine produktiven Inhaltsänderungen.**
 
-**Nachtrag zur fachlichen Preview-Rückmeldung vom 04.12.2026:** Pixelbilder bleiben dauerhaft sichtbar; Outro-Einstieg und Phil-Gud-Typografie wurden gezielt korrigiert. Die unten dokumentierte gehostete Abnahme von `41e05274` ist der frühere Ausgangsstand. Für die Korrekturen sind lokale Browserprüfung, TypeScript und ESLint bestanden; die erneute CI und gemeinsame gehostete Abnahme folgen. Keine erneute AP6-Inhaltsbearbeitung oder neue Migration.
+**Nachtrag zur fachlichen Preview-Rückmeldung vom 04.12.2026 vollständig technisch bestanden:** Pixelbilder bleiben dauerhaft sichtbar; Outro-Einstieg und Phil-Gud-Typografie wurden gezielt korrigiert. Aktueller gehosteter Anwendungsstand ist `7c6f3e769424abd6793633c6f6b8e843d3bbd9df`. Die weiter unten dokumentierte Abnahme von `41e05274` bleibt der frühere Ausgangsstand. Keine erneute AP6-Inhaltsbearbeitung oder neue Migration. Fachliche Freigabe steht weiterhin aus.
 
 ## Nachtrag: Pixelbild, tatsächliches Outro und durchgängige Publikumsschrift
 
@@ -10,7 +10,24 @@ Stand: 04.12.2026. Branch `codex/bingo-event-operations`, Basis `53640c9e96d1ef9
 - **Outro-Befund:** Der konkret lesend geprüfte synthetische Testabend 99 hatte die zweite Runde geschlossen, die erste aber noch offen. Die letzte Zwischenansicht leitete ihre kompakte Foliennavigation vom noch gespeicherten Intro ab und konnte so wieder „countdown“ anzeigen. Sie richtet sich jetzt ausdrücklich auf Outro aus. Offene Runden werden erklärt; ein sichtbarer endgültiger Abschluss verwendet den vorhandenen `end`-Befehl mit ausdrücklicher Bestätigung und allen bisherigen Sperren. Bei freiem Outro wird die bestehende Ceremony-Action mit `placement: outro` verwendet. Kein stiller Abschluss, keine Änderung an Rechten, CAS oder Gewinnprüfung.
 - **Schrift:** Ein CSS-Modul am bestehenden `AudienceClient` begrenzt die Phil-Gud-Schrift auf die gesamte Bingo-Publikumsfläche. Rundentitel, Intro-/Outrotexte, Kalender, Buchung und Gewinnerrunde verwenden dieselbe vorhandene WOFF-Datei. Verwaltung, Moderation, Quiz und Druck bleiben getrennt. Keine neue Schriftdatei oder Abhängigkeit.
 
-Lokale Regressionen prüfen die dauerhafte Sichtbarkeit über die alte Bilddauer hinaus, Polling, Wiederverbindung und erneutes Mounten, alle vier Pixelvarianten ohne Lösungsleck, den konkreten offenen-Vorrundenfall samt unbestätigt wirkungslosem Abschlussbutton, die explizite Outro-Auswahl statt Intro sowie tatsächliche geladene Phil-Gud-Schrift auf allen Publikumsfolien. Der Screenshot `outro-announcements-font.png` der lokalen Browserprüfung wurde visuell geprüft. Die gehostete Abnahme ergänzt einen echten Präsentations-Reload nach alter Bilddauer, Outro bis Buchung und den erneuten Kartenvergleich.
+Lokale Regressionen: **20 gezielte Prüfungen bestanden**, einschließlich echter Chrome-Prüfungen mit gebauter App-CSS, dauerhafter Sichtbarkeit über die alte Bilddauer hinaus, Polling, Wiederverbindung und erneutem Mounten, allen vier Pixelvarianten ohne Lösungsleck, konkretem offenen-Vorrundenfall samt unbestätigt wirkungslosem Abschlussbutton, expliziter Outro-Auswahl statt Intro sowie geladener Phil-Gud-Schrift auf allen Publikumsfolien. TypeScript und ESLint sämtlicher geänderter Quelldateien ohne Warnungen bestanden. Der lokale Outro-Screenshot wurde visuell geprüft.
+
+**Aktuelle gemeinsame Preview:** [Bingo-Übersicht, synthetische Reihe 15](https://pubquiz-hz2x7op6c-just-phil-gud.vercel.app/bingo?series=15) · [frisch geprüfter Testabend 100](https://pubquiz-hz2x7op6c-just-phil-gud.vercel.app/bingo/100/moderation) · [bisheriger manueller Testabend 99 auf der neuen Version](https://pubquiz-hz2x7op6c-just-phil-gud.vercel.app/bingo/99/moderation). Der bisherige manuelle Testabend wurde durch die neue Abnahme nicht zurückgesetzt. Der neue Abnahmeabend ist wieder vorbereitet. Bestehende Preview-Benutzer bleiben erhalten.
+
+Alle **26 CI-Checks des exakten Anwendungsstands grün**: [CI 47369190598](https://github.com/justphilgud/pubquiz-web/actions/runs/47369190598), [Safety 47369190557](https://github.com/justphilgud/pubquiz-web/actions/runs/47369190557), [Bridge 47369190795](https://github.com/justphilgud/pubquiz-web/actions/runs/47369190795). [Isolierter Preview-Lauf 47371608303](https://github.com/justphilgud/pubquiz-web/actions/runs/47371608303) vollständig erfolgreich.
+
+| Gehosteter Nachweis der Korrekturen | Ergebnis |
+|---|---|
+| Pixelbild | Nach 6,2 Sekunden bei gespeicherter Bilddauer von 5 Sekunden weiter sichtbar; danach vollständiger Präsentations-Reload und dieselbe alte Bildstufe weiter sichtbar |
+| Freie Pixelwahl | 3 → 1 → Original → 2 mit tatsächlich geladenen 256×256-Dateien und jeweils rund 442×442 sichtbaren Pixeln; keine Kartenlösung; neue Ziehung verwendet wieder die konfigurierte Startstufe |
+| Konkreter Outro-Fehlerfall | Letzte Runde geschlossen, frühere noch offen: ausdrücklicher Outro-Hinweis statt Intro-Navigation; bestätigter regulärer Abendabschluss zeigt tatsächlich „Bis zum nächsten Mal / Danke fürs Mitspielen!“ |
+| Outro-Folge und Schrift | Danach Frageneinreichung, Bingo-Kalender und Buchung erfolgreich angezeigt; auf allen vier Flächen Phil-Gud-Schrift geladen und tatsächliche Schriftfamilie des sichtbaren Textes geprüft |
+| Regressionen | Ursprüngliche Verwaltungs-, Kalender-, Audio-/Richtungs-/Stopp-, Reset- und Fensterprüfungen erneut bestanden; keine Browserausnahmen, Proxyfehler oder verweigerten Transportanfragen |
+| Kartenintegrität | Alle 24 neuen synthetischen Karten und Kennungen sowie 90 Beschriftungsslots unverändert; SHA-256 `38e16a5866c65e259dc411448f5ab1231f37e33c10c67b3b1fb6c81ecb84e43e`; zwei beendete Testdurchläufe, anschließend wieder vorbereitet |
+
+Sichtgeprüfte Nachweise: [dauerhaft sichtbare anfängliche Pixelstufe](assets/bingo-event-operations-feedback/pixel-persistent-initial.png) · [Original ohne Lösung](assets/bingo-event-operations-feedback/pixel-original-no-answer.png) · [tatsächliches Outro mit Phil-Gud-Schrift](assets/bingo-event-operations-feedback/outro-announcements.png). Maschinenlesbar: [gehosteter Bericht](assets/bingo-event-operations-feedback/report.json), [Kartenvergleich](assets/bingo-event-operations-feedback/integrity.json).
+
+Der abschließende Nachweiscommit ergänzt ausschließlich diesen Bericht und diese Bilder/JSON-Dateien. Die geprüfte Anwendung der Preview bleibt unverändert; dafür wird kein zusätzlicher Vercel-Build gestartet. Seine CI ist unter den [aktuellen PR-Checks](https://github.com/justphilgud/pubquiz-web/pull/216/checks) nachvollziehbar. Kein Merge, kein Production-Deployment und kein Production-Backup.
 
 ## Arbeitspakete
 
@@ -74,7 +91,7 @@ Die lesende Production-Analyse nutzt ausschließlich `pubquiz_backup_reader` in 
 
 Bei Zahl 38 ist die **bereits bestehende** Differenz zwischen langer eingefrorener Druckbeschriftung und kurzer heutiger Content-Beschriftung dokumentiert. Keine Änderung oder Interpretation als Freigabe. AP6: **0 neue Fragen, 0 ersetzte Referenzen, 0 Inhaltsänderungen**. Die abweichende redaktionelle Songauswahl bleibt ausdrücklich offen; kein eigenständiger Ersatz der neun nicht zugeordneten Wunschtitel.
 
-## Gemeinsame Preview und technische Abnahme
+## Frühere gemeinsame Preview und technische Abnahme – Ausgangsstand 41e05274
 
 **Technische Abnahme bestanden. Fachliche Abnahme und Production-Freigabe stehen aus.** AP6 enthält ausschließlich die abgeschlossene lesende Analyse und bleibt hinsichtlich Inhaltsänderungen ausdrücklich offen.
 
@@ -115,7 +132,7 @@ Als tatsächliche Anwendungslücken wurden die Reset-Anzeige der Übersichten, d
 
 Die Preview-Environment-Regel ergänzt ausschließlich den ausdrücklich genehmigten exakten Branch; alle bisherigen Regeln und Schutzmetadaten bleiben erhalten. Kein Production-Environment verändert. Releaseplan und exakte additive Delta-/Rückprobe befinden sich im selben Feature-PR, ohne zusätzlichen Operations-PR und ohne zusätzliche Feature-Push-CI.
 
-Der abschließende Nachweiscommit ergänzt ausschließlich diese Dokumentation und die oben genannten Bilder/JSON-Dateien. Die geprüfte Anwendung der gemeinsamen Preview bleibt unverändert; dafür wird kein zusätzlicher Vercel-Build ausgelöst. Die CI dieses Nachweiscommits ist unter den [aktuellen PR-Checks](https://github.com/justphilgud/pubquiz-web/pull/216/checks) nachvollziehbar.
+Der damalige Nachweiscommit ergänzte ausschließlich diese Dokumentation und die oben genannten Bilder/JSON-Dateien. Die geprüfte Anwendung dieser früheren gemeinsamen Preview blieb unverändert. Für den aktuellen korrigierten Stand und dessen CI gilt der Nachtrag am Anfang dieses Berichts.
 
 Bekannte Grenzen:
 
