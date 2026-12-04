@@ -86,6 +86,8 @@ Lauf `47326064221` bestätigte anschließend den erfolgreichen regulären Spiels
 
 Lauf `47328886532` erreichte die gestartete zweite Themenrunde und bestätigte tatsächliche Vorwärtswiedergabe samt frischer Rückmeldung „Wiedergabe läuft“. Danach scheiterte ausschließlich die DevTools-Serialisierung einer zu Diagnosezwecken gespeicherten Audio-DOM-Referenz. Alle drei solchen Referenzspeicherungen behalten jetzt das Element im Browser und liefern ausdrücklich keinen DOM-Rückgabewert. Die drei tatsächlichen Ausdrücke sind zusätzlich lokal durch natives Chrome DevTools mit `returnByValue` erfolgreich geprüft; keine Anwendung oder Datenbank wurde dabei angesprochen.
 
+Lauf `47331225733` bestand die vollständige Audiosequenz: 12 Sekunden rückwärts decodiertes WAV, ein aktives Audioelement, vorherige Instanz pausiert, Stopp entfernt und pausiert genau diese Instanz, frische Statusbestätigungen sowie 8-Bit-Wiederholung. Danach sendete der Treiber eine Ziehung, während die vorherige Medienaktion noch gespeichert wurde; der unveränderte Revisionsschutz wies sie korrekt ab und erhielt die Eingabe. Der sequenzielle Abnahmetreiber wartet jetzt vor jeder Ziehung auch auf das Ende sämtlicher vorheriger Schreibbefehle. Die normale Zahleneingabe bleibt während Medien-Schreibzugriffen bewusst editierbar; kein automatisches Umdeuten oder Wiederholen eines abgewiesenen Befehls.
+
 Bekannte Grenzen:
 
 - Browser-Autoplay kann eine bewusste Aktivierung im Präsentationsfenster verlangen. Der vorhandene Aktivierungsablauf bleibt erhalten. Physische Lautsprecher und echte Musikaufnahmen sind durch synthetische Audiotests nicht abgenommen.
