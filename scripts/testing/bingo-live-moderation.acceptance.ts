@@ -5,7 +5,7 @@ import type * as Prep from '../../app/bingo/preparation/repository.server';
 import type * as Creation from '../../app/bingo/eventCreation.server';
 import type {EventCommand} from '../../app/bingo/live/eventRun';
 import {bingoStatistics} from '../../app/bingo/live/statistics';
-export async function exerciseLiveModeration(api:typeof Prep&{eventRun:typeof Event;creation:typeof Creation;ceremony:typeof import('../../app/bingo/ceremonyRepository.server')}){
+export async function exerciseLiveModeration(api:typeof Prep&{eventRun:typeof Event;creation:typeof Creation;polling:typeof import('../../app/bingo/live/pollVersion.server');ceremony:typeof import('../../app/bingo/ceremonyRepository.server')}){
  const game=await api.creation.createBingoEvent(1,{seriesId:10,title:'Live moderation automatic flow QA',date:'2028-12-01',time:'',roundCount:3,requestId:randomUUID()});
  let prep=await api.readPreparation(1,game.id);
  for(const round of [prep.rounds[0],prep.rounds[2]]){await api.writePreparation(1,{gameId:game.id,expectedSeriesId:10,revision:prep.revision,operation:'generate',roundId:round.id,count:2,requestId:randomUUID()});prep=await api.readPreparation(1,game.id);}
@@ -91,6 +91,29 @@ export async function exerciseLiveModeration(api:typeof Prep&{eventRun:typeof Ev
  await framing({kind:'winnerPlace',runId:run.runId,place:3});await framing({kind:'winnerDraw',runId:run.runId,number:2});
  assert.equal(frame.winnerRound!.history.length,2);assert.equal(frame.winnerRound!.results[0].number,2);
  await framing({kind:'winnerPlace',runId:run.runId,place:2});await assert.rejects(framing({kind:'winnerDraw',runId:run.runId,number:1}),/INVALID_RAFFLE_NUMBER/);
+ const beforeReset=await api.readPreparation(1,game.id),oldAudienceKey=v.audienceKey;
+ const resetRequest=await request({kind:'reset'});
+ await assert.rejects(api.eventRun.commandEventRun(2,resetRequest));
+ await api.eventRun.commandEventRun(1,resetRequest);
+ await api.eventRun.commandEventRun(1,resetRequest); // An exact retry is idempotent.
+ const resetView=await view();
+ assert.equal(resetView.live,null);
+ assert.equal(resetView.resetRunId,run.runId);
+ assert.equal((await api.eventRun.readEventAudience(1,oldAudienceKey)).status,'PREPARED');
+ assert.deepEqual(await api.readPreparation(1,game.id),beforeReset,'Reset preserves preparation, cards and settings');
+ assert.equal(resetView.ceremony.winnerRound,undefined);
+ const resetTag=await api.polling.readPollVersion(1,{mode:'audience',key:oldAudienceKey});
+ const restarted=await api.eventRun.startEventRun(1,{...start,preparationRevision:resetView.preparationRevision,requestId:randomUUID()},{automaticPresentation:true});
+ assert.notEqual(restarted.runId,run.runId);
+ assert.notEqual((await api.polling.readPollVersion(1,{mode:'audience',key:oldAudienceKey})).etag,resetTag.etag,'Conditional polling follows the new run instead of returning stale 304');
+ const followed=await view();
+ assert.equal(followed.live!.id,restarted.runId,'An already open moderation follows the fresh run');
+ assert.equal((await api.eventRun.readEventAudience(1,oldAudienceKey)).id,restarted.runId,'An already open presentation follows the fresh run');
+ assert.equal(followed.live!.state.run.rounds.flatMap(r=>r.draws).length,0);
+ assert.equal(followed.live!.state.checks?.length??0,0);
+ assert.equal(JSON.stringify(followed.live!.cards),original);
+ await assert.rejects(api.eventRun.commandEventRun(1,{...resetRequest,revision:resetView.resetRevision!,requestId:randomUUID()}),/RESET_CONTEXT_CHANGED/);
+ console.info('Reset real PostgreSQL: authorization, retry, preserved preparation/cards, empty state and old-window restart synchronization PASS');
  console.info('Winner round real PostgreSQL: ticket persistence, nickname snapshot, ordered manual draw, invalid/repeated numbers, CAS, authorization and public privacy PASS');
  console.info('Live moderation real PostgreSQL: automatic intro/title/play/outro, atomic check+record, concurrent dedup, retry, undo, authorization and immutable cards PASS');
 }

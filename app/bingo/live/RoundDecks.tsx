@@ -1,5 +1,5 @@
 import {shortCardCode} from '../preparation/bingoPrint';
-import Link from 'next/link';
+import Link from '@/app/bingo/BingoLink';
 import type {EventModerationView} from './eventRepository.server';
 import styles from './EventModerationPanel.module.css';
 

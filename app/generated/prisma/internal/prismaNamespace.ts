@@ -7525,6 +7525,7 @@ export type Meme_archive_entriesScalarFieldEnum = (typeof Meme_archive_entriesSc
 
 
 export const EventreihenScalarFieldEnum = {
+  veranstaltungsort: 'veranstaltungsort',
   bingo_print_config: 'bingo_print_config',
   reservierungs_url: 'reservierungs_url',
   logo_url: 'logo_url',
@@ -8185,6 +8186,7 @@ export type Benutzer_reihenrollenScalarFieldEnum = (typeof Benutzer_reihenrollen
 
 
 export const Game_draftsScalarFieldEnum = {
+  public_id: 'public_id',
   is_content_workspace: 'is_content_workspace',
   archived_at: 'archived_at',
   bingo_print_config: 'bingo_print_config',
@@ -8557,6 +8559,7 @@ export type Bingo_content_assignmentsScalarFieldEnum = (typeof Bingo_content_ass
 
 
 export const Game_public_eventsScalarFieldEnum = {
+  image_url: 'image_url',
   game_id: 'game_id',
   visible: 'visible',
   title: 'title',

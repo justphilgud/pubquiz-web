@@ -1,3 +1,6 @@
+import BingoEventSettings from '@/app/bingo/BingoEventSettings';
+import {readBingoSettings} from '@/app/bingo/settingsRepository.server';
+import {bingoCollectionHref} from './bingoOverviewPolicy';
 import BingoOverview from './BingoOverview';
 import {readBingoOverviewStats} from './bingoOverviewReader.server';
 import {isBingoStatus} from './bingoOverviewPolicy';
@@ -22,8 +25,12 @@ export default async function GameListPage({ type, searchParams, seriesId }: { t
   const statuses = type === "BINGO" ? await readBingoStatuses(games.map(g=>g.id)) : {};
   if(type==='BINGO'){
     if(query.status!==undefined&&!isBingoStatus(query.status))notFound();
+    const editing=query.edit===undefined?null:typeof query.edit==='string'?games.find(g=>String(g.publicId)===query.edit||g.id===query.edit):undefined;
+    if(query.edit!==undefined&&(!editing||!choices.some(c=>c.id===editing.seriesId&&c.canWrite)))notFound();
+    const settings=editing?await readBingoSettings(actor.userId,editing.id):null;
+    const returnHref=bingoCollectionHref(selected??null,typeof query.status==='string'?query.status:'',query.archived==='1');
     const stats=await readBingoOverviewStats(games.map(g=>g.id));
-    return <><AppHeader/><BingoOverview games={games} choices={choices} statuses={statuses} stats={stats} selected={selected??null} status={typeof query.status==='string'?query.status:''} archived={query.archived==='1'}/></>;
+    return <><AppHeader/><BingoOverview settings={settings?<BingoEventSettings key={`${settings.game.id}:${settings.game.updatedAt}:${settings.publication.revision}`} data={settings} returnHref={returnHref}/>:undefined} games={games} choices={choices} statuses={statuses} stats={stats} selected={selected??null} status={typeof query.status==='string'?query.status:''} archived={query.archived==='1'}/></>;
   }
   const collection = `${info.path}${selected ? `?series=${selected}` : ""}`;
   const mayCreate = choices.some(c => c.canCreate && (selected === undefined || c.id === selected));

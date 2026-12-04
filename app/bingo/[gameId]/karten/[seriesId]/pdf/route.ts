@@ -1,10 +1,11 @@
+import {resolveBingoParams} from '@/app/bingo/routeId.server';
 import { requireActor } from "@/app/lib/permissions";
 import { BingoPreparationError } from "../../../../preparation/policy";
 import { readExport } from "../../../../preparation/readExport.server";
 import { createCardsPdf } from "../../../../preparation/pdf.server";
 export const runtime = "nodejs";
 export async function GET(request: Request, { params }: { params: Promise<{ gameId: string; seriesId: string }> }) {
-  const { actor } = await requireActor(), { gameId, seriesId } = await params;
+  const { actor } = await requireActor(), { gameId, seriesId } = await resolveBingoParams(params);
   const q = new URL(request.url).searchParams;
   try {
     if ([...q.keys()].some(k => !['from','to','mode','version'].includes(k)) || q.getAll("from").length !== 1 || q.getAll("to").length !== 1 || q.getAll('version').length>1 || q.getAll('mode').length>1 || !/^[1-9]\d{0,2}$/.test(q.get("from") ?? "") || !/^[1-9]\d{0,2}$/.test(q.get("to") ?? "") || (q.has('version')&&!/^[1-9]\d{0,8}$/.test(q.get('version')!)) || (q.has('mode')&&!['front','duplex'].includes(q.get('mode')!))) throw new BingoPreparationError("Bitte einen gültigen PDF-Bereich und Druckmodus wählen.");

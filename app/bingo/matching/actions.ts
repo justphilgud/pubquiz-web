@@ -14,8 +14,8 @@ export async function getMatchingSource(gameId:string,questionId:number,assetId?
  const retainedActor=assetId?await requireActor():null;
  if(assetId&&retainedActor){try{return {success:true as const,item:{answers:await readRetainedAnswers(retainedActor.actor.userId,gameId,assetId)}};}catch{return {success:false as const};}}
  const {actor}=await requireActor();try{const source=await prisma.$transaction(async tx=>{const {game}=await preparationContext(tx,actor.userId,gameId);return authorizedSource(tx,actor.userId,game.eventreihe_id,questionId);});
-  const checked=await Promise.all(source.view.media.map(async m=>({medium:m,available:await matchingMediaAvailable(matchingMediaRows(source.row).find(r=>r.medien_id===m.id)!.datei,m.kind)})));
-  const media=checked.filter(m=>m.available).map(m=>m.medium);return {success:true as const,item:{...source.view,media,browserSpeechOnly:source.view.browserSpeechOnly}};
+  const checked=await Promise.all([...new Map([...source.view.media,...source.view.pixelMedia].map(m=>[m.id,m])).values()].map(async m=>({medium:m,available:await matchingMediaAvailable(matchingMediaRows(source.row).find(r=>r.medien_id===m.id)!.datei,m.kind)})));
+  const ids=new Set(checked.filter(m=>m.available).map(m=>m.medium.id)),media=source.view.media.filter(m=>ids.has(m.id)),pixelMedia=source.view.pixelMedia.filter(m=>ids.has(m.id));return {success:true as const,item:{...source.view,media,pixelMedia,browserSpeechOnly:source.view.browserSpeechOnly}};
  }catch{return {success:false as const};}
 }
 export async function getPlannedMatchingSource(gameId:string,questionId:number){

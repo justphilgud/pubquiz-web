@@ -1,0 +1,77 @@
+# Bingo-Betrieb – gemeinsamer Umsetzungs- und Abnahmebericht
+
+Stand: 04.12.2026. Branch `codex/bingo-event-operations`, Basis `53640c9e96d1ef9f958860850ba40e046dc1b711`. Technische lokale Prüfung abgeschlossen; CI und gehostete Preview werden unten nachgetragen. **Kein Merge, kein Production-Deployment und keine produktiven Inhaltsänderungen.**
+
+## Arbeitspakete
+
+| AP | Implementierter Stand | Prüfung / Grenze |
+|---|---|---|
+| 1 Teams | Bingo-Teamzugänge und Teamabfrage ausgeblendet; andere Formate behalten ihre Verwaltung | Browser und Architekturregression |
+| 2 Einstellungen | Zahnrad öffnet ein Formular oberhalb der Bingo-Liste; Stammdaten und öffentliche Kalenderangaben gemeinsam gespeichert; Reihenort und weitere öffentliche Vorgaben vererbt | PostgreSQL: Rechte, atomarer Rollback, Konflikte, stabile Kalender-UID, Datumsänderung ohne Spielstart |
+| 3 Profil | Transparenter Navigationsbutton, rosa Initialen, weißer Pfeil, gelber Hover/Fokus | Rendering und gehostete Browserprüfung vorgesehen |
+| 4 Kurz-URLs | Dauerhafte numerische Alias-ID; UUID und interne Beziehungen erhalten; Berechtigungen bleiben erforderlich | Parser-/Routingtests und PostgreSQL-Aliasprüfung; UUID-/Kurzpfade in Preview |
+| 5 Neustart | Bestehender Start, bestätigter Reset auch nach Ende; neuer leerer Durchlauf, Hintergrundjournal bleibt erhalten | Zustands- und PostgreSQL-Tests: Karten/Wildcards unverändert, Retry/CAS, alte Fenster und ETag folgen ausschließlich nach Reset dem neuen Durchlauf |
+| 6 Songauswahl | **Offen zur redaktionellen Freigabe. Ausschließlich Bestandsanalyse, keine Anlage oder Referenzänderung** | [Prüfbericht](bingo-event-operations-ap6.md), [75 Einträge als Markdown](bingo-event-operations-ap6-75.md), [CSV](bingo-event-operations-ap6-75.csv) |
+| 7 Audio | Vorwärts, rückwärts, Stopp; ursprüngliche automatische Wiedergabe bleibt; Ausgabe nur in Präsentation, keine neue Ziehung | Testtöne und Browser: Richtungswechsel, kein Überlappen, unveränderte Spielgrenzen; tatsächliche Empfangsbestätigung nur bei frischer Rückmeldung desselben Browsers |
+| 8 Pixel | Stufen 1–3 und Original beliebig wechseln; ausgeblendetes Bild erneut zeigen, Original ohne Lösungstext | Tatsächlich gespeicherte Varianten, keine geratenen Dateien; Unit-/Rendering-/Browserprüfung |
+| 9 Startstufe | Pro Matching-Aufgabe 1/2/3, Standard 2; bewusstes Ergänzen vorhandener Varianten über regulären Content-Editor | Rechte-, Revisions-, Datei- und Retentionsprüfung; Speicherung/Neuladen und Startstufe im Browser vorgesehen |
+
+## Architektur und geänderte Dateien
+
+Die bestehenden Anwendungsdienste behalten Authentifizierung, Rechte, Transaktionen, Revisionen, eingefrorene Inhalte und Medienretention. UI-Komponenten sammeln Eingaben und zeigen bestätigten Zustand. Die neue Einstellungs-Komponente führt die vorhandenen Stammdaten- und Veröffentlichungswriter in einer Transaktion zusammen. Kurze IDs werden ausschließlich an den autorisierten Routengrenzen auf UUIDs aufgelöst. Die bestehenden Moderations- und Präsentationskomponenten nutzen zusätzliche streng validierte Journalbefehle. Der Audioadapter bereitet bei Bedarf nur im Browser eine umgekehrte Wiedergabefassung vor.
+
+Wesentliche Dateigruppen:
+
+- `app/bingo/BingoEventSettings.tsx`, `settingsActions.ts`, `settingsRepository.server.ts`; `app/games/*`, `app/calendar/programme*`, `app/eventreihen/*`, `app/admin/eventreihen/EventSeriesManager.tsx`.
+- `app/bingo/routeId*`, `BingoLink.tsx`, `[gameId]/layout.tsx` und bestehende Bingo-Seiten-/PDF-Routengrenzen; `app/events/*`, geteilte Designlinks.
+- `app/components/UserMenu.tsx`.
+- `app/bingo/live/eventRun.ts`, `eventRepository.server.ts`, `resetSuccessor.server.ts`, `pollVersion.server.ts`, Moderation/Präsentation, `DirectedAudio.tsx`, `audioDirection.ts`, `mediaReceipt.ts`.
+- `app/bingo/matching/*`, `app/bingo/preparation/matching.ts`, zugehörige Fach-, Browser- und PostgreSQL-Tests.
+- `prisma/schema.prisma`, additive Migration und daraus generierte Prisma-Dateien; exakte Releaseplan-/Deltaprüfungen im selben Feature-PR.
+- Living Specifications unter `docs/architecture/bingo-*.md`, dieser Bericht sowie die getrennten AP6-Tabellen.
+- Eng begrenzte isolierte Preview-Schritte, synthetische Fixtures und Testmedien; keine neue Abhängigkeit und kein zusätzlicher Operations-PR.
+
+## Lokale technische Nachweise
+
+| Prüfung | Ergebnis |
+|---|---|
+| TypeScript `tsc --noEmit` | Bestanden |
+| ESLint geänderte Quelldateien, keine Warnungen erlaubt | Bestanden: 105 Quelldateien, 0 Fehler und 0 Warnungen |
+| Next.js Production-Build | Bestanden mit ausschließlich lokaler synthetischer Datenbankkonfiguration |
+| Fach-/Plan-/Workflow-/Browser-Ausdrucktests | 68 gezielte Tests bestanden; zusätzliche gezielte Zustands-, Matching-, Kalender- und Renderingtests bestanden |
+| Echte Chrome-Regressionen | Fünf Prüfungen bestanden: Matching-Wiedergabe, Spezialpräsentation, Matching-Editor, Hydrierung mit fremder Zeitzone, SourcePicker |
+| Gesamte PostgreSQL-Bingo-Abnahme | Bestanden, einschließlich bestehender Lifecycle-, Karten-, Wildcard-, Content-, Berechtigungs- und synthetischer Dump/Restore-Prüfungen |
+| Exakte Schema-Delta-/Rückprobe | Bestanden in wegwerfbarer lokaler Datenbank |
+| AP6-CSV | 75 eindeutige Zahlen 1–75, 15 Spalten, Referenzen gegen Reader-Nachweis geprüft, UTF-8/BOM und Semikolon; keine Formelfelder |
+
+Lokale PostgreSQL-Version 18; CI verwendet die verbindliche Version 17 und prüft das Delta erneut. Ein lokaler Build wurde durch die Sandbox blockiert; derselbe Build lief anschließend regulär außerhalb der Sandbox erfolgreich. Ein unter gleichzeitigem Build auftretender Transaktions-Wartefehler wurde ohne Änderung der Zeitlimits durch sequenzielle Wiederholung vollständig grün geprüft. Keine Prüfgrenze oder Schutzregel wurde gelockert.
+
+## Migration und Rückweg
+
+`20261204100000_bingo_event_operations` ergänzt `game_drafts.public_id` (eindeutig, positiv, automatisch vergeben), `eventreihen.veranstaltungsort` und `game_public_events.image_url`. Bestehende UUIDs, Kartenzeilen und Beziehungen bleiben erhalten. Vollständiges Manifest und Schema-Hash sind im eng validierten `release/plan.json` gebunden; erwartete Basis ist `53640c9e` mit 87 Migrationen, danach 88.
+
+Die isolierte Rückprobe prüft Katalog und Bestandszeilen. Ein produktiver Schema-Rückbau ist konservativ gesperrt, sobald Spiele bzw. neue Felder verwendet sind: veröffentlichte Kurz-IDs dürfen nicht verschwinden. Vor Nutzung der neuen Matchingfelder/Journalbefehle lesen alte Anwendungsversionen die unveränderten alten Spalten weiter. Nach deren Nutzung ist kein blindes Code-Downgrade zulässig, weil alte strenge Parser diese Erweiterungen nicht kennen. Im Fehlerfall anhalten und einen geprüften Vorwärtsfix vorbereiten. Keine Produktionsmigration oder Rückmigration wurde hier ausgeführt.
+
+## Schutz gedruckter Karten und AP6
+
+Die lesende Production-Analyse nutzt ausschließlich `pubquiz_backup_reader` in `REPEATABLE READ, READ ONLY`. Keine Eigentümerrolle, keine Rechteausweitung und keine rohen produktiven Zugangsdaten.
+
+840 Kartenzeilen des tatsächlichen Abends unverändert: SHA-256 `21f02c9f9d1a4cb2fd82dfaf3ab3e0ae5a1de436abeea639140f21911560d3ff`. Alle 75 aktuellen Einträge sind mit der gebundenen zentralen Vorlage Revision 3 identisch. 45 ausgewählte Dateisnapshots sind vollständig und SHA-geprüft; 30 Einträge nutzen Browser-Vorlesen.
+
+Bei Zahl 38 ist die **bereits bestehende** Differenz zwischen langer eingefrorener Druckbeschriftung und kurzer heutiger Content-Beschriftung dokumentiert. Keine Änderung oder Interpretation als Freigabe. AP6: **0 neue Fragen, 0 ersetzte Referenzen, 0 Inhaltsänderungen**. Die abweichende redaktionelle Songauswahl bleibt ausdrücklich offen; kein eigenständiger Ersatz der neun nicht zugeordneten Wunschtitel.
+
+## Gemeinsame Preview und noch offene Abnahme
+
+CI, PR-Link, Preview-Link, gehostete Ergebnisse und Screenshots werden nach deren tatsächlicher Ausführung eingetragen. Noch keine fachliche Abnahme oder Production-Empfehlung für AP6.
+
+Die gehostete Prüfung verwendet ausschließlich neue synthetische Veranstaltungen, Testtöne und geometrische Pixelbilder in der ausdrücklich freigegebenen Review-Datenbank. Sie verändert keinen echten Spielstand und keine echten Bewertungen.
+
+Bekannte Grenzen:
+
+- Browser-Autoplay kann eine bewusste Aktivierung im Präsentationsfenster verlangen. Der vorhandene Aktivierungsablauf bleibt erhalten. Physische Lautsprecher und echte Musikaufnahmen sind durch synthetische Audiotests nicht abgenommen.
+- Die Moderation zeigt nur bei frischer Rückmeldung im selben Browser einen bestätigten Wiedergabestatus. Über andere Geräte meldet sie wahrheitsgemäß den angeforderten Zustand; kein vorgetäuschtes Abspielsignal.
+- Bestehende Pixelzuordnungen mit nur einer eingefrorenen Stufe benötigen das bewusste Ergänzen tatsächlich vorhandener Varianten und Speichern vor dem Spielstart. Fehlende Dateien bleiben gesperrt. Laufende und historische Fassungen werden nicht verändert.
+- Neue Abendbefehle betreffen V2; Legacy-V1-Journale werden nicht umgeschrieben. Ein Reset erhält das Hintergrundjournal und bindet private historische Zusatzdaten weiter an deren alten Durchlauf.
+- Die tatsächliche physisch gedruckte Datei lässt sich aus Datenbankeinträgen allein nicht bestätigen.
+
+Production bleibt unverändert. Eine spätere Veröffentlichung braucht fachliche Freigabe und den bestehenden geschützten Release-Ablauf.

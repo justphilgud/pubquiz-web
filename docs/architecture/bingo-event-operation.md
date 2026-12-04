@@ -160,3 +160,7 @@ Zustands-/Rechtecache und keine Migration.
 Der [ergänzende Bedienvertrag](bingo-bell-operation.md) dokumentiert die neue
 Zahlenanzeige, gespeicherte Kartenprüfungen, Content-Kopien und den Gesamtabenddruck.
 Historische AP1/AP3-Daten und bestehende Druckstände bleiben erhalten.
+
+## Verwaltung und Reset vom 04.12.2026
+
+Der ausdrücklich beauftragte Abendreset ergänzt den bisherigen Start-/Navigationsvertrag; Rundenwechsel bleibt eine davon getrennte Aktion. Veranstaltungseinstellungen werden über die Übersicht gemeinsam gespeichert, Bingo-Teams ausgeblendet und neue Objektlinks numerisch erzeugt. Interne UUIDs und alte Links bleiben erhalten. Verbindlicher Ergänzungsvertrag: [Bingo-Veranstaltungsbetrieb](bingo-event-operations.md).

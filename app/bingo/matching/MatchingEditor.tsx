@@ -3,13 +3,13 @@ import MoveMatchingToolbar from '../content/MoveMatchingToolbar';
 import {moveMatchingEntry} from '../content/moveEntry';
 import {SpeechPreview} from '../live/BingoSpeech';
 import {journalDateTime} from '../live/journalTime';
-import Link from 'next/link';
+import Link from '@/app/bingo/BingoLink';
 import {useRef,useState,useTransition,type SetStateAction} from 'react';
-import {useRouter} from 'next/navigation';
+import {useBingoRouter as useRouter} from '@/app/bingo/BingoLink';
 import {MagnifyingGlassIcon,CheckIcon,ArrowDownTrayIcon} from '@heroicons/react/24/outline';
 import {Button,Input,Select,IconButton} from '@/components/ui';
 import {useContentNavigationGuard} from '@/app/components/content/useContentNavigationGuard';
-import {matchingVariantLabel,initialMatchingEntries,matchingErrors,printedMatchingText,type MatchingEntry,type SourceAnswer} from '../preparation/matching';
+import {pixelSource,matchingVariantLabel,initialMatchingEntries,matchingErrors,printedMatchingText,type MatchingEntry,type SourceAnswer} from '../preparation/matching';
 import type {readMatchingEditor} from './repository.server';
 import {getMatchingSource,saveMatching} from './actions';
 import SourcePicker,{MatchingPreview} from './SourcePicker';
@@ -29,7 +29,27 @@ function MatchingEditorForm({data,completenessFilter,setCompletenessFilter}:{dat
  const [moveFrom,setMoveFrom]=useState(1),[moveTo,setMoveTo]=useState(2),[dragFrom,setDragFrom]=useState<number|null>(null),[dropTarget,setDropTarget]=useState<number|null>(null),[undoMoves,setUndoMoves]=useState<{from:number;to:number}[]>([]);
  const dirty=JSON.stringify(draft)!==baseline,markSaved=useContentNavigationGuard(dirty),errors=matchingErrors(draft.entries),blocked=data.locked||pending,printed=data.printed===true;
  function setDraft(next:SetStateAction<typeof initial>){setMessage('');setDraftState(next);}
- function update(n:number,change:Partial<MatchingEntry>){setDraft(d=>({...d,entries:d.entries.map(e=>e.number===n?(()=>{const next={...e,...change};if(change.presentation&&(change.presentation.kind!=='MEDIA'||change.presentation.source))delete next.plannedQuestion;return next;})():e)}));}
+ function update(n:number,change:Partial<MatchingEntry>){setDraft(d=>({...d,entries:d.entries.map(e=>e.number===n?(()=>{const next={...e,...change};if(change.presentation&&!Object.hasOwn(change,'pixelSources')){delete next.pixelSources;delete next.initialPixelStage;}if(change.presentation&&(change.presentation.kind!=='MEDIA'||change.presentation.source))delete next.plannedQuestion;return next;})():e)}));}
+ function preparePixelStages(){
+  start(async()=>{
+   try{
+    const replacements=new Map<number,MatchingEntry>(),sources=new Map<number,Awaited<ReturnType<typeof getMatchingSource>>>();
+    for(const entry of draft.entries){
+     const source=entry.presentation.kind==='MEDIA'?entry.presentation.source:null;
+     if(!source?.variant.startsWith('pixel_stage_'))continue;
+     let result=sources.get(source.questionId);
+     if(!result){result=await getMatchingSource(data.gameId,source.questionId);sources.set(source.questionId,result);}
+     if(!result.success||!('id' in result.item)||result.item.revision!==source.revision)throw Error(`Kugel ${entry.number}: Quellfassung geändert oder nicht mehr berechtigt. Bitte über die Lupe neu auswählen.`);
+     const pixelSources=result.item.pixelMedia.map(m=>({questionId:source.questionId,revision:source.revision,mediaId:m.id,kind:m.kind,variant:m.variant}));
+     if(!pixelSources.some(s=>s.variant==='pixel_stage_2_image'))throw Error(`Kugel ${entry.number}: Pixelstufe 2 fehlt im Fragenbestand.`);
+     replacements.set(entry.number,{...entry,pixelSources,initialPixelStage:entry.initialPixelStage??2});
+    }
+    if(!replacements.size){setMessage('Keine nummerierten Pixelaufgaben vorhanden.');return;}
+    setDraft(d=>({...d,entries:d.entries.map(e=>replacements.get(e.number)??e)}));
+    setMessage('Verfügbare Pixelstufen übernommen – noch nicht gespeichert. Kartenbegriffe bleiben unverändert.');
+   }catch(error){setMessage(error instanceof Error?error.message:'Pixelstufen konnten nicht geladen werden.');}
+  });
+ }
  function clearAnswerCache(){answerGeneration.current++;loadingAnswers.current.clear();setAnswers({});}
  function move(from:number,to:number,undo=false){if(blocked||printed||!data.templateId)return;try{const result=moveMatchingEntry(draft.entries,from,to);if(result.effect==='unchanged')return;clearAnswerCache();setDraft({...draft,entries:result.entries});setUndoMoves(old=>undo?old.slice(0,-1):[...old,{from,to}]);setMessage(`${from} ${result.effect==='swap'?'und':'auf'} ${to} ${result.effect==='swap'?'getauscht':'verschoben'} · noch nicht gespeichert.`);}catch(error){setMessage(error instanceof Error?error.message:'Umordnung nicht übernommen.');}}
  async function loadAnswers(entry:MatchingEntry){
@@ -69,6 +89,7 @@ function MatchingEditorForm({data,completenessFilter,setCompletenessFilter}:{dat
      <p role="status">{completeness.count} von 75 vollständig – {completeness.open} offen</p>
      <small>Ungespeicherte Zeilen bleiben bis zum erfolgreichen Speichern sichtbar.</small>
     </div>
+    {draft.entries.some(e=>e.presentation.kind==='MEDIA'&&e.presentation.source?.variant.startsWith('pixel_stage_'))&&<Button type="button" variant="secondary" disabled={blocked} onClick={preparePixelStages}>Verfügbare Pixelstufen ergänzen</Button>}
     <p className={styles.keepHint}>„Zahl beibehalten“ lässt die Kugelnummer wirksam. Vorbereitete alternative Inhalte bleiben gespeichert und werden erst nach dem Ausschalten verwendet.</p>
     <div className={styles.rangeBar}>
      <div className={styles.presets} aria-label="Sichtbarer Zahlenbereich"><Button variant="secondary" type="button" aria-pressed={from==='1'&&to==='75'} onClick={()=>{setFrom('1');setTo('75');}}>1–75</Button><Button variant="secondary" type="button" aria-pressed={from==='1'&&to==='90'} onClick={()=>{setFrom('1');setTo('90');}}>1–90</Button></div>
@@ -88,7 +109,7 @@ function MatchingEditorForm({data,completenessFilter,setCompletenessFilter}:{dat
        <td className={styles.presentationCell}><span className={styles.mobileLabel}>Präsentation</span><fieldset disabled={blocked}>
         <div className={styles.mediaControl}><label className="sr-only" htmlFor={`kind-${n}`}>Präsentationsart Kugel {n}</label><Select id={`kind-${n}`} value={entry.presentation.kind} onChange={e=>update(n,{sameText:!printed&&e.target.value==='TEXT'?entry.sameText:false,...(e.target.value==='TEXT'?{answerKey:'custom'}:{}),presentation:e.target.value==='TEXT'?{kind:'TEXT',text:''}:{kind:'MEDIA',source:null}})}><option value="TEXT">Text</option><option value="MEDIA">Medien aus Quiz-Bestand</option>{entry.presentation.kind==='SPEECH'&&<option value="SPEECH" disabled>Vorlesen aus Quizbestand</option>}</Select>{entry.presentation.kind!=='TEXT'&&<IconButton className={styles.searchButton} icon={MagnifyingGlassIcon} label={`Kugel ${n}: Aus Quizbestand auswählen`} title="Aus Quizbestand auswählen" onClick={()=>setSourceNumber(n)}/>}</div>
         {entry.presentation.kind==='TEXT'?<Input aria-label={`Präsentationstext Kugel ${n}`} placeholder={entry.keepNumber?`Alternativer Text für ${n}`:'Text fürs Publikum'} maxLength={120} value={entry.presentation.text} onChange={e=>update(n,{presentation:{kind:'TEXT',text:e.target.value}})}/>:<p className={styles.mediaDescription}>{entry.presentation.kind==='SPEECH'?'Vorlesen · Text aus Quizbestand':media?matchingVariantLabel(media.variant):entry.plannedQuestion?`Frage #${entry.plannedQuestion.questionId} vorgemerkt · Medien/Freigabe offen`:'Über die Lupe ein Medium auswählen'}</p>}
-       </fieldset>{entry.presentation.kind==='SPEECH'&&<details><summary>Vorlesen prüfen</summary><SpeechPreview speech={entry.presentation.source.speech}/></details>}{media&&<details className={styles.preview}><summary>Vorschau</summary><MatchingPreview kind={media.kind} url={media.assetId?`/api/bingo/matching/${data.gameId}/assets/${media.assetId}`:`/api/bingo/matching/${data.gameId}/source/${media.questionId}/${media.mediaId}`}/></details>}</td>
+       </fieldset>{media?.variant.startsWith('pixel_')&&<label>Initiale Pixelstufe<Select aria-label={`Initiale Pixelstufe Kugel ${n}`} disabled={blocked} value={entry.initialPixelStage??2} onChange={e=>update(n,{initialPixelStage:Number(e.target.value) as 1|2|3})}>{([1,2,3] as const).map(stage=><option key={stage} value={stage} disabled={!pixelSource(entry,stage)}>{`Stufe ${stage} · ${stage===3?'stark':stage===2?'mittel':'wenig'} verpixelt`}</option>)}</Select><small>Gilt beim nächsten Spielstart; manuelle Wechsel verändern diese Einstellung nicht.</small></label>}{entry.presentation.kind==='SPEECH'&&<details><summary>Vorlesen prüfen</summary><SpeechPreview speech={entry.presentation.source.speech}/></details>}{media&&<details className={styles.preview}><summary>Vorschau</summary><MatchingPreview kind={media.kind} url={media.assetId?`/api/bingo/matching/${data.gameId}/assets/${media.assetId}`:`/api/bingo/matching/${data.gameId}/source/${media.questionId}/${media.mediaId}`}/></details>}</td>
        <td className={styles.cardCell}><span className={styles.mobileLabel}>Bingokarte</span><fieldset disabled={blocked||printed||entry.presentation.kind==='TEXT'&&entry.sameText}>
         <Select aria-label={`Kartenantwort Kugel ${n}`} value={entry.answerKey} onFocus={()=>void loadAnswers(entry)} onChange={e=>{const answer=choices.find(a=>a.key===e.target.value);update(n,{answerKey:e.target.value,...(answer?{text:answer.text}:{})});}}>{entry.answerKey!=='custom'&&!choices.some(a=>a.key===entry.answerKey)&&<option value={entry.answerKey}>{entry.answerKey?`Gespeicherte Antwort — ${entry.text}`:'Kartenantwort neu auswählen …'}</option>}{choices.map(a=><option key={a.key} value={a.key}>{a.label} — {a.text}</option>)}<option value="custom">Eigener Text</option></Select>
         {entry.answerKey==='custom'&&<Input aria-label={`Eigener Kartentext Kugel ${n}`} placeholder="Text auf der Karte" maxLength={120} value={entry.presentation.kind==='TEXT'&&entry.sameText?entry.presentation.text:entry.text} onChange={e=>update(n,{text:e.target.value})}/>}</fieldset>

@@ -1,6 +1,6 @@
 'use client';
 import {useState} from 'react';
-import {useRouter} from 'next/navigation';
+import {useBingoRouter as useRouter} from '@/app/bingo/BingoLink';
 import {EventSlideEditor} from '@/app/events/EventSlideEditor';
 import {outroConfig,defaultCeremony,CEREMONY_SLIDES,type CeremonyState,type CeremonyConfig} from '@/app/rendering/ceremony/ceremony';
 import {saveCeremony} from './ceremonyActions';

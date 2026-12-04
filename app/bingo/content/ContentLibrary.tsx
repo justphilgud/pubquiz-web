@@ -1,7 +1,7 @@
 'use client';
-import Link from 'next/link';
+import Link from '@/app/bingo/BingoLink';
 import {useState,useTransition,useRef} from 'react';
-import {useRouter} from 'next/navigation';
+import {useBingoRouter as useRouter} from '@/app/bingo/BingoLink';
 import {Button,Input,Select} from '@/components/ui';
 import {journalDateTime} from '../live/journalTime';
 import {matchingVariantLabel} from '../preparation/matching';

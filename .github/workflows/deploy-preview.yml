@@ -78,7 +78,7 @@ jobs:
       github.ref != 'refs/heads/codex/sonderbingo' &&
       github.ref != 'refs/heads/codex/bingo-pdf-numeric-wildcards' &&
       github.ref != 'refs/heads/codex/bingo-print-clarity' &&
-      github.ref != 'refs/heads/codex/bingo-live-moderation' && github.ref != 'refs/heads/codex/bingo-winner-round' && github.ref != 'refs/heads/codex/bingo-ui-media-import' && github.ref != 'refs/heads/codex/bingo-text-speech' && github.ref != 'refs/heads/codex/bingo-matching-hydration' && github.ref != 'refs/heads/codex/bingo-central-content' && github.ref != 'refs/heads/codex/bingloeckchen-preparation' &&
+      github.ref != 'refs/heads/codex/bingo-live-moderation' && github.ref != 'refs/heads/codex/bingo-winner-round' && github.ref != 'refs/heads/codex/bingo-ui-media-import' && github.ref != 'refs/heads/codex/bingo-text-speech' && github.ref != 'refs/heads/codex/bingo-matching-hydration' && github.ref != 'refs/heads/codex/bingo-central-content' && github.ref != 'refs/heads/codex/bingloeckchen-preparation' && github.ref != 'refs/heads/codex/bingo-event-operations' &&
       !inputs.isolated_bingo_evening && !inputs.configure_bingo_database &&
       !inputs.editorial_dry_run_only && !inputs.editorial_repair_test_questions &&
       (github.ref != 'refs/heads/codex/shared-game-design' || inputs.isolated_shared_design) &&
@@ -323,7 +323,7 @@ jobs:
       inputs.isolated_bingo_evening &&
       github.event_name == 'workflow_dispatch' &&
       github.repository == 'justphilgud/pubquiz-web' &&
-      (github.ref == 'refs/heads/codex/bingo-evening-dramaturgy' || github.ref == 'refs/heads/codex/bingo-presentation-colors' || github.ref == 'refs/heads/codex/bingo-moderation-hydration' || github.ref == 'refs/heads/codex/sonderbingo' || github.ref == 'refs/heads/codex/bingo-pdf-numeric-wildcards' || github.ref == 'refs/heads/codex/bingo-print-clarity' || github.ref == 'refs/heads/codex/bingo-live-moderation' || github.ref == 'refs/heads/codex/bingo-winner-round' || github.ref == 'refs/heads/codex/bingo-ui-media-import' || github.ref == 'refs/heads/codex/bingo-text-speech' || github.ref == 'refs/heads/codex/bingo-matching-hydration' || github.ref == 'refs/heads/codex/bingo-central-content' || github.ref == 'refs/heads/codex/bingloeckchen-preparation')
+      (github.ref == 'refs/heads/codex/bingo-evening-dramaturgy' || github.ref == 'refs/heads/codex/bingo-presentation-colors' || github.ref == 'refs/heads/codex/bingo-moderation-hydration' || github.ref == 'refs/heads/codex/sonderbingo' || github.ref == 'refs/heads/codex/bingo-pdf-numeric-wildcards' || github.ref == 'refs/heads/codex/bingo-print-clarity' || github.ref == 'refs/heads/codex/bingo-live-moderation' || github.ref == 'refs/heads/codex/bingo-winner-round' || github.ref == 'refs/heads/codex/bingo-ui-media-import' || github.ref == 'refs/heads/codex/bingo-text-speech' || github.ref == 'refs/heads/codex/bingo-matching-hydration' || github.ref == 'refs/heads/codex/bingo-central-content' || github.ref == 'refs/heads/codex/bingloeckchen-preparation' || github.ref == 'refs/heads/codex/bingo-event-operations')
     runs-on: ubuntu-latest
     timeout-minutes: 30
     environment: preview
@@ -383,6 +383,9 @@ jobs:
       - name: Apply exact additive central-content migration only to approved isolated Preview
         if: github.ref == 'refs/heads/codex/bingo-central-content'
         run: node --import tsx scripts/operations/apply-bingo-central-content-preview.ts
+      - name: Apply exact additive event-operations migration only to approved isolated Preview
+        if: github.ref == 'refs/heads/codex/bingo-event-operations'
+        run: node --import tsx scripts/operations/apply-bingo-event-operations-preview.ts
       - name: Administrative exact branch database configuration
         if: inputs.configure_bingo_database
         run: node --import tsx scripts/operations/configure-bingo-evening-preview.ts
@@ -435,6 +438,29 @@ jobs:
         with:
           name: bingo-speech-acceptance
           path: .artifacts/bingo-speech-preview/
+          if-no-files-found: error
+          retention-days: 14
+      - name: Prepare new isolated event-operations acceptance fixtures
+        if: github.ref == 'refs/heads/codex/bingo-event-operations'
+        env:
+          BINGO_EVENING_PREVIEW_URL: ${{ steps.deploy.outputs.url }}
+          BINGO_EVENING_ACCOUNTS: ${{ secrets.BINGO_EVENING_ACCOUNTS }}
+        run: node --import tsx scripts/testing/bingo-event-operations-preview-fixture.ts
+      - name: Hosted event-operations two-window acceptance
+        if: github.ref == 'refs/heads/codex/bingo-event-operations'
+        env:
+          BINGO_EVENING_PREVIEW_URL: ${{ steps.deploy.outputs.url }}
+          BINGO_EVENING_ACCOUNTS: ${{ secrets.BINGO_EVENING_ACCOUNTS }}
+        run: node scripts/testing/bingo-event-operations.http.browser.mjs
+      - name: Verify unchanged synthetic cards and settings after hosted acceptance
+        if: github.ref == 'refs/heads/codex/bingo-event-operations'
+        run: node --import tsx scripts/testing/bingo-event-operations-preview-verify.ts
+      - name: Upload event-operations acceptance evidence
+        if: always() && github.ref == 'refs/heads/codex/bingo-event-operations'
+        uses: actions/upload-artifact@v4
+        with:
+          name: bingo-event-operations-acceptance
+          path: .artifacts/bingo-event-operations-preview/
           if-no-files-found: error
           retention-days: 14
       - name: Prepare isolated central-content acceptance fixture
@@ -495,7 +521,7 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
       - name: Hosted HTTP browser acceptance
-        if: github.ref != 'refs/heads/codex/bingo-live-moderation' && github.ref != 'refs/heads/codex/bingo-winner-round' && github.ref != 'refs/heads/codex/bingo-ui-media-import' && github.ref != 'refs/heads/codex/bingo-text-speech' && github.ref != 'refs/heads/codex/bingo-matching-hydration' && github.ref != 'refs/heads/codex/bingo-central-content' && github.ref != 'refs/heads/codex/bingloeckchen-preparation' && github.ref != 'refs/heads/codex/bingo-moderation-hydration' && github.ref != 'refs/heads/codex/sonderbingo' && github.ref != 'refs/heads/codex/bingo-pdf-numeric-wildcards' && github.ref != 'refs/heads/codex/bingo-print-clarity'
+        if: github.ref != 'refs/heads/codex/bingo-live-moderation' && github.ref != 'refs/heads/codex/bingo-winner-round' && github.ref != 'refs/heads/codex/bingo-ui-media-import' && github.ref != 'refs/heads/codex/bingo-text-speech' && github.ref != 'refs/heads/codex/bingo-matching-hydration' && github.ref != 'refs/heads/codex/bingo-central-content' && github.ref != 'refs/heads/codex/bingloeckchen-preparation' && github.ref != 'refs/heads/codex/bingo-event-operations' && github.ref != 'refs/heads/codex/bingo-moderation-hydration' && github.ref != 'refs/heads/codex/sonderbingo' && github.ref != 'refs/heads/codex/bingo-pdf-numeric-wildcards' && github.ref != 'refs/heads/codex/bingo-print-clarity'
         env:
           BINGO_EVENING_PREVIEW_URL: ${{ steps.deploy.outputs.url }}
           BINGO_EVENING_ACCOUNTS: ${{ secrets.BINGO_EVENING_ACCOUNTS }}

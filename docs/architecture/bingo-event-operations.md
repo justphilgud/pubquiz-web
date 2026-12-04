@@ -1,0 +1,53 @@
+# Bingo: Veranstaltungseinstellungen, Neustart und Medienbedienung
+
+Arbeitsstand des v2-Auftrags vom 04.12.2026, noch keine fachliche Preview- oder Production-Abnahme. Ergänzt die bestehenden Bingo-, Kalender-, Editor- und Präsentationsverträge; PubQuiz und historische Journale behalten ihre fachlichen Regeln.
+
+## Verantwortlichkeiten und Invarianten
+
+Bestehende Anwendungsdienste prüfen Sitzung, Rechte, Produkt, Archiv, Revision und Request-Identität. UI-Komponenten zeigen Zustand, sammeln Eingaben und bestätigen folgenreiche Aktionen. Keine direkte produktive Content-Schreibroutine, keine Eigentümer-Verbindung, keine vorgetäuschte Administratoridentität. Entwicklung und Abnahme verwenden ausschließlich synthetische Daten. Production wird nur mit dem vorhandenen Reader lesend auf Integrität geprüft.
+
+Nummer, UUID, Karten-ID, Druck-Snapshot und redaktionelle Zahl–Antwort-Zuordnung bleiben getrennte Identitäten. Numerische URLs lösen auf bestehende UUIDs auf und verleihen keine Rechte. Alte UUID-URLs bleiben gültig. Ein Spielstart oder Reset ist unabhängig von seiner Kalenderveröffentlichung.
+
+## AP1–4: Verwaltung und Navigation
+
+Bingo blendet Teams aus; Datenhaltung und andere Formate bleiben erhalten. Veranstaltungseinstellungen werden über das Zahnrad in der Übersicht geöffnet. Ein explizites Speichern umfasst Stammdaten und öffentliche Kalenderangaben mit gemeinsamer Konfliktprüfung. Serienvorgaben bleiben vererbt, solange kein Override gesetzt ist. Die Detailansicht behält Vorbereitung, Intro/Outro, Runden, Karten und Design.
+
+Das globale Profilmenü verwendet den schwarzen Navigationskontext, rosa Initialen, hellen Pfeil und eine gelbe Hover-/Fokusmarkierung. Dropdown und Tastaturvertrag bleiben erhalten.
+
+## AP5: bewusster Neustart
+
+Der vorhandene V2-Start bleibt zuständig. Zurücksetzen erfordert Sicherheitsabfrage und eine frische Revision. Ein eigener eng validierter Journalbefehl beendet den Testzustand und entfernt dessen operative Ziehungen, Rufe, Prüfungen, Lose, Medienbefehle und Präsentationsfortschritt aus dem aktuellen Read Model. Das append-only Journal bleibt im Hintergrund erhalten. Keine Karten, Einstellungen, Medien oder öffentlichen Informationen werden gelöscht. Auch ein vollständig beendeter Durchlauf ist zurücksetzbar. Mehrfachzustellung derselben Request-ID ist idempotent; ein fremder oder veralteter Durchlauf darf keinen aktuellen Abend zurücksetzen.
+
+Moderation und Präsentation übernehmen den neutralen Zustand und nach bewusstem Start den neuen Durchlauf. Verschiedene Run-IDs dürfen nur aufgrund bestätigten Serverzustands gewechselt werden; verspätete alte Antworten dürfen keinen neueren Stand überschreiben.
+
+## AP6: 15 neue Audiofragen
+
+Vor Anlegen oder Zuordnen gilt der genaue Bestandsabgleich. Der lesend bestätigte Bestand weicht von der Auftragstabelle ab (u.a. Kugel 32 Eye of the Tiger, 38 I Wanna Dance with Somebody). Bis zur fachlichen Klärung werden diese Zuordnungen nicht umgeschrieben. Alte Songtextfragen, Weihnachtsinhalte, Karten und Antworttexte bleiben erhalten. Neue Fragen und Zuordnungen sind ausschließlich über authentifizierte Anwendungsoperationen mit redaktioneller Berechtigung und Validierung vorgesehen, zunächst isoliert. Fehlende Medien werden offen ausgewiesen; keine erfundenen Quellen und keine Production-Anlage vor eigener Freigabe.
+
+## AP7–9: Medienzustand und Inhalte
+
+Manuelle Richtung, Stufe und Stopp sind Präsentationsbefehle für die aktuelle Ziehung, keine neue Zahlenveröffentlichung und kein redaktioneller Override. Richtungswechsel beendet die vorige Wiedergabe. Publikum erhält keine Lösungsnamen oder ursprünglichen Dateinamen. Originalbild bedeutet ausschließlich Bild, keine Textauflösung. Initiale Pixelstufe wird redaktionell gespeichert, Default 2; manuelle Stufenwahl verändert sie nicht. Die vorhandene Zuordnung der Pixelstufen und die automatische Ausblendung bleiben erhalten.
+
+## Persistenz, Rechte und Rückweg
+
+Additive Migration `20261204100000_bingo_event_operations`: `game_drafts.public_id` als eindeutige positive SERIAL-ID, `eventreihen.veranstaltungsort` und `game_public_events.image_url` nullable. Bestehende UUIDs, Kartenzeilen und Beziehungen werden nicht verändert. Der Reihenort ist eine neue optionale Bingo-Vorgabe; die bestehende PubQuiz-Ortslogik bleibt eigenständig. Reservierungslink, Bild und Beschreibung verwenden die vorhandene öffentliche Inhaltsauflösung; eine eigene Bingo-Beschreibung ersetzt die Reihenbeschreibung, ein leeres Feld erbt sie.
+
+`writeBingoSettings` führt die vorhandenen Stammdaten- und Veröffentlichungswriter in derselben Transaktion aus. Beide Ursprungsrevisionen werden geprüft; eine ungültige Kalenderangabe rollt auch die Metadatenänderung zurück. Datumsänderungen erhöhen die Kalenderrevision und behalten die UID. Formular und öffentliche Veröffentlichung starten kein Spiel.
+
+Numerische IDs werden ausschließlich an den geschützten Seiten-/PDF-Routengrenzen aufgelöst. Anwendungsoperationen, APIs, CAS, Beziehungen und Karten behalten UUIDs. Der serverseitig autorisierte Layoutkontext übersetzt nur den Linkpräfix dieses Abends; andere Spiele, externe Links und API-URLs bleiben getrennt. Auch globale Eventeinträge erzeugen kurze Bingo-Links. Alte UUID-Pfade bleiben erreichbar.
+
+Matching speichert optional `initialPixelStage` (1/2/3) und bis zu vier `pixelSources` derselben Frage und Quellrevision. Jede Quelle durchläuft die vorhandenen Rechte-, Identitäts-, Revisions-, Dateityp- und Retentionsprüfungen. Das Originalbild ist ausschließlich eine explizite Pixelvariante, keine gewöhnliche Rätselquelle. Für bestehende Fassung mit nur einer gespeicherten Stufe kann im autorisierten Content-Editor bewusst „Verfügbare Pixelstufen ergänzen“ gewählt und gespeichert werden. Dabei bleiben Nummern und gedruckte Begriffe erhalten; eine veränderte/nicht berechtigte Quelle wird abgewiesen. Laufende und historische Fassungen bleiben eingefroren. Fehlende Dateien werden nicht geraten oder erzeugt.
+
+Vorwärts/Rückwärts betrifft registrierte Original-/Rückwärts-Musikaufnahmen. Die konfigurierte Datei bleibt unverändert; eine entgegengesetzte Richtung wird nur im Präsentationsbrowser als zeitlich umgekehrtes PCM/WAV vorbereitet. Der bestehende Quiz-Player behält Aktivierung, Pause, Fehler und Fortschritt. Wechsel entfernt/pausiert die vorige Instanz, Stopp entfernt die aktive Ausgabe. 8-Bit und Vorlesen behalten ihre jeweiligen Wiederholungsfunktionen. Bei Decoder-/Größenfehler wird nicht auf einen anderen Song ausgewichen.
+
+Der Wiedergabestatus wird lokal zwischen Fenstern desselben Browsers bestätigt. Ohne passende frische Bestätigung zeigt die Moderation einen angeforderten Zustand, keine behauptete laufende Ausgabe. Die Bestätigung ist ausschließlich Anzeige, niemals Bewertung, Rechteprüfung oder Persistenz. Physische Lautstärke und Lautsprecheranschluss kann ein Headless-Test nicht bestätigen.
+
+Sichtbare Pixelstufen bleiben 1 = wenig, 2 = mittel, 3 = stark verpixelt; keine Änderung an Quiz-Stufenwertung oder Generatoren. Automatisch ausgeblendete Bilder können durch einen neuen streng validierten Präsentationsbefehl erneut gezeigt werden. Eine manuelle Auswahl verändert die redaktionelle Startstufe nicht. Neue Befehle sind an die aktuelle Ziehungs-ID gebunden und verändern weder Ziehung noch Rufgrenze.
+
+Schema-Rückmigration ist bei vorhandenen Spielen oder verwendeten neuen Feldern konservativ gesperrt: bereits veröffentlichte Kurz-IDs dürfen nicht verschwinden. Vor Nutzung der neuen Matchingfelder/Journalbefehle lesen alte Anwendungsversionen die unveränderten alten Spalten weiter. Nach solcher Nutzung ist ein blindes Code-Downgrade unzulässig; alte strenge Parser kennen diese Erweiterungen nicht. Im Fehlerfall anhalten und geprüft vorwärts korrigieren. Die exakte Rückprobe läuft ausschließlich im wegwerfbaren Schematest, nicht auf Production. Keine Rechtevergabe, kein Production-Schreibskript und kein zusätzlicher Operations-PR.
+
+Der Legacy-V1-Verlauf bleibt unverändert; die neuen Abendbefehle gehören zum vorhandenen V2-Ereignisprotokoll. Ein expliziter Reset neutralisiert diesen Durchlauf, ohne das Journal umzuschreiben. Nur nach einem solchen Reset folgen ältere geöffnete Moderations-/Präsentationsfenster dem nächsten V2-Durchlauf desselben Abends. Auch die bedingten Polling-Validatoren wechseln die Identität; sie dürfen keinen alten 304-Zustand festhalten. Historische private Zusatzinformationen bleiben an ihre alte Run-ID gebunden.
+
+## Abnahme und aktuelle Grenzen
+
+Typecheck, geänderte-Dateien-ESLint, Build, Fach-/PostgreSQL-/Zwei-Fenster-Browsertests, UUID-/Kurz-URL-Kompatibilität, Reset/Neustart mit denselben Karten und Wildcards, Kalenderänderung ohne Spielstart, Medienwiederholung/Richtungswechsel/Stopp und freie Pixelstufenwahl. Alle neun AP werden im gemeinsamen PR und der gemeinsamen Preview mit Grenzen einzeln dokumentiert. Kein Merge oder Production-Deployment ohne nachfolgende Freigabe.

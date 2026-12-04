@@ -37,6 +37,7 @@ type FormState = {
   publicName: string;
   description: string;
   internalNote: string;
+  venue:string;
   reservationUrl: string;
   isPublic: boolean;
   defaultPresentationTemplateId: string;
@@ -47,6 +48,7 @@ const emptyForm: FormState = {
   publicName: "",
   description: "",
   internalNote: "",
+  venue:"",
   reservationUrl: "",
   isPublic: false,
   defaultPresentationTemplateId: "ungegoogelt-default",
@@ -56,7 +58,7 @@ export function EventSeriesManager({ series, canCreate, messages, presentationTe
   const router = useRouter();
   const query=useSearchParams();
   const initialEntry=series.find(e=>e.id===Number(query.get("edit"))&&e.canEdit&&!e.isArchived);
-  const initialForm:FormState=initialEntry?{name:initialEntry.name,publicName:initialEntry.publicName??"",description:initialEntry.description??"",internalNote:initialEntry.internalNote??"",reservationUrl:initialEntry.reservationUrl??"",isPublic:initialEntry.isPublic,defaultPresentationTemplateId:initialEntry.defaultPresentationTemplateId}:emptyForm;
+  const initialForm:FormState=initialEntry?{name:initialEntry.name,publicName:initialEntry.publicName??"",description:initialEntry.description??"",internalNote:initialEntry.internalNote??"",venue:initialEntry.venue??"",reservationUrl:initialEntry.reservationUrl??"",isPublic:initialEntry.isPublic,defaultPresentationTemplateId:initialEntry.defaultPresentationTemplateId}:emptyForm;
   const [expectedRevision,setExpectedRevision]=useState(initialEntry?.settingsRevision??"");
   const [baseline,setBaseline]=useState(JSON.stringify({form:initialForm,products:initialEntry?.enabledEventTypes??[]}));
   const [filter, setFilter] = useState<"active" | "archived" | "all">("active");
@@ -100,6 +102,7 @@ export function EventSeriesManager({ series, canCreate, messages, presentationTe
       publicName: entry.publicName ?? "",
       description: entry.description ?? "",
       internalNote: entry.internalNote ?? "",
+      venue:entry.venue??"",
       reservationUrl: entry.reservationUrl ?? "",
       isPublic: entry.isPublic,
       defaultPresentationTemplateId: entry.defaultPresentationTemplateId,
@@ -109,6 +112,7 @@ export function EventSeriesManager({ series, canCreate, messages, presentationTe
       publicName: entry.publicName ?? "",
       description: entry.description ?? "",
       internalNote: entry.internalNote ?? "",
+      venue:entry.venue??"",
       reservationUrl: entry.reservationUrl ?? "",
       isPublic: entry.isPublic,
       defaultPresentationTemplateId: entry.defaultPresentationTemplateId,
@@ -152,12 +156,13 @@ export function EventSeriesManager({ series, canCreate, messages, presentationTe
       if(nextLogo!==undefined)setLogoUrl(nextLogo);setLogoDraft(undefined);markSaved();
       setBaseline(JSON.stringify({form,products:newEventTypes}));
       if (result.savedValue) {
-        setBaseline(JSON.stringify({form:{name:result.savedValue.name,publicName:result.savedValue.publicName??"",description:result.savedValue.description??"",internalNote:result.savedValue.internalNote??"",reservationUrl:result.savedValue.reservationUrl??"",isPublic:result.savedValue.isPublic,defaultPresentationTemplateId:result.savedValue.defaultPresentationTemplateId},products:newEventTypes}));
+        setBaseline(JSON.stringify({form:{name:result.savedValue.name,publicName:result.savedValue.publicName??"",description:result.savedValue.description??"",internalNote:result.savedValue.internalNote??"",venue:result.savedValue.venue??"",reservationUrl:result.savedValue.reservationUrl??"",isPublic:result.savedValue.isPublic,defaultPresentationTemplateId:result.savedValue.defaultPresentationTemplateId},products:newEventTypes}));
         setForm({
           name: result.savedValue.name,
           publicName: result.savedValue.publicName ?? "",
           description: result.savedValue.description ?? "",
           internalNote: result.savedValue.internalNote ?? "",
+          venue:result.savedValue.venue??"",
           reservationUrl: result.savedValue.reservationUrl ?? "",
           isPublic: result.savedValue.isPublic,
           defaultPresentationTemplateId: result.savedValue.defaultPresentationTemplateId,
@@ -187,6 +192,7 @@ export function EventSeriesManager({ series, canCreate, messages, presentationTe
           <label><span className="mb-1 block text-sm font-semibold">Interner Name *</span><input name="name" required maxLength={150} value={form.name} onChange={(event) => setForm((current) => ({ ...current, name: event.target.value }))} aria-invalid={Boolean(errors.name)} aria-describedby={errors.name ? "event-series-name-error" : undefined} className={inputClass} />{errors.name && <span id="event-series-name-error" className="mt-1 block text-sm text-red-700">{errors.name}</span>}</label>
           <label><span className="mb-1 block text-sm font-semibold">Öffentlicher Name</span><input name="publicName" maxLength={150} value={form.publicName} onChange={(event) => setForm((current) => ({ ...current, publicName: event.target.value }))} className={inputClass} />{errors.publicName && <span className="mt-1 block text-sm text-red-700">{errors.publicName}</span>}</label>
           <label><span className="mb-1 block text-sm font-semibold">Öffentliche Beschreibung</span><textarea name="description" maxLength={2000} value={form.description} onChange={(event) => setForm((current) => ({ ...current, description: event.target.value }))} className={`${inputClass} min-h-28`} />{errors.description && <span className="mt-1 block text-sm text-red-700">{errors.description}</span>}</label>
+          <label><span className="mb-1 block text-sm font-semibold">Standard-Veranstaltungsort</span><input name="venue" maxLength={200} value={form.venue} onChange={event=>setForm(current=>({...current,venue:event.target.value}))} className={inputClass}/>{errors.venue&&<span role="alert">{errors.venue}</span>}</label>
           <label><span className="mb-1 block text-sm font-semibold">Reservierungslink</span><input name="reservationUrl" type="url" maxLength={2048} value={form.reservationUrl} onChange={(event) => setForm((current) => ({ ...current, reservationUrl: event.target.value }))} className={inputClass} placeholder="https://…" />{errors.reservationUrl && <span role="alert" className="mt-1 block text-sm text-red-700">{errors.reservationUrl}</span>}</label>
           <EventSeriesLogoField key={editingId??"new"} savedUrl={logoUrl} draft={logoDraft} onChange={setLogoDraft}/>
           <details className="rounded-xl border border-slate-200 p-3">

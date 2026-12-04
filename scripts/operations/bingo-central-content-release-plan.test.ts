@@ -12,7 +12,7 @@ test('only the exact additive central-content delta is accepted; unknown SQL and
  const base='d7e43f0e649168e80e568df0d5f861a5b9b88e0e',candidate='b'.repeat(40),before=migrationFiles(base);
  // This historical delta test must not consume a later feature's current plan.
  const released='055e86054ee85eb9db202935886beb19058848a3';
- const schema=execFileSync('git',['show',`${base}:prisma/schema.prisma`],{encoding:'utf8'}),plan=JSON.parse(execFileSync('git',['show',`${released}:release/plan.json`],{encoding:'utf8'})),afterSchema=readFileSync('prisma/schema.prisma','utf8').replaceAll('\r\n','\n');
+ const schema=execFileSync('git',['show',`${base}:prisma/schema.prisma`],{encoding:'utf8'}),plan=JSON.parse(execFileSync('git',['show',`${released}:release/plan.json`],{encoding:'utf8'})),afterSchema=execFileSync('git',['show',`${released}:prisma/schema.prisma`],{encoding:'utf8'});
  const after=[...before,{name:CENTRAL_CONTENT_MIGRATION,checksum:createHash('sha256').update(CENTRAL_CONTENT_SQL).digest('hex')}];
  assert.equal(readFileSync(`prisma/migrations/${CENTRAL_CONTENT_MIGRATION}/migration.sql`,'utf8').replaceAll('\r\n','\n'),CENTRAL_CONTENT_SQL);
  assert.equal(verifyFeaturePlan(plan,base,candidate,before,after,schema,afterSchema).kind,'BINGO_CENTRAL_CONTENT');

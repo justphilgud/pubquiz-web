@@ -61,3 +61,7 @@ Alte Anwendungsversionen verstehen die neuen Journalbefehle nicht. Ein Rückweg 
 - `bingo-live-moderation.http.browser.mjs`: isolierte gehostete Anwendung mit realem Login/Runtime-SHA, sechs synthetischen Runden, Kartenprüfung/Widerruf und Publikum vom Intro bis Outro.
 
 Gehostete Prüfergebnisse und noch offene Grenzen im zugehörigen Abnahmebericht; technische Tests sind keine menschliche fachliche Freigabe.
+
+## Expliziter Abendreset und Mediensteuerung vom 04.12.2026
+
+Der gesondert beauftragte Reset ist ein eigener V2-Journalbefehl mit Sicherheitsabfrage, CAS und Request-Identität, auch nach Abschluss. Original-/Rückwärts-Musik erhält Richtung und Stopp; Pixelbilder erhalten freie Stufenwahl und Original ohne Lösungstext. Diese Präsentationsbefehle verändern keine Ziehungs-/Rufgrenze. Regeln, Fensterbestätigung, Startstufen und Abnahme: [Bingo-Veranstaltungsbetrieb](bingo-event-operations.md).

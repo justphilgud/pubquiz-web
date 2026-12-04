@@ -71,3 +71,13 @@ test('Binglöckchen preparation has its own exact Preview identity and database 
  for(const v of eveningPreviewVariables({...environment,DEPLOYMENT_BRANCH:branch,DEPLOYMENT_REF:'refs/heads/'+branch}))assert.equal(v.gitBranch,branch);
  assert.throws(()=>centralPreviewAuthVariable('codex/bingloeckchen-other',[]));
 });
+
+test('event operations uses its own exact Preview identity and cannot configure Production',()=>{
+ const branch='codex/bingo-event-operations',auth=centralPreviewAuthVariable(branch,[]);
+ assert.ok(auth);assert.equal(auth.gitBranch,branch);assert.deepEqual(auth.target,['preview']);
+ const env={...environment,DEPLOYMENT_BRANCH:branch,DEPLOYMENT_REF:'refs/heads/'+branch};
+ assert.ok(eveningPreviewVariables(env).every(v=>v.gitBranch===branch&&v.target.join()==='preview'));
+ assert.throws(()=>eveningPreviewVariables({...env,DEPLOYMENT_ENV:'production'}));
+ assert.throws(()=>eveningPreviewVariables({...env,DATABASE_URL:env.DATABASE_URL.replace('bingo_evening_review','neondb')}));
+ assert.throws(()=>centralPreviewAuthVariable(branch+'-other',[]));
+});

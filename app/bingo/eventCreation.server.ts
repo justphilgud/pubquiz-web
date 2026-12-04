@@ -26,6 +26,6 @@ export async function createBingoEvent(userId:number,input:unknown):Promise<Game
    await tx.bingo_card_set_settings.create({data:{game_id:game.id,config:parsed.defaultCardCount!==undefined?{version:1,defaultCount:parsed.defaultCardCount,wildcards:0,rounds:rounds.map(r=>({id:r.id,selected:true,count:null}))}:{version:2,format:'SRA3',defaultSheets:parsed.defaultSheets??9,wildcardSheets:0,rounds:rounds.map(r=>({id:r.id,selected:true,sheets:null}))}}});
    await tx.$executeRaw`INSERT INTO pubquiz.bingo_event_creation_requests(request_id,game_id,created_by,request_hash) VALUES(${parsed.requestId}::uuid,${game.id}::uuid,${userId},${hash})`;
   }
-  return {id:game.id,type:"BINGO",title:game.titel,seriesId:game.eventreihe_id,date:game.datum?.toISOString().slice(0,10)??"",time:game.uhrzeit??"",status:"DRAFT",createdAt:game.created_at.toISOString(),updatedAt:game.updated_at.toISOString()};
+  return {id:game.id,publicId:game.public_id,type:"BINGO",title:game.titel,seriesId:game.eventreihe_id,date:game.datum?.toISOString().slice(0,10)??"",time:game.uhrzeit??"",status:"DRAFT",createdAt:game.created_at.toISOString(),updatedAt:game.updated_at.toISOString()};
  },{timeout:30000});
 }

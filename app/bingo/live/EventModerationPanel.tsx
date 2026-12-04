@@ -15,9 +15,9 @@ import {roundColor} from "../roundColors";
 import {bingoStatistics} from './statistics';
 import {bingoLetter,bingoNumber,parseNumberInput} from './numberDisplay';
 import { termFor } from "../preparation/termSet";
-import Link from "next/link";
+import Link from "@/app/bingo/BingoLink";
 import {useCallback,useEffect,useMemo,useRef,useState,type CSSProperties} from "react";
-import {useRouter} from "next/navigation";
+import {useBingoRouter as useRouter} from '@/app/bingo/BingoLink';
 import {Modal} from "@/components/ui";
 import {PHIL_GUD} from "@/app/branding/philGud";
 import {useContentNavigationGuard} from "@/app/components/content/useContentNavigationGuard";
@@ -47,7 +47,9 @@ export default function EventModerationPanel({initial}:{initial:EventModerationV
  const runId=initial.live?.id;
  const accept=useCallback((next:EventModerationView)=>{
   const old=current.current.live,fresh=next.live;
-  if(old&&(!fresh||fresh.id!==old.id||fresh.revision<old.revision))return;
+  if(fresh&&current.current.resetStartedAt&&fresh.startedAt<=current.current.resetStartedAt)return;
+  if(old&&fresh&&(fresh.startedAt<old.startedAt||fresh.id===old.id&&fresh.revision<old.revision))return;
+  if(old&&!fresh&&(next.resetRunId!==old.id||Number(next.resetRevision)<=old.revision))return;
   current.current=next;setData(next);setConnected(true);
  },[]);
  const url=`/api/bingo/live/${initial.gameId}${runId?`?run=${runId}`:initial.prepareNew?'?new=1':''}`;
@@ -83,6 +85,7 @@ export default function EventModerationPanel({initial}:{initial:EventModerationV
    setMessage('');
    if(input.operation==='start'&&'runId' in result){router.replace(`/bingo/${data.gameId}/moderation?run=${result.runId}`);router.refresh();return;}
    if(input.operation==='command'){
+    if(input.command.kind==='reset'){setNumber('');setTarget('');setFailedRoundId(null);router.replace(`/bingo/${data.gameId}/moderation`);}
     if(input.command.kind==='draw'){setDrawError('');setNumber('');requestAnimationFrame(()=>drawInput.current?.focus());}
     if(input.command.kind==='target')setTarget('');
     if(['closeRound','startRound','navigateRound','showRound','end'].includes(input.command.kind)){setNumber('');setTarget('');setFailedRoundId(null);}
@@ -119,14 +122,18 @@ export default function EventModerationPanel({initial}:{initial:EventModerationV
  const winnerActive=data.ceremony.slide==='raffle'&&data.ceremony.winnerRound?.runId===live?.id;
  const raffleReady=Boolean(live&&(ended||data.plan.every(p=>live.state.run.rounds.some(r=>r.id===p.round_id&&r.status==='CLOSED'))));
  const last=round?.draws.at(-1),style={'--bingo-yellow':PHIL_GUD.colors.yellow,'--bingo-pink':PHIL_GUD.colors.pink,'--bingo-ink':PHIL_GUD.colors.ink,'--bingo-paper':PHIL_GUD.colors.paper} as CSSProperties;
- const matchingPanel=live?.round.matching&&<MatchingModeration special={Boolean(live.round.matching.special)} gameId={data.gameId} runId={live.id} number={validNumber?numeric:null} entry={live.matchingEntry} drawId={last?.id} publication={live.round.matching.publication} revealed={last?live.state.revealed?.includes(last.id)??false:false} disabled={disabled||busy.size>0||!active} onCommand={send}/>;
+ const matchingPanel=live?.round.matching&&<MatchingModeration playback={live.state.playback} special={Boolean(live.round.matching.special)} gameId={data.gameId} runId={live.id} number={validNumber?numeric:null} entry={live.matchingEntry} drawId={last?.id} publication={live.round.matching.publication} revealed={last?live.state.revealed?.includes(last.id)??false:false} disabled={disabled||busy.size>0||!active} onCommand={send}/>;
  const contentPanel=live&&<>{matchingPanel}{live.round.terms&&validNumber&&<p>Zuordnung: <strong>{termFor(live.round.terms,numeric!)}</strong>{live.round.terms.publication==='HIDDEN'?' · bis zur Auflösung verborgen':''}</p>}{live.round.terms&&last&&<p>Aktueller Begriff: <strong>{termFor(live.round.terms,last.number)}</strong>{live.round.terms.publication==='HIDDEN'&&!live.state.revealed?.includes(last.id)&&<button disabled={disabled||busy.size>0||live.between||ended} onClick={()=>send({kind:'reveal',drawId:last.id})}>Begriff auflösen</button>}</p>}</>;
- const startButton=<button className={styles.primary} disabled={disabled||busy.size>0||!data.rounds[0]?.series.length} onClick={()=>setConfirmation({title:'Bingoabend starten?',input:{operation:'start',gameId:data.gameId,requestId:crypto.randomUUID(),expectedSeriesId:data.seriesId,preparationRevision:data.preparationRevision}})}>Bingoabend starten</button>;
+ const startButton=<button className={styles.primary} disabled={disabled||busy.size>0||!data.rounds[0]?.series.length} onClick={()=>setConfirmation({title:'Bingoabend starten?',input:{operation:'start',gameId:data.gameId,requestId:crypto.randomUUID(),expectedSeriesId:data.seriesId,preparationRevision:data.preparationRevision}})}>Bingo starten</button>;
  const summaryPanel=<section className={styles.panel}>{ended&&<Link href={`/bingo/${data.gameId}/moderation?new=1`}>Neuen Eventdurchlauf vorbereiten</Link>}<h2>{ended?'Abschlussübersicht':'Rundenübersicht'}</h2>{live?.summary.map(s=><p key={s.id}>{s.label} · {s.draws} Ziehungen · {s.confirmed} bestätigte Gewinne · {Math.floor(s.activeMs/60000)}:{String(Math.floor(s.activeMs/1000)%60).padStart(2,'0')} aktiv</p>)}</section>;
  const framingControls=live&&<CeremonyControls compact gameId={data.gameId} state={data.ceremony} runId={live.id} ended={Boolean(ended)} disabled={disabled||busy.size>0} onSaved={refresh} raffle={live.raffle}/>;
  const savedRuns=<details><summary>Gespeicherte Durchläufe</summary>{data.runs.map(r=><p key={r.id}><Link href={`?run=${r.id}`}>{journalDateTime(r.startedAt)} · {r.status}</Link></p>)}</details>;
  return <main className={styles.root} style={style}>
-  <header className={styles.header}><div className={styles.title}><h1>{data.title}</h1><span className={styles.badge} style={{borderInlineStartColor:roundColor(Math.min(10,Math.max(1,currentPosition+1))).background,borderInlineStartWidth:8}}>{live?`${live.round.label} · ${ended?'Beendet':live.state.presentation==='INTRO'?'Intro':live.state.presentation==='ROUND_TITLE'&&!live.between?'Rundentitel':live.between?'Zwischen den Runden':active?'Läuft':'Pause'}`:'Bereit zum Start'}</span></div><nav>{!live&&startButton}<EventActionLink kind="presentation" href={`/bingo/${data.gameId}/praesentation`} label="Präsentation öffnen" newWindow/><Link href={`/bingo/${data.gameId}`}>← Vorbereiten</Link><Link href="/events">Alle Events</Link>{live&&!ended&&<details className={styles.more}><summary aria-label="Weitere Aktionen"><span>Weitere Aktionen</span></summary><button className={styles.danger} disabled={disabled||busy.size>0||live.blocked||prepDirty.size>0||prepBusy.size>0} onClick={()=>confirm('Event abschließen? Dieser Durchlauf wird endgültig beendet. Ungespeicherte Rundeneingaben werden verworfen.',{kind:'end'})}>Event abschließen</button></details>}</nav></header>
+  <header className={styles.header}><div className={styles.title}><h1>{data.title}</h1><span className={styles.badge} style={{borderInlineStartColor:roundColor(Math.min(10,Math.max(1,currentPosition+1))).background,borderInlineStartWidth:8}}>{live?`${live.round.label} · ${ended?'Beendet':live.state.presentation==='INTRO'?'Intro':live.state.presentation==='ROUND_TITLE'&&!live.between?'Rundentitel':live.between?'Zwischen den Runden':active?'Läuft':'Pause'}`:'Bereit zum Start'}</span></div>
+   <nav>{!live&&startButton}{live&&<button className={styles.danger} disabled={disabled||busy.size>0||prepDirty.size>0||prepBusy.size>0} onClick={()=>confirm('Gesamten Bingoabend zurücksetzen? Ziehungen, Rufe, Kartenprüfungen, Gewinne und Präsentationsfortschritt aller Runden beginnen wieder bei null. Karten, Prüfcodes, Inhalte, Medien und Einstellungen bleiben erhalten.',{kind:'reset'})}>Bingo zurücksetzen</button>}
+    <EventActionLink kind="presentation" href={`/bingo/${data.gameId}/praesentation`} label="Präsentation öffnen" newWindow/><Link href={`/bingo/${data.gameId}`}>← Vorbereiten</Link><Link href="/events">Alle Events</Link>
+    {live&&!ended&&<details className={styles.more}><summary aria-label="Weitere Aktionen"><span>Weitere Aktionen</span></summary><button className={styles.danger} disabled={disabled||busy.size>0||live.blocked||prepDirty.size>0||prepBusy.size>0} onClick={()=>confirm('Event abschließen? Dieser Durchlauf wird endgültig beendet. Ungespeicherte Rundeneingaben werden verworfen.',{kind:'end'})}>Event abschließen</button></details>}
+   </nav></header>
   {data.archived&&<p role="status">Archivierte Eventreihe · nur Lesen.</p>}
   {live?.raffle.overCapacity&&<p role="alert" className={styles.error}>Abschlussverlosung: Der benötigte Kugelbereich überschreitet 90. Eine alternative Ziehungsmethode muss fachlich abgestimmt werden; die Abschlussziehung ist gesperrt.</p>}
   <div className={styles.operationFeedback}>

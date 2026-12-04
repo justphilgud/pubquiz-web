@@ -11,6 +11,7 @@ export function eventSeriesInputFromFormData(
   formData: FormData,
 ): EventSeriesInput {
   return {
+    ...(formData.has("venue")?{venue:stringField(formData,"venue")}:{}),
     name: stringField(formData, "name"),
     publicName: stringField(formData, "publicName"),
     description: stringField(formData, "description"),

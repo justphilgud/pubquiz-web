@@ -15,6 +15,7 @@ export const EVENT_SERIES_LIMITS = {
 } as const;
 
 export type EventSeriesInput = {
+  venue?:string;
   name: string;
   publicName?: string;
   description?: string;
@@ -25,6 +26,7 @@ export type EventSeriesInput = {
 };
 
 export type NormalizedEventSeriesInput = {
+  venue?:string|null;
   name: string;
   publicName: string | null;
   description: string | null;
@@ -39,6 +41,7 @@ export function buildEventSeriesPersistenceData(
   value: NormalizedEventSeriesInput,
 ) {
   return {
+    ...(value.venue!==undefined?{veranstaltungsort:value.venue}:{}),
     name: value.name,
     oeffentlicher_name: value.publicName,
     beschreibung: value.description,
@@ -66,6 +69,7 @@ export function validateEventSeriesInput(
   },
 ): EventSeriesValidationResult {
   const value: NormalizedEventSeriesInput = {
+    ...(input.venue!==undefined?{venue:optional(input.venue)}:{}),
     name: input.name.trim(),
     publicName: optional(input.publicName),
     description: optional(input.description),
@@ -76,6 +80,7 @@ export function validateEventSeriesInput(
     defaultAnswerFormTemplateId: (input.defaultPresentationTemplateId?.trim() || SYSTEM_PRESENTATION_TEMPLATE_ID) as PresentationTemplate["id"],
   };
   const errors: Record<string, string> = {};
+  if((value.venue?.length??0)>200)errors.venue="Veranstaltungsort darf maximal 200 Zeichen enthalten.";
   if (value.reservationUrl && (value.reservationUrl.length > 2048 || !publicHttpUrl(value.reservationUrl))) {
     errors.reservationUrl = "Reservierungslink muss eine gültige HTTP- oder HTTPS-URL ohne Zugangsdaten sein.";
   }

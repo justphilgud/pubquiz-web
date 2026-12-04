@@ -15,7 +15,7 @@ test('actual special moderation hides current card answers while ordinary matchi
  const entry={...initialMatchingEntries()[0],keepNumber:false,text:'Geheime Kartenlösung',presentation:{kind:'MEDIA' as const,source:{questionId:1,revision:'a'.repeat(64),mediaId:1,variant:'music_original_audio',kind:'AUDIO' as const,assetId:'11111111-1111-4111-8111-111111111111'}}};
  const props={gameId:'game',runId:'run',number:null,entry,drawId:'draw',publication:'HIDDEN',revealed:false,disabled:false,onCommand:()=>{}};
  const special=renderToStaticMarkup(<Component {...props} special={true}/>);
- assert.match(special,/Rätsel erneut zeigen\/abspielen/);assert.doesNotMatch(special,/Geheime Kartenlösung|Begriff auflösen|Medium in der Moderation prüfen/);
+ assert.match(special,/Vorwärts abspielen/);assert.match(special,/Rückwärts abspielen/);assert.match(special,/Stopp/);assert.doesNotMatch(special,/Geheime Kartenlösung|Begriff auflösen|Medium in der Moderation prüfen/);
  assert.match(renderToStaticMarkup(<Component {...props} special={false}/>),/Geheime Kartenlösung/);
 });
 

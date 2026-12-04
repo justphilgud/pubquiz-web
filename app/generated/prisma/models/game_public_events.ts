@@ -35,6 +35,7 @@ export type Game_public_eventsSumAggregateOutputType = {
 }
 
 export type Game_public_eventsMinAggregateOutputType = {
+  image_url: string | null
   game_id: string | null
   visible: boolean | null
   title: string | null
@@ -48,6 +49,7 @@ export type Game_public_eventsMinAggregateOutputType = {
 }
 
 export type Game_public_eventsMaxAggregateOutputType = {
+  image_url: string | null
   game_id: string | null
   visible: boolean | null
   title: string | null
@@ -61,6 +63,7 @@ export type Game_public_eventsMaxAggregateOutputType = {
 }
 
 export type Game_public_eventsCountAggregateOutputType = {
+  image_url: number
   game_id: number
   visible: number
   title: number
@@ -84,6 +87,7 @@ export type Game_public_eventsSumAggregateInputType = {
 }
 
 export type Game_public_eventsMinAggregateInputType = {
+  image_url?: true
   game_id?: true
   visible?: true
   title?: true
@@ -97,6 +101,7 @@ export type Game_public_eventsMinAggregateInputType = {
 }
 
 export type Game_public_eventsMaxAggregateInputType = {
+  image_url?: true
   game_id?: true
   visible?: true
   title?: true
@@ -110,6 +115,7 @@ export type Game_public_eventsMaxAggregateInputType = {
 }
 
 export type Game_public_eventsCountAggregateInputType = {
+  image_url?: true
   game_id?: true
   visible?: true
   title?: true
@@ -210,6 +216,7 @@ export type game_public_eventsGroupByArgs<ExtArgs extends runtime.Types.Extensio
 }
 
 export type Game_public_eventsGroupByOutputType = {
+  image_url: string | null
   game_id: string
   visible: boolean
   title: string
@@ -246,6 +253,7 @@ export type game_public_eventsWhereInput = {
   AND?: Prisma.game_public_eventsWhereInput | Prisma.game_public_eventsWhereInput[]
   OR?: Prisma.game_public_eventsWhereInput[]
   NOT?: Prisma.game_public_eventsWhereInput | Prisma.game_public_eventsWhereInput[]
+  image_url?: Prisma.StringNullableFilter<"game_public_events"> | string | null
   game_id?: Prisma.UuidFilter<"game_public_events"> | string
   visible?: Prisma.BoolFilter<"game_public_events"> | boolean
   title?: Prisma.StringFilter<"game_public_events"> | string
@@ -260,6 +268,7 @@ export type game_public_eventsWhereInput = {
 }
 
 export type game_public_eventsOrderByWithRelationInput = {
+  image_url?: Prisma.SortOrderInput | Prisma.SortOrder
   game_id?: Prisma.SortOrder
   visible?: Prisma.SortOrder
   title?: Prisma.SortOrder
@@ -278,6 +287,7 @@ export type game_public_eventsWhereUniqueInput = Prisma.AtLeast<{
   AND?: Prisma.game_public_eventsWhereInput | Prisma.game_public_eventsWhereInput[]
   OR?: Prisma.game_public_eventsWhereInput[]
   NOT?: Prisma.game_public_eventsWhereInput | Prisma.game_public_eventsWhereInput[]
+  image_url?: Prisma.StringNullableFilter<"game_public_events"> | string | null
   visible?: Prisma.BoolFilter<"game_public_events"> | boolean
   title?: Prisma.StringFilter<"game_public_events"> | string
   description?: Prisma.StringNullableFilter<"game_public_events"> | string | null
@@ -291,6 +301,7 @@ export type game_public_eventsWhereUniqueInput = Prisma.AtLeast<{
 }, "game_id">
 
 export type game_public_eventsOrderByWithAggregationInput = {
+  image_url?: Prisma.SortOrderInput | Prisma.SortOrder
   game_id?: Prisma.SortOrder
   visible?: Prisma.SortOrder
   title?: Prisma.SortOrder
@@ -312,6 +323,7 @@ export type game_public_eventsScalarWhereWithAggregatesInput = {
   AND?: Prisma.game_public_eventsScalarWhereWithAggregatesInput | Prisma.game_public_eventsScalarWhereWithAggregatesInput[]
   OR?: Prisma.game_public_eventsScalarWhereWithAggregatesInput[]
   NOT?: Prisma.game_public_eventsScalarWhereWithAggregatesInput | Prisma.game_public_eventsScalarWhereWithAggregatesInput[]
+  image_url?: Prisma.StringNullableWithAggregatesFilter<"game_public_events"> | string | null
   game_id?: Prisma.UuidWithAggregatesFilter<"game_public_events"> | string
   visible?: Prisma.BoolWithAggregatesFilter<"game_public_events"> | boolean
   title?: Prisma.StringWithAggregatesFilter<"game_public_events"> | string
@@ -325,6 +337,7 @@ export type game_public_eventsScalarWhereWithAggregatesInput = {
 }
 
 export type game_public_eventsCreateInput = {
+  image_url?: string | null
   visible?: boolean
   title: string
   description?: string | null
@@ -338,6 +351,7 @@ export type game_public_eventsCreateInput = {
 }
 
 export type game_public_eventsUncheckedCreateInput = {
+  image_url?: string | null
   game_id: string
   visible?: boolean
   title: string
@@ -351,6 +365,7 @@ export type game_public_eventsUncheckedCreateInput = {
 }
 
 export type game_public_eventsUpdateInput = {
+  image_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   visible?: Prisma.BoolFieldUpdateOperationsInput | boolean
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -364,6 +379,7 @@ export type game_public_eventsUpdateInput = {
 }
 
 export type game_public_eventsUncheckedUpdateInput = {
+  image_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   game_id?: Prisma.StringFieldUpdateOperationsInput | string
   visible?: Prisma.BoolFieldUpdateOperationsInput | boolean
   title?: Prisma.StringFieldUpdateOperationsInput | string
@@ -377,6 +393,7 @@ export type game_public_eventsUncheckedUpdateInput = {
 }
 
 export type game_public_eventsCreateManyInput = {
+  image_url?: string | null
   game_id: string
   visible?: boolean
   title: string
@@ -390,6 +407,7 @@ export type game_public_eventsCreateManyInput = {
 }
 
 export type game_public_eventsUpdateManyMutationInput = {
+  image_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   visible?: Prisma.BoolFieldUpdateOperationsInput | boolean
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -402,6 +420,7 @@ export type game_public_eventsUpdateManyMutationInput = {
 }
 
 export type game_public_eventsUncheckedUpdateManyInput = {
+  image_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   game_id?: Prisma.StringFieldUpdateOperationsInput | string
   visible?: Prisma.BoolFieldUpdateOperationsInput | boolean
   title?: Prisma.StringFieldUpdateOperationsInput | string
@@ -420,6 +439,7 @@ export type Game_public_eventsNullableScalarRelationFilter = {
 }
 
 export type game_public_eventsCountOrderByAggregateInput = {
+  image_url?: Prisma.SortOrder
   game_id?: Prisma.SortOrder
   visible?: Prisma.SortOrder
   title?: Prisma.SortOrder
@@ -437,6 +457,7 @@ export type game_public_eventsAvgOrderByAggregateInput = {
 }
 
 export type game_public_eventsMaxOrderByAggregateInput = {
+  image_url?: Prisma.SortOrder
   game_id?: Prisma.SortOrder
   visible?: Prisma.SortOrder
   title?: Prisma.SortOrder
@@ -450,6 +471,7 @@ export type game_public_eventsMaxOrderByAggregateInput = {
 }
 
 export type game_public_eventsMinOrderByAggregateInput = {
+  image_url?: Prisma.SortOrder
   game_id?: Prisma.SortOrder
   visible?: Prisma.SortOrder
   title?: Prisma.SortOrder
@@ -499,6 +521,7 @@ export type game_public_eventsUncheckedUpdateOneWithoutGameNestedInput = {
 }
 
 export type game_public_eventsCreateWithoutGameInput = {
+  image_url?: string | null
   visible?: boolean
   title: string
   description?: string | null
@@ -511,6 +534,7 @@ export type game_public_eventsCreateWithoutGameInput = {
 }
 
 export type game_public_eventsUncheckedCreateWithoutGameInput = {
+  image_url?: string | null
   visible?: boolean
   title: string
   description?: string | null
@@ -539,6 +563,7 @@ export type game_public_eventsUpdateToOneWithWhereWithoutGameInput = {
 }
 
 export type game_public_eventsUpdateWithoutGameInput = {
+  image_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   visible?: Prisma.BoolFieldUpdateOperationsInput | boolean
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -551,6 +576,7 @@ export type game_public_eventsUpdateWithoutGameInput = {
 }
 
 export type game_public_eventsUncheckedUpdateWithoutGameInput = {
+  image_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   visible?: Prisma.BoolFieldUpdateOperationsInput | boolean
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -565,6 +591,7 @@ export type game_public_eventsUncheckedUpdateWithoutGameInput = {
 
 
 export type game_public_eventsSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  image_url?: boolean
   game_id?: boolean
   visible?: boolean
   title?: boolean
@@ -579,6 +606,7 @@ export type game_public_eventsSelect<ExtArgs extends runtime.Types.Extensions.In
 }, ExtArgs["result"]["game_public_events"]>
 
 export type game_public_eventsSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  image_url?: boolean
   game_id?: boolean
   visible?: boolean
   title?: boolean
@@ -593,6 +621,7 @@ export type game_public_eventsSelectCreateManyAndReturn<ExtArgs extends runtime.
 }, ExtArgs["result"]["game_public_events"]>
 
 export type game_public_eventsSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  image_url?: boolean
   game_id?: boolean
   visible?: boolean
   title?: boolean
@@ -607,6 +636,7 @@ export type game_public_eventsSelectUpdateManyAndReturn<ExtArgs extends runtime.
 }, ExtArgs["result"]["game_public_events"]>
 
 export type game_public_eventsSelectScalar = {
+  image_url?: boolean
   game_id?: boolean
   visible?: boolean
   title?: boolean
@@ -619,7 +649,7 @@ export type game_public_eventsSelectScalar = {
   updated_at?: boolean
 }
 
-export type game_public_eventsOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"game_id" | "visible" | "title" | "description" | "venue" | "public_url" | "ends_at" | "cancelled" | "revision" | "updated_at", ExtArgs["result"]["game_public_events"]>
+export type game_public_eventsOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"image_url" | "game_id" | "visible" | "title" | "description" | "venue" | "public_url" | "ends_at" | "cancelled" | "revision" | "updated_at", ExtArgs["result"]["game_public_events"]>
 export type game_public_eventsInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   game?: boolean | Prisma.game_draftsDefaultArgs<ExtArgs>
 }
@@ -636,6 +666,7 @@ export type $game_public_eventsPayload<ExtArgs extends runtime.Types.Extensions.
     game: Prisma.$game_draftsPayload<ExtArgs>
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
+    image_url: string | null
     game_id: string
     visible: boolean
     title: string
@@ -729,8 +760,8 @@ export interface game_public_eventsDelegate<ExtArgs extends runtime.Types.Extens
    * // Get first 10 Game_public_events
    * const game_public_events = await prisma.game_public_events.findMany({ take: 10 })
    *
-   * // Only select the `game_id`
-   * const game_public_eventsWithGame_idOnly = await prisma.game_public_events.findMany({ select: { game_id: true } })
+   * // Only select the `image_url`
+   * const game_public_eventsWithImage_urlOnly = await prisma.game_public_events.findMany({ select: { image_url: true } })
    *
    */
   findMany<T extends game_public_eventsFindManyArgs>(args?: Prisma.SelectSubset<T, game_public_eventsFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$game_public_eventsPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
@@ -774,9 +805,9 @@ export interface game_public_eventsDelegate<ExtArgs extends runtime.Types.Extens
    *   ]
    * })
    *
-   * // Create many Game_public_events and only return the `game_id`
-   * const game_public_eventsWithGame_idOnly = await prisma.game_public_events.createManyAndReturn({
-   *   select: { game_id: true },
+   * // Create many Game_public_events and only return the `image_url`
+   * const game_public_eventsWithImage_urlOnly = await prisma.game_public_events.createManyAndReturn({
+   *   select: { image_url: true },
    *   data: [
    *     // ... provide data here
    *   ]
@@ -865,9 +896,9 @@ export interface game_public_eventsDelegate<ExtArgs extends runtime.Types.Extens
    *   ]
    * })
    *
-   * // Update zero or more Game_public_events and only return the `game_id`
-   * const game_public_eventsWithGame_idOnly = await prisma.game_public_events.updateManyAndReturn({
-   *   select: { game_id: true },
+   * // Update zero or more Game_public_events and only return the `image_url`
+   * const game_public_eventsWithImage_urlOnly = await prisma.game_public_events.updateManyAndReturn({
+   *   select: { image_url: true },
    *   where: {
    *     // ... provide filter here
    *   },
@@ -1070,6 +1101,7 @@ export interface Prisma__game_public_eventsClient<T, Null = never, ExtArgs exten
  * Fields of the game_public_events model
  */
 export interface game_public_eventsFieldRefs {
+  readonly image_url: Prisma.FieldRef<"game_public_events", 'String'>
   readonly game_id: Prisma.FieldRef<"game_public_events", 'String'>
   readonly visible: Prisma.FieldRef<"game_public_events", 'Boolean'>
   readonly title: Prisma.FieldRef<"game_public_events", 'String'>

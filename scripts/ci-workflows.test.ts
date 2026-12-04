@@ -289,7 +289,7 @@ test('Matching UX Preview cannot run the shared migration job and retains all ex
 
  test('Bingo colors uses only its approved isolated migration and exact branch', () => {
   const job = preview.slice(preview.indexOf('  isolated-preview:'));
-  assert.ok(job.includes("(github.ref == 'refs/heads/codex/bingo-evening-dramaturgy' || github.ref == 'refs/heads/codex/bingo-presentation-colors' || github.ref == 'refs/heads/codex/bingo-moderation-hydration' || github.ref == 'refs/heads/codex/sonderbingo' || github.ref == 'refs/heads/codex/bingo-pdf-numeric-wildcards' || github.ref == 'refs/heads/codex/bingo-print-clarity' || github.ref == 'refs/heads/codex/bingo-live-moderation' || github.ref == 'refs/heads/codex/bingo-winner-round' || github.ref == 'refs/heads/codex/bingo-ui-media-import' || github.ref == 'refs/heads/codex/bingo-text-speech' || github.ref == 'refs/heads/codex/bingo-matching-hydration' || github.ref == 'refs/heads/codex/bingo-central-content' || github.ref == 'refs/heads/codex/bingloeckchen-preparation')"));
+  assert.ok(job.includes("(github.ref == 'refs/heads/codex/bingo-evening-dramaturgy' || github.ref == 'refs/heads/codex/bingo-presentation-colors' || github.ref == 'refs/heads/codex/bingo-moderation-hydration' || github.ref == 'refs/heads/codex/sonderbingo' || github.ref == 'refs/heads/codex/bingo-pdf-numeric-wildcards' || github.ref == 'refs/heads/codex/bingo-print-clarity' || github.ref == 'refs/heads/codex/bingo-live-moderation' || github.ref == 'refs/heads/codex/bingo-winner-round' || github.ref == 'refs/heads/codex/bingo-ui-media-import' || github.ref == 'refs/heads/codex/bingo-text-speech' || github.ref == 'refs/heads/codex/bingo-matching-hydration' || github.ref == 'refs/heads/codex/bingo-central-content' || github.ref == 'refs/heads/codex/bingloeckchen-preparation' || github.ref == 'refs/heads/codex/bingo-event-operations')"));
   assert.ok(preview.includes("github.ref != 'refs/heads/codex/bingo-presentation-colors' &&"));
   assert.ok(job.indexOf('scripts/verify-preview-ci.ts') < job.indexOf('scripts/operations/apply-bingo-color-preview.ts'));
   assert.ok(job.includes("if: github.ref == 'refs/heads/codex/bingo-presentation-colors'"));
@@ -380,4 +380,15 @@ test('Binglöckchen preparation is exact isolated Preview only with no new migra
  const migration=job.split('- name: Apply exact additive central-content migration only to approved isolated Preview')[1].split('- name: Administrative')[0];
  assert.ok(migration.includes("if: github.ref == 'refs/heads/codex/bingo-central-content'"));
  assert.ok(!migration.includes('codex/bingloeckchen-preparation'));
+});
+
+test('event operations Preview remains exact-branch isolated and preserves CI, identity and evidence gates',()=>{
+ const general=preview.split('  isolated-preview:')[0],job=preview.split('  isolated-preview:')[1];
+ assert.ok(general.includes("github.ref != 'refs/heads/codex/bingo-event-operations' &&"));
+ assert.ok(job.includes("github.ref == 'refs/heads/codex/bingo-event-operations'"));
+ for(const script of ['scripts/operations/apply-bingo-event-operations-preview.ts','scripts/testing/bingo-event-operations-preview-fixture.ts','scripts/testing/bingo-event-operations.http.browser.mjs','scripts/testing/bingo-event-operations-preview-verify.ts'])assert.ok(job.includes(script));
+ assert.ok(job.indexOf('verify-evidence')<job.indexOf('apply-bingo-event-operations-preview'));
+ assert.ok(job.includes('EXPECTED_DATABASE_NAME: bingo_evening_review'));
+ const migration=readRepositoryFile('scripts/operations/apply-bingo-event-operations-preview.ts');
+ assert.match(migration,/DEPLOYMENT_BRANCH,'codex\/bingo-event-operations'/);assert.match(migration,/Partial schema/);assert.doesNotMatch(migration,/GRANT |ALTER ROLE|neondb_owner/);
 });

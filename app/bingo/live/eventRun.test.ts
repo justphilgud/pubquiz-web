@@ -8,6 +8,26 @@ const id=(n:number)=>`00000000-0000-4000-8000-${String(n).padStart(12,"0")}`;
 const card=generateCard(id(9),()=>0),frozen={id:id(3),label:"Runde 1",target:30,issued:null,seriesIds:[id(4)]};
 function fixture(){let state=initialEventRun(id(1),id(2),frozen,1000),n=20;return {get state(){return state},send(command:EventCommand,at=2000,next?:typeof frozen){const event={id:id(n++),at,actorId:1,command,...(next?{frozen:next}:{})};state=applyEventRunEvent(state,event,[card]);return event.id}}}
 
+test('reset clears the entire operative evening even after end, preserving frozen content and cards',()=>{
+ const f=fixture(),originalCard=structuredClone(card);
+ f.send({kind:'draw',number:15});
+ f.send({kind:'check',cardId:card.id,context:'a'.repeat(64)});
+ f.send({kind:'navigateRound',roundId:id(5),preparationRevision:0},2000,{...frozen,id:id(5),label:'Zweite Runde'});
+ f.send({kind:'draw',number:22});
+ f.send({kind:'end'});
+ const before=f.state,metadata=structuredClone(before.frozen);
+ const request=f.send({kind:'reset'},3000);
+ assert.ok(request);assert.equal(f.state.wasReset,true);assert.equal(f.state.run.status,'ENDED');
+ assert.ok(f.state.run.rounds.every(r=>r.draws.length===0&&r.claims.length===0&&r.corrections.length===0));
+ assert.deepEqual(f.state.checks,[]);assert.deepEqual(f.state.calls,[]);assert.deepEqual(f.state.tickets,[]);
+ assert.deepEqual(f.state.pendingTickets,[]);assert.deepEqual(f.state.revealed,[]);assert.equal(f.state.playback,undefined);
+ assert.equal(f.state.run.activeMs,0);assert.equal(f.state.run.activeSince,null);
+ assert.deepEqual(f.state.frozen,metadata);assert.deepEqual(card,originalCard);
+ assert.equal(before.run.rounds[0].draws.length,1);assert.equal(before.run.rounds[1].draws.length,1);
+ assert.throws(()=>f.send({kind:'reset'},3000),/ALREADY_RESET/);
+ assert.throws(()=>parseEventCommand({kind:'reset',deleteCards:true}),/INVALID_COMMAND/);
+});
+
 test('round navigation preserves incomplete draws, checks and frozen membership; closed rounds remain read-only',()=>{
  const f=fixture();f.send({kind:'draw',number:15});
  const original=structuredClone(currentEventRound(f.state)),context=callContextData(f.state);

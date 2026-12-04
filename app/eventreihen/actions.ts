@@ -40,6 +40,7 @@ export type EventSeriesOption = {
   name: string;
   isArchived: boolean;
   defaultPresentationTemplateId: string;
+  venue?:string|null;
   reservationUrl?: string | null;
   logoUrl?: string | null;
   description?: string | null;
@@ -75,6 +76,7 @@ export type EventSeriesActionResult = {
     publicName: string | null;
     description: string | null;
     internalNote: string | null;
+    venue?:string|null;
     reservationUrl: string | null;
     isPublic: boolean;
     defaultPresentationTemplateId: string;
@@ -83,6 +85,7 @@ export type EventSeriesActionResult = {
 
 function toListItem(series: {
   logo_url: string | null;
+  veranstaltungsort?:string|null;
   reservierungs_url: string | null;
   eventreihe_id: number;
   name: string;
@@ -102,6 +105,7 @@ function toListItem(series: {
   return {
     id: series.eventreihe_id,
     logoUrl: series.logo_url,
+    venue:series.veranstaltungsort??null,
     reservationUrl: series.reservierungs_url,
     name: series.name,
     slug: series.slug,
@@ -281,6 +285,7 @@ export async function updateEventSeries(
       publicName: saved.oeffentlicher_name,
       description: saved.beschreibung,
       internalNote: saved.interne_bemerkung,
+      venue:saved.veranstaltungsort,
       reservationUrl: saved.reservierungs_url,
       isPublic: saved.ist_oeffentlich,
       defaultPresentationTemplateId: saved.default_presentation_template_id,

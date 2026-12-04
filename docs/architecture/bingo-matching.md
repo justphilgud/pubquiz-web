@@ -462,3 +462,7 @@ Der Test erzeugt neue Assets; alte unveränderliche Fassungen bleiben erhalten.
 Die gehostete Prüfung spielt alle 30 Audios ab, prüft HTTP-Erfolg, Dauer,
 fortschreitende Spielzeit und hörbaren PCM-Pegel nach echter Browser-Decodierung.
 Dies bestätigt die technische Wiedergabe, nicht die Erkennung echter Songs.
+
+## Bingo-Betriebserweiterung vom 04.12.2026
+
+Die explizite initiale Pixelstufe und autorisierten vier Bildvarianten ergänzen den Matchingvertrag. Standard ist Stufe 2; ein reiner Präsentationswechsel verändert die Konfiguration nicht. Bestehende Quellen werden vor Ergänzung erneut auf unveränderte Quellfassung und Rechte geprüft. Vollständiger Vertrag und Migrations-/Rückweggrenzen: [Bingo-Veranstaltungsbetrieb](bingo-event-operations.md).

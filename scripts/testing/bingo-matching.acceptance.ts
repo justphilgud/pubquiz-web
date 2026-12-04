@@ -22,6 +22,7 @@ export async function exerciseMatching(db:Client,api:Api,queries:string[],prisma
  const sql=readFileSync('prisma/migrations/20261107150000_bingo_matching/migration.sql','utf8');
  await db.query(sql.replace(/COMMIT;\s*$/,'ROLLBACK;'));assert.equal((await db.query("SELECT to_regclass('pubquiz.bingo_matching_assets') t")).rows[0].t,null);
  await db.query(sql);
+ await db.query(readFileSync('prisma/migrations/20261201130000_bingo_media_variant_slots/migration.sql','utf8'));
  assert.deepEqual((await db.query("SELECT jsonb_build_object('cards',(SELECT jsonb_agg(to_jsonb(c) ORDER BY id) FROM pubquiz.bingo_cards c),'versions',(SELECT jsonb_agg(to_jsonb(v) ORDER BY series_id,version) FROM pubquiz.bingo_print_versions v),'runs',(SELECT jsonb_agg(to_jsonb(r) ORDER BY id) FROM pubquiz.bingo_live_runs r)) data")).rows[0].data,before);
  const directory=resolve('public/medien',`matching-qa-${randomUUID()}`);mkdirSync(directory,{recursive:true});
  const file=join(directory,'Bob-Dylan-answer-must-not-leak.wav');writeFileSync(file,wav());

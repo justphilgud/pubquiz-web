@@ -10,22 +10,23 @@ import {mapQuestionAccessContext} from '@/app/fragen/editor/questionAccess.serve
 import {createQuestionMediaDraftFromStoredMedia,getQuestionMediaTypeFromName} from '@/app/fragen/editor/questionMedia';
 import {preparationContext} from '../preparation/access.server';
 import {canonical,sha256} from '../preparation/printSnapshot';
-import {matchingAnswers,MatchingError} from '../preparation/matching';
+import {matchingAnswers,MatchingError,pixelVariants} from '../preparation/matching';
 import {isMediaSlotKey,getMediaSlotDefinition} from '@/app/fragen/editor/mediaSlots';
 const sourceSelect={fragen_id:true,frage:true,template_config_json:true,updated_at:true,ist_archiviert:true,freigegeben:true,gueltig_bis:true,geltungsbereich:true,created_by_user_id:true,review_status:true,eventreihen:{select:{eventreihe_id:true}},vorlage:{select:{code:true,name:true}},source_vorlage:{select:{code:true,name:true}},antwortfelder:{orderBy:{sortierung:'asc' as const},select:{antwortfeld_id:true,label:true,medien:{select:{medien_id:true,datei:true,slot_key:true,medientyp:{select:{medientyp:true}}}},loesungen:{where:{ist_akzeptiert:true},orderBy:{sortierung:'asc' as const},select:{loesung_text:true}}}},antworten:{where:{ist_richtig:true},select:{antwort_id:true,antwort:true,medien:{select:{medien_id:true,datei:true,slot_key:true,medientyp:{select:{medientyp:true}}}}}},medien:{select:{medien_id:true,datei:true,slot_key:true,medientyp:{select:{medientyp:true}}}}} satisfies Prisma.fragenSelect;
 type SourceRow=Prisma.fragenGetPayload<{select:typeof sourceSelect}>;
 export function matchingMediaRows(q:SourceRow){return [...q.medien,...q.antwortfelder.flatMap(f=>f.medien),...q.antworten.flatMap(a=>a.medien)];}
 export function projectMatchingSource(q:SourceRow){
  const revision=sha256(canonical({...q,updated_at:q.updated_at.toISOString(),gueltig_bis:q.gueltig_bis?.toISOString()??null}));
- const media=createQuestionMediaDraftFromStoredMedia(q.medien,q.vorlage?.code).filter(m=>!m.blockedReasonCode&&m.mediaType&&m.existingMediaId&&m.url).map(m=>({id:m.existingMediaId!,kind:m.mediaType!,variant:m.slotKey}));
- for(const m of q.medien){const kind=getQuestionMediaTypeFromName(m.medientyp.medientyp);if(!kind||!m.datei||media.some(v=>v.id===m.medien_id))continue;
+ const media=createQuestionMediaDraftFromStoredMedia(q.medien,q.vorlage?.code).filter(m=>m.slotKey!=='pixel_original_image'&&!m.blockedReasonCode&&m.mediaType&&m.existingMediaId&&m.url).map(m=>({id:m.existingMediaId!,kind:m.mediaType!,variant:m.slotKey}));
+ for(const m of q.medien){const kind=getQuestionMediaTypeFromName(m.medientyp.medientyp);if(!kind||!m.datei||m.slot_key==='pixel_original_image'||media.some(v=>v.id===m.medien_id))continue;
   const slot=m.slot_key&&isMediaSlotKey(m.slot_key)?getMediaSlotDefinition(m.slot_key):null;
   if(m.slot_key&&(!slot||slot.scope!=='QUESTION'||slot.mediaType!==kind))continue;
   // An explicitly chosen actual legacy file is not an invented generated variant.
   media.push({id:m.medien_id,kind,variant:slot?.key??(kind==='AUDIO'?'question_audio':kind==='VIDEO'?'question_video':'question_image')});
  }
  for(const m of [...q.antwortfelder.flatMap(f=>f.medien),...q.antworten.flatMap(a=>a.medien)])if(m.datei&&m.slot_key==='answer_image'&&getQuestionMediaTypeFromName(m.medientyp.medientyp)==='IMAGE')media.push({id:m.medien_id,kind:'IMAGE',variant:'answer_image'});
- return {id:q.fragen_id,title:q.frage,template:q.source_vorlage?.name??q.vorlage?.name??'Allgemeine Frage',revision,media,answers:matchingAnswers(q.antwortfelder.map(f=>({id:f.antwortfeld_id,label:f.label,solutions:f.loesungen.map(s=>s.loesung_text)})),q.antworten.map(a=>({id:a.antwort_id,text:a.antwort}))),speech:questionSpeech(q.template_config_json),browserSpeechOnly:media.length===0};
+ const pixelMedia=q.medien.filter(m=>m.datei&&getQuestionMediaTypeFromName(m.medientyp.medientyp)==='IMAGE'&&pixelVariants.some(v=>v===m.slot_key)).map(m=>({id:m.medien_id,kind:'IMAGE' as const,variant:m.slot_key!}));
+ return {id:q.fragen_id,title:q.frage,template:q.source_vorlage?.name??q.vorlage?.name??'Allgemeine Frage',revision,media,pixelMedia,answers:matchingAnswers(q.antwortfelder.map(f=>({id:f.antwortfeld_id,label:f.label,solutions:f.loesungen.map(s=>s.loesung_text)})),q.antworten.map(a=>({id:a.antwort_id,text:a.antwort}))),speech:questionSpeech(q.template_config_json),browserSpeechOnly:media.length===0};
 }
 function authorizeRow(q:SourceRow|null|undefined,actor:Awaited<ReturnType<typeof getActorPermissions>>,seriesId:number,now:Date){
  if(!q||!canViewScopedQuestion(actor,mapQuestionAccessContext(q))||!isQuestionEligibleForQuiz({scope:q.geltungsbereich,eventSeriesIds:q.eventreihen.map(e=>e.eventreihe_id),quizEventSeriesId:seriesId,isApproved:q.freigegeben,isArchived:q.ist_archiviert,validUntil:q.gueltig_bis,now}))throw new MatchingError('Quizquelle nicht gefunden, nicht freigegeben oder nicht für diese Eventreihe berechtigt.');

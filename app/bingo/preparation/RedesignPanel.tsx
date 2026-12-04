@@ -2,8 +2,8 @@
 import {gameReturnHref} from '@/app/games/gameDraft';
 
 import {useState,useTransition,useSyncExternalStore} from 'react';
-import {useRouter} from 'next/navigation';
-import Link from 'next/link';
+import {useBingoRouter as useRouter} from '@/app/bingo/BingoLink';
+import Link from '@/app/bingo/BingoLink';
 import {Button} from '@/components/ui';
 import {getBingoPrintPreview,confirmBingoRedesign} from './printActions';
 import PrintPreview,{type PreviewResult} from './PrintPreview';

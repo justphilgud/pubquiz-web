@@ -14,6 +14,7 @@ export function MatchingPreview({kind,url}:{kind:string;url:string}){
  if(kind==='IMAGE')return <img src={url} alt="Ausgewählter Präsentationsinhalt" className="max-h-48 max-w-full object-contain"/>;
  return kind==='AUDIO'?<audio controls preload="none" src={url} aria-label="Medium probehören" className="max-w-full"/>:<video controls preload="none" src={url} aria-label="Medium in der Vorschau" className="max-h-48 max-w-full"/>;
 }
+function withoutPixels(entry:MatchingEntry){const next={...entry};delete next.pixelSources;delete next.initialPixelStage;return next;}
 type SearchState='loading'|'ready'|'error';
 const sourceError='Quelle konnte nicht geladen werden. Bitte erneut auswählen und aktuelle Rechte prüfen.';
 export default function SourcePicker({gameId,entry,onClose,onApply}:{gameId:string;entry:MatchingEntry;onClose:()=>void;onApply:(entry:MatchingEntry,answers:SourceAnswer[])=>void}){
@@ -60,7 +61,7 @@ export default function SourcePicker({gameId,entry,onClose,onApply}:{gameId:stri
   sourceLane.request(()=>getMatchingSource(gameId,question.id),result=>{
    applying.current=false;setSourcePending(false);
    if(!result.success||!('id' in result.item)||result.item.revision!==question.revision||!result.item.speech||JSON.stringify(result.item.speech)!==JSON.stringify(question.speech)){setMessage('Vorlesequelle geändert oder nicht mehr berechtigt. Bitte erneut auswählen.');return;}
-   onApply({...clearPlannedQuestion(entry),keepNumber:false,sameText:false,text,answerKey,presentation:{kind:'SPEECH',source:{questionId:question.id,revision:question.revision,speech:result.item.speech}}},result.item.answers);
+   onApply({...withoutPixels(clearPlannedQuestion(entry)),keepNumber:false,sameText:false,text,answerKey,presentation:{kind:'SPEECH',source:{questionId:question.id,revision:question.revision,speech:result.item.speech}}},result.item.answers);
   },()=>{applying.current=false;setSourcePending(false);setMessage(sourceError);});
  }
  const medium=question?.media.find(m=>m.id===Number(mediaId)),answer=question?.answers.find(a=>a.key===answerKey),text=answerKey==='custom'?own:answer?.text??'';
@@ -70,7 +71,7 @@ export default function SourcePicker({gameId,entry,onClose,onApply}:{gameId:stri
   sourceLane.request(()=>getPlannedMatchingSource(gameId,question.id),result=>{
    applying.current=false;setSourcePending(false);
    if(!result.success||result.item.revision!==question.revision){setMessage('Vorgemerkte Frage geändert oder nicht mehr berechtigt. Bitte erneut auswählen.');return;}
-   onApply({...entry,keepNumber:false,sameText:false,text,answerKey,presentation:{kind:'MEDIA',source:null},plannedQuestion:{questionId:question.id,revision:question.revision}},result.item.answers);
+   onApply({...withoutPixels(entry),keepNumber:false,sameText:false,text,answerKey,presentation:{kind:'MEDIA',source:null},plannedQuestion:{questionId:question.id,revision:question.revision}},result.item.answers);
   },()=>{applying.current=false;setSourcePending(false);setMessage(sourceError);});
  }
  function apply(){
@@ -82,7 +83,10 @@ export default function SourcePicker({gameId,entry,onClose,onApply}:{gameId:stri
    if(!result.success||!('id' in result.item)){setMessage('Nicht übernommen. '+sourceError);return;}
    const fresh=result.item,stillAvailable=fresh.media.some(m=>m.id===medium.id&&m.kind===medium.kind&&m.variant===medium.variant);
    if(fresh.revision!==question.revision||!stillAvailable||(answerKey!=='custom'&&!fresh.answers.some(a=>a.key===answerKey&&a.text===text))){setMessage('Die Quelle wurde geändert oder das Medium ist nicht mehr verfügbar. Bitte Quelle erneut auswählen. Deine bisherigen Eingaben bleiben erhalten.');return;}
-   onApply({...clearPlannedQuestion(entry),keepNumber:false,sameText:false,text,answerKey,presentation:{kind:'MEDIA',source:{questionId:fresh.id,revision:fresh.revision,mediaId:medium.id,variant:medium.variant,kind:medium.kind}}},fresh.answers);
+   const next=clearPlannedQuestion(entry);delete next.pixelSources;delete next.initialPixelStage;
+   const pixelSources=medium.variant.startsWith('pixel_')?fresh.pixelMedia.map(m=>({questionId:fresh.id,revision:fresh.revision,mediaId:m.id,variant:m.variant,kind:m.kind})):undefined;
+   if(pixelSources&&!pixelSources.some(s=>s.variant==='pixel_stage_2_image')){setMessage('Pixelstufe 2 fehlt. Bitte die Pixelbilder im Frageneditor erzeugen.');return;}
+   onApply({...next,keepNumber:false,sameText:false,text,answerKey,presentation:{kind:'MEDIA',source:{questionId:fresh.id,revision:fresh.revision,mediaId:medium.id,variant:medium.variant,kind:medium.kind}},...(pixelSources?.length?{pixelSources,initialPixelStage:2}: {})},fresh.answers);
   },()=>{applying.current=false;setSourcePending(false);setMessage('Nicht übernommen. '+sourceError);});
  }
  return <Modal className={styles.picker} open title={`Kugel ${entry.number}: Aus Quizbestand auswählen`} onClose={close}>

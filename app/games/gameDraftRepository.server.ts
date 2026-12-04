@@ -7,7 +7,7 @@ import { canAccessGame, GameDraftError, isGameId, parseGameFields, type GameType
 
 const denied = () => new GameDraftError("Spiel nicht gefunden oder kein Zugriff. Bitte Rechte und Produktfreischaltung prüfen.");
 function view(row: game_drafts): GameDraftView {
-  return {...(row.archived_at?{archivedAt:row.archived_at.toISOString()}:{}), id: row.id, type: row.eventart as GameType, seriesId: row.eventreihe_id, title: row.titel, date: row.datum?.toISOString().slice(0,10) ?? "", time: row.uhrzeit ?? "", status: "DRAFT", createdAt: row.created_at.toISOString(), updatedAt: row.updated_at.toISOString() };
+  return {...(row.archived_at?{archivedAt:row.archived_at.toISOString()}:{}), id: row.id, publicId:row.public_id, type: row.eventart as GameType, seriesId: row.eventreihe_id, title: row.titel, date: row.datum?.toISOString().slice(0,10) ?? "", time: row.uhrzeit ?? "", status: "DRAFT", createdAt: row.created_at.toISOString(), updatedAt: row.updated_at.toISOString() };
 }
 async function gameContext(tx: Prisma.TransactionClient, userId: number, type: GameType) {
   const actor = await getActorPermissions(userId, tx);
@@ -34,9 +34,9 @@ export async function readGameDraft(userId: number, type: GameType, id: string) 
     return { choices, game: view(row), canWrite: !row.archived_at&&choices.find(c => c.id === row.eventreihe_id)!.canWrite };
   }, { isolationLevel: "RepeatableRead" });
 }
-export async function writeGameDraft(userId: number, type: GameType, input: unknown) {
+export async function writeGameDraft(userId: number, type: GameType, input: unknown, transaction?:Prisma.TransactionClient) {
   const data = parseGameFields(input);
-  return prisma.$transaction(async tx => {
+  const write=async(tx:Prisma.TransactionClient)=>{
     if (data.id) await tx.$queryRaw`SELECT id FROM pubquiz.game_drafts WHERE id = ${data.id}::uuid FOR UPDATE`;
     const old = data.id ? await tx.game_drafts.findUnique({ where: { id: data.id } }) : null;
     if (data.id && (!old || old.eventart !== type)) throw denied();
@@ -64,5 +64,6 @@ export async function writeGameDraft(userId: number, type: GameType, input: unkn
       await tx.game_public_events.updateMany({where:{game_id:row.id},data:{revision:{increment:1},updated_at:new Date()}});
     }
     return view(row);
-  }, { timeout: 15000 });
+  };
+  return transaction?write(transaction):prisma.$transaction(write,{timeout:15000});
 }

@@ -1,6 +1,6 @@
 'use client';
 import {useId,type ReactNode} from 'react';
-import Link from 'next/link';
+import Link from '@/app/bingo/BingoLink';
 import {DndContext,PointerSensor,KeyboardSensor,closestCenter,pointerWithin,useSensor,useSensors,useDroppable,type CollisionDetection} from '@dnd-kit/core';
 import {SortableContext,sortableKeyboardCoordinates,verticalListSortingStrategy,arrayMove} from '@dnd-kit/sortable';
 import {SortableRound} from './SortableRounds';

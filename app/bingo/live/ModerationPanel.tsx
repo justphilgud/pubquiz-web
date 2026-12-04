@@ -1,6 +1,6 @@
 "use client";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import Link from "@/app/bingo/BingoLink";
+import {useBingoRouter as useRouter} from "@/app/bingo/BingoLink";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Button, Input, Select, ConfirmDialog } from "@/components/ui";
 import { useContentNavigationGuard } from "@/app/components/content/useContentNavigationGuard";

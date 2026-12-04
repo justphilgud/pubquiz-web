@@ -1,3 +1,4 @@
+import {resolveBingoParams} from '@/app/bingo/routeId.server';
 import {notFound} from 'next/navigation';
 import {requireActor} from '@/app/lib/permissions';
 import {prisma} from '@/app/lib/prisma';
@@ -6,7 +7,7 @@ import {readCeremony} from '@/app/bingo/ceremonyRepository.server';
 import CeremonyEditor from '@/app/bingo/CeremonyEditor';
 
 export default async function Page({params}:{params:Promise<{gameId:string;placement:string}>}){
- const {gameId,placement}=await params;
+ const {gameId,placement}=await resolveBingoParams(params);
  if(placement!=='intro'&&placement!=='outro')notFound();
  const {actor}=await requireActor();
  const data=await readPreparation(actor.userId,gameId);

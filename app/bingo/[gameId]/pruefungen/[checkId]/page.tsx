@@ -1,3 +1,4 @@
+import {resolveBingoParams} from '@/app/bingo/routeId.server';
 import { notFound } from 'next/navigation';
 import { requireActor } from '@/app/lib/permissions';
 import { readEventModeration } from '../../../live/eventRepository.server';
@@ -5,7 +6,7 @@ import {readCheckedCardContent} from '../../../live/readCheckedCard.server';
 import CardCheckView from '../../../live/CardCheckView';
 
 export default async function Page({params,searchParams}:{params:Promise<{gameId:string;checkId:string}>;searchParams:Promise<{run?:string}>}) {
-  const {actor}=await requireActor(),{gameId,checkId}=await params,{run}=await searchParams;
+  const {actor}=await requireActor(),{gameId,checkId}=await resolveBingoParams(params),{run}=await searchParams;
   const data=await readEventModeration(actor.userId,gameId,run).catch(()=>notFound());
   const check=data.live?.state.checks?.find(c=>c.id===checkId);
   const card=data.live?.checkCards.find(c=>c.id===check?.cardId);

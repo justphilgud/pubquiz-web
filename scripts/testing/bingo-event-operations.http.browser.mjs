@@ -1,0 +1,156 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import os from 'node:os';
+import {spawn} from 'node:child_process';
+import {randomUUID} from 'node:crypto';
+import {waitForChromeEndpoint} from './chrome-endpoint.ts';
+import {startPreviewHeaderProxy} from './preview-header-proxy.ts';
+
+assert.equal(process.env.DEPLOYMENT_ENV,'preview');assert.equal(process.env.DEPLOYMENT_BRANCH,'codex/bingo-event-operations');
+const origin=process.env.BINGO_EVENING_PREVIEW_URL;
+assert.match(origin??'',/^https:\/\/pubquiz-[a-z0-9]+-just-phil-gud\.vercel\.app$/);
+const out='.artifacts/bingo-event-operations-preview',fixture=JSON.parse(fs.readFileSync(`${out}/fixture.json`,'utf8')),account=JSON.parse(process.env.BINGO_EVENING_ACCOUNTS);
+assert.equal(fixture.sha,process.env.DEPLOYMENT_SHA);assert.ok(account.email.endsWith('@example.invalid'));
+let bypass=process.env.VERCEL_AUTOMATION_BYPASS_SECRET;
+if(!bypass){
+ const project=await fetch('https://api.vercel.com/v9/projects/prj_9Nnwer6B43P0nfrOZPIEygFWg666?teamId=team_BE4XNxNRwsaEnSb9N8FFvWEH',{headers:{Authorization:`Bearer ${process.env.VERCEL_TOKEN}`},redirect:'error'});
+ assert.equal(project.ok,true);const metadata=await project.json();
+ bypass=Object.entries(metadata.protectionBypass??{}).find(([,v])=>v.scope==='automation-bypass')?.[0];
+}
+assert.ok(bypass);
+const chrome=[process.env.CHROME_BIN,'C:/Program Files/Google/Chrome/Application/chrome.exe','/usr/bin/google-chrome','/usr/bin/chromium'].find(p=>p&&fs.existsSync(p));assert.ok(chrome);
+const profile=fs.mkdtempSync(path.join(os.tmpdir(),'bingo-live-'));
+const transport=await startPreviewHeaderProxy(origin,bypass,profile).catch(()=>{
+ assert.equal(path.dirname(profile),path.resolve(os.tmpdir()));assert.ok(path.basename(profile).startsWith('bingo-live-'));
+ fs.rmSync(profile,{recursive:true,force:true,maxRetries:10,retryDelay:100});throw Error('PREVIEW_HEADER_PROXY_SETUP_FAILED');
+});
+const browser=spawn(chrome,['--headless=new','--no-sandbox','--disable-gpu','--no-first-run','--disable-background-timer-throttling','--disable-renderer-backgrounding',...transport.browserArgs,`--user-data-dir=${profile}`,'--remote-debugging-port=0','about:blank'],{stdio:'ignore',windowsHide:true,env:{...process.env,VERCEL_TOKEN:'',VERCEL_AUTOMATION_BYPASS_SECRET:'',DATABASE_URL:'',BINGO_EVENING_ACCOUNTS:''}});
+let ws,id=0,phase='LOGIN',moderatorSession;const pending=new Map(),errors=[],delay=ms=>new Promise(r=>setTimeout(r,ms));
+const call=(method,params={},sessionId,timeoutMs=150000)=>new Promise((resolve,reject)=>{const key=++id,timer=setTimeout(()=>{pending.delete(key);reject(Error(`CDP timeout ${method}`));},timeoutMs);pending.set(key,{resolve:r=>{clearTimeout(timer);resolve(r);},reject:e=>{clearTimeout(timer);reject(e);}});ws.send(JSON.stringify({id:key,method,params,sessionId}));});
+const evaluate=async(s,expression)=>{const r=await call('Runtime.evaluate',{expression,awaitPromise:true,returnByValue:true},s);if(r.exceptionDetails)throw Error(r.exceptionDetails.exception?.description??r.exceptionDetails.text);return r.result?.value;};
+async function until(check,label){const end=Date.now()+60000;while(Date.now()<end){try{if(await check())return;}catch(error){if(!/Execution context was destroyed|Cannot find context|Inspected target navigated/.test(error.message))throw error;}await delay(150);}throw Error(`Timeout ${label}`);}
+const report={origin,sha:fixture.sha,gameId:fixture.gameId,checks:[],downloads:[]};
+try{
+ const endpoint=await waitForChromeEndpoint(path.join(profile,'DevToolsActivePort'),{exited:()=>browser.exitCode!==null||browser.signalCode!==null});
+ ws=new WebSocket(endpoint);await new Promise((r,j)=>{ws.onopen=r;ws.onerror=j;});
+ ws.onmessage=e=>{const m=JSON.parse(String(e.data));
+ if(m.method==='Page.javascriptDialogOpening'){void call('Page.handleJavaScriptDialog',{accept:true},m.sessionId);return;}if(m.method==='Runtime.exceptionThrown'){const e=m.params.exceptionDetails;errors.push({phase,text:e.text,description:e.exception?.description??null,url:e.url??null,stack:e.stackTrace?.callFrames.slice(0,8).map(f=>({url:f.url,functionName:f.functionName,lineNumber:f.lineNumber}))??[]});}if(!m.id)return;const p=pending.get(m.id);pending.delete(m.id);if(m.error)p?.reject(Error(m.error.message));else p?.resolve(m.result??{});};
+ const target=await call('Target.createTarget',{url:'about:blank'}),s=(await call('Target.attachToTarget',{targetId:target.targetId,flatten:true})).sessionId;moderatorSession=s;
+ await call('Page.enable',{},s);await call('Runtime.enable',{},s);await call('Network.enable',{},s);await call('Emulation.setTimezoneOverride',{timezoneId:process.env.DEPLOYMENT_BRANCH==='codex/bingo-matching-hydration'?'Europe/Berlin':'UTC'},s);
+ await call('Emulation.setDeviceMetricsOverride',{width:1366,height:1000,deviceScaleFactor:1,mobile:false},s);
+ const matchingPath=`/bingo/${fixture.publicId}`;
+ await call('Page.navigate',{url:origin+'/login?callbackUrl='+encodeURIComponent(matchingPath)},s);await until(()=>evaluate(s,'!!document.querySelector("[name=email]")&&document.readyState==="complete"'),'login');
+ assert.equal(await evaluate(s,'location.origin'),origin);
+ await evaluate(s,`(()=>{const set=(name,value)=>{const e=document.querySelector('[name='+name+']');Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(e,value);e.dispatchEvent(new Event('input',{bubbles:true}));};set('email',${JSON.stringify(account.email)});set('password',${JSON.stringify(account.password)});document.querySelector('button[type=submit]').click();})()`);
+ await until(()=>evaluate(s,`document.body?.innerText.includes(${JSON.stringify(fixture.title)})`),'authenticated event');
+ phase='EVENT_OPERATIONS';
+ report.browserCapabilities=await evaluate(s,`({timeZone:Intl.DateTimeFormat().resolvedOptions().timeZone,speechSupported:typeof window.speechSynthesis?.speak==='function'&&typeof SpeechSynthesisUtterance==='function',voiceLanguages:[...new Set((window.speechSynthesis?.getVoices()??[]).map(v=>v.lang))]})`);
+ const runtime=await evaluate(s,"fetch('/api/admin/monitoring',{cache:'no-store'}).then(r=>r.json())");assert.equal(runtime.release,fixture.sha);assert.equal(runtime.environment,'preview');assert.equal(runtime.db.ok,true);
+ const click=async(text,targetSession=s)=>{
+  // Every Quiz card keeps its own closed dialog in the DOM. Only a visible
+  // button can be the user's intended target; hidden copies may be disabled.
+  const find=`[...document.querySelectorAll('button')].find(e=>e.textContent.trim()===${JSON.stringify(text)}&&e.getClientRects().length>0)`;
+  await until(()=>evaluate(targetSession,`document.readyState==='complete'&&!!(${find})&&!(${find}).disabled`),'interactive '+text);
+  const point=await evaluate(targetSession,`(()=>{const b=${find};b.scrollIntoView({block:'center'});const r=b.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}})()`);
+  await call('Input.dispatchMouseEvent',{type:'mousePressed',...point,button:'left',clickCount:1},targetSession);await call('Input.dispatchMouseEvent',{type:'mouseReleased',...point,button:'left',clickCount:1},targetSession);
+ };
+ assert.ok(Number.isInteger(fixture.publicId));assert.ok(fixture.title.includes('synthetische'));
+ const navigate=async(path,targetSession=s)=>{const marker=randomUUID();await evaluate(targetSession,`window.__operationsNavigation=${JSON.stringify(marker)}`);await call('Page.navigate',{url:origin+path},targetSession);await until(()=>evaluate(targetSession,`window.__operationsNavigation!==${JSON.stringify(marker)}&&document.readyState==='complete'`),'new document '+path);};
+ const setInput=async(selector,value)=>evaluate(s,`(()=>{const e=document.querySelector(${JSON.stringify(selector)});if(!e)throw Error('Missing input');Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(e,${JSON.stringify(value)});e.dispatchEvent(new Event('input',{bubbles:true}));})()`);
+ const shot=async(name,targetSession=s)=>{const image=await call('Page.captureScreenshot',{format:'png',captureBeyondViewport:false},targetSession);fs.writeFileSync(`${out}/${name}.png`,Buffer.from(image.data,'base64'));};
+ phase='NAVIGATION_AND_TEAMS';
+ assert.equal(await evaluate(s,'!!document.querySelector("#game-teams")'),false);
+ assert.equal(await evaluate(s,'document.body.innerText.includes("Kalenderangaben speichern")'),false);
+ const ownLinks=await evaluate(s,`[...document.querySelectorAll('a[href]')].map(e=>e.getAttribute('href')).filter(h=>h?.startsWith('/bingo/'+${JSON.stringify(fixture.gameId)}))`);assert.deepEqual(ownLinks,[]);
+ await navigate(`/bingo/${fixture.gameId}`);assert.ok(await evaluate(s,`document.body.innerText.includes(${JSON.stringify(fixture.title)})`));
+ await navigate(`/bingo?series=${fixture.seriesId}&edit=${fixture.publicId}#bingo-settings`);
+ await until(()=>evaluate(s,'!!document.querySelector("#bingo-event-title")'),'combined settings');
+ assert.equal(await evaluate(s,`document.querySelector('#bingo-settings').compareDocumentPosition(document.querySelector('article'))&Node.DOCUMENT_POSITION_FOLLOWING`),4);
+ assert.equal(await evaluate(s,'document.querySelectorAll("#bingo-settings form").length'),1);
+ assert.equal(await evaluate(s,'document.querySelectorAll("[aria-label*=Teamzuordnung]").length'),0);
+ phase='PROFILE_MENU';
+ const profile=await evaluate(s,`(()=>{const e=document.querySelector('[aria-label="Benutzermenü öffnen"]'),r=e.getBoundingClientRect();return {background:getComputedStyle(e).backgroundColor,arrow:getComputedStyle(e.querySelector('svg')).color,x:r.x+r.width/2,y:r.y+r.height/2,avatar:[...e.querySelectorAll('*')].map(n=>getComputedStyle(n).backgroundColor)}})()`);
+ assert.ok(['rgba(0, 0, 0, 0)','rgb(0, 0, 0)'].includes(profile.background));assert.equal(profile.arrow,'rgb(255, 255, 255)');assert.ok(profile.avatar.includes('rgb(246, 196, 220)'));
+ await call('Input.dispatchMouseEvent',{type:'mouseMoved',x:profile.x,y:profile.y},s);
+ await until(()=>evaluate(s,`getComputedStyle(document.querySelector('[aria-label="Benutzermenü öffnen"]')).backgroundColor==='rgb(240, 252, 22)'`),'yellow profile hover');
+ await evaluate(s,`document.querySelector('[aria-label="Benutzermenü öffnen"]').click()`);assert.equal(await evaluate(s,'!!document.querySelector("[role=menu]")'),true);await evaluate(s,`document.querySelector('[aria-label="Benutzermenü öffnen"]').click()`);
+ await call('Input.dispatchMouseEvent',{type:'mouseMoved',x:1,y:1},s);
+ phase='ATOMIC_PUBLIC_SETTINGS';
+ await setInput('#bingo-public-title','Öffentliche Bingo-Betrieb QA');
+ await evaluate(s,`(()=>{const e=document.querySelector('#bingo-settings input[type=checkbox]');if(!e.checked)e.click()})()`);
+ await click('Veranstaltung speichern');
+ await until(()=>evaluate(s,'!document.querySelector("#bingo-settings")'),'combined save returns to list');
+ const published=async()=>(await evaluate(s,`fetch('/api/public/events?format=BINGO',{cache:'no-store'}).then(r=>r.json()).then(v=>v.events.find(e=>e.id===${JSON.stringify(fixture.gameId)}))`));
+ await until(async()=>!!await published(),'public event without start');const firstPublic=await published();
+ assert.equal(firstPublic.location,'Synthetischer Reihenort');assert.equal(firstPublic.description,'Öffentliche synthetische Reihenbeschreibung');assert.equal(firstPublic.imageUrl,origin+'/medien/synthetic-bingo-operations/original.png');assert.equal(firstPublic.reservationUrl,'https://example.invalid/reservieren');
+ await navigate(`/bingo?series=${fixture.seriesId}&edit=${fixture.publicId}#bingo-settings`);await until(()=>evaluate(s,'!!document.querySelector("#bingo-event-date")'),'settings reopen');
+ const nextDate=fixture.date.slice(0,8)+'02';await setInput('#bingo-event-date',nextDate);await setInput('#bingo-public-venue','Eigener synthetischer Ort');await click('Veranstaltung speichern');
+ await until(async()=>(await published())?.date===nextDate,'published date change');const nextPublic=await published();assert.equal(nextPublic.uid,firstPublic.uid);assert.equal(nextPublic.location,'Eigener synthetischer Ort');assert.ok(nextPublic.sequence>firstPublic.sequence);
+ await navigate(`/bingo?series=${fixture.seriesId}&edit=${fixture.publicId}#bingo-settings`);await until(()=>evaluate(s,'!!document.querySelector("#bingo-event-title")'),'settings reloaded');await shot('settings-and-profile');
+ report.checks.push('One settings form above the list; no Bingo team UI; atomic public save/date update with stable calendar UID and inherited metadata without starting; UUID and numeric paths work; transparent profile button, pink initials, white arrow, yellow hover and working dropdown.');
+ phase='INITIAL_PIXEL_STAGE';
+ await navigate(`/bingo/content/${fixture.templateId}`);await until(()=>evaluate(s,'document.querySelectorAll("tr[data-matching-number]").length===75'),'central matching');
+ await click('Verfügbare Pixelstufen ergänzen');await until(()=>evaluate(s,'document.body.innerText.includes("Verfügbare Pixelstufen übernommen")'),'fresh authorized pixel variants');
+ const selectStage=async(number,stage)=>evaluate(s,`(()=>{const e=document.querySelector('[aria-label="Initiale Pixelstufe Kugel ${number}"]');if(!e)throw Error('Stage field missing');Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value').set.call(e,${JSON.stringify(String(stage))});e.dispatchEvent(new Event('change',{bubbles:true}));})()`);
+ assert.equal(await evaluate(s,'document.querySelector("[aria-label=\\\"Initiale Pixelstufe Kugel 4\\\"]").value'),'1');assert.equal(await evaluate(s,'document.querySelector("[aria-label=\\\"Initiale Pixelstufe Kugel 5\\\"]").value'),'2');
+ await selectStage(5,3);await click('Zuordnungssatz speichern');await until(()=>evaluate(s,'document.body.innerText.includes("Keine ungespeicherten Änderungen")'),'pixel save');
+ await navigate(`/bingo/content/${fixture.templateId}`);await until(()=>evaluate(s,'!!document.querySelector("[aria-label=\\\"Initiale Pixelstufe Kugel 5\\\"]")'),'pixel reload');assert.equal(await evaluate(s,'document.querySelector("[aria-label=\\\"Initiale Pixelstufe Kugel 5\\\"]").value'),'3');
+ await selectStage(5,2);await click('Zuordnungssatz speichern');await until(()=>evaluate(s,'document.body.innerText.includes("Keine ungespeicherten Änderungen")'),'default restored');await shot('initial-pixel-stage');
+ phase='TWO_WINDOWS_START';
+ await navigate(`/bingo/${fixture.publicId}/moderation`);await until(()=>evaluate(s,'[...document.querySelectorAll("button")].some(b=>b.textContent==="Bingo starten")'),'start header');
+ const publicTarget=await call('Target.createTarget',{url:origin+`/bingo/${fixture.publicId}/praesentation`}),audience=(await call('Target.attachToTarget',{targetId:publicTarget.targetId,flatten:true})).sessionId;
+ await call('Page.enable',{},audience);await call('Runtime.enable',{},audience);await call('Emulation.setDeviceMetricsOverride',{width:1366,height:768,deviceScaleFactor:1,mobile:false},audience);
+ await click('Bingo starten');await until(()=>evaluate(s,'document.body.innerText.includes("Intro läuft")'),'intro');await click('Runde 1 anzeigen');await click('Runde starten');
+ const draw=async number=>{await setInput('[aria-label="Neue Zahl"]',String(number));await until(()=>evaluate(s,'!document.querySelector("[aria-label=\\\"Zahl veröffentlichen\\\"]").disabled'),'publish enabled');await evaluate(s,'document.querySelector("[aria-label=\\\"Zahl veröffentlichen\\\"]").click()');await until(()=>evaluate(s,'document.querySelector("[aria-label=\\\"Neue Zahl\\\"]").value===""'),'draw acknowledged');};
+ await draw(7);await click('Nächste Runde →');
+ await until(()=>evaluate(s,'!!document.querySelector("[role=dialog]")||document.body.innerText.includes("Runde starten")'),'round transition');
+ if(await evaluate(s,'!!document.querySelector("[role=dialog]")'))await click('Wechsel fortsetzen');await click('Runde starten');
+ await until(()=>evaluate(audience,'!!document.querySelector("[aria-label=\\\"Sonderbingo-Rätsel\\\"]")'),'themed audience');
+ await click('Audio für diese Präsentation aktivieren',audience);
+ phase='DIRECTION_AND_STOP';
+ await draw(1);await until(()=>evaluate(audience,'!!document.querySelector("audio")'),'automatic original audio');
+ if(await evaluate(audience,'[...document.querySelectorAll("button")].some(b=>b.textContent.includes("Medienwiedergabe einmalig aktivieren"))'))await evaluate(audience,'[...document.querySelectorAll("button")].find(b=>b.textContent.includes("Medienwiedergabe einmalig aktivieren")).click()');
+ await click('Vorwärts abspielen');await until(()=>evaluate(audience,'!!document.querySelector("audio")&&!document.querySelector("audio").paused&&document.querySelector("audio").currentTime>0'),'forward plays');
+ await until(()=>evaluate(s,'document.body.innerText.includes("Wiedergabe läuft")'),'confirmed audio status');
+ await evaluate(audience,'window.__priorAudio=document.querySelector("audio")');await click('Rückwärts abspielen');
+ await until(()=>evaluate(audience,'!!document.querySelector("audio")&&document.querySelector("audio")!==window.__priorAudio&&document.querySelector("audio").currentSrc.startsWith("blob:")'),'reversed actual clip');assert.equal(await evaluate(audience,'window.__priorAudio.paused'),true);
+ const reverseEvidence=await evaluate(audience,`(async()=>{const a=document.querySelector('audio'),c=new OfflineAudioContext(1,1,16000),d=await c.decodeAudioData(await (await fetch(a.currentSrc)).arrayBuffer());return {seconds:d.duration,frames:d.length,channels:d.numberOfChannels,playing:!a.paused,audioElements:document.querySelectorAll('audio').length}})()`);assert.equal(reverseEvidence.audioElements,1);assert.ok(Math.abs(reverseEvidence.seconds-3)<.01);report.reverseEvidence=reverseEvidence;
+ await click('Stopp');await until(()=>evaluate(audience,'!document.querySelector("audio")'),'stopped audio removed');assert.equal(await evaluate(audience,'window.__priorAudio.paused'),true);await until(()=>evaluate(s,'document.body.innerText.includes("Gestoppt")'),'confirmed stop');
+ await draw(2);await until(()=>evaluate(audience,'!!document.querySelector("audio")'),'configured reverse first play');await click('Vorwärts abspielen');await until(()=>evaluate(audience,'document.querySelector("audio")?.currentSrc.startsWith("blob:")'),'reverse source played forward');
+ await draw(3);await until(()=>evaluate(s,'document.body.innerText.includes("Rätsel erneut zeigen/abspielen")'),'8bit replay remains');await click('Rätsel erneut zeigen/abspielen');
+ report.checks.push('Automatic configured audio; explicit forward/reverse/repeat/stop in presentation only; decoded reversed WAV and old element paused, one audio node; actual same-browser playback and stop confirmation; existing 8-bit replay retained. Synthetic tones only, no real-song claim.');
+ phase='PIXEL_SWITCHES';
+ await draw(4);const imageAsset=()=>evaluate(audience,'document.querySelector("[alt=\\\"Rätselbild\\\"]")?.getAttribute("src")');
+ await until(async()=>(await imageAsset())?.endsWith(fixture.pixelAssets.pixel_stage_1_image),'configured initial stage one');
+ await until(()=>evaluate(audience,'!document.querySelector("[alt=\\\"Rätselbild\\\"]")'),'automatic image hide');
+ for(const [button,variant]of [['Stufe 3','pixel_stage_3_image'],['Stufe 1','pixel_stage_1_image'],['Originalbild anzeigen','pixel_original_image'],['Stufe 2','pixel_stage_2_image']]){
+  await click(button);await until(async()=>(await imageAsset())?.endsWith(fixture.pixelAssets[variant]),'pixel '+variant);
+  assert.equal(await evaluate(s,`[...document.querySelectorAll('[aria-label="Pixelsteuerung"] button')].find(b=>b.textContent===${JSON.stringify(button)})?.getAttribute('aria-pressed')`),'true');
+  assert.equal(await evaluate(audience,'document.body.innerText.includes("QA Kartenbegriff")'),false);
+  if(variant==='pixel_original_image')await shot('pixel-original-no-answer',audience);
+ }
+ await draw(5);await until(async()=>(await imageAsset())?.endsWith(fixture.pixelAssets.pixel_stage_2_image),'default stage two');await shot('media-controls');
+ report.checks.push('Per-entry initial pixel stage saves/reloads; default two; configured one used on draw; arbitrary 3 → 1 → original → 2 after automatic hiding, selected-state feedback, original without solution text, no new draw.');
+ phase='RESET_AND_RESTART';
+ await click('Bingo zurücksetzen');await until(()=>evaluate(s,'!!document.querySelector("[role=dialog]")'),'reset confirmation');assert.ok(await evaluate(s,'document.querySelector("[role=dialog]").innerText.includes("Karten, Prüfcodes, Inhalte, Medien und Einstellungen bleiben erhalten")'));await click('Bestätigen');
+ await until(()=>evaluate(s,'document.body.innerText.includes("Bereit zum Start")'),'moderation reset');await until(()=>evaluate(audience,'!document.querySelector("audio")&&!document.querySelector("[alt=\\\"Rätselbild\\\"]")'),'presentation reset');
+ await click('Bingo starten');await click('Runde 1 anzeigen');await click('Runde starten');await draw(7);
+ await until(()=>evaluate(audience,'document.querySelector("[data-number=\\\"7\\\"]")?.getAttribute("data-state")==="current"'),'already open presentation follows fresh run');
+ await shot('fresh-run-same-cards');await shot('fresh-presentation',audience);
+ report.checks.push('Explicit reset confirmation; both windows clear media/state; fresh restart follows in already open presentation and reuses the same cards. Database postcheck verifies all card rows and codes byte-identical.');
+ await click('Bingo zurücksetzen');await click('Bestätigen');await until(()=>evaluate(s,'document.body.innerText.includes("Bereit zum Start")'),'prepared handoff after fresh-run proof');
+ await navigate(`/bingo/${fixture.publicId}/karten`);await until(()=>evaluate(s,'document.body.innerText.includes("Karten und PDF")'),'numeric cards path');await shot('numeric-card-navigation');
+ assert.deepEqual(transport.state.errors,[]);assert.equal(transport.state.denied,0);assert.deepEqual(errors,[]);report.status='PASS';
+}catch(error){
+ report.status='FAIL';report.error=error.message;report.phase=phase;
+ if(moderatorSession){try{report.visibleText=await evaluate(moderatorSession,'document.body?.innerText.slice(0,6000)');report.controls=await evaluate(moderatorSession,'({selects:[...document.querySelectorAll("select")].map(e=>({label:e.closest("label")?.firstChild?.textContent,value:e.value})),buttons:[...document.querySelectorAll("button")].slice(0,35).map(e=>({text:e.textContent,disabled:e.disabled}))})');const failure=await call('Page.captureScreenshot',{format:'png',captureBeyondViewport:false,fromSurface:false},moderatorSession,15000);fs.writeFileSync(`${out}/failure.png`,Buffer.from(failure.data,'base64'));}catch{report.diagnosticsUnavailable=true;}}
+ throw error;
+}
+finally{
+ ws?.close();browser.kill();if(browser.exitCode===null)await new Promise(r=>browser.once('exit',r));await transport.close();
+ report.transportEvidence={mode:'fixed-origin-loopback-header-proxy',...transport.state};report.browserErrors=errors;
+ if(report.status==='PASS'&&(transport.state.errors.length||transport.state.denied)){report.status='FAIL';report.error='PREVIEW_TRANSPORT_FAILURE';process.exitCode=1;}
+ fs.writeFileSync(`${out}/report.json`,JSON.stringify(report,null,2));
+ assert.equal(path.dirname(profile),path.resolve(os.tmpdir()));assert.ok(path.basename(profile).startsWith('bingo-live-'));fs.rmSync(profile,{recursive:true,force:true,maxRetries:10,retryDelay:100});
+}
