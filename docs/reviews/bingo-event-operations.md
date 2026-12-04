@@ -87,6 +87,8 @@ Der ergänzende Lauf `47334484515` brach im ersten Versuch vor dem Browser an ei
 
 [Lauf 47338671652](https://github.com/justphilgud/pubquiz-web/actions/runs/47338671652) für `041f2a85` bestand erstmals den gesamten automatischen Browserdurchlauf und den anschließenden Kartenvergleich: 24 synthetische Karten und Kennungen unverändert, zwei zurückgesetzte Durchläufe, alle 90 internen Beschriftungsslots unverändert, Neustart im offenen Präsentationsfenster und Übersicht wieder „Vorbereitung“. Beim visuellen Gegencheck war das Originalbild im Screenshot jedoch noch nicht sichtbar. Der Test wird deshalb verschärft: Er wartet auf vollständig geladene, tatsächlich decodierte Bildpixel und eine sichtbare Fläche von mindestens 80 × 80 Pixeln; reine `src`-Attribute genügen nicht mehr. Die lokale echte Browserregression hat diese Bildprüfung für sämtliche vier Varianten bestanden. Die abschließende gehostete Bildprüfung bleibt bis zu ihrer tatsächlichen Ausführung offen.
 
+Die verschärfte Bildregression bestand auch in CI `47340267932`. Dort scheiterte ein anderer, zuvor unveränderter Test (`board.browser.test.ts`) vor dem eigentlichen Browsercheck an einer unvollständig geschriebenen DevTools-Datei und dadurch ungültigen WebSocket-URL. Er verwendet jetzt den bereits vorhandenen geprüften `waitForChromeEndpoint`-Helper mit unverändertem 30-Sekunden-Budget. Dessen bestehende Regressionen für fehlende, leere und halbfertige Dateien sind bestanden; keine fachliche Prüfung oder Zeitgrenze wurde gelockert.
+
 Bekannte Grenzen:
 
 - Browser-Autoplay kann eine bewusste Aktivierung im Präsentationsfenster verlangen. Der vorhandene Aktivierungsablauf bleibt erhalten. Physische Lautsprecher und echte Musikaufnahmen sind durch synthetische Audiotests nicht abgenommen.
