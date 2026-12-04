@@ -31,7 +31,7 @@ let ws,id=0,phase='LOGIN',moderatorSession;const pending=new Map(),errors=[],del
 const call=(method,params={},sessionId,timeoutMs=150000)=>new Promise((resolve,reject)=>{const key=++id,timer=setTimeout(()=>{pending.delete(key);reject(Error(`CDP timeout ${method}`));},timeoutMs);pending.set(key,{resolve:r=>{clearTimeout(timer);resolve(r);},reject:e=>{clearTimeout(timer);reject(e);}});ws.send(JSON.stringify({id:key,method,params,sessionId}));});
 const evaluate=async(s,expression)=>{const r=await call('Runtime.evaluate',{expression,awaitPromise:true,returnByValue:true},s);if(r.exceptionDetails)throw Error(r.exceptionDetails.exception?.description??r.exceptionDetails.text);return r.result?.value;};
 async function until(check,label){const end=Date.now()+60000;while(Date.now()<end){try{if(await check())return;}catch(error){if(!/Execution context was destroyed|Cannot find context|Inspected target navigated/.test(error.message))throw error;}await delay(150);}throw Error(`Timeout ${label}`);}
-const report={origin,sha:fixture.sha,gameId:fixture.gameId,checks:[],downloads:[]};
+const report={origin,sha:fixture.sha,gameId:fixture.gameId,checks:[],downloads:[],softFailures:[]};
 try{
  const endpoint=await waitForChromeEndpoint(path.join(profile,'DevToolsActivePort'),{exited:()=>browser.exitCode!==null||browser.signalCode!==null});
  ws=new WebSocket(endpoint);await new Promise((r,j)=>{ws.onopen=r;ws.onerror=j;});
@@ -71,13 +71,19 @@ try{
  assert.equal(await evaluate(s,'document.querySelectorAll("#bingo-settings form").length'),1);
  assert.equal(await evaluate(s,'document.querySelectorAll("[aria-label*=Teamzuordnung]").length'),0);
  phase='PROFILE_MENU';
+ try{
+ await evaluate(s,`document.fonts.ready.then(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))))`);
  await evaluate(s,`document.querySelector('.profile-menu-trigger').scrollIntoView({block:'center',behavior:'instant'})`);
- const profileStyle=await evaluate(s,`(()=>{const e=document.querySelector('[aria-label="Benutzermenü öffnen"]'),r=e.getBoundingClientRect();return {background:getComputedStyle(e).backgroundColor,arrow:getComputedStyle(e.querySelector('svg')).color,x:r.x+r.width/2,y:r.y+r.height/2,avatar:[...e.querySelectorAll('*')].map(n=>getComputedStyle(n).backgroundColor)}})()`);
+ const profileStyle=await evaluate(s,`(()=>{const e=document.querySelector('[aria-label="Benutzermenü öffnen"]'),r=e.getBoundingClientRect();return {background:getComputedStyle(e).backgroundColor,arrow:getComputedStyle(e.querySelector('svg')).color,x:r.x+r.width/2,y:r.y+r.height/2,hoverCapable:matchMedia('(hover:hover)').matches,pointHitsTrigger:e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)),avatar:[...e.querySelectorAll('*')].map(n=>getComputedStyle(n).backgroundColor)}})()`);
+ report.profileEvidence=profileStyle;assert.equal(profileStyle.pointHitsTrigger,true);
  assert.ok(['rgba(0, 0, 0, 0)','rgb(0, 0, 0)'].includes(profileStyle.background));assert.equal(profileStyle.arrow,'rgb(255, 255, 255)');assert.ok(profileStyle.avatar.includes('rgb(246, 196, 220)'));
  await call('Input.dispatchMouseEvent',{type:'mouseMoved',x:profileStyle.x,y:profileStyle.y},s);
- await until(()=>evaluate(s,`getComputedStyle(document.querySelector('[aria-label="Benutzermenü öffnen"]')).backgroundColor==='rgb(240, 252, 22)'`),'yellow profile hover');
+ if(profileStyle.hoverCapable)await until(()=>evaluate(s,`getComputedStyle(document.querySelector('[aria-label="Benutzermenü öffnen"]')).backgroundColor==='rgb(240, 252, 22)'`),'yellow profile hover');
+ else report.checks.push('Hosted browser has no CSS hover capability; physical yellow-hover contract covered by the separate actual-component/built-CSS Chrome check, not claimed as hosted hover proof.');
+ report.profileEvidence.afterMove=await evaluate(s,`(()=>{const e=document.querySelector('.profile-menu-trigger');return {hovered:e.matches(':hover'),background:getComputedStyle(e).backgroundColor}})()`);
  await evaluate(s,`document.querySelector('[aria-label="Benutzermenü öffnen"]').click()`);await until(()=>evaluate(s,'document.querySelector(".profile-menu-trigger").getAttribute("aria-expanded")==="true"&&document.querySelector(".profile-menu-trigger").parentElement.innerText.includes("Abmelden")'),'profile dropdown visible');await evaluate(s,`document.querySelector('[aria-label="Benutzermenü öffnen"]').click()`);
  await call('Input.dispatchMouseEvent',{type:'mouseMoved',x:1,y:1},s);
+ }catch(error){report.softFailures.push({phase,error:error.message});report.profileFailureState=await evaluate(s,`(()=>{const e=document.querySelector('.profile-menu-trigger');return {hovered:e.matches(':hover'),hoverCapable:matchMedia('(hover:hover)').matches,background:getComputedStyle(e).backgroundColor}})()`);await call('Input.dispatchKeyEvent',{type:'keyDown',key:'Escape'},s);}
  phase='ATOMIC_PUBLIC_SETTINGS';
  await setInput('#bingo-public-title','Öffentliche Bingo-Betrieb QA');
  await evaluate(s,`(()=>{const e=document.querySelector('#bingo-settings input[type=checkbox]');if(!e.checked)e.click()})()`);
@@ -90,7 +96,7 @@ try{
  const nextDate=fixture.date.slice(0,8)+'02';await setInput('#bingo-event-date',nextDate);await setInput('#bingo-public-venue','Eigener synthetischer Ort');await click('Veranstaltung speichern');
  await until(async()=>(await published())?.date===nextDate,'published date change');const nextPublic=await published();assert.equal(nextPublic.uid,firstPublic.uid);assert.equal(nextPublic.location,'Eigener synthetischer Ort');assert.ok(nextPublic.sequence>firstPublic.sequence);
  await navigate(`/bingo?series=${fixture.seriesId}&edit=${fixture.publicId}#bingo-settings`);await until(()=>evaluate(s,'!!document.querySelector("#bingo-event-title")'),'settings reloaded');await shot('settings-and-profile');
- report.checks.push('One settings form above the list; no Bingo team UI; atomic public save/date update with stable calendar UID and inherited metadata without starting; UUID and numeric paths work; transparent profile button, pink initials, white arrow, yellow hover and working dropdown.');
+ report.checks.push('One settings form above the list; no Bingo team UI; atomic public save/date update with stable calendar UID and inherited metadata without starting; UUID and numeric paths work. Profile evidence and independent failures recorded separately.');
  phase='INITIAL_PIXEL_STAGE';
  await navigate(`/bingo/content/${fixture.templateId}`);await until(()=>evaluate(s,'document.querySelectorAll("tr[data-matching-number]").length===75'),'central matching');
  await click('Verfügbare Pixelstufen ergänzen');await until(()=>evaluate(s,'document.body.innerText.includes("Verfügbare Pixelstufen übernommen")'),'fresh authorized pixel variants');
@@ -143,7 +149,7 @@ try{
  report.checks.push('Explicit reset confirmation; both windows clear media/state; fresh restart follows in already open presentation and reuses the same cards. Database postcheck verifies all card rows and codes byte-identical.');
  await click('Bingo zurücksetzen');await click('Bestätigen');await until(()=>evaluate(s,'document.body.innerText.includes("Bereit zum Start")'),'prepared handoff after fresh-run proof');
  await navigate(`/bingo/${fixture.publicId}/karten`);await until(()=>evaluate(s,'document.body.innerText.includes("Karten und PDF")'),'numeric cards path');await shot('numeric-card-navigation');
- assert.deepEqual(transport.state.errors,[]);assert.equal(transport.state.denied,0);assert.deepEqual(errors,[]);report.status='PASS';
+ assert.deepEqual(transport.state.errors,[]);assert.equal(transport.state.denied,0);assert.deepEqual(errors,[]);assert.deepEqual(report.softFailures,[]);report.status='PASS';
 }catch(error){
  report.status='FAIL';report.error=error.message;report.phase=phase;
  if(moderatorSession){try{report.visibleText=await evaluate(moderatorSession,'document.body?.innerText.slice(0,6000)');report.controls=await evaluate(moderatorSession,'({selects:[...document.querySelectorAll("select")].map(e=>({label:e.closest("label")?.firstChild?.textContent,value:e.value})),buttons:[...document.querySelectorAll("button")].slice(0,35).map(e=>({text:e.textContent,disabled:e.disabled}))})');const failure=await call('Page.captureScreenshot',{format:'png',captureBeyondViewport:false,fromSurface:false},moderatorSession,15000);fs.writeFileSync(`${out}/failure.png`,Buffer.from(failure.data,'base64'));}catch{report.diagnosticsUnavailable=true;}}
