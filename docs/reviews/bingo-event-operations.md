@@ -84,6 +84,8 @@ Lauf `47323321345` erreichte den regulär bestätigten Spielstart, der vom beste
 
 Lauf `47326064221` bestätigte anschließend den erfolgreichen regulären Spielstart. Der Treiber griff nach „Runde starten“ noch vor der Serverbestätigung auf das noch nicht gerenderte Zahlenfeld zu. Eingaben warten jetzt auf ein sichtbares, freigegebenes Feld; nach der Ziehung wird zusätzlich der bestätigte aktuelle Zahlenwert und das Ende des Schreibzustands geprüft. Der Standard-Pixeltest verlangt außerdem ein neues Bildelement der neuen Ziehung, damit die vorherige Stufe 2 nicht als Beleg genügt. Die Anwendungslogik bleibt unverändert.
 
+Lauf `47328886532` erreichte die gestartete zweite Themenrunde und bestätigte tatsächliche Vorwärtswiedergabe samt frischer Rückmeldung „Wiedergabe läuft“. Danach scheiterte ausschließlich die DevTools-Serialisierung einer zu Diagnosezwecken gespeicherten Audio-DOM-Referenz. Alle drei solchen Referenzspeicherungen behalten jetzt das Element im Browser und liefern ausdrücklich keinen DOM-Rückgabewert. Die drei tatsächlichen Ausdrücke sind zusätzlich lokal durch natives Chrome DevTools mit `returnByValue` erfolgreich geprüft; keine Anwendung oder Datenbank wurde dabei angesprochen.
+
 Bekannte Grenzen:
 
 - Browser-Autoplay kann eine bewusste Aktivierung im Präsentationsfenster verlangen. Der vorhandene Aktivierungsablauf bleibt erhalten. Physische Lautsprecher und echte Musikaufnahmen sind durch synthetische Audiotests nicht abgenommen.
