@@ -28,7 +28,7 @@ export function ceremonyFixedSlide(c:CeremonyConfig,id:FixedSlideId,title:string
   waiting:{version:1,body:c.waiting,videoUrl:c.introVideoUrl,startTime:c.startsAt?new Intl.DateTimeFormat('de-DE',{timeZone:'Europe/Berlin',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date(c.startsAt)):'19:30'},
   countdown:{version:1,audioUrl:c.introMusicUrl},
   welcome:{version:1,title,body:c.welcome},
-  rules:{version:1,title:'Die Regeln',rules:rulesFromText(c.rules)},
+  rules:{version:1,title:'Die Regeln',rules:c.rules.trim()?rulesFromText(c.rules):[]},
   prizes:{version:1},
   announcements:{version:1,title:'Bis zum nächsten Mal',body:c.announcements,audioUrl:c.outroMusicUrl},
   questionSubmission:{version:1},
@@ -46,7 +46,7 @@ export function applyFixedSlideForm(c:CeremonyConfig,id:FixedSlideId,data:FormDa
  if(id==='waiting'){config.body=text('wartetext');config.startTime=text('startzeit');optional('introVideoUrl','videoUrl');}
  if(id==='countdown'){config.body=text('countdownText');optional('introMusikUrl','audioUrl');}
  if(id==='welcome'){config.title=text('titel');config.body=text('begruessung');}
- if(id==='rules')config.rules=rulesFromText(text('regeln'),previous.rules);
+ if(id==='rules'){const rules=text('regeln');config.rules=rules?rulesFromText(rules,previous.rules):[];}
  if(id==='prizes'){
   const prizes=[text('platz1'),text('platz2'),text('platz3'),...next.prizes.slice(3)];
   if(prizes.some(p=>p.length>300))throw Error('Ein Preis darf höchstens 300 Zeichen enthalten.');

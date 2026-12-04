@@ -10,7 +10,7 @@ Stand: 04.12.2026. Branch `codex/bingo-event-operations`, Basis `53640c9e96d1ef9
 
 Bingo verwendet nun die echten Quiz-Editorbausteine und dieselben Präsentationskomponenten für alle neun festen Folien. Buchungsfelder und QR-Ziel sind individuell pflegbar. Die tatsächliche gemeinsame FixedSlideFields-Komponente wird auch von beiden Quiz-Pflegeseiten verwendet. Gespeicherte Einzelvorschauen ändern keinen Livezustand. Zwei öffentliche Bingo-/Gesamtkalender und die eigene Gewinnerrunde bleiben fachlich getrennt. Keine neue Migration/Abhängigkeit, keine produktiven Inhaltsänderungen; AP6 bleibt unverändert offen.
 
-Lokale Nachweise: 198 Tests bestanden, eine PostgreSQL-Prüfung lokal mangels Test-DB übersprungen (Pflicht in der CI); Einzelfolien-/Legacy-/Validierungstests und drei Tests der signierten Upload-Route bestanden. Nativer Chrome vergleicht neun Folien in zwei Designs bei 1280×720, 1366×768, 1920×1080 und 900×1000 (72 Kombinationen, jeweils Quiz/Bingo). Buchungselemente sind vollständig sichtbar, Schriftrollen und Buchungsgeometrie stimmen überein, QR-Codes werden in tatsächlicher gerenderter Größe decodiert. Der bestehende Bingo-Abend-Browsertest besteht mit Einzel-Speicherung, erhaltenen Panelentwürfen und den bisherigen Outro-/Moderationsregressionen.
+Lokale Nachweise: 199 Tests bestanden, eine PostgreSQL-Prüfung lokal mangels Test-DB übersprungen (Pflicht in der CI); Einzelfolien-/Legacy-/Validierungstests und drei Tests der signierten Upload-Route bestanden. Nativer Chrome vergleicht neun Folien in zwei Designs bei 1280×720, 1366×768, 1920×1080 und 900×1000 (72 Kombinationen, jeweils Quiz/Bingo). Buchungselemente sind vollständig sichtbar, Schriftrollen und Buchungsgeometrie stimmen überein, QR-Codes werden in tatsächlicher gerenderter Größe decodiert. Der bestehende Bingo-Abend-Browsertest besteht mit Einzel-Speicherung, erhaltenen Panelentwürfen und den bisherigen Outro-/Moderationsregressionen.
 
 Zusätzliche Markenkorrektur: Website `https://philgud.events/`, Instagram `@philgud.events`, neues Standard-QR-Ziel Website. Exakt bekannte ehemalige Instagram-Standardkontakte werden beim Lesen auf das neue Instagramprofil abgebildet; eigene Ziele/Leerwerte bleiben erhalten. Bekannte alte Kalender-Standardtexte und sichtbare Vorlagenbezeichnungen sind aktualisiert. Technische Template-IDs und gespeicherte Design-/Kartensnapshots behalten ihre Identität. Keine produktive Datenkorrektur.
 
@@ -19,6 +19,8 @@ TypeScript und ESLint aller geänderten Quelldateien ohne Warnungen bestanden. D
 ![LOVD: dieselbe Buchungsfolie wie im Quiz, mit aktueller Website/Instagram](assets/bingo-event-operations-fixed-slides/lovd-ungegoogelt-booking-1280.png)
 
 ![Phil Gud: geteilte Überschriften-/Leseschriften und vollständiger QR-Code](assets/bingo-event-operations-fixed-slides/phil-gud-booking-1280.png)
+
+Zusätzlicher Regressionsfall: Leere Bingo-Regeln bleiben leer und erben niemals Quiz-Standardregeln mit Teamhinweisen. Der erste Preview-Anlauf 47386468236 wurde dafür noch während npm ci, vor Deployment und synthetischer Datenanlage, beendet. Der vorherige Commit 166e7922 bestand alle 26 CI-Checks; der abschließende Adapterstand erhält eine eigene vollständige CI.
 
 Neue CI, gemeinsame Preview und gehostete Abnahme werden nach erfolgreichem Abschluss hier ergänzt. Kein Merge oder Production-Deployment.
 

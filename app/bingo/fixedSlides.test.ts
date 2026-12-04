@@ -22,6 +22,11 @@ test('legacy slides are adapted without a persistence write or truncation',()=>{
  assert.equal(ceremonyFixedSlide(c,'booking','Bingo').booking,DEFAULT_BOOKING);
  assert.equal(JSON.stringify(c),before);assert.deepEqual(parseCeremonyConfig(c),c);
 });
+test('empty Bingo rules stay empty and never inherit Quiz team rules',()=>{
+ const c=defaultCeremony().config;c.rules='';assert.deepEqual(ceremonyFixedSlide(c,'rules','Bingo').rules,[]);
+ const saved=applyFixedSlideForm(defaultCeremony().config,'rules',form({regeln:'',enabled:'on'}),'Bingo');
+ assert.equal(saved.rules,'');assert.deepEqual(ceremonyFixedSlide(parseCeremonyConfig(saved),'rules','Bingo').rules,[]);
+});
 test('saving one slide preserves unrelated visibility, independent outro, rules, extra prizes and insertions',()=>{
  const c=defaultCeremony().config;c.prizes=['1','2','3','4'];c.outro=outroConfig(c);c.outro.announcements='Unabhängig';
  c.slideOverrides={rules:{version:1,rules:[{id:'secret',text:'Nicht anzeigen',enabled:false}]}};
