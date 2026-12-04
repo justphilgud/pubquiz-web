@@ -12,7 +12,7 @@ Nummer, UUID, Karten-ID, Druck-Snapshot und redaktionelle Zahl–Antwort-Zuordnu
 
 Bingo blendet Teams aus; Datenhaltung und andere Formate bleiben erhalten. Veranstaltungseinstellungen werden über das Zahnrad in der Übersicht geöffnet. Ein explizites Speichern umfasst Stammdaten und öffentliche Kalenderangaben mit gemeinsamer Konfliktprüfung. Serienvorgaben bleiben vererbt, solange kein Override gesetzt ist. Die Detailansicht behält Vorbereitung, Intro/Outro, Runden, Karten und Design.
 
-Das globale Profilmenü verwendet den schwarzen Navigationskontext, rosa Initialen, hellen Pfeil und eine gelbe Hover-/Fokusmarkierung. Dropdown und Tastaturvertrag bleiben erhalten.
+Das globale Profilmenü verwendet einen schwarzen Button, rosa Initialen, weißen Pfeil und eine gelbe Hover-/Fokusmarkierung. Der schwarze Grund erhält den Pfeilkontrast auch auf bestehenden hellen Navigationsleisten, ohne einen weißen rechteckigen Hintergrund einzuführen. Dropdown und Tastaturvertrag bleiben erhalten.
 
 ## AP5: bewusster Neustart
 

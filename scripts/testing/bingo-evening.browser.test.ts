@@ -17,6 +17,7 @@ test('Bingo workstation, editable history, seven Full-HD colour schemes and ten 
  import{getPresentationTemplate}from'./app/rendering/templateRegistry';import{generateCard,evaluateCard}from'./app/bingo/core/cards';
  import{applyEventRunEvent,initialEventRun,currentEventRound,blockingCalls}from'./app/bingo/live/eventRun';import{defaultCeremony}from'./app/rendering/ceremony/ceremony';
  import MatchingModeration from './app/bingo/live/MatchingModeration';import moderationStyles from './app/bingo/live/EventModerationPanel.module.css';import{PHIL_GUD}from'./app/branding/philGud';
+ import UserMenu from './app/components/UserMenu';
  const root=createRoot(document.getElementById('app')),id=n=>'00000000-0000-4000-8000-'+String(n).padStart(12,'0');
  const t=getPresentationTemplate('lovd-ungegoogelt'),design={version:1,templateId:'lovd-ungegoogelt',name:'LOVD',config:{version:1,tokens:t.tokens,design:t.design,surfaces:{presentation:t.variant,answerForm:'BRANDED',moderation:'BRANDED'}}};
  const card={...generateCard(id(900),()=>0),code:'BG-SYNTHETIC-001',shortCode:'A-001',ordinal:1};let mount=0,seq=100,ceremony=defaultCeremony(),state,blockedTheme=false;
@@ -50,6 +51,7 @@ test('Bingo workstation, editable history, seven Full-HD colour schemes and ten 
  window.setSelect=(select,value)=>flushSync(()=>{select.value=value;select.dispatchEvent(new Event('change',{bubbles:true}));});
  window.showWinner=(place,shown=false,remount=false)=>flushSync(()=>root.render(<div key={remount?'reload'+place:place} style={{height:'100dvh'}}><WinnerRoundSlide data={{place,prize:['Reisegutschein','Abendessen','Überraschung'][place-1],...(shown?{result:{cardCode:'A-001',nickname:'Agatha',revealKey:place}}:{})}}/></div>));
  window.errors=[];window.onerror=m=>window.errors.push(m);window.showModeration();
+ window.showProfile=dark=>flushSync(()=>root.render(<div {...(dark?{'data-admin-ui':'phil-gud'}:{})}><header className={dark?'admin-brand-header':undefined} style={{background:dark?'black':'white',minHeight:120,padding:20,display:'flex',justifyContent:'flex-end'}}><UserMenu email="synthetic@example.invalid" name="Test Person" roleLabel="Admin" isAdmin={true} logoutAction={async()=>{}}/></header></div>));
  window.showPixelControls=(stage=2,disabled=false)=>{const sources=['pixel_stage_1_image','pixel_stage_2_image','pixel_stage_3_image','pixel_original_image'].map((variant,i)=>({questionId:99,revision:'a'.repeat(64),mediaId:i+1,variant,kind:'IMAGE',assetId:id(80+i)})),entry={number:1,text:'Private answer',keepNumber:false,sameText:false,answerKey:'custom',presentation:{kind:'MEDIA',source:sources[1]},pixelSources:sources};flushSync(()=>root.render(<div className={moderationStyles.root} style={{'--bingo-pink':PHIL_GUD.colors.pink,'--bingo-ink':PHIL_GUD.colors.ink,'--bingo-paper':PHIL_GUD.colors.paper,'--bingo-yellow':PHIL_GUD.colors.yellow}}><MatchingModeration gameId={id(2)} runId={id(1)} number={null} entry={entry} drawId={id(100)} publication="HIDDEN" revealed={false} disabled={disabled} special={true} playback={{id:id(101),drawId:id(100),action:'REPLAY',pixelStage:stage}} onCommand={command=>{window.lastPixelCommand=command;window.showPixelControls(command.pixelStage);}}/></div>));};
  `;
  const bundle=await build({stdin:{contents:source,resolveDir:process.cwd(),loader:'tsx'},bundle:true,write:false,platform:'browser',format:'iife',outdir:'out',loader:{'.css':'local-css'},define:{'process.env.NODE_ENV':'"production"','process.env':'{}'},plugins:[{name:'synthetic-boundaries',setup(b){
@@ -286,6 +288,13 @@ test('Bingo workstation, editable history, seven Full-HD colour schemes and ten 
    assert.equal(await evaluate('window.lastPixelCommand.drawId'),'00000000-0000-4000-8000-000000000100');
   }
   await shot('pixel-selected-control');await evaluate('window.showPixelControls(2,true)');assert.equal(await evaluate(`[...document.querySelectorAll('[aria-label="Pixelsteuerung"] button')].every(e=>e.disabled&&getComputedStyle(e).backgroundColor!=='rgb(246, 196, 220)')`),true);
+  for(const dark of [true,false]){
+   await evaluate(`window.showProfile(${dark})`);await call('Input.dispatchMouseEvent',{type:'mouseMoved',x:1,y:1},sessionId);
+   assert.deepEqual(await evaluate(`(()=>{const b=document.querySelector('.profile-menu-trigger');return {background:getComputedStyle(b).backgroundColor,arrow:getComputedStyle(b.querySelector('svg')).color,avatar:getComputedStyle(b.querySelector('div')).backgroundColor}})()`),{background:'rgb(0, 0, 0)',arrow:'rgb(255, 255, 255)',avatar:'rgb(246, 196, 220)'});
+   assert.equal(await evaluate(`(async()=>{const b=document.querySelector('.profile-menu-trigger');b.click();for(let i=0;i<100&&b.getAttribute('aria-expanded')!=='true';i++)await new Promise(r=>setTimeout(r,10));return b.getAttribute('aria-expanded')==='true'&&b.parentElement.innerText.includes('Abmelden')})()`),true);
+   await call('Input.dispatchKeyEvent',{type:'keyDown',key:'Escape'},sessionId);assert.equal(await evaluate(`(async()=>{const b=document.querySelector('.profile-menu-trigger');for(let i=0;i<100&&b.getAttribute('aria-expanded')!=='false';i++)await new Promise(r=>setTimeout(r,10));return b.getAttribute('aria-expanded')})()`),'false');
+   await shot(dark?'profile-dark-contrast':'profile-light-contrast');
+  }
   assert.deepEqual(await evaluate('window.errors'),[]);
  }finally{socket?.close();browser.kill();if(browser.exitCode===null)await new Promise(r=>browser.once('exit',r));await new Promise<void>(r=>server.close(()=>r()));rmSync(profile,{recursive:true,force:true,maxRetries:10,retryDelay:100});}
 });

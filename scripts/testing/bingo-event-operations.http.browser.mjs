@@ -167,7 +167,7 @@ try{
  await click('Bingo zurücksetzen');await click('Bestätigen');await until(()=>evaluate(s,'document.body.innerText.includes("Bereit zum Start")'),'prepared handoff after fresh-run proof');
  await navigate(`/bingo?series=${fixture.seriesId}`);
  await until(()=>evaluate(s,`[...document.querySelectorAll('article')].some(e=>e.innerText.includes(${JSON.stringify(fixture.title)})&&e.innerText.includes('Vorbereitung')&&!e.innerText.includes('Beendet'))`),'reset overview is prepared');await shot('reset-overview-prepared');
- await navigate(`/bingo/${fixture.publicId}/karten`);await until(()=>evaluate(s,'document.body.innerText.includes("Karten und PDF")'),'numeric cards path');await shot('numeric-card-navigation');
+ await navigate(`/bingo/${fixture.publicId}/karten`);await until(()=>evaluate(s,'document.body.innerText.includes("Karten und PDF")'),'numeric cards path');report.lightProfileEvidence=await evaluate(s,`(()=>{const b=document.querySelector('.profile-menu-trigger');return {background:getComputedStyle(b).backgroundColor,arrow:getComputedStyle(b.querySelector('svg')).color}})()`);assert.deepEqual(report.lightProfileEvidence,{background:'rgb(0, 0, 0)',arrow:'rgb(255, 255, 255)'});await shot('numeric-card-navigation');
  assert.deepEqual(transport.state.errors,[]);assert.equal(transport.state.denied,0);assert.deepEqual(errors,[]);assert.deepEqual(report.softFailures,[]);report.status='PASS';
 }catch(error){
  report.status='FAIL';report.error=error.message;report.phase=phase;
