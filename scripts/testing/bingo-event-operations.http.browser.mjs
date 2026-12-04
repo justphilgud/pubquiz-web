@@ -75,7 +75,7 @@ try{
  assert.ok(['rgba(0, 0, 0, 0)','rgb(0, 0, 0)'].includes(profileStyle.background));assert.equal(profileStyle.arrow,'rgb(255, 255, 255)');assert.ok(profileStyle.avatar.includes('rgb(246, 196, 220)'));
  await call('Input.dispatchMouseEvent',{type:'mouseMoved',x:profileStyle.x,y:profileStyle.y},s);
  await until(()=>evaluate(s,`getComputedStyle(document.querySelector('[aria-label="Benutzermenü öffnen"]')).backgroundColor==='rgb(240, 252, 22)'`),'yellow profile hover');
- await evaluate(s,`document.querySelector('[aria-label="Benutzermenü öffnen"]').click()`);assert.equal(await evaluate(s,'!!document.querySelector("[role=menu]")'),true);await evaluate(s,`document.querySelector('[aria-label="Benutzermenü öffnen"]').click()`);
+ await evaluate(s,`document.querySelector('[aria-label="Benutzermenü öffnen"]').click()`);await until(()=>evaluate(s,'document.querySelector(".profile-menu-trigger").getAttribute("aria-expanded")==="true"&&document.querySelector(".profile-menu-trigger").parentElement.innerText.includes("Abmelden")'),'profile dropdown visible');await evaluate(s,`document.querySelector('[aria-label="Benutzermenü öffnen"]').click()`);
  await call('Input.dispatchMouseEvent',{type:'mouseMoved',x:1,y:1},s);
  phase='ATOMIC_PUBLIC_SETTINGS';
  await setInput('#bingo-public-title','Öffentliche Bingo-Betrieb QA');
