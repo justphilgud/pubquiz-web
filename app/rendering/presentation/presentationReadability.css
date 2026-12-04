@@ -358,23 +358,23 @@
   overflow-wrap: normal; word-break: normal; hyphens: none; min-width: 0;
 }
 
-.presentation-template.presentation-readable[data-design-style] .presentation-flow-slide[data-flow-type="CALENDAR_SUBSCRIPTION"] {
+.presentation-template.presentation-readable[data-design-style] .presentation-flow-slide[data-flow-type="CALENDAR_SUBSCRIPTION"]:not([data-fixed-editorial-qr]) {
   display: grid; grid-template-rows: auto auto auto minmax(0, 1fr); gap: .6rem;
   height: 100%; min-height: 0;
   padding: clamp(12px, 2cqw, 32px) !important;
 }
-.presentation-template.presentation-readable[data-design-style] [data-flow-type="CALENDAR_SUBSCRIPTION"] :is(h2,p) { margin: 0; }
-.presentation-template.presentation-readable[data-design-style] [data-flow-type="CALENDAR_SUBSCRIPTION"] h2 { font-size: clamp(28px, 3.5cqw, 60px) !important; line-height: 1.1 !important; max-width: none; }
-.presentation-template.presentation-readable[data-design-style] [data-flow-type="CALENDAR_SUBSCRIPTION"] .presentation-flow-lead { font-size: clamp(18px, 1.8cqw, 30px); }
-.presentation-template.presentation-readable[data-design-style] [data-flow-type="CALENDAR_SUBSCRIPTION"] .presentation-flow-qr-layout {
+.presentation-template.presentation-readable[data-design-style] [data-flow-type="CALENDAR_SUBSCRIPTION"]:not([data-fixed-editorial-qr]) :is(h2,p) { margin: 0; }
+.presentation-template.presentation-readable[data-design-style] [data-flow-type="CALENDAR_SUBSCRIPTION"]:not([data-fixed-editorial-qr]) h2 { font-size: clamp(28px, 3.5cqw, 60px) !important; line-height: 1.1 !important; max-width: none; }
+.presentation-template.presentation-readable[data-design-style] [data-flow-type="CALENDAR_SUBSCRIPTION"]:not([data-fixed-editorial-qr]) .presentation-flow-lead { font-size: clamp(18px, 1.8cqw, 30px); }
+.presentation-template.presentation-readable[data-design-style] [data-flow-type="CALENDAR_SUBSCRIPTION"]:not([data-fixed-editorial-qr]) .presentation-flow-qr-layout {
   display: flex; align-items: center; justify-content: center; gap: 3cqw; min-height: 0; height: 100%;
 }
-.presentation-template.presentation-readable[data-design-style] [data-flow-type="CALENDAR_SUBSCRIPTION"] .presentation-flow-qr {
+.presentation-template.presentation-readable[data-design-style] [data-flow-type="CALENDAR_SUBSCRIPTION"]:not([data-fixed-editorial-qr]) .presentation-flow-qr {
   box-sizing: border-box; flex: none; height: 100%; max-height: 440px; aspect-ratio: 1; width: auto;
   padding: 32px; background: white; border: 0; border-radius: 0; box-shadow: none;
 }
-.presentation-template [data-flow-type="CALENDAR_SUBSCRIPTION"] .presentation-flow-qr svg { display: block; width: 100%; height: 100%; }
-.presentation-template [data-flow-type="CALENDAR_SUBSCRIPTION"] .presentation-flow-qr-layout > div:last-child { max-width: 40%; }
+.presentation-template [data-flow-type="CALENDAR_SUBSCRIPTION"]:not([data-fixed-editorial-qr]) .presentation-flow-qr svg { display: block; width: 100%; height: 100%; }
+.presentation-template [data-flow-type="CALENDAR_SUBSCRIPTION"]:not([data-fixed-editorial-qr]) .presentation-flow-qr-layout > div:last-child { max-width: 40%; }
 
 .presentation-template.presentation-readable[data-design-style]:has([data-podium-ceremony],[data-flow-type="CALENDAR_SUBSCRIPTION"]) :is(.presentation-editorial-header,.presentation-neon-header,.presentation-corporate-header) { height: clamp(48px, 9vh, 88px) !important; min-height: 0 !important; margin-bottom: 0; }
 .presentation-template.presentation-readable[data-design-style]:has([data-podium-ceremony],[data-flow-type="CALENDAR_SUBSCRIPTION"]) .presentation-editorial-logo { max-height: 100%; width: auto; }

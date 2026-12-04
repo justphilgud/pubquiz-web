@@ -82,3 +82,8 @@ Die ausdrückliche Anforderung „1 zu 1 wie beim Quiz pflegen und präsentieren
 ### Öffentliche Marke und Kontaktziele
 
 Verbindliche Website ist `https://philgud.events/`, Instagram `@philgud.events` / `https://www.instagram.com/philgud.events/`. Die gemeinsame Buchungsfolie verwendet als neuen Standard die Website für den QR-Code und das aktuelle Instagramprofil als Kontakttext. `currentBookingBranding` projiziert ausschließlich den exakt bekannten ehemaligen Standardkontakt auf die aktuellen Angaben; der alte Datenbankwert wird beim Lesen nicht verändert. Individuelle QR-Ziele, eigene Profile und explizit leere Felder bleiben maßgeblich. Dasselbe gilt für den exakt bekannten automatisch erzeugten alten Kalenderhinweis. Neue Schreibvorgänge verwenden die reguläre Validierung. Die sichtbaren Vorlagenbezeichnungen werden aktualisiert, technische Vorlagen-IDs, Farben und eingefrorene Druckstände bleiben stabil.
+
+
+### QR-Layout: Zuständigkeit und Sichtprüfung
+
+Markierte feste QR-Folien (`data-fixed-editorial-qr`) verwenden ausschließlich das gemeinsame Raster aus `fixedEventSlides.css`. Die bisherigen spezifischen Ein-Kalender-Regeln gelten nur für unmarkierte Legacy-Folien. Beide Kalenderkarten bleiben nebeneinander; QR-Größen verwenden den tatsächlichen verfügbaren Zeilenbereich, Textrollen die jeweilige Inhaltsbreite. Eine dekorative Komm.ONE-Linie darf keine zusätzliche Inhaltszeile belegen. Die Prüfung umfasst explizit sichtbare, nicht überlagerte Textbereiche: derselbe DOM-Range-/Clipping-/QR-Überlappungsprüfer läuft in lokalem Chrome und der gehosteten Preview. Eine reine erfolgreiche QR-Decodierung ist keine ausreichende Layoutabnahme. Keine redaktionelle Kürzung oder Änderung der Ziele.

@@ -1,3 +1,4 @@
+import {fixedSlideLayoutCheckSource} from './fixed-slide-layout.ts';
 import jsQR from 'jsqr';
 import sharp from 'sharp';
 /* eslint no-use-before-define: ["error", {"functions": false, "classes": true, "variables": true}] */
@@ -186,6 +187,7 @@ try{
  const audienceFrame=async(label)=>{
   await evaluate(audience,'document.fonts.ready');
   const frame=await evaluate(audience,`(()=>{const root=document.querySelector('[data-bingo-fixed-slide]'),logo=root?.querySelector('header img'),fonts=root?[...root.querySelectorAll('h2,p,li,footer')].filter(e=>e.getClientRects().length&&e.textContent.trim()).map(e=>({text:e.textContent.slice(0,55),font:getComputedStyle(e).fontFamily})):[];return {shared:!!root?.querySelector('.presentation-stage'),design:root?.dataset.designStyle,fonts,logoLoaded:!logo||logo.complete&&logo.naturalWidth>0,overflow:document.documentElement.scrollWidth>innerWidth+1}})()`);
+  frame.layout=await evaluate(audience,'('+fixedSlideLayoutCheckSource+')()');assert.ok(frame.layout.roots>0,label+' measured slide content');assert.deepEqual(frame.layout.issues,[],label+' no clipped or overlapping copy');
   assert.ok(frame.shared,label+' actual shared Quiz canvas');assert.ok(frame.logoLoaded,label+' retained design logo');assert.equal(frame.overflow,false,label+' horizontal overflow');assert.ok(frame.fonts.length,label+' visible content');
   const rectangles=await evaluate(audience,`[...document.querySelectorAll('.booking-qr,[data-fixed-editorial-qr] .presentation-flow-qr')].map(e=>{const r=e.getBoundingClientRect();return {x:Math.floor(r.x),y:Math.floor(r.y),width:Math.ceil(r.width),height:Math.ceil(r.height),right:r.right,bottom:r.bottom}})`);
   const decoded=[];

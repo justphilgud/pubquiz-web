@@ -1,6 +1,1609 @@
 {
   "status": "PASS",
-  "cases": 72,
+  "cases": [
+    {
+      "width": 1280,
+      "height": 720,
+      "style": "lovd-ungegoogelt",
+      "id": "waiting",
+      "quizLayout": {
+        "roots": 0,
+        "texts": 0,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 0,
+        "texts": 0,
+        "issues": []
+      },
+      "bingoQr": []
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "style": "lovd-ungegoogelt",
+      "id": "countdown",
+      "quizLayout": {
+        "roots": 0,
+        "texts": 0,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 0,
+        "texts": 0,
+        "issues": []
+      },
+      "bingoQr": []
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "style": "lovd-ungegoogelt",
+      "id": "welcome",
+      "quizLayout": {
+        "roots": 1,
+        "texts": 3,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 1,
+        "texts": 3,
+        "issues": []
+      },
+      "bingoQr": []
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "style": "lovd-ungegoogelt",
+      "id": "rules",
+      "quizLayout": {
+        "roots": 1,
+        "texts": 3,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 1,
+        "texts": 3,
+        "issues": []
+      },
+      "bingoQr": []
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "style": "lovd-ungegoogelt",
+      "id": "prizes",
+      "quizLayout": {
+        "roots": 0,
+        "texts": 0,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 0,
+        "texts": 0,
+        "issues": []
+      },
+      "bingoQr": []
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "style": "lovd-ungegoogelt",
+      "id": "announcements",
+      "quizLayout": {
+        "roots": 1,
+        "texts": 3,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 1,
+        "texts": 3,
+        "issues": []
+      },
+      "bingoQr": []
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "style": "lovd-ungegoogelt",
+      "id": "questionSubmission",
+      "quizLayout": {
+        "roots": 1,
+        "texts": 6,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 1,
+        "texts": 6,
+        "issues": []
+      },
+      "bingoQr": [
+        {
+          "target": "http://127.0.0.1:56787/frage-einreichen",
+          "box": {
+            "x": 102.03125,
+            "y": 361.53125,
+            "width": 168.796875,
+            "height": 168.796875,
+            "bottom": 530.328125,
+            "right": 270.828125
+          }
+        }
+      ]
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "style": "lovd-ungegoogelt",
+      "id": "calendar",
+      "quizLayout": {
+        "roots": 1,
+        "texts": 6,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 1,
+        "texts": 9,
+        "issues": []
+      },
+      "bingoQr": [
+        {
+          "target": "webcal://127.0.0.1:56787/calendar/bingo.ics",
+          "box": {
+            "x": 102.03125,
+            "y": 375.53125,
+            "width": 161.59375,
+            "height": 161.59375,
+            "bottom": 537.125,
+            "right": 263.625
+          }
+        },
+        {
+          "target": "webcal://127.0.0.1:56787/calendar/all.ics",
+          "box": {
+            "x": 664.515625,
+            "y": 375.53125,
+            "width": 161.59375,
+            "height": 161.59375,
+            "bottom": 537.125,
+            "right": 826.109375
+          }
+        }
+      ]
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "style": "lovd-ungegoogelt",
+      "id": "booking",
+      "quizLayout": {
+        "roots": 1,
+        "texts": 10,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 1,
+        "texts": 10,
+        "issues": []
+      },
+      "bingoQr": [
+        {
+          "target": "https://philgud.events/",
+          "box": {
+            "x": 871.6875,
+            "y": 244.328125,
+            "width": 194.375,
+            "height": 194.375,
+            "bottom": 438.703125,
+            "right": 1066.0625
+          }
+        }
+      ]
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "style": "phil-gud",
+      "id": "waiting",
+      "quizLayout": {
+        "roots": 0,
+        "texts": 0,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 0,
+        "texts": 0,
+        "issues": []
+      },
+      "bingoQr": []
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "style": "phil-gud",
+      "id": "countdown",
+      "quizLayout": {
+        "roots": 0,
+        "texts": 0,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 0,
+        "texts": 0,
+        "issues": []
+      },
+      "bingoQr": []
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "style": "phil-gud",
+      "id": "welcome",
+      "quizLayout": {
+        "roots": 1,
+        "texts": 3,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 1,
+        "texts": 3,
+        "issues": []
+      },
+      "bingoQr": []
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "style": "phil-gud",
+      "id": "rules",
+      "quizLayout": {
+        "roots": 1,
+        "texts": 3,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 1,
+        "texts": 3,
+        "issues": []
+      },
+      "bingoQr": []
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "style": "phil-gud",
+      "id": "prizes",
+      "quizLayout": {
+        "roots": 0,
+        "texts": 0,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 0,
+        "texts": 0,
+        "issues": []
+      },
+      "bingoQr": []
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "style": "phil-gud",
+      "id": "announcements",
+      "quizLayout": {
+        "roots": 1,
+        "texts": 3,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 1,
+        "texts": 3,
+        "issues": []
+      },
+      "bingoQr": []
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "style": "phil-gud",
+      "id": "questionSubmission",
+      "quizLayout": {
+        "roots": 1,
+        "texts": 6,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 1,
+        "texts": 6,
+        "issues": []
+      },
+      "bingoQr": [
+        {
+          "target": "http://127.0.0.1:56787/frage-einreichen",
+          "box": {
+            "x": 93.671875,
+            "y": 356.140625,
+            "width": 168.796875,
+            "height": 168.796875,
+            "bottom": 524.9375,
+            "right": 262.46875
+          }
+        }
+      ]
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "style": "phil-gud",
+      "id": "calendar",
+      "quizLayout": {
+        "roots": 1,
+        "texts": 6,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 1,
+        "texts": 9,
+        "issues": []
+      },
+      "bingoQr": [
+        {
+          "target": "webcal://127.0.0.1:56787/calendar/bingo.ics",
+          "box": {
+            "x": 93.671875,
+            "y": 355.734375,
+            "width": 161.59375,
+            "height": 161.59375,
+            "bottom": 517.328125,
+            "right": 255.265625
+          }
+        },
+        {
+          "target": "webcal://127.0.0.1:56787/calendar/all.ics",
+          "box": {
+            "x": 663.671875,
+            "y": 355.734375,
+            "width": 161.59375,
+            "height": 161.59375,
+            "bottom": 517.328125,
+            "right": 825.265625
+          }
+        }
+      ]
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "style": "phil-gud",
+      "id": "booking",
+      "quizLayout": {
+        "roots": 1,
+        "texts": 10,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 1,
+        "texts": 10,
+        "issues": []
+      },
+      "bingoQr": [
+        {
+          "target": "https://philgud.events/",
+          "box": {
+            "x": 875.4375,
+            "y": 237.96875,
+            "width": 193.8125,
+            "height": 193.8125,
+            "bottom": 431.78125,
+            "right": 1069.25
+          }
+        }
+      ]
+    },
+    {
+      "width": 1366,
+      "height": 768,
+      "style": "lovd-ungegoogelt",
+      "id": "waiting",
+      "quizLayout": {
+        "roots": 0,
+        "texts": 0,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 0,
+        "texts": 0,
+        "issues": []
+      },
+      "bingoQr": []
+    },
+    {
+      "width": 1366,
+      "height": 768,
+      "style": "lovd-ungegoogelt",
+      "id": "countdown",
+      "quizLayout": {
+        "roots": 0,
+        "texts": 0,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 0,
+        "texts": 0,
+        "issues": []
+      },
+      "bingoQr": []
+    },
+    {
+      "width": 1366,
+      "height": 768,
+      "style": "lovd-ungegoogelt",
+      "id": "welcome",
+      "quizLayout": {
+        "roots": 1,
+        "texts": 3,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 1,
+        "texts": 3,
+        "issues": []
+      },
+      "bingoQr": []
+    },
+    {
+      "width": 1366,
+      "height": 768,
+      "style": "lovd-ungegoogelt",
+      "id": "rules",
+      "quizLayout": {
+        "roots": 1,
+        "texts": 3,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 1,
+        "texts": 3,
+        "issues": []
+      },
+      "bingoQr": []
+    },
+    {
+      "width": 1366,
+      "height": 768,
+      "style": "lovd-ungegoogelt",
+      "id": "prizes",
+      "quizLayout": {
+        "roots": 0,
+        "texts": 0,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 0,
+        "texts": 0,
+        "issues": []
+      },
+      "bingoQr": []
+    },
+    {
+      "width": 1366,
+      "height": 768,
+      "style": "lovd-ungegoogelt",
+      "id": "announcements",
+      "quizLayout": {
+        "roots": 1,
+        "texts": 3,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 1,
+        "texts": 3,
+        "issues": []
+      },
+      "bingoQr": []
+    },
+    {
+      "width": 1366,
+      "height": 768,
+      "style": "lovd-ungegoogelt",
+      "id": "questionSubmission",
+      "quizLayout": {
+        "roots": 1,
+        "texts": 6,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 1,
+        "texts": 6,
+        "issues": []
+      },
+      "bingoQr": [
+        {
+          "target": "http://127.0.0.1:56787/frage-einreichen",
+          "box": {
+            "x": 105.46875,
+            "y": 383.109375,
+            "width": 182.71875,
+            "height": 182.71875,
+            "bottom": 565.828125,
+            "right": 288.1875
+          }
+        }
+      ]
+    },
+    {
+      "width": 1366,
+      "height": 768,
+      "style": "lovd-ungegoogelt",
+      "id": "calendar",
+      "quizLayout": {
+        "roots": 1,
+        "texts": 6,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 1,
+        "texts": 9,
+        "issues": []
+      },
+      "bingoQr": [
+        {
+          "target": "webcal://127.0.0.1:56787/calendar/bingo.ics",
+          "box": {
+            "x": 105.46875,
+            "y": 395.65625,
+            "width": 175.03125,
+            "height": 175.03125,
+            "bottom": 570.6875,
+            "right": 280.5
+          }
+        },
+        {
+          "target": "webcal://127.0.0.1:56787/calendar/all.ics",
+          "box": {
+            "x": 708.3125,
+            "y": 395.65625,
+            "width": 175.03125,
+            "height": 175.03125,
+            "bottom": 570.6875,
+            "right": 883.34375
+          }
+        }
+      ]
+    },
+    {
+      "width": 1366,
+      "height": 768,
+      "style": "lovd-ungegoogelt",
+      "id": "booking",
+      "quizLayout": {
+        "roots": 1,
+        "texts": 10,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 1,
+        "texts": 10,
+        "issues": []
+      },
+      "bingoQr": [
+        {
+          "target": "https://philgud.events/",
+          "box": {
+            "x": 932.375,
+            "y": 262.765625,
+            "width": 207.125,
+            "height": 207.125,
+            "bottom": 469.890625,
+            "right": 1139.5
+          }
+        }
+      ]
+    },
+    {
+      "width": 1366,
+      "height": 768,
+      "style": "phil-gud",
+      "id": "waiting",
+      "quizLayout": {
+        "roots": 0,
+        "texts": 0,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 0,
+        "texts": 0,
+        "issues": []
+      },
+      "bingoQr": []
+    },
+    {
+      "width": 1366,
+      "height": 768,
+      "style": "phil-gud",
+      "id": "countdown",
+      "quizLayout": {
+        "roots": 0,
+        "texts": 0,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 0,
+        "texts": 0,
+        "issues": []
+      },
+      "bingoQr": []
+    },
+    {
+      "width": 1366,
+      "height": 768,
+      "style": "phil-gud",
+      "id": "welcome",
+      "quizLayout": {
+        "roots": 1,
+        "texts": 3,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 1,
+        "texts": 3,
+        "issues": []
+      },
+      "bingoQr": []
+    },
+    {
+      "width": 1366,
+      "height": 768,
+      "style": "phil-gud",
+      "id": "rules",
+      "quizLayout": {
+        "roots": 1,
+        "texts": 3,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 1,
+        "texts": 3,
+        "issues": []
+      },
+      "bingoQr": []
+    },
+    {
+      "width": 1366,
+      "height": 768,
+      "style": "phil-gud",
+      "id": "prizes",
+      "quizLayout": {
+        "roots": 0,
+        "texts": 0,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 0,
+        "texts": 0,
+        "issues": []
+      },
+      "bingoQr": []
+    },
+    {
+      "width": 1366,
+      "height": 768,
+      "style": "phil-gud",
+      "id": "announcements",
+      "quizLayout": {
+        "roots": 1,
+        "texts": 3,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 1,
+        "texts": 3,
+        "issues": []
+      },
+      "bingoQr": []
+    },
+    {
+      "width": 1366,
+      "height": 768,
+      "style": "phil-gud",
+      "id": "questionSubmission",
+      "quizLayout": {
+        "roots": 1,
+        "texts": 6,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 1,
+        "texts": 6,
+        "issues": []
+      },
+      "bingoQr": [
+        {
+          "target": "http://127.0.0.1:56787/frage-einreichen",
+          "box": {
+            "x": 97.109375,
+            "y": 374.84375,
+            "width": 182.71875,
+            "height": 182.71875,
+            "bottom": 557.5625,
+            "right": 279.828125
+          }
+        }
+      ]
+    },
+    {
+      "width": 1366,
+      "height": 768,
+      "style": "phil-gud",
+      "id": "calendar",
+      "quizLayout": {
+        "roots": 1,
+        "texts": 6,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 1,
+        "texts": 9,
+        "issues": []
+      },
+      "bingoQr": [
+        {
+          "target": "webcal://127.0.0.1:56787/calendar/bingo.ics",
+          "box": {
+            "x": 97.109375,
+            "y": 376.828125,
+            "width": 175.03125,
+            "height": 175.03125,
+            "bottom": 551.859375,
+            "right": 272.140625
+          }
+        },
+        {
+          "target": "webcal://127.0.0.1:56787/calendar/all.ics",
+          "box": {
+            "x": 707.453125,
+            "y": 376.828125,
+            "width": 175.03125,
+            "height": 175.03125,
+            "bottom": 551.859375,
+            "right": 882.484375
+          }
+        }
+      ]
+    },
+    {
+      "width": 1366,
+      "height": 768,
+      "style": "phil-gud",
+      "id": "booking",
+      "quizLayout": {
+        "roots": 1,
+        "texts": 10,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 1,
+        "texts": 10,
+        "issues": []
+      },
+      "bingoQr": [
+        {
+          "target": "https://philgud.events/",
+          "box": {
+            "x": 936.125,
+            "y": 253.484375,
+            "width": 206.5625,
+            "height": 206.5625,
+            "bottom": 460.046875,
+            "right": 1142.6875
+          }
+        }
+      ]
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "style": "lovd-ungegoogelt",
+      "id": "waiting",
+      "quizLayout": {
+        "roots": 0,
+        "texts": 0,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 0,
+        "texts": 0,
+        "issues": []
+      },
+      "bingoQr": []
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "style": "lovd-ungegoogelt",
+      "id": "countdown",
+      "quizLayout": {
+        "roots": 0,
+        "texts": 0,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 0,
+        "texts": 0,
+        "issues": []
+      },
+      "bingoQr": []
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "style": "lovd-ungegoogelt",
+      "id": "welcome",
+      "quizLayout": {
+        "roots": 1,
+        "texts": 3,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 1,
+        "texts": 3,
+        "issues": []
+      },
+      "bingoQr": []
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "style": "lovd-ungegoogelt",
+      "id": "rules",
+      "quizLayout": {
+        "roots": 1,
+        "texts": 3,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 1,
+        "texts": 3,
+        "issues": []
+      },
+      "bingoQr": []
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "style": "lovd-ungegoogelt",
+      "id": "prizes",
+      "quizLayout": {
+        "roots": 0,
+        "texts": 0,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 0,
+        "texts": 0,
+        "issues": []
+      },
+      "bingoQr": []
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "style": "lovd-ungegoogelt",
+      "id": "announcements",
+      "quizLayout": {
+        "roots": 1,
+        "texts": 3,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 1,
+        "texts": 3,
+        "issues": []
+      },
+      "bingoQr": []
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "style": "lovd-ungegoogelt",
+      "id": "questionSubmission",
+      "quizLayout": {
+        "roots": 1,
+        "texts": 6,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 1,
+        "texts": 6,
+        "issues": []
+      },
+      "bingoQr": [
+        {
+          "target": "http://127.0.0.1:56787/frage-einreichen",
+          "box": {
+            "x": 127.625,
+            "y": 524.90625,
+            "width": 273.1875,
+            "height": 273.1875,
+            "bottom": 798.09375,
+            "right": 400.8125
+          }
+        }
+      ]
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "style": "lovd-ungegoogelt",
+      "id": "calendar",
+      "quizLayout": {
+        "roots": 1,
+        "texts": 6,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 1,
+        "texts": 9,
+        "issues": []
+      },
+      "bingoQr": [
+        {
+          "target": "webcal://127.0.0.1:56787/calendar/bingo.ics",
+          "box": {
+            "x": 127.625,
+            "y": 538.296875,
+            "width": 262.390625,
+            "height": 262.390625,
+            "bottom": 800.6875,
+            "right": 390.015625
+          }
+        },
+        {
+          "target": "webcal://127.0.0.1:56787/calendar/all.ics",
+          "box": {
+            "x": 989.5,
+            "y": 538.296875,
+            "width": 262.390625,
+            "height": 262.390625,
+            "bottom": 800.6875,
+            "right": 1251.890625
+          }
+        }
+      ]
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "style": "lovd-ungegoogelt",
+      "id": "booking",
+      "quizLayout": {
+        "roots": 1,
+        "texts": 10,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 1,
+        "texts": 10,
+        "issues": []
+      },
+      "bingoQr": [
+        {
+          "target": "https://philgud.events/",
+          "box": {
+            "x": 1322.859375,
+            "y": 372.734375,
+            "width": 290.109375,
+            "height": 290.109375,
+            "bottom": 662.84375,
+            "right": 1612.96875
+          }
+        }
+      ]
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "style": "phil-gud",
+      "id": "waiting",
+      "quizLayout": {
+        "roots": 0,
+        "texts": 0,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 0,
+        "texts": 0,
+        "issues": []
+      },
+      "bingoQr": []
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "style": "phil-gud",
+      "id": "countdown",
+      "quizLayout": {
+        "roots": 0,
+        "texts": 0,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 0,
+        "texts": 0,
+        "issues": []
+      },
+      "bingoQr": []
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "style": "phil-gud",
+      "id": "welcome",
+      "quizLayout": {
+        "roots": 1,
+        "texts": 3,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 1,
+        "texts": 3,
+        "issues": []
+      },
+      "bingoQr": []
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "style": "phil-gud",
+      "id": "rules",
+      "quizLayout": {
+        "roots": 1,
+        "texts": 3,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 1,
+        "texts": 3,
+        "issues": []
+      },
+      "bingoQr": []
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "style": "phil-gud",
+      "id": "prizes",
+      "quizLayout": {
+        "roots": 0,
+        "texts": 0,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 0,
+        "texts": 0,
+        "issues": []
+      },
+      "bingoQr": []
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "style": "phil-gud",
+      "id": "announcements",
+      "quizLayout": {
+        "roots": 1,
+        "texts": 3,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 1,
+        "texts": 3,
+        "issues": []
+      },
+      "bingoQr": []
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "style": "phil-gud",
+      "id": "questionSubmission",
+      "quizLayout": {
+        "roots": 1,
+        "texts": 6,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 1,
+        "texts": 6,
+        "issues": []
+      },
+      "bingoQr": [
+        {
+          "target": "http://127.0.0.1:56787/frage-einreichen",
+          "box": {
+            "x": 119.265625,
+            "y": 508.171875,
+            "width": 273.1875,
+            "height": 273.1875,
+            "bottom": 781.359375,
+            "right": 392.453125
+          }
+        }
+      ]
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "style": "phil-gud",
+      "id": "calendar",
+      "quizLayout": {
+        "roots": 1,
+        "texts": 6,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 1,
+        "texts": 9,
+        "issues": []
+      },
+      "bingoQr": [
+        {
+          "target": "webcal://127.0.0.1:56787/calendar/bingo.ics",
+          "box": {
+            "x": 119.265625,
+            "y": 522.375,
+            "width": 262.390625,
+            "height": 262.390625,
+            "bottom": 784.765625,
+            "right": 381.65625
+          }
+        },
+        {
+          "target": "webcal://127.0.0.1:56787/calendar/all.ics",
+          "box": {
+            "x": 988.5,
+            "y": 522.375,
+            "width": 262.390625,
+            "height": 262.390625,
+            "bottom": 784.765625,
+            "right": 1250.890625
+          }
+        }
+      ]
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "style": "phil-gud",
+      "id": "booking",
+      "quizLayout": {
+        "roots": 1,
+        "texts": 10,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 1,
+        "texts": 10,
+        "issues": []
+      },
+      "bingoQr": [
+        {
+          "target": "https://philgud.events/",
+          "box": {
+            "x": 1326.625,
+            "y": 354.4375,
+            "width": 289.546875,
+            "height": 289.546875,
+            "bottom": 643.984375,
+            "right": 1616.171875
+          }
+        }
+      ]
+    },
+    {
+      "width": 900,
+      "height": 1000,
+      "style": "lovd-ungegoogelt",
+      "id": "waiting",
+      "quizLayout": {
+        "roots": 0,
+        "texts": 0,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 0,
+        "texts": 0,
+        "issues": []
+      },
+      "bingoQr": []
+    },
+    {
+      "width": 900,
+      "height": 1000,
+      "style": "lovd-ungegoogelt",
+      "id": "countdown",
+      "quizLayout": {
+        "roots": 0,
+        "texts": 0,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 0,
+        "texts": 0,
+        "issues": []
+      },
+      "bingoQr": []
+    },
+    {
+      "width": 900,
+      "height": 1000,
+      "style": "lovd-ungegoogelt",
+      "id": "welcome",
+      "quizLayout": {
+        "roots": 1,
+        "texts": 3,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 1,
+        "texts": 3,
+        "issues": []
+      },
+      "bingoQr": []
+    },
+    {
+      "width": 900,
+      "height": 1000,
+      "style": "lovd-ungegoogelt",
+      "id": "rules",
+      "quizLayout": {
+        "roots": 1,
+        "texts": 3,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 1,
+        "texts": 3,
+        "issues": []
+      },
+      "bingoQr": []
+    },
+    {
+      "width": 900,
+      "height": 1000,
+      "style": "lovd-ungegoogelt",
+      "id": "prizes",
+      "quizLayout": {
+        "roots": 0,
+        "texts": 0,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 0,
+        "texts": 0,
+        "issues": []
+      },
+      "bingoQr": []
+    },
+    {
+      "width": 900,
+      "height": 1000,
+      "style": "lovd-ungegoogelt",
+      "id": "announcements",
+      "quizLayout": {
+        "roots": 1,
+        "texts": 3,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 1,
+        "texts": 3,
+        "issues": []
+      },
+      "bingoQr": []
+    },
+    {
+      "width": 900,
+      "height": 1000,
+      "style": "lovd-ungegoogelt",
+      "id": "questionSubmission",
+      "quizLayout": {
+        "roots": 1,
+        "texts": 6,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 1,
+        "texts": 6,
+        "issues": []
+      },
+      "bingoQr": [
+        {
+          "target": "http://127.0.0.1:56787/frage-einreichen",
+          "box": {
+            "x": 86.828125,
+            "y": 466.28125,
+            "width": 250,
+            "height": 250,
+            "bottom": 716.28125,
+            "right": 336.828125
+          }
+        }
+      ]
+    },
+    {
+      "width": 900,
+      "height": 1000,
+      "style": "lovd-ungegoogelt",
+      "id": "calendar",
+      "quizLayout": {
+        "roots": 1,
+        "texts": 6,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 1,
+        "texts": 9,
+        "issues": []
+      },
+      "bingoQr": [
+        {
+          "target": "webcal://127.0.0.1:56787/calendar/bingo.ics",
+          "box": {
+            "x": 81.5625,
+            "y": 528.1875,
+            "width": 125.359375,
+            "height": 125.359375,
+            "bottom": 653.546875,
+            "right": 206.921875
+          }
+        },
+        {
+          "target": "webcal://127.0.0.1:56787/calendar/all.ics",
+          "box": {
+            "x": 466.234375,
+            "y": 528.1875,
+            "width": 125.359375,
+            "height": 125.359375,
+            "bottom": 653.546875,
+            "right": 591.59375
+          }
+        }
+      ]
+    },
+    {
+      "width": 900,
+      "height": 1000,
+      "style": "lovd-ungegoogelt",
+      "id": "booking",
+      "quizLayout": {
+        "roots": 1,
+        "texts": 10,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 1,
+        "texts": 10,
+        "issues": []
+      },
+      "bingoQr": [
+        {
+          "target": "https://philgud.events/",
+          "box": {
+            "x": 576.625,
+            "y": 403.234375,
+            "width": 191.890625,
+            "height": 191.890625,
+            "bottom": 595.125,
+            "right": 768.515625
+          }
+        }
+      ]
+    },
+    {
+      "width": 900,
+      "height": 1000,
+      "style": "phil-gud",
+      "id": "waiting",
+      "quizLayout": {
+        "roots": 0,
+        "texts": 0,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 0,
+        "texts": 0,
+        "issues": []
+      },
+      "bingoQr": []
+    },
+    {
+      "width": 900,
+      "height": 1000,
+      "style": "phil-gud",
+      "id": "countdown",
+      "quizLayout": {
+        "roots": 0,
+        "texts": 0,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 0,
+        "texts": 0,
+        "issues": []
+      },
+      "bingoQr": []
+    },
+    {
+      "width": 900,
+      "height": 1000,
+      "style": "phil-gud",
+      "id": "welcome",
+      "quizLayout": {
+        "roots": 1,
+        "texts": 3,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 1,
+        "texts": 3,
+        "issues": []
+      },
+      "bingoQr": []
+    },
+    {
+      "width": 900,
+      "height": 1000,
+      "style": "phil-gud",
+      "id": "rules",
+      "quizLayout": {
+        "roots": 1,
+        "texts": 3,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 1,
+        "texts": 3,
+        "issues": []
+      },
+      "bingoQr": []
+    },
+    {
+      "width": 900,
+      "height": 1000,
+      "style": "phil-gud",
+      "id": "prizes",
+      "quizLayout": {
+        "roots": 0,
+        "texts": 0,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 0,
+        "texts": 0,
+        "issues": []
+      },
+      "bingoQr": []
+    },
+    {
+      "width": 900,
+      "height": 1000,
+      "style": "phil-gud",
+      "id": "announcements",
+      "quizLayout": {
+        "roots": 1,
+        "texts": 3,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 1,
+        "texts": 3,
+        "issues": []
+      },
+      "bingoQr": []
+    },
+    {
+      "width": 900,
+      "height": 1000,
+      "style": "phil-gud",
+      "id": "questionSubmission",
+      "quizLayout": {
+        "roots": 1,
+        "texts": 6,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 1,
+        "texts": 6,
+        "issues": []
+      },
+      "bingoQr": [
+        {
+          "target": "http://127.0.0.1:56787/frage-einreichen",
+          "box": {
+            "x": 78.46875,
+            "y": 449.78125,
+            "width": 250,
+            "height": 250,
+            "bottom": 699.78125,
+            "right": 328.46875
+          }
+        }
+      ]
+    },
+    {
+      "width": 900,
+      "height": 1000,
+      "style": "phil-gud",
+      "id": "calendar",
+      "quizLayout": {
+        "roots": 1,
+        "texts": 6,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 1,
+        "texts": 9,
+        "issues": []
+      },
+      "bingoQr": [
+        {
+          "target": "webcal://127.0.0.1:56787/calendar/bingo.ics",
+          "box": {
+            "x": 73.5,
+            "y": 518.4375,
+            "width": 127.859375,
+            "height": 127.859375,
+            "bottom": 646.296875,
+            "right": 201.359375
+          }
+        },
+        {
+          "target": "webcal://127.0.0.1:56787/calendar/all.ics",
+          "box": {
+            "x": 465.53125,
+            "y": 518.4375,
+            "width": 127.859375,
+            "height": 127.859375,
+            "bottom": 646.296875,
+            "right": 593.390625
+          }
+        }
+      ]
+    },
+    {
+      "width": 900,
+      "height": 1000,
+      "style": "phil-gud",
+      "id": "booking",
+      "quizLayout": {
+        "roots": 1,
+        "texts": 10,
+        "issues": []
+      },
+      "bingoLayout": {
+        "roots": 1,
+        "texts": 10,
+        "issues": []
+      },
+      "bingoQr": [
+        {
+          "target": "https://philgud.events/",
+          "box": {
+            "x": 578.234375,
+            "y": 384.65625,
+            "width": 195.625,
+            "height": 195.625,
+            "bottom": 580.28125,
+            "right": 773.859375
+          }
+        }
+      ]
+    }
+  ],
+  "additionalQuizLayouts": 20,
+  "layoutGuardNegative": true,
   "dimensions": [
     "1280x720",
     "1366x768",
@@ -17,6 +1620,11 @@
       "height": 720,
       "style": "lovd-ungegoogelt",
       "bingo": {
+        "layout": {
+          "roots": 1,
+          "texts": 10,
+          "issues": []
+        },
         "canvas": {
           "x": 0,
           "y": 0,
@@ -127,6 +1735,11 @@
         "visible": "BUCHUNG UND KONTAKT 04 / 04\n\nQUIZABEND BUCHEN\n\nEUER ANLASS. UNSER QUIZ.\n\nEin Abend, der Menschen zusammenbringt.\n\nOb Firmenfeier, Teamevent oder privater Anlass: Wir gestalten einen Quizabend für euch.\n\nGemeinsam rätseln\nPersönlich moderiert\nPassend zu eurem Anlass\n\nInstagram · @philgud.events\n\nJetzt euren Quizabend anfragen\n\nhttps://philgud.events/\n\nLOVD PUBQUIZ\nLOVD × Phil Gud"
       },
       "quiz": {
+        "layout": {
+          "roots": 1,
+          "texts": 10,
+          "issues": []
+        },
         "canvas": {
           "x": 0,
           "y": 0,
@@ -242,6 +1855,11 @@
       "height": 720,
       "style": "phil-gud",
       "bingo": {
+        "layout": {
+          "roots": 1,
+          "texts": 10,
+          "issues": []
+        },
         "canvas": {
           "x": 0,
           "y": 0,
@@ -352,6 +1970,11 @@
         "visible": "Buchung und Kontakt\nPhil Gud\n04\n/\n04\n\nQUIZABEND BUCHEN\n\nEuer Anlass. Unser Quiz.\n\nEin Abend, der Menschen zusammenbringt.\n\nOb Firmenfeier, Teamevent oder privater Anlass: Wir gestalten einen Quizabend für euch.\n\nGemeinsam rätseln\nPersönlich moderiert\nPassend zu eurem Anlass\n\nInstagram · @philgud.events\n\nJetzt euren Quizabend anfragen\n\nhttps://philgud.events/\n\nPhil Gud\nGute Leute. Gute Fragen. Guter Abend."
       },
       "quiz": {
+        "layout": {
+          "roots": 1,
+          "texts": 10,
+          "issues": []
+        },
         "canvas": {
           "x": 0,
           "y": 0,
@@ -467,6 +2090,11 @@
       "height": 768,
       "style": "lovd-ungegoogelt",
       "bingo": {
+        "layout": {
+          "roots": 1,
+          "texts": 10,
+          "issues": []
+        },
         "canvas": {
           "x": 0,
           "y": 0,
@@ -577,6 +2205,11 @@
         "visible": "BUCHUNG UND KONTAKT 04 / 04\n\nQUIZABEND BUCHEN\n\nEUER ANLASS. UNSER QUIZ.\n\nEin Abend, der Menschen zusammenbringt.\n\nOb Firmenfeier, Teamevent oder privater Anlass: Wir gestalten einen Quizabend für euch.\n\nGemeinsam rätseln\nPersönlich moderiert\nPassend zu eurem Anlass\n\nInstagram · @philgud.events\n\nJetzt euren Quizabend anfragen\n\nhttps://philgud.events/\n\nLOVD PUBQUIZ\nLOVD × Phil Gud"
       },
       "quiz": {
+        "layout": {
+          "roots": 1,
+          "texts": 10,
+          "issues": []
+        },
         "canvas": {
           "x": 0,
           "y": 0,
@@ -692,6 +2325,11 @@
       "height": 768,
       "style": "phil-gud",
       "bingo": {
+        "layout": {
+          "roots": 1,
+          "texts": 10,
+          "issues": []
+        },
         "canvas": {
           "x": 0,
           "y": 0,
@@ -802,6 +2440,11 @@
         "visible": "Buchung und Kontakt\nPhil Gud\n04\n/\n04\n\nQUIZABEND BUCHEN\n\nEuer Anlass. Unser Quiz.\n\nEin Abend, der Menschen zusammenbringt.\n\nOb Firmenfeier, Teamevent oder privater Anlass: Wir gestalten einen Quizabend für euch.\n\nGemeinsam rätseln\nPersönlich moderiert\nPassend zu eurem Anlass\n\nInstagram · @philgud.events\n\nJetzt euren Quizabend anfragen\n\nhttps://philgud.events/\n\nPhil Gud\nGute Leute. Gute Fragen. Guter Abend."
       },
       "quiz": {
+        "layout": {
+          "roots": 1,
+          "texts": 10,
+          "issues": []
+        },
         "canvas": {
           "x": 0,
           "y": 0,
@@ -917,6 +2560,11 @@
       "height": 1080,
       "style": "lovd-ungegoogelt",
       "bingo": {
+        "layout": {
+          "roots": 1,
+          "texts": 10,
+          "issues": []
+        },
         "canvas": {
           "x": 0,
           "y": 0,
@@ -1027,6 +2675,11 @@
         "visible": "BUCHUNG UND KONTAKT 04 / 04\n\nQUIZABEND BUCHEN\n\nEUER ANLASS. UNSER QUIZ.\n\nEin Abend, der Menschen zusammenbringt.\n\nOb Firmenfeier, Teamevent oder privater Anlass: Wir gestalten einen Quizabend für euch.\n\nGemeinsam rätseln\nPersönlich moderiert\nPassend zu eurem Anlass\n\nInstagram · @philgud.events\n\nJetzt euren Quizabend anfragen\n\nhttps://philgud.events/\n\nLOVD PUBQUIZ\nLOVD × Phil Gud"
       },
       "quiz": {
+        "layout": {
+          "roots": 1,
+          "texts": 10,
+          "issues": []
+        },
         "canvas": {
           "x": 0,
           "y": 0,
@@ -1142,6 +2795,11 @@
       "height": 1080,
       "style": "phil-gud",
       "bingo": {
+        "layout": {
+          "roots": 1,
+          "texts": 10,
+          "issues": []
+        },
         "canvas": {
           "x": 0,
           "y": 0,
@@ -1252,6 +2910,11 @@
         "visible": "Buchung und Kontakt\nPhil Gud\n04\n/\n04\n\nQUIZABEND BUCHEN\n\nEuer Anlass. Unser Quiz.\n\nEin Abend, der Menschen zusammenbringt.\n\nOb Firmenfeier, Teamevent oder privater Anlass: Wir gestalten einen Quizabend für euch.\n\nGemeinsam rätseln\nPersönlich moderiert\nPassend zu eurem Anlass\n\nInstagram · @philgud.events\n\nJetzt euren Quizabend anfragen\n\nhttps://philgud.events/\n\nPhil Gud\nGute Leute. Gute Fragen. Guter Abend."
       },
       "quiz": {
+        "layout": {
+          "roots": 1,
+          "texts": 10,
+          "issues": []
+        },
         "canvas": {
           "x": 0,
           "y": 0,
@@ -1367,6 +3030,11 @@
       "height": 1000,
       "style": "lovd-ungegoogelt",
       "bingo": {
+        "layout": {
+          "roots": 1,
+          "texts": 10,
+          "issues": []
+        },
         "canvas": {
           "x": 0,
           "y": 0,
@@ -1477,6 +3145,11 @@
         "visible": "BUCHUNG UND KONTAKT 04 / 04\n\nQUIZABEND BUCHEN\n\nEUER ANLASS. UNSER QUIZ.\n\nEin Abend, der Menschen zusammenbringt.\n\nOb Firmenfeier, Teamevent oder privater Anlass: Wir gestalten einen Quizabend für euch.\n\nGemeinsam rätseln\nPersönlich moderiert\nPassend zu eurem Anlass\n\nInstagram · @philgud.events\n\nJetzt euren Quizabend anfragen\n\nhttps://philgud.events/\n\nLOVD PUBQUIZ\nLOVD × Phil Gud"
       },
       "quiz": {
+        "layout": {
+          "roots": 1,
+          "texts": 10,
+          "issues": []
+        },
         "canvas": {
           "x": 0,
           "y": 0,
@@ -1592,6 +3265,11 @@
       "height": 1000,
       "style": "phil-gud",
       "bingo": {
+        "layout": {
+          "roots": 1,
+          "texts": 10,
+          "issues": []
+        },
         "canvas": {
           "x": 0,
           "y": 0,
@@ -1702,6 +3380,11 @@
         "visible": "Buchung und Kontakt\nPhil Gud\n04\n/\n04\n\nQUIZABEND BUCHEN\n\nEuer Anlass. Unser Quiz.\n\nEin Abend, der Menschen zusammenbringt.\n\nOb Firmenfeier, Teamevent oder privater Anlass: Wir gestalten einen Quizabend für euch.\n\nGemeinsam rätseln\nPersönlich moderiert\nPassend zu eurem Anlass\n\nInstagram · @philgud.events\n\nJetzt euren Quizabend anfragen\n\nhttps://philgud.events/\n\nPhil Gud\nGute Leute. Gute Fragen. Guter Abend."
       },
       "quiz": {
+        "layout": {
+          "roots": 1,
+          "texts": 10,
+          "issues": []
+        },
         "canvas": {
           "x": 0,
           "y": 0,

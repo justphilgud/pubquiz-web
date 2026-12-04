@@ -1,3 +1,4 @@
+import {fixedSlideLayoutCheckSource} from '../../../scripts/testing/fixed-slide-layout';
 import {PHIL_GUD} from '@/app/branding/philGud';
 import {waitForChromeEndpoint} from "../../../scripts/testing/chrome-endpoint";
 import {compile} from '@tailwindcss/node';
@@ -51,9 +52,9 @@ window.measureCase=async()=>{
   const canvas=document.createElement('canvas');canvas.width=Math.ceil(r.width)+24;canvas.height=Math.ceil(r.height)+24;const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(image,12,12,r.width,r.height);const pixels=ctx.getImageData(0,0,canvas.width,canvas.height),decoded=jsQR(pixels.data,canvas.width,canvas.height);qr.push({target:decoded?.data??null,box:rect(svg)});
  }
  const fonts=Object.fromEntries(['h2','.booking-description','.presentation-flow-lead'].flatMap(selector=>{const e=scope.querySelector(selector);return e?[[selector,{family:getComputedStyle(e).fontFamily,size:getComputedStyle(e).fontSize}]]:[]}));
- return {canvas:rect(scope),stage:rect(stage),clipped,boxes,qr,fonts,overflow:document.documentElement.scrollWidth>innerWidth+1,visible:document.body.innerText};
+ return {layout:window.checkFixedLayout(),canvas:rect(scope),stage:rect(stage),clipped,boxes,qr,fonts,overflow:document.documentElement.scrollWidth>innerWidth+1,visible:document.body.innerText};
 };
-`;
+`+"\nwindow.checkFixedLayout="+fixedSlideLayoutCheckSource+";";
  const bundle=await build({stdin:{contents:source,resolveDir:process.cwd(),loader:'tsx'},bundle:true,platform:'browser',format:'iife',write:false,outdir:'out',loader:{'.css':'local-css'},plugins:[{name:'editor-fixture',setup(api){
  api.onResolve({filter:/^next\/navigation$/},()=>({path:'navigation',namespace:'fixture'}));
  api.onResolve({filter:/^next\/link$/},()=>({path:'link',namespace:'fixture'}));
@@ -62,7 +63,7 @@ window.measureCase=async()=>{
  }}],define:{'process.env.NODE_ENV':'"production"','process.env':'{}'}});
   const compiler=await compile(readFileSync('app/globals.css','utf8'),{base:resolve('app'),onDependency(){}});
   const scanner=new Scanner({sources:[{base:process.cwd(),pattern:'{app,components}/**/*.{ts,tsx}',negated:false}]});
-  const styles=compiler.build(scanner.scan())+'\n'+readFileSync('app/branding/philGud.css','utf8')+'\n'+(bundle.outputFiles.find(f=>f.path.endsWith('.css'))?.text??'');
+  const styles=compiler.build(scanner.scan())+'\n'+readFileSync('app/branding/philGud.css','utf8')+'\n'+readFileSync('app/rendering/presentation/kommOnePresentation.css','utf8')+'\n'+(bundle.outputFiles.find(f=>f.path.endsWith('.css'))?.text??'');
   const server=createServer((request,response)=>{if(request.url==='/fixture-intro.wav'){const rate=8000,data=rate*2*2,wav=Buffer.alloc(44+data);wav.write('RIFF');wav.writeUInt32LE(36+data,4);wav.write('WAVEfmt ',8);wav.writeUInt32LE(16,16);wav.writeUInt16LE(1,20);wav.writeUInt16LE(1,22);wav.writeUInt32LE(rate,24);wav.writeUInt32LE(rate*2,28);wav.writeUInt16LE(2,32);wav.writeUInt16LE(16,34);wav.write('data',36);wav.writeUInt32LE(data,40);response.setHeader('Content-Type','audio/wav');response.end(wav);}else if(request.url?.startsWith('/branding/')&&!request.url.includes('..')&&existsSync('public'+request.url)){response.setHeader('Content-Type',request.url.endsWith('.png')?'image/png':request.url.endsWith('.svg')?'image/svg+xml':'font/woff');response.end(readFileSync('public'+request.url));}else if(request.url===PHIL_GUD.displayFontSource){response.setHeader('Content-Type','font/woff');response.end(readFileSync('public'+PHIL_GUD.displayFontSource));}else if(request.url==='/style.css'){response.setHeader('Content-Type','text/css');response.end(styles);}else if(request.url==='/bundle.js'){response.setHeader('Content-Type','application/javascript');response.end(bundle.outputFiles.find(f=>f.path.endsWith('.js'))!.contents);}else{response.setHeader('Content-Type','text/html');response.end('<meta charset="utf-8"><link rel="stylesheet" href="/style.css"><style>html,body,#app{margin:0;width:100%;height:100%}</style><div id="app"></div><script>window.__errors=[];window.onerror=message=>window.__errors.push(message);</script><script src="/bundle.js"></script>');}});
   await new Promise<void>(resolve=>server.listen(0,'127.0.0.1',resolve));const address=server.address();assert.ok(address&&typeof address!=='string');
   const profile = mkdtempSync(join(tmpdir(), "pubquiz-night-media-"));
@@ -95,7 +96,7 @@ window.measureCase=async()=>{
     const evaluate=async(expression:string)=>{const response=await call('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true},sessionId);assert.equal(response.exceptionDetails,undefined,JSON.stringify(response));return response.result?.value;};
     while(await evaluate('typeof window.renderCase')!=='function'&&Date.now()<deadline)await new Promise(r=>setTimeout(r,50));
     assert.equal(await evaluate('typeof window.renderCase'),'function');mkdirSync(out,{recursive:true});
-    type Measurement={canvas:unknown;stage:unknown;boxes:Record<string,{x:number;y:number;width:number;height:number}>;fonts:unknown;clipped:string[];overflow:boolean;qr:{target:string|null;box:{x:number;y:number;right:number;bottom:number}}[];visible:string};
+    type Measurement={layout:{roots:number;texts:number;issues:unknown[]};canvas:unknown;stage:unknown;boxes:Record<string,{x:number;y:number;width:number;height:number}>;fonts:unknown;clipped:string[];overflow:boolean;qr:{target:string|null;box:{x:number;y:number;right:number;bottom:number}}[];visible:string};
     const results=[];
     for(const [width,height] of [[1280,720],[1366,768],[1920,1080],[900,1000]]){
      await call('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false},sessionId);
@@ -105,9 +106,10 @@ window.measureCase=async()=>{
        await evaluate('window.renderCase('+[id,kind,style].map(v=>JSON.stringify(v)).join(',')+')');
        const raw=await evaluate('window.measureCase().then(value=>JSON.stringify(value))');assert.equal(typeof raw,'string',JSON.stringify(raw));const measured=JSON.parse(String(raw)) as Measurement;measurements[kind]=measured;
        assert.equal(measured.overflow,false,style+' '+id+' '+kind+' horizontal overflow');
+       assert.deepEqual(measured.layout.issues,[],style+' '+id+' '+kind+' '+width+' visible, non-overlapping text');
        assert.deepEqual(measured.clipped,[],style+' '+id+' '+kind+' '+width+' clipped booking content');
        for(const qr of measured.qr){assert.ok(qr.target,style+' '+id+' '+kind+' QR decodes at its rendered size');assert.ok(qr.box.x>=0&&qr.box.y>=0&&qr.box.right<=width+1&&qr.box.bottom<=height+1,style+' '+id+' '+kind+' QR entirely visible');}
-       if(kind==='bingo'&&width===1280&&(style==='lovd-ungegoogelt'||id==='booking')){const shot=await call('Page.captureScreenshot',{format:'png'},sessionId);writeFileSync(out+'/'+style+'-'+id+'-'+width+'.png',Buffer.from(shot.data!,'base64'));}
+       if(kind==='bingo'&&width===1280&&(style==='lovd-ungegoogelt'||id==='booking'||id==='calendar')){const shot=await call('Page.captureScreenshot',{format:'png'},sessionId);writeFileSync(out+'/'+style+'-'+id+'-'+width+'.png',Buffer.from(shot.data!,'base64'));}
       }
       if(id!=='calendar'){
        assert.deepEqual(measurements.bingo.fonts,measurements.quiz.fonts,style+' '+id+' exact Quiz typography');
@@ -118,6 +120,19 @@ window.measureCase=async()=>{
       results.push({width,height,style,id,measurements});
      }
     }
+    for(const style of ['ungegoogelt-default','ungegoogelt-dark','corporate-reference','birthday-reference','komm-one-pubquiz'])for(const [width,height]of [[1280,720],[1920,1080]]){
+     await call('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false},sessionId);
+     for(const id of ['questionSubmission','calendar']){
+      await evaluate('window.renderCase('+[id,'quiz',style].map(v=>JSON.stringify(v)).join(',')+')');
+      const checked=JSON.parse(String(await evaluate('window.measureCase().then(value=>JSON.stringify(value))'))) as Measurement;
+      assert.deepEqual(checked.layout.issues,[],style+' '+id+' Quiz layout regression');
+     }
+    }
+    await evaluate("window.renderCase('calendar','bingo','phil-gud')");
+    await evaluate("(()=>{const style=document.createElement('style');style.id='synthetic-overlap-regression';style.textContent='.presentation-flow-calendar-pair .presentation-flow-qr{position:fixed!important;top:150px!important;left:100px!important;width:500px!important;height:500px!important}';document.head.append(style);})()");
+    const negative=JSON.parse(String(await evaluate('JSON.stringify(window.checkFixedLayout())')));
+    assert.ok(negative.issues.some((issue:{kind:string})=>issue.kind==='qr-overlap'),'layout guard detects the original QR/text overlap');
+    await evaluate("document.getElementById('synthetic-overlap-regression').remove()");
     await call('Emulation.setDeviceMetricsOverride',{width:1280,height:720,deviceScaleFactor:1,mobile:false},sessionId);
     for(const kind of ['quiz','bingo']){
      await evaluate("window.renderCase('countdown',"+JSON.stringify(kind)+",'lovd-ungegoogelt',true)");
@@ -125,7 +140,7 @@ window.measureCase=async()=>{
      assert.equal(await evaluate('document.querySelector(\'[aria-label="Verbleibende Intro-Musik"]\')?.textContent'),'00:02',kind+' actual intro music duration');
     }
     assert.deepEqual(await evaluate('window.__errors'),[]);
-    writeFileSync(out+'/report.json',JSON.stringify({status:'PASS',results},null,2));
+    writeFileSync(out+'/report.json',JSON.stringify({status:'PASS',additionalQuizLayouts:20,layoutGuardNegative:true,results},null,2));
 
     await call("Browser.close", {});
   } finally {

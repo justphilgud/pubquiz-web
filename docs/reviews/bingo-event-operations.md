@@ -6,7 +6,7 @@ Stand: 04.12.2026. Branch `codex/bingo-event-operations`, Basis `53640c9e96d1ef9
 
 ## Neue Rückmeldung: feste Folien wie im Quiz
 
-**In Umsetzung/erneuter technischer Abnahme; noch nicht in der bisherigen Preview enthalten.** Der neue Screenshot widerlegt die frühere vollständige Layoutabnahme der Buchungsfolie: Geprüft war die Schrift, nicht deren vollständiger Rahmen. Die früheren Nachweise bleiben historische Belege für Pixel/Outro/Integrität, ersetzen keine aktuelle Layoutprüfung.
+**Erneute technische Abnahme nach Sichtprüfung erforderlich.** Der neue Screenshot widerlegt die frühere vollständige Layoutabnahme der Buchungsfolie: Geprüft war die Schrift, nicht deren vollständiger Rahmen. Die früheren Nachweise bleiben historische Belege für Pixel/Outro/Integrität, ersetzen keine aktuelle Layoutprüfung.
 
 Bingo verwendet nun die echten Quiz-Editorbausteine und dieselben Präsentationskomponenten für alle neun festen Folien. Buchungsfelder und QR-Ziel sind individuell pflegbar. Die tatsächliche gemeinsame FixedSlideFields-Komponente wird auch von beiden Quiz-Pflegeseiten verwendet. Gespeicherte Einzelvorschauen ändern keinen Livezustand. Zwei öffentliche Bingo-/Gesamtkalender und die eigene Gewinnerrunde bleiben fachlich getrennt. Keine neue Migration/Abhängigkeit, keine produktiven Inhaltsänderungen; AP6 bleibt unverändert offen.
 
@@ -21,6 +21,12 @@ TypeScript und ESLint aller geänderten Quelldateien ohne Warnungen bestanden. D
 ![Phil Gud: geteilte Überschriften-/Leseschriften und vollständiger QR-Code](assets/bingo-event-operations-fixed-slides/phil-gud-booking-1280.png)
 
 Zusätzlicher Regressionsfall: Leere Bingo-Regeln bleiben leer und erben niemals Quiz-Standardregeln mit Teamhinweisen. Der erste Preview-Anlauf 47386468236 wurde dafür noch während npm ci, vor Deployment und synthetischer Datenanlage, beendet. Der vorherige Commit 166e7922 bestand alle 26 CI-Checks; der abschließende Adapterstand erhält eine eigene vollständige CI.
+
+Zwischenpreview [47391172971](https://github.com/justphilgud/pubquiz-web/actions/runs/47391172971), Anwendung `13f9554e`: Workflow, Speicherung, reine Vorschau, QR-Decodierung und Kartenintegrität bestanden. **Die Sichtprüfung hat die Kalenderfolie dennoch ausdrücklich nicht abgenommen**, weil alte, spezifischere Ein-Kalender-Regeln die neue Zweieransicht überlagerten. Dieser Zwischenstand ist kein Layout-Abnahmenachweis.
+
+Die korrigierte gemeinsame QR-Komponente besitzt nun ihre eigene Größen-/Rasterberechnung; unmarkierte Legacy-Kalender behalten ihre bisherigen Regeln. Der neue DOM-Range-Prüfer kontrolliert echte Textflächen, Clipping-Vorfahren und Überlagerung durch QR-Codes. Er läuft lokal und gehostet identisch. 72 gepaarte Varianten sowie 20 weitere Quiz-Designfälle mit tatsächlicher Komm.ONE-CSS bestanden; ein absichtlich erzeugter alter Fehler wird zuverlässig abgewiesen. QR-Größen hängen auch vom tatsächlich verfügbaren Inhaltsbereich ab. Keine Textänderung, keine Kartenänderung.
+
+![Korrigierter Kalender im Phil-Gud-Design](assets/bingo-event-operations-fixed-slides/phil-gud-calendar-1280.png)
 
 Neue CI, gemeinsame Preview und gehostete Abnahme werden nach erfolgreichem Abschluss hier ergänzt. Kein Merge oder Production-Deployment.
 
