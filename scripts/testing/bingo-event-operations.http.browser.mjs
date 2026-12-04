@@ -147,8 +147,9 @@ try{
  await until(async()=>(await imageAsset())?.endsWith(fixture.pixelAssets.pixel_stage_1_image),'configured initial stage one');
  await until(()=>evaluate(audience,'!document.querySelector("[alt=\\\"Rätselbild\\\"]")'),'automatic image hide');
  for(const [button,variant]of [['Stufe 3','pixel_stage_3_image'],['Stufe 1','pixel_stage_1_image'],['Originalbild anzeigen','pixel_original_image'],['Stufe 2','pixel_stage_2_image']]){
-  await click(button);await until(async()=>(await imageAsset())?.endsWith(fixture.pixelAssets[variant]),'pixel '+variant);
-  assert.equal(await evaluate(s,`[...document.querySelectorAll('[aria-label="Pixelsteuerung"] button')].find(b=>b.textContent===${JSON.stringify(button)})?.getAttribute('aria-pressed')`),'true');
+  await click(button);await idleModeration();await until(async()=>(await imageAsset())?.endsWith(fixture.pixelAssets[variant]),'pixel '+variant);
+  await until(()=>evaluate(s,`[...document.querySelectorAll('[aria-label="Pixelsteuerung"] button')].find(b=>b.textContent===${JSON.stringify(button)})?.getAttribute('aria-pressed')==='true'`),'confirmed selected pixel control '+button);
+  assert.equal(await evaluate(s,`getComputedStyle([...document.querySelectorAll('[aria-label="Pixelsteuerung"] button')].find(b=>b.textContent===${JSON.stringify(button)})).backgroundColor`),'rgb(246, 196, 220)');
   assert.equal(await evaluate(audience,'document.body.innerText.includes("QA Kartenbegriff")'),false);
   if(variant==='pixel_original_image')await shot('pixel-original-no-answer',audience);
  }

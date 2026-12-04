@@ -30,6 +30,8 @@ Die nachträgliche Auftragskorrektur ersetzt die ursprüngliche Anlage von 15 Au
 
 Manuelle Richtung, Stufe und Stopp sind Präsentationsbefehle für die aktuelle Ziehung, keine neue Zahlenveröffentlichung und kein redaktioneller Override. Richtungswechsel beendet die vorige Wiedergabe. Publikum erhält keine Lösungsnamen oder ursprünglichen Dateinamen. Originalbild bedeutet ausschließlich Bild, keine Textauflösung. Initiale Pixelstufe wird redaktionell gespeichert, Default 2; manuelle Stufenwahl verändert sie nicht. Die vorhandene Zuordnung der Pixelstufen und die automatische Ausblendung bleiben erhalten.
 
+Bestätigte manuelle Medienauswahlen verwenden `aria-pressed` und eine sichtbare rosa Hervorhebung mit dunkler Zusatzmarkierung im bestehenden Moderations-Stylesheet. Hover, Tastaturfokus und deaktivierte Bedienelemente behalten ihre getrennten Zustände. Die UI wartet weiterhin auf die autoritative Speicherbestätigung; eine vorauseilende Rückmeldung der Präsentation ist keine lokale Schreibbestätigung.
+
 ## Persistenz, Rechte und Rückweg
 
 Additive Migration `20261204100000_bingo_event_operations`: `game_drafts.public_id` als eindeutige positive SERIAL-ID, `eventreihen.veranstaltungsort` und `game_public_events.image_url` nullable. Bestehende UUIDs, Kartenzeilen und Beziehungen werden nicht verändert. Der Reihenort ist eine neue optionale Bingo-Vorgabe; die bestehende PubQuiz-Ortslogik bleibt eigenständig. Reservierungslink, Bild und Beschreibung verwenden die vorhandene öffentliche Inhaltsauflösung; eine eigene Bingo-Beschreibung ersetzt die Reihenbeschreibung, ein leeres Feld erbt sie.

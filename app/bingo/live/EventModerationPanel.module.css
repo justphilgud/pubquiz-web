@@ -11,6 +11,9 @@
 
 .root .danger:not(:disabled){color:#fecaca;border-color:#f87171}
 
+/* A confirmed media selection remains distinct from hover and keyboard focus. */
+.root :is([aria-label="Pixelsteuerung"],[aria-label="Audiosteuerung"]) button[aria-pressed="true"]:not(:disabled){background:var(--bingo-pink);color:var(--bingo-ink);border-color:var(--bingo-pink);box-shadow:inset 0 -3px 0 currentColor}
+
 .root .card .hit{background:var(--bingo-pink);color:var(--bingo-ink)}
 
 /* Fixed letter rows, large entry and chronological check history. */

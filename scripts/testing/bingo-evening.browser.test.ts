@@ -16,6 +16,7 @@ test('Bingo workstation, editable history, seven Full-HD colour schemes and ten 
  import WinnerRoundSlide from './app/bingo/live/WinnerRoundSlide';import Audience from './app/bingo/live/AudienceClient';import Framing from './app/bingo/CeremonyControls';import Board from './app/bingo/live/BingoBoard';import Panel from './app/bingo/live/EventModerationPanel';import Ceremony from './app/rendering/ceremony/CeremonySlide';import Preparation from './app/bingo/preparation/PreparationPanel';import CeremonyEditor from './app/bingo/CeremonyEditor';
  import{getPresentationTemplate}from'./app/rendering/templateRegistry';import{generateCard,evaluateCard}from'./app/bingo/core/cards';
  import{applyEventRunEvent,initialEventRun,currentEventRound,blockingCalls}from'./app/bingo/live/eventRun';import{defaultCeremony}from'./app/rendering/ceremony/ceremony';
+ import MatchingModeration from './app/bingo/live/MatchingModeration';import moderationStyles from './app/bingo/live/EventModerationPanel.module.css';import{PHIL_GUD}from'./app/branding/philGud';
  const root=createRoot(document.getElementById('app')),id=n=>'00000000-0000-4000-8000-'+String(n).padStart(12,'0');
  const t=getPresentationTemplate('lovd-ungegoogelt'),design={version:1,templateId:'lovd-ungegoogelt',name:'LOVD',config:{version:1,tokens:t.tokens,design:t.design,surfaces:{presentation:t.variant,answerForm:'BRANDED',moderation:'BRANDED'}}};
  const card={...generateCard(id(900),()=>0),code:'BG-SYNTHETIC-001',shortCode:'A-001',ordinal:1};let mount=0,seq=100,ceremony=defaultCeremony(),state,blockedTheme=false;
@@ -49,6 +50,7 @@ test('Bingo workstation, editable history, seven Full-HD colour schemes and ten 
  window.setSelect=(select,value)=>flushSync(()=>{select.value=value;select.dispatchEvent(new Event('change',{bubbles:true}));});
  window.showWinner=(place,shown=false,remount=false)=>flushSync(()=>root.render(<div key={remount?'reload'+place:place} style={{height:'100dvh'}}><WinnerRoundSlide data={{place,prize:['Reisegutschein','Abendessen','Überraschung'][place-1],...(shown?{result:{cardCode:'A-001',nickname:'Agatha',revealKey:place}}:{})}}/></div>));
  window.errors=[];window.onerror=m=>window.errors.push(m);window.showModeration();
+ window.showPixelControls=(stage=2,disabled=false)=>{const sources=['pixel_stage_1_image','pixel_stage_2_image','pixel_stage_3_image','pixel_original_image'].map((variant,i)=>({questionId:99,revision:'a'.repeat(64),mediaId:i+1,variant,kind:'IMAGE',assetId:id(80+i)})),entry={number:1,text:'Private answer',keepNumber:false,sameText:false,answerKey:'custom',presentation:{kind:'MEDIA',source:sources[1]},pixelSources:sources};flushSync(()=>root.render(<div className={moderationStyles.root} style={{'--bingo-pink':PHIL_GUD.colors.pink,'--bingo-ink':PHIL_GUD.colors.ink,'--bingo-paper':PHIL_GUD.colors.paper,'--bingo-yellow':PHIL_GUD.colors.yellow}}><MatchingModeration gameId={id(2)} runId={id(1)} number={null} entry={entry} drawId={id(100)} publication="HIDDEN" revealed={false} disabled={disabled} special={true} playback={{id:id(101),drawId:id(100),action:'REPLAY',pixelStage:stage}} onCommand={command=>{window.lastPixelCommand=command;window.showPixelControls(command.pixelStage);}}/></div>));};
  `;
  const bundle=await build({stdin:{contents:source,resolveDir:process.cwd(),loader:'tsx'},bundle:true,write:false,platform:'browser',format:'iife',outdir:'out',loader:{'.css':'local-css'},define:{'process.env.NODE_ENV':'"production"','process.env':'{}'},plugins:[{name:'synthetic-boundaries',setup(b){
   b.onResolve({filter:/^(next\/link|next\/navigation)$/},a=>({path:a.path,namespace:'test'}));
@@ -276,6 +278,14 @@ test('Bingo workstation, editable history, seven Full-HD colour schemes and ten 
   assert.equal(await evaluate('window.prepCommands.at(-1)?.roundId'),'00000000-0000-4000-8000-000000000003');
   assert.ok((await evaluate('window.lastConfirmation') as string).includes('Runde A wirklich löschen?'));
 
+  await evaluate('window.showPixelControls()');
+  for(const label of ['Stufe 3','Stufe 1','Originalbild anzeigen','Stufe 2']){
+   await evaluate(`[...document.querySelectorAll('[aria-label="Pixelsteuerung"] button')].find(e=>e.textContent===${JSON.stringify(label)}).click()`);
+   const selected=await evaluate(`(()=>{const buttons=[...document.querySelectorAll('[aria-label="Pixelsteuerung"] button')],active=buttons.find(e=>e.getAttribute('aria-pressed')==='true'),style=getComputedStyle(active);return {label:active.textContent,background:style.backgroundColor,underline:style.boxShadow,otherPink:buttons.filter(e=>e!==active).some(e=>getComputedStyle(e).backgroundColor===style.backgroundColor)}})()`) as {label:string;background:string;underline:string;otherPink:boolean};
+   assert.equal(selected.label,label);assert.equal(selected.background,'rgb(246, 196, 220)');assert.match(selected.underline,/inset/);assert.equal(selected.otherPink,false);
+   assert.equal(await evaluate('window.lastPixelCommand.drawId'),'00000000-0000-4000-8000-000000000100');
+  }
+  await shot('pixel-selected-control');await evaluate('window.showPixelControls(2,true)');assert.equal(await evaluate(`[...document.querySelectorAll('[aria-label="Pixelsteuerung"] button')].every(e=>e.disabled&&getComputedStyle(e).backgroundColor!=='rgb(246, 196, 220)')`),true);
   assert.deepEqual(await evaluate('window.errors'),[]);
  }finally{socket?.close();browser.kill();if(browser.exitCode===null)await new Promise(r=>browser.once('exit',r));await new Promise<void>(r=>server.close(()=>r()));rmSync(profile,{recursive:true,force:true,maxRetries:10,retryDelay:100});}
 });

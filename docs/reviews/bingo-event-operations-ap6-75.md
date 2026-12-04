@@ -12,6 +12,8 @@ Alle 75 aktuellen Einträge sind einschließlich Fragenreferenz und Präsentatio
 
 Die kompakte Tabelle zeigt Datei-IDs und Slots. Vollständige Dateinamen, Fragetexte und Template-Codes stehen anschließend in den aufklappbaren Zeilen sowie ohne Abkürzungen in der CSV. „Wie Druck“ bedeutet einen exakt identischen aktuellen Zuordnungstext.
 
+Die Dateiliste bezeichnet gespeicherte Medienreferenzen. Die 45 tatsächlich ausgewählten Bingo-Dateisnapshots sind binär vorhanden und SHA-geprüft. Nicht ausgewählte externe Quelldateien wurden nicht zusätzlich heruntergeladen; ihre aktuelle externe Erreichbarkeit ist damit nicht bestätigt.
+
 | Zahl | Gedruckter Kartenbegriff | Aktuelle Beschriftung | Frage / Template | Interpret (gespeichert) | Songtitel | Vorhandene Dateien / Quelle | Wirksame Richtung | Vorlage identisch |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | Earth, Wind & Fire | Wie Druck | #1917 · Musik rückwärts | Earth, Wind & Fire | September | #902 (music_original_audio), #903 (music_reverse_audio) | vorwärts | ja |
