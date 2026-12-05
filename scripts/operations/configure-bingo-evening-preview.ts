@@ -18,7 +18,7 @@ export function safePreviewConfigurationFailure(error: unknown) {
 }
 
 export function centralPreviewAuthVariable(branch: string, metadata: Variable[], create = () => randomBytes(48).toString('base64url')) {
-  assert.ok(['codex/bingo-central-content','codex/bingloeckchen-preparation','codex/bingo-event-operations'].includes(branch));
+  assert.ok(['codex/bingo-central-content','codex/bingloeckchen-preparation','codex/bingo-event-operations','codex/bingloeckchen-live-test'].includes(branch));
   const existing = metadata.filter(v => v.key === 'AUTH_SECRET' && v.gitBranch === branch);
   assert.ok(existing.length <= 1, 'PREVIEW_AUTH_AMBIGUOUS');
   if (existing.length) {
@@ -80,7 +80,7 @@ async function main() {
     const response = await request(base + "&decrypt=false");
     return Array.isArray(response) ? response : response.envs;
   };
-  const central=['codex/bingo-central-content','codex/bingloeckchen-preparation','codex/bingo-event-operations'].includes(review.branch);
+  const central=['codex/bingo-central-content','codex/bingloeckchen-preparation','codex/bingo-event-operations','codex/bingloeckchen-live-test'].includes(review.branch);
   const own = (variable: Variable) => variable.gitBranch === review.branch && (keys.includes(variable.key)||central&&variable.key==='AUTH_SECRET');
   configurationStage = "READ_ENVIRONMENT_METADATA";
   const before = await read();

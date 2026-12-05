@@ -104,6 +104,17 @@ export async function readMatchingEntry(tx:Tx,gameId:string,ref:FrozenMatching,n
  const [row]=await tx.$queryRaw<{entry:MatchingEntry}[]>`SELECT config->'entries'->(${number-1}::int) AS entry FROM pubquiz.bingo_term_sets WHERE id=${ref.id}::uuid AND game_id=${gameId}::uuid AND config_hash=${ref.hash}`;
  if(!row?.entry||row.entry.number!==number)throw new MatchingError('Die eingefrorene Zuordnung fehlt.');return row.entry;
 }
+export async function readModerationMatching(tx:Tx,gameId:string,ref:FrozenMatching,number:number,drawn:readonly number[]){
+ const [row]=await tx.$queryRaw<{entry:MatchingEntry;terms:Record<number,string>}[]>`
+   SELECT config->'entries'->(${number-1}::int) AS entry,
+     (SELECT coalesce(jsonb_object_agg(value->>'number',value->>'text'),'{}'::jsonb)
+       FROM jsonb_array_elements(config->'entries') AS entries(value)
+       WHERE (value->>'number')::int=ANY(${[...drawn]}::int[])) AS terms
+   FROM pubquiz.bingo_term_sets
+   WHERE id=${ref.id}::uuid AND game_id=${gameId}::uuid AND config_hash=${ref.hash}`;
+ if(!row?.entry||row.entry.number!==number)throw new MatchingError('Die eingefrorene Zuordnung fehlt.');
+ return row;
+}
 export async function readMatchingAsset(userId:number,gameId:string,id:string,range?:string|null){assertUuid(id);return prisma.$transaction(async tx=>{
  await preparationContext(tx,userId,gameId);
  const [row]=await tx.$queryRaw<{size:number;content_type:string;sha256:string;actual_sha256:string}[]>`SELECT octet_length(content) AS size,content_type,sha256,encode(sha256(content),'hex') AS actual_sha256 FROM pubquiz.bingo_matching_assets WHERE id=${id}::uuid AND (game_id=${gameId}::uuid OR EXISTS(SELECT 1 FROM pubquiz.bingo_term_sets s WHERE s.game_id=${gameId}::uuid AND (s.config @> ${JSON.stringify({entries:[{presentation:{kind:'MEDIA',source:{assetId:id.toLowerCase()}}}]})}::jsonb OR s.config @> ${JSON.stringify({entries:[{pixelSources:[{assetId:id.toLowerCase()}]}]})}::jsonb)))`;

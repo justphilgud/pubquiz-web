@@ -10,7 +10,7 @@ import type { StoredCard } from '../preparation/policy';
 import type { EventCommand } from './eventRun';
 import type { Claim } from '../core/round';
 import type { Draw } from '../core/round';
-import {CheckIcon,ArrowUturnLeftIcon,EllipsisHorizontalIcon} from '@heroicons/react/24/outline';
+import {CheckIcon,EllipsisHorizontalIcon} from '@heroicons/react/24/outline';
 import type {ReactNode} from 'react';
 import styles from './EventModerationPanel.module.css';
 
@@ -31,13 +31,12 @@ export default function CardChecksPanel({gameId,runId,checks,cards,draws,claims,
     </div>{decks}</div>
     {wildcard&&numeric&&<p className={styles.hint}>Runde 00: Die Wildcard wird für die aktuelle Runde geprüft. Ihr Inhalt muss genau passen.</p>}
     {message&&<p role="alert">{message}</p>}
-    <p className={styles.hint}>Gültige neue Gewinne werden sofort erfasst. Erneute Prüfungen bleiben im Verlauf; derselbe Gewinn zählt nur einmal.</p>
     <p className={styles.legend}><span data-result="0">✕ Kein Bingo</span><span data-result="1">✓ Bingo</span><span data-result="2">✓✓ Doppel</span><span data-result="3">★ Triple</span></p>
     <div className={styles.checkScroll} tabIndex={0} aria-label="Gespeicherte Kartenprüfungen"><ol className={styles.checkGrid}>{groups.map(history=>{
       const check=history.at(-1)!,card=cards.find(c=>c.id===check.cardId);if(!card)return null;
       const result=checkResult(checkEvaluation(check,card,draws)),claim=claims.find(c=>c.id===check.id)??[...claims].reverse().find(c=>c.cardId===check.cardId&&c.decisions.at(-1)?.action==='CONFIRM'),decision=claim?.decisions.at(-1);
       const status=claim?.needsReview?'Nachprüfung':decision?.method==='MANUAL'?'Manuell anerkannt':decision?{CONFIRM:'Gewinn erfasst',REJECT:'Kein Gewinn erfasst',REVOKE:'Rückgängig gemacht'}[decision.action]:'Kein Gewinn erfasst';
-      return <li key={check.cardId} data-result={result.level}><div className={styles.checkHeading}><strong>{card.shortCode??card.code}</strong><button aria-label={`${card.shortCode??card.code}: Prüfungen und Entscheidung`} onClick={()=>{setManualReason('');setManualStage('BINGO');setSelected(check.cardId);}}><EllipsisHorizontalIcon aria-hidden="true"/></button></div><Link href={`/bingo/${gameId}/pruefungen/${check.id}?run=${runId}`} target="_blank" rel="noopener"><span>{result.label}</span><small>{result.lines} Linien · Ziehung {check.throughPosition}</small></Link><small>{status}{tickets?.some(t=>t.cardId===card.id&&t.valid)?` · Lose ${tickets.filter(t=>t.cardId===card.id&&t.valid).map(t=>t.number).join(', ')}`:null}{history.length>1?` · ${history.length} Prüfungen`:''}</small>{decision?.action==='CONFIRM'&&onNickname&&<WinnerNickname name={nicknames?.[card.id]??''} disabled={disabled} onSave={name=>onNickname(card.id,name)}/>} {decision?.action==='CONFIRM'&&<button disabled={disabled} aria-label={`${card.shortCode??card.code}: Gewinn rückgängig machen`} onClick={()=>onDecision({kind:'undoCheck',checkId:claim!.id})}><ArrowUturnLeftIcon aria-hidden="true"/>Rückgängig</button>}</li>;
+      return <li key={check.cardId} data-result={result.level}><div className={styles.checkHeading}><strong>{card.shortCode??card.code}</strong><button aria-label={`${card.shortCode??card.code}: Prüfungen und Entscheidung`} onClick={()=>{setManualReason('');setManualStage('BINGO');setSelected(check.cardId);}}><EllipsisHorizontalIcon aria-hidden="true"/></button></div><Link href={`/bingo/${gameId}/pruefungen/${check.id}?run=${runId}`} target="_blank" rel="noopener"><span>{result.label}</span><small>{result.lines} Linien · Ziehung {check.throughPosition}</small></Link><small>{status}{tickets?.some(t=>t.cardId===card.id&&t.valid)?` · Lose ${tickets.filter(t=>t.cardId===card.id&&t.valid).map(t=>t.number).join(', ')}`:null}{history.length>1?` · ${history.length} Prüfungen`:''}</small>{decision?.action==='CONFIRM'&&onNickname&&<WinnerNickname name={nicknames?.[card.id]??''} disabled={disabled} onSave={name=>onNickname(card.id,name)}/>}</li>;
     })}</ol></div>
     {selected&&(()=>{
       const history=groups.find(g=>g[0].cardId===selected);if(!history)return null;
