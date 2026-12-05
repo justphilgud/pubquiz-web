@@ -4,7 +4,7 @@ import {createHash} from 'node:crypto';
 import {PrismaClient} from '@/app/generated/prisma/client';
 import {PrismaPg} from '@prisma/adapter-pg';
 async function main(){
- assert.equal(process.env.DEPLOYMENT_ENV,'preview');assert.equal(process.env.DEPLOYMENT_BRANCH,'codex/bingo-event-operations');
+ assert.equal(process.env.DEPLOYMENT_ENV,'preview');assert.ok(['codex/bingo-event-operations','codex/bingloeckchen-live-test'].includes(process.env.DEPLOYMENT_BRANCH??''));
  const url=new URL(process.env.DATABASE_URL!);assert.equal(url.pathname,'/bingo_evening_review');assert.ok(['ep-holy-term-baa881iq-pooler.c-8.eu-central-1.aws.neon.tech','ep-holy-term-baa881iq.c-8.eu-central-1.aws.neon.tech'].includes(url.hostname));
  const out='.artifacts/bingo-event-operations-preview',fixture=JSON.parse(readFileSync(out+'/fixture.json','utf8'));assert.equal(fixture.sha,process.env.DEPLOYMENT_SHA);
  const prisma=new PrismaClient({adapter:new PrismaPg({connectionString:url.toString()})});
@@ -14,6 +14,14 @@ async function main(){
   const central=await prisma.bingo_round_templates.findUniqueOrThrow({where:{id:fixture.templateId}}),config=central.config as {entries:{number:number;text:string;initialPixelStage?:number}[]};
   assert.equal(config.entries.length,90);for(const entry of config.entries)assert.equal(entry.text,'QA Kartenbegriff '+entry.number);
   assert.equal(config.entries[3].initialPixelStage,1);assert.equal(config.entries[4].initialPixelStage,2);
+  if(process.env.DEPLOYMENT_BRANCH==='codex/bingloeckchen-live-test'){
+   const report=JSON.parse(readFileSync(out+'/report.json','utf8'));
+   assert.equal(report.status,'PASS');assert.equal(report.sha,fixture.sha);
+   const runs=await prisma.bingo_live_runs.findMany({where:{game_id:fixture.gameId}});
+   assert.equal(runs.length,1);assert.equal(runs[0].status,'ENDED');
+   writeFileSync(out+'/integrity.json',JSON.stringify({status:'PASS',sha:fixture.sha,cardRowsAndCodesUnchanged:true,productionWrites:0},null,2));
+   return;
+  }
   const runs=await prisma.bingo_live_runs.findMany({where:{game_id:fixture.gameId},orderBy:{started_at:'asc'},select:{id:true,status:true}});assert.equal(runs.length,2);assert.ok(runs.every(r=>r.status==='ENDED'));
   const reset=await prisma.$queryRaw<{n:number}[]>`SELECT count(*)::int AS n FROM pubquiz.bingo_live_events WHERE run_id=${runs[0].id}::uuid AND command#>>'{input,command,kind}'='reset'`;assert.equal(reset[0].n,1);
   writeFileSync(out+'/integrity.json',JSON.stringify({status:'PASS',sha:fixture.sha,scope:'new synthetic event only',cards:cards.length,cardsSha256:hash,cardRowsAndCodesUnchanged:true,allNinetyLabelsUnchanged:true,initialStagesPreserved:true,runs:2,firstRunResetJournalEvents:1,preparedForReview:true,ap6QuestionsCreated:0,productionWrites:0},null,2));

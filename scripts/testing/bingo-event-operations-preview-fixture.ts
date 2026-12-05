@@ -7,20 +7,21 @@ import {createRequire} from 'node:module';
 import {Prisma,PrismaClient} from '@/app/generated/prisma/client';
 import {PrismaPg} from '@prisma/adapter-pg';
 import {initialMatchingEntries,pixelVariants,type MatchingSet,type MatchingSource} from '@/app/bingo/preparation/matching';
+import {defaultCeremony} from '@/app/rendering/ceremony/ceremony';
 import {previewFixtureError} from './preview-fixture-error';
 import {isSafeTemplateAssetReference} from '@/app/rendering/presentationTemplates/presentationTemplateAssets';
 let phase='CONTEXT';
 const out='.artifacts/bingo-event-operations-preview';
 async function main(){
- assert.equal(process.env.DEPLOYMENT_ENV,'preview');assert.equal(process.env.DEPLOYMENT_BRANCH,'codex/bingo-event-operations');
+ assert.equal(process.env.DEPLOYMENT_ENV,'preview');assert.ok(['codex/bingo-event-operations','codex/bingloeckchen-live-test'].includes(process.env.DEPLOYMENT_BRANCH??''));
  const url=new URL(process.env.DATABASE_URL!);
  assert.equal(url.pathname,'/bingo_evening_review');assert.ok(['ep-holy-term-baa881iq-pooler.c-8.eu-central-1.aws.neon.tech','ep-holy-term-baa881iq.c-8.eu-central-1.aws.neon.tech'].includes(url.hostname));
  const account=JSON.parse(process.env.BINGO_EVENING_ACCOUNTS!);assert.ok(account.email.endsWith('@example.invalid'));
  const prisma=new PrismaClient({adapter:new PrismaPg({connectionString:url.toString()}),transactionOptions:{timeout:60000}});
  try{
-  const bundle=await build({stdin:{contents:"export * as permissions from './app/roles/roleAssignments.server';export * as creation from './app/bingo/eventCreation.server';export * as games from './app/games/gameDraftRepository.server';export * as prep from './app/bingo/preparation/repository.server';export * as sources from './app/bingo/matching/source.server';export * as matching from './app/bingo/matching/repository.server';export * as content from './app/bingo/content/repository.server';export * as links from './app/bingo/content/links.server';",resolveDir:process.cwd()},bundle:true,write:false,platform:'node',format:'cjs',packages:'external',plugins:[{name:'synthetic-review',setup(b){b.onResolve({filter:/^(server-only|@\/app\/lib\/prisma|@\/app\/generated\/prisma\/client)$/},a=>({path:a.path,namespace:'fixture'}));b.onLoad({filter:/.*/,namespace:'fixture'},a=>({contents:a.path==='server-only'?'':a.path.includes('generated')?'export const Prisma=globalThis.prismaRuntime;':'export const prisma=globalThis.fixture;'}));}}]});
+  const bundle=await build({stdin:{contents:"export * as permissions from './app/roles/roleAssignments.server';export * as creation from './app/bingo/eventCreation.server';export * as games from './app/games/gameDraftRepository.server';export * as prep from './app/bingo/preparation/repository.server';export * as sources from './app/bingo/matching/source.server';export * as matching from './app/bingo/matching/repository.server';export * as content from './app/bingo/content/repository.server';export * as links from './app/bingo/content/links.server';export * as ceremony from './app/bingo/ceremonyRepository.server';",resolveDir:process.cwd()},bundle:true,write:false,platform:'node',format:'cjs',packages:'external',plugins:[{name:'synthetic-review',setup(b){b.onResolve({filter:/^(server-only|@\/app\/lib\/prisma|@\/app\/generated\/prisma\/client)$/},a=>({path:a.path,namespace:'fixture'}));b.onLoad({filter:/.*/,namespace:'fixture'},a=>({contents:a.path==='server-only'?'':a.path.includes('generated')?'export const Prisma=globalThis.prismaRuntime;':'export const prisma=globalThis.fixture;'}));}}]});
   const runtime={exports:{}};new Function('module','exports','require','globalThis',bundle.outputFiles[0].text)(runtime,runtime.exports,createRequire(import.meta.url),Object.assign(Object.create(globalThis),{fixture:prisma,prismaRuntime:Prisma}));
-  const api=runtime.exports as {permissions:typeof import('@/app/roles/roleAssignments.server');creation:typeof import('@/app/bingo/eventCreation.server');games:typeof import('@/app/games/gameDraftRepository.server');prep:typeof import('@/app/bingo/preparation/repository.server');sources:typeof import('@/app/bingo/matching/source.server');matching:typeof import('@/app/bingo/matching/repository.server');content:typeof import('@/app/bingo/content/repository.server');links:typeof import('@/app/bingo/content/links.server')};
+  const api=runtime.exports as {permissions:typeof import('@/app/roles/roleAssignments.server');creation:typeof import('@/app/bingo/eventCreation.server');games:typeof import('@/app/games/gameDraftRepository.server');prep:typeof import('@/app/bingo/preparation/repository.server');sources:typeof import('@/app/bingo/matching/source.server');matching:typeof import('@/app/bingo/matching/repository.server');content:typeof import('@/app/bingo/content/repository.server');links:typeof import('@/app/bingo/content/links.server');ceremony:typeof import('@/app/bingo/ceremonyRepository.server')};
   phase='EXISTING_SYNTHETIC_ACCOUNT';
   const user=await prisma.users.findUniqueOrThrow({where:{email:account.email}});
   const actor=await api.permissions.getActorPermissions(user.id,prisma);assert.ok(isAdministrator(actor),'Existing synthetic account must already be a global administrator; no role is added');
@@ -55,6 +56,10 @@ async function main(){
   await api.matching.writeMatching(user.id,{gameId:game.id,roundId:round.id,templateId:template.id,revision:0,config});
   await api.links.saveContentAssignment(user.id,{templateId:template.id,templateRevision:1,gameId:game.id,roundId:round.id});
   for(const r of prep.rounds){const current=await api.prep.readPreparation(user.id,game.id);await api.prep.writePreparation(user.id,{gameId:game.id,expectedSeriesId:series.id,revision:current.revision,operation:'generate',roundId:r.id,count:12,requestId:randomUUID()});}
+  if(process.env.DEPLOYMENT_BRANCH==='codex/bingloeckchen-live-test'){
+   const ceremony=defaultCeremony();
+   await api.ceremony.writeCeremony(user.id,game.id,ceremony.revision,{kind:'configure',config:{...ceremony.config,prizes:['QA Hauptpreis','QA Silber','QA Bronze']}});
+  }
   const previewOrigin=process.env.BINGO_EVENING_PREVIEW_URL;assert.match(previewOrigin??'',/^https:\/\/pubquiz-[a-z0-9]+-just-phil-gud\.vercel\.app$/);
   // Live design snapshots accept local or managed Blob assets, never an arbitrary
   // Preview URL. The public calendar image is an independent HTTP override.

@@ -9,9 +9,10 @@ import os from 'node:os';
 import {spawn} from 'node:child_process';
 import {randomUUID} from 'node:crypto';
 import {waitForChromeEndpoint} from './chrome-endpoint.ts';
+import {exerciseCr06} from './bingo-cr06-preview.browser.mjs';
 import {startPreviewHeaderProxy} from './preview-header-proxy.ts';
 
-assert.equal(process.env.DEPLOYMENT_ENV,'preview');assert.equal(process.env.DEPLOYMENT_BRANCH,'codex/bingo-event-operations');
+assert.equal(process.env.DEPLOYMENT_ENV,'preview');assert.ok(['codex/bingo-event-operations','codex/bingloeckchen-live-test'].includes(process.env.DEPLOYMENT_BRANCH??''));
 const origin=process.env.BINGO_EVENING_PREVIEW_URL;
 assert.match(origin??'',/^https:\/\/pubquiz-[a-z0-9]+-just-phil-gud\.vercel\.app$/);
 const out='.artifacts/bingo-event-operations-preview',fixture=JSON.parse(fs.readFileSync(`${out}/fixture.json`,'utf8')),account=JSON.parse(process.env.BINGO_EVENING_ACCOUNTS);
@@ -72,6 +73,10 @@ try{
   await evaluate(s,`(()=>{const e=document.querySelector(${JSON.stringify(selector)});Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(e,${JSON.stringify(value)});e.dispatchEvent(new Event('input',{bubbles:true}));})()`);
  };
  const shot=async(name,targetSession=s)=>{await call('Page.bringToFront',{},targetSession);await evaluate(targetSession,'new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))');const image=await call('Page.captureScreenshot',{format:'png',captureBeyondViewport:false},targetSession);fs.writeFileSync(`${out}/${name}.png`,Buffer.from(image.data,'base64'));};
+ if(process.env.DEPLOYMENT_BRANCH==='codex/bingloeckchen-live-test'){
+  phase='CR06';
+  await exerciseCr06({assert,call,evaluate,until,click,navigate,setInput,shot,startBingo,fixture,report,s,origin,registerAudience:session=>{audienceSession=session;}});
+ }else{
  phase='NAVIGATION_AND_TEAMS';
  assert.equal(await evaluate(s,'!!document.querySelector("#game-teams")'),false);
  assert.equal(await evaluate(s,'document.body.innerText.includes("Kalenderangaben speichern")'),false);
@@ -211,6 +216,7 @@ try{
  await navigate(`/bingo?series=${fixture.seriesId}`);
  await until(()=>evaluate(s,`[...document.querySelectorAll('article')].some(e=>e.innerText.includes(${JSON.stringify(fixture.title)})&&e.innerText.includes('Vorbereitung')&&!e.innerText.includes('Beendet'))`),'reset overview is prepared');await shot('reset-overview-prepared');
  await navigate(`/bingo/${fixture.publicId}/karten`);await until(()=>evaluate(s,'document.body.innerText.includes("Karten und PDF")'),'numeric cards path');report.lightProfileEvidence=await evaluate(s,`(()=>{const b=document.querySelector('.profile-menu-trigger');return {background:getComputedStyle(b).backgroundColor,arrow:getComputedStyle(b.querySelector('svg')).color}})()`);assert.deepEqual(report.lightProfileEvidence,{background:'rgb(0, 0, 0)',arrow:'rgb(255, 255, 255)'});await shot('numeric-card-navigation');
+ }
  assert.deepEqual(transport.state.errors,[]);assert.equal(transport.state.denied,0);assert.deepEqual(errors,[]);assert.deepEqual(report.softFailures,[]);report.status='PASS';
 }catch(error){
  report.status='FAIL';report.error=error.message;report.phase=phase;
