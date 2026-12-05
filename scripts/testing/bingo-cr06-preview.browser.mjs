@@ -64,7 +64,7 @@ export async function exerciseCr06({assert,call,evaluate,until,click,navigate,se
  const secondModerator=await newWindow(moderation);
  await Promise.all([stageCard(s,card),stageCard(secondModerator,card)]);
  await Promise.all([submitCard(s),submitCard(secondModerator)]);
- await until(async()=>(await live()).state.checks.length===2,'two independent card requests recorded');
+ await until(async()=>((await live()).state.checks?.length??0)===2,'two independent card requests recorded');
  let state=await live();
  assert.equal(state.raffle.count,3);
  assert.deepEqual(state.raffle.entries.map(ticket=>ticket.number),[1,2,3]);
@@ -77,7 +77,7 @@ export async function exerciseCr06({assert,call,evaluate,until,click,navigate,se
  await navigate(moderation);
  await stageCard(s,card);
  await submitCard(s);
- await until(async()=>(await live()).state.checks.length===3,'recheck after reload recorded');
+ await until(async()=>((await live()).state.checks?.length??0)===3,'recheck after reload recorded');
  assert.equal((await live()).raffle.count,3);
  await shot('cr06-three-lines-one-card');
  report.checks.push('Two independent browser requests on one card recorded exactly three different lines, with timestamps and names. Reload and another check created no further tickets.');
