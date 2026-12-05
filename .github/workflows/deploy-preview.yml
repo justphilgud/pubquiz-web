@@ -456,7 +456,7 @@ jobs:
         if: github.ref == 'refs/heads/codex/bingo-event-operations' || github.ref == 'refs/heads/codex/bingloeckchen-live-test'
         run: node --import tsx scripts/testing/bingo-event-operations-preview-verify.ts
       - name: Upload event-operations acceptance evidence
-        if: always() && github.ref == 'refs/heads/codex/bingo-event-operations'
+        if: always() && (github.ref == 'refs/heads/codex/bingo-event-operations' || github.ref == 'refs/heads/codex/bingloeckchen-live-test')
         uses: actions/upload-artifact@v4
         with:
           name: bingo-event-operations-acceptance
