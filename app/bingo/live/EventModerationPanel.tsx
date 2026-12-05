@@ -65,7 +65,7 @@ export default function EventModerationPanel({initial}:{initial:EventModerationV
  const live=data.live,round=live?currentEventRound(live.state):null;
  const targetWarning=Boolean(live&&round?.status==='OPEN'&&round.draws.length>=round.plannedDraws&&!live.state.acknowledgedTargets?.includes(round.id));
  const historyTerms=live?.round.terms&&round?Object.fromEntries(round.draws.map(draw=>[draw.number,termFor(live.round.terms!,draw.number)])):live?.matchingDrawTerms;
- const stats=useMemo(()=>bingoStatistics(live?.cards??[],round?.draws??[],round?.claims.filter(claim=>live?.state.checks?.some(check=>check.id===claim.id))??[],live?.raffle.entries.filter(ticket=>ticket.roundId===round?.id)),[live?.cards,live?.state.checks,live?.raffle.entries,round?.id,round?.draws,round?.claims]);
+ const stats=useMemo(()=>bingoStatistics(live?.cards??[],round?.draws??[],round?.claims.filter(claim=>live?.state.checks?.some(check=>check.id===claim.id))??[],live?.raffle.entries.filter(ticket=>ticket.roundId===round?.id)),[live,round]);
  const numeric=parseNumberInput(number),validNumber=numeric!==null&&!round?.draws.some(d=>d.number===numeric);
  const active=live?.state.run.status==='RUNNING'&&!live.between&&(!live.state.presentation||live.state.presentation==='PLAY'),ended=live?.state.run.status==='ENDED';
  const disabled=!connected||data.archived,callPending=[...busy].some(key=>key.startsWith('call-'));
