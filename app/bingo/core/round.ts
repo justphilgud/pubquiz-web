@@ -67,7 +67,7 @@ export function isConfirmed(claim: Claim): boolean {
 }
 
 /** Geometric decision only. Issuance/participation eligibility must be checked by the later service. */
-export function decideClaim(round: BingoRound, claimId: string, card: BingoCard, decision: Decision, options: Readonly<{allowEmptyReason?: boolean}> = {}): BingoRound {
+export function decideClaim(round: BingoRound, claimId: string, card: BingoCard, decision: Decision, options: Readonly<{allowEmptyReason?: boolean;allowRepeatedStage?: boolean}> = {}): BingoRound {
   requireId(decision.id);
   if(decision.method!==undefined&&(decision.method!=='MANUAL'||decision.action!=='CONFIRM'))throw new Error('INVALID_DECISION');
   if(decision.method==='MANUAL')requireId(decision.reason);
@@ -79,7 +79,7 @@ export function decideClaim(round: BingoRound, claimId: string, card: BingoCard,
   const evaluation = evaluateClaim(round, claim, card);
   if (decision.action === "CONFIRM") {
     if (decision.method!=='MANUAL'&&!evaluation.stages.includes(claim.stage)) throw new Error("CLAIM_NOT_COVERED");
-    if (round.claims.some(c => c.id !== claim.id && c.cardId === claim.cardId && c.stage === claim.stage && isConfirmed(c))) throw new Error("ALREADY_CONFIRMED");
+    if (!options.allowRepeatedStage && round.claims.some(c => c.id !== claim.id && c.cardId === claim.cardId && c.stage === claim.stage && isConfirmed(c))) throw new Error("ALREADY_CONFIRMED");
   } else if (decision.action === "REVOKE") {
     if (!isConfirmed(claim)) throw new Error("CLAIM_NOT_CONFIRMED");
   } else if (isConfirmed(claim)) throw new Error("REVOKE_REQUIRED");
@@ -89,7 +89,7 @@ export function decideClaim(round: BingoRound, claimId: string, card: BingoCard,
 /** Correction retains identity/order. Existing confirmations are retained and flagged, never silently revoked. */
 export function correctDraw(
   round: BingoRound, drawId: string, number: number, change: Readonly<{ id: string; reason: string }>, cards: readonly BingoCard[],
-  options: Readonly<{ allowEmptyReason?: boolean }> = {},
+  options: Readonly<{ allowEmptyReason?: boolean;allowRepeatedStage?: boolean }> = {},
 ): Readonly<{ round: BingoRound; change: Correction }> {
   requireNumber(number);
   requireId(change.id);

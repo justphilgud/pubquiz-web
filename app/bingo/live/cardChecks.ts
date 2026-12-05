@@ -14,7 +14,7 @@ export function checkEvaluation(check: CardCheck, card: BingoCard, draws: readon
   if (card.id !== check.cardId) throw Error('CARD_OR_CALL_NOT_FOUND');
   return evaluateCard(card.cells, draws.slice(0, check.throughPosition).map(d => d.number));
 }
-/** First-check order, one tile per round/card, append-only repeat history. */
+/** Latest-check order, one tile per round/card, append-only repeat history. */
 export function groupChecks(checks: readonly CardCheck[]) {
   const groups = new Map<string, CardCheck[]>();
   for (const check of checks) {
@@ -22,5 +22,6 @@ export function groupChecks(checks: readonly CardCheck[]) {
     const group = groups.get(key) ?? [];
     group.push(check); groups.set(key, group);
   }
-  return [...groups.values()];
+  const positions = new Map(checks.map((check, index) => [check.id, index]));
+  return [...groups.values()].sort((a,b) => positions.get(b.at(-1)!.id)! - positions.get(a.at(-1)!.id)!);
 }

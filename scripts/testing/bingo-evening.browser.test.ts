@@ -120,7 +120,7 @@ test('Bingo workstation, editable history, seven Full-HD colour schemes and ten 
   await shot('moderation-25-ziehungen');
   await evaluate('window.showModeration()');
   assert.deepEqual(await evaluate(`(()=>{const decks=document.querySelector('[aria-label="Aktive Kartendecks"]');return{active:decks.textContent.includes('A-001–A-100'),future:decks.textContent.includes('B-001–B-080'),links:[...decks.querySelectorAll('a')].every(a=>a.href.includes('/karten?series=')),wide:document.querySelector('[aria-label="Live-Bingo-Wahrscheinlichkeit"]').getBoundingClientRect().width<=350};})()`),{active:true,future:false,links:true,wide:true});
-  assert.equal(await evaluate(`(()=>{const live=document.querySelector('[aria-label="Live-Bingo-Wahrscheinlichkeit"]');return live.textContent.includes('Chance bei der nächsten Ziehung')&&!live.querySelector('details')&&!document.querySelector('[aria-label="Runden und Status"]').textContent.includes('Karten vorbereitet');})()`),true);
+  assert.equal(await evaluate(`(()=>{const live=document.querySelector('[aria-label="Live-Bingo-Wahrscheinlichkeit"]');return live.textContent.includes('Chance bei der nächsten Ziehung')&&live.querySelector('details summary')?.textContent.includes('noch nicht registriert')&&!document.querySelector('[aria-label="Runden und Status"]').textContent.includes('Karten vorbereitet');})()`),true);
   await evaluate(`window.setInput(document.querySelector('[aria-label="Automatische Kartenprüfung"] input'),'A-001');document.querySelector('[aria-label="Automatische Kartenprüfung"] form').requestSubmit()`);
   await new Promise(r=>setTimeout(r,150));
   assert.equal(await evaluate(`document.querySelector('main [role="status"]').textContent`),'Bingo registriert.');

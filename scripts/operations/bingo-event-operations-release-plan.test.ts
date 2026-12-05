@@ -9,8 +9,9 @@ import {verifyFeaturePlan} from './feature-release-plan';
 import {EVENT_OPERATIONS_SQL,EVENT_OPERATIONS_MIGRATION,eventOperationsDeltaEvidence} from './bingo-event-operations-release-plan';
 
 test('only the exact additive event-operations delta is accepted; unknown SQL and schema remain blocked',()=>{
- const base='53640c9e96d1ef9f958860850ba40e046dc1b711',candidate='b'.repeat(40),before=migrationFiles(base);
- const schema=execFileSync('git',['show',`${base}:prisma/schema.prisma`],{encoding:'utf8'}),plan=JSON.parse(readFileSync('release/plan.json','utf8')),afterSchema=readFileSync('prisma/schema.prisma','utf8').replaceAll('\r\n','\n');
+ const base='53640c9e96d1ef9f958860850ba40e046dc1b711',candidate='35f4774e4262a9db2de927db8933eb1104574edf',before=migrationFiles(base);
+ const read=(revision:string,path:string)=>execFileSync('git',['show',`${revision}:${path}`],{encoding:'utf8'});
+ const schema=read(base,'prisma/schema.prisma'),plan=JSON.parse(read(candidate,'release/plan.json')),afterSchema=read(candidate,'prisma/schema.prisma');
  const after=[...before,{name:EVENT_OPERATIONS_MIGRATION,checksum:createHash('sha256').update(EVENT_OPERATIONS_SQL).digest('hex')}];
  assert.equal(readFileSync(`prisma/migrations/${EVENT_OPERATIONS_MIGRATION}/migration.sql`,'utf8').replaceAll('\r\n','\n'),EVENT_OPERATIONS_SQL);
  assert.equal(verifyFeaturePlan(plan,base,candidate,before,after,schema,afterSchema).kind,'BINGO_EVENT_OPERATIONS');

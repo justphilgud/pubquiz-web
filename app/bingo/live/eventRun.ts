@@ -9,8 +9,8 @@ import { applyLiveEvent, assertUuid, initialState, parseLiveCommand, type Call, 
 export type EventCall = Call & { roundId: string; recordedAt: number };
 export type AudioDirection = 'FORWARD'|'REVERSE';
 export type BingoPlayback = {id:string;drawId:string;action:'PLAY'|'PAUSE'|'REPLAY'|'STOP';direction?:AudioDirection;pixelStage?:1|2|3|'ORIGINAL';at:number;sequence:number;restartId:string|null;position:number};
-export type EventRunState = { wasReset?:boolean; presentation?: 'INTRO'|'ROUND_TITLE'|'PLAY'; selectedRoundId?:string; tickets?:readonly RaffleTicket[]; pendingTickets?:readonly PendingTicket[]; stageChecks?:readonly string[]; checks?: readonly CardCheck[]; playback?:BingoPlayback; revealed?:readonly string[]; version: 2; contextRevision:number; run: BingoRun; calls: readonly EventCall[]; frozen: readonly FrozenRound[] };
-export type EventCommand = {kind:'reset'} | {kind:'beginIntro'} | {kind:'showRoundTitle'} | {kind:'beginRound'} | {kind:'checkAndRecord';cardId:string;context:string;raffleVersion?:2} | {kind:'undoCheck';checkId:string} | Exclude<LiveCommand, { kind: "call" } | { kind: "correct" }> |
+export type EventRunState = { wasReset?:boolean; presentation?: 'INTRO'|'ROUND_TITLE'|'PLAY'; selectedRoundId?:string; acknowledgedTargets?:readonly string[]; tickets?:readonly RaffleTicket[]; pendingTickets?:readonly PendingTicket[]; stageChecks?:readonly string[]; checks?: readonly CardCheck[]; playback?:BingoPlayback; revealed?:readonly string[]; version: 2; contextRevision:number; run: BingoRun; calls: readonly EventCall[]; frozen: readonly FrozenRound[] };
+export type EventCommand = {kind:'reset'} | {kind:'beginIntro'} | {kind:'showRoundTitle'} | {kind:'beginRound'} | {kind:'acknowledgeTarget';roundId:string} | {kind:'checkAndRecord';cardId:string;context:string;raffleVersion?:2|3} | {kind:'undoCheck';checkId:string} | Exclude<LiveCommand, { kind: "call" } | { kind: "correct" }> |
   { kind: "call"; stage: Stage; context: string } | {kind:"check";cardId:string;context:string} | {kind:"decideCheck";checkId:string;action:"CONFIRM"|"REJECT"|"REVOKE";reason:string;manualStage?:Stage} | {kind:"reveal";drawId:string} |
   {kind:'playback';drawId:string;action:'PLAY'|'PAUSE'|'REPLAY'|'STOP';direction?:AudioDirection;pixelStage?:1|2|3|'ORIGINAL'} |
   { kind: "correct"; drawId: string; number: number; reason: string } |
@@ -20,9 +20,10 @@ export function parseEventCommand(value: unknown): EventCommand {
   if (!value || typeof value !== "object" || Array.isArray(value)) throw Error("INVALID_COMMAND");
   const r = value as Record<string, unknown>;
   if(['reset','beginIntro','showRoundTitle','beginRound'].includes(String(r.kind))){if(Object.keys(r).join()!=='kind')throw Error('INVALID_COMMAND');return r as EventCommand;}
+  if(r.kind==='acknowledgeTarget'){assertUuid(r.roundId);if(Object.keys(r).sort().join()!=='kind,roundId')throw Error('INVALID_COMMAND');return r as EventCommand;}
   if(r.kind==='undoCheck'){assertUuid(r.checkId);if(Object.keys(r).sort().join()!=='checkId,kind')throw Error('INVALID_COMMAND');return r as EventCommand;}
   if(r.kind==='decideCheck'){assertUuid(r.checkId);if(Object.keys(r).sort().join()!==('action,checkId,kind'+(Object.hasOwn(r,'manualStage')?',manualStage':'')+',reason'))throw Error('INVALID_COMMAND');if(Object.hasOwn(r,'manualStage')&&(r.action!=='CONFIRM'||!['BINGO','DOUBLE','TRIPLE'].includes(String(r.manualStage))))throw Error('INVALID_COMMAND');parseLiveCommand({kind:'decide',callId:r.checkId,action:r.action,reason:r.reason});return r as EventCommand;}
-  if(r.kind==='check'||r.kind==='checkAndRecord') {assertUuid(r.cardId);if(Object.keys(r).sort().join()!==('cardId,context,kind'+(r.kind==='checkAndRecord'&&Object.hasOwn(r,'raffleVersion')?',raffleVersion':''))||Object.hasOwn(r,'raffleVersion')&&r.raffleVersion!==2||typeof r.context!=='string'||! /^[a-f0-9]{64}$/.test(r.context))throw Error('INVALID_CALL_CONTEXT');return r as EventCommand;}
+  if(r.kind==='check'||r.kind==='checkAndRecord') {assertUuid(r.cardId);if(Object.keys(r).sort().join()!==('cardId,context,kind'+(r.kind==='checkAndRecord'&&Object.hasOwn(r,'raffleVersion')?',raffleVersion':''))||Object.hasOwn(r,'raffleVersion')&&r.raffleVersion!==2&&r.raffleVersion!==3||typeof r.context!=='string'||! /^[a-f0-9]{64}$/.test(r.context))throw Error('INVALID_CALL_CONTEXT');return r as EventCommand;}
   if(r.kind==='playback'){assertUuid(r.drawId);if(Object.keys(r).sort().join()!==('action,'+(Object.hasOwn(r,'direction')?'direction,':'')+'drawId,kind'+(Object.hasOwn(r,'pixelStage')?',pixelStage':''))||!['PLAY','PAUSE','REPLAY','STOP'].includes(String(r.action))||Object.hasOwn(r,'direction')&&(!['FORWARD','REVERSE'].includes(String(r.direction))||r.action!=='REPLAY')||Object.hasOwn(r,'pixelStage')&&(![1,2,3,'ORIGINAL'].includes(r.pixelStage as number|string)||r.action!=='REPLAY'||Object.hasOwn(r,'direction')))throw Error('INVALID_COMMAND');return r as EventCommand;}
   if(r.kind==='reveal'){assertUuid(r.drawId);if(Object.keys(r).sort().join()!=='drawId,kind')throw Error('INVALID_COMMAND');return r as EventCommand;}
   if (r.kind === "closeRound") { if (Object.keys(r).join() !== "kind") throw Error("INVALID_COMMAND"); return {kind:"closeRound"}; }
@@ -71,6 +72,11 @@ function applyEventRunEventInner(state: EventRunState, event: EventRunEvent, car
   }
   if(run.status==="ENDED")throw Error("RUN_ENDED");
   const replace=(next:typeof round):EventRunState=>({...state,run:{...run,rounds:run.rounds.map(r=>r.id===round.id?next:r)}});
+  if(c.kind==='acknowledgeTarget'){
+    if(c.roundId!==round.id||round.status!=='OPEN'||round.draws.length<round.plannedDraws)throw Error('TARGET_NOT_REACHED');
+    if(state.acknowledgedTargets?.includes(round.id))return state;
+    return {...state,acknowledgedTargets:[...(state.acknowledgedTargets??[]),round.id]};
+  }
   if(c.kind==='beginIntro') {
     if(state.presentation||state.checks?.length||run.rounds.length!==1||round.draws.length)throw Error('INVALID_PRESENTATION_TRANSITION');
     return {...state,presentation:'INTRO',run:pauseRun(run,event.at)};
@@ -91,10 +97,11 @@ function applyEventRunEventInner(state: EventRunState, event: EventRunEvent, car
     const directIds=new Set(checked.checks!.map(item=>item.id));
     const prior=round.claims.filter(claim=>directIds.has(claim.id)&&claim.cardId===card.id&&isConfirmed(claim));
     // A recheck never silently resolves an outstanding correction review.
-    if(!stage||prior.some(claim=>claim.needsReview)||prior.some(claim=>claim.stage===stage))return checked;
+    const hasNewLine=check.original.lines.some(line=>!state.tickets?.some(ticket=>ticket.roundId===round.id&&ticket.cardId===card.id&&ticket.line===line&&ticket.claimIds.some(id=>prior.some(claim=>claim.id===id))));
+    if(!stage||prior.some(claim=>claim.needsReview)||(c.raffleVersion===3?!hasNewLine:prior.some(claim=>claim.stage===stage)))return checked;
     const directRound={...round,claims:round.claims.filter(claim=>directIds.has(claim.id))};
     const claimed=recordClaim(directRound,check.id,card,stage);
-    const decided=decideClaim(claimed,check.id,card,{id:event.id,action:'CONFIRM',reason:''},{allowEmptyReason:true});
+    const decided=decideClaim(claimed,check.id,card,{id:event.id,action:'CONFIRM',reason:''},{allowEmptyReason:true,allowRepeatedStage:c.raffleVersion===3});
     const merged={...decided,claims:[...round.claims,...decided.claims.filter(claim=>!round.claims.some(old=>old.id===claim.id))]};
     return {...checked,run:{...run,rounds:run.rounds.map(item=>item.id===round.id?merged:item)},calls:[...state.calls,{id:check.id,roundId:round.id,recordedAt:check.at,stage,throughPosition:check.throughPosition,draws:check.draws,cardId:card.id}]};
   }
@@ -149,7 +156,7 @@ function applyEventRunEventInner(state: EventRunState, event: EventRunEvent, car
     if(c.manualStage&&existing&&isConfirmed(existing)&&!existing.needsReview)throw Error('ALREADY_CONFIRMED');
     const withClaim=existing?directRound:recordClaim({...directRound,draws:check.draws},check.id,card,stage);
     if(c.manualStage&&existing&&existing.stage!==c.manualStage)throw Error('CALL_STAGE_CHANGED');
-    const next=decideClaim({...withClaim,draws:round.draws},check.id,card,{id:event.id,action:c.action,reason:c.reason,...(c.manualStage?{method:'MANUAL' as const}:{})});
+    const next=decideClaim({...withClaim,draws:round.draws},check.id,card,{id:event.id,action:c.action,reason:c.reason,...(c.manualStage?{method:'MANUAL' as const}:{})},{allowRepeatedStage:Boolean(state.tickets?.some(ticket=>ticket.registeredAt!==undefined&&ticket.claimIds.includes(check.id)))});
     const merged={...next,claims:[...round.claims.map(claim=>next.claims.find(item=>item.id===claim.id)??claim),...next.claims.filter(claim=>!round.claims.some(item=>item.id===claim.id))]};
     return {...replace(merged),calls:state.calls.some(call=>call.id===check.id)?state.calls:[...state.calls,{id:check.id,roundId:round.id,recordedAt:check.at,stage,throughPosition:check.throughPosition,draws:check.draws,cardId:card.id}]};
   }
@@ -195,11 +202,11 @@ export function applyEventRunEvent(state:EventRunState,event:EventRunEvent,cards
  if(event.command.kind==='reset')return {...next,contextRevision:state.contextRevision+1};
  let tickets=next.tickets,pendingTickets=next.pendingTickets;
  const stageChecks=event.command.kind==='checkAndRecord'&&event.command.raffleVersion===2?[...(state.stageChecks??[]),event.id]:event.command.kind==='decideCheck'&&event.command.manualStage?[...new Set([...(state.stageChecks??[]),event.command.checkId])]:state.stageChecks;
- if(event.command.kind==='checkAndRecord'){const round=currentEventRound(next),claim=round.claims.find(c=>c.id===event.id),card=cards.find(c=>c.id===claim?.cardId);if(card){if(event.command.raffleVersion===2){const allocated=registerStageTicket(tickets??[],pendingTickets??[],round,event.id,card);tickets=allocated.tickets;pendingTickets=allocated.pending;}else tickets=registerTickets(tickets??[],round,event.id,card);}}
- if((event.command.kind==="decideCheck"||event.command.kind==="decide")&&event.command.action==="CONFIRM"){const id=event.command.kind==="decideCheck"?event.command.checkId:event.command.callId;const round=currentEventRound(next),claim=round.claims.find(c=>c.id===id),card=cards.find(c=>c.id===claim?.cardId);if(card){if(stageChecks?.includes(id)){const allocated=registerStageTicket(tickets??[],pendingTickets??[],round,id,card);tickets=allocated.tickets;pendingTickets=allocated.pending;}else tickets=registerTickets(tickets??[],round,id,card);}}
+ if(event.command.kind==='checkAndRecord'){const round=currentEventRound(next),claim=round.claims.find(c=>c.id===event.id),card=cards.find(c=>c.id===claim?.cardId);if(card){if(event.command.raffleVersion===2){const allocated=registerStageTicket(tickets??[],pendingTickets??[],round,event.id,card);tickets=allocated.tickets;pendingTickets=allocated.pending;}else tickets=registerTickets(tickets??[],round,event.id,card,event.command.raffleVersion===3?event.at:undefined);}}
+ if((event.command.kind==="decideCheck"||event.command.kind==="decide")&&event.command.action==="CONFIRM"){const id=event.command.kind==="decideCheck"?event.command.checkId:event.command.callId;const round=currentEventRound(next),claim=round.claims.find(c=>c.id===id),card=cards.find(c=>c.id===claim?.cardId);if(card){if(stageChecks?.includes(id)){const allocated=registerStageTicket(tickets??[],pendingTickets??[],round,id,card);tickets=allocated.tickets;pendingTickets=allocated.pending;}else tickets=registerTickets(tickets??[],round,id,card,tickets?.some(ticket=>ticket.registeredAt!==undefined&&ticket.claimIds.includes(id))?event.at:undefined);}}
  const clear=['draw','closeRound','startRound','navigateRound','showRound','end'].includes(event.command.kind)||event.command.kind==='correct'&&currentEventRound(state).draws.at(-1)?.id===event.command.drawId;
   const special=next.frozen.find(f=>f.id===currentEventRound(next).id)?.matching?.special;
  const automatic=special&&event.command.kind==='draw'?{playback:{id:event.id,drawId:event.id,action:'PLAY' as const,at:event.at,sequence:(state.playback?.sequence??0)+1,restartId:event.id,position:0}}:{};
  const paused=event.command.kind==='pause'&&state.playback?{playback:{...state.playback,id:event.id,action:'PAUSE' as const,at:event.at,sequence:state.playback.sequence+1,position:state.playback.position+(state.playback.action==='PAUSE'?0:Math.max(0,event.at-state.playback.at)/1000)}}:{};
- return {...next,...(stageChecks?{stageChecks}:{}),...(tickets?{tickets}:{}),...(pendingTickets?{pendingTickets}:{}),...(clear?{playback:undefined}:paused),...automatic,contextRevision:["call","check","checkAndRecord","undoCheck","decideCheck","identify","decide","reveal","playback"].includes(event.command.kind)?state.contextRevision:state.contextRevision+1};
+ return {...next,...(stageChecks?{stageChecks}:{}),...(tickets?{tickets}:{}),...(pendingTickets?{pendingTickets}:{}),...(clear?{playback:undefined}:paused),...automatic,contextRevision:["call","check","checkAndRecord","undoCheck","decideCheck","identify","decide","reveal","playback","acknowledgeTarget"].includes(event.command.kind)?state.contextRevision:state.contextRevision+1};
 }
