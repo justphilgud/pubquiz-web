@@ -120,7 +120,16 @@ export async function exerciseCr06({assert,call,evaluate,until,click,navigate,se
 
  report.cr06Step='winner-round';
  const drawing='[aria-label="Gewinnerrunde"] form input';
- const selectPlace=place=>click(`Platz ${place} auslosen`);
+ const selectPlace=async place=>{
+  await navigate(moderation);
+  await click(`Platz ${place} auslosen`);
+  await until(async()=>{
+   if((await read()).ceremony.winnerRound?.place===place)return true;
+   if(await evaluate(s,`document.querySelector('[aria-label="Gewinnerrunde"] [role="alert"]')?.innerText.includes('Ein anderes Fenster')`))
+    throw Error('Moderation ceremony revision conflict after reload');
+   return false;
+  },`persisted place ${place}`);
+ };
  const section=place=>`[aria-label="Gewinnerrunde Platz ${place}"]`;
  const drawWinner=async value=>{await setInput(drawing,String(value));await click('Gewinner veröffentlichen');};
  const published=async(place,code,name)=>{
