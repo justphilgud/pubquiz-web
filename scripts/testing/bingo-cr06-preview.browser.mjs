@@ -20,6 +20,10 @@ export async function exerciseCr06({assert,call,evaluate,until,click,navigate,se
   await until(()=>evaluate(s,'document.querySelector(\'[aria-label="Neue Zahl"]\')?.value===""'),'cleared draw field');
  };
  const stageCard=async(session,card)=>{
+  if(card.id===fixture.wildcard?.id){
+   await evaluate(session,`[...document.querySelectorAll('#card-checks button')].find(button=>button.textContent==='Alte / vollständige Kennung eingeben')?.click()`);
+   await until(()=>evaluate(session,`document.querySelector(${JSON.stringify(checkSelector)})?.placeholder==='Karte prüfen'`),'full wildcard identifier');
+  }
   await until(()=>evaluate(session,`(()=>{const input=document.querySelector(${JSON.stringify(checkSelector)});return !!input&&!input.disabled;})()`),'editable card identifier');
   const mode=await evaluate(session,`document.querySelector(${JSON.stringify(checkSelector)}).placeholder`);
   const code=mode==='001'?String(card.ordinal).padStart(3,'0'):card.shortCode??card.code;
@@ -41,7 +45,8 @@ export async function exerciseCr06({assert,call,evaluate,until,click,navigate,se
  await until(async()=>(await live()).state.presentation==='PLAY','first round running');
  const first=await live();
  assert.equal(first.raffle.count,0);
- const card=first.cards[0];
+ const card=fixture.wildcard;
+ assert.ok(card?.id&&card.shortCode);
  const numbers=[...new Set(card.cells.slice(0,3).flat().filter(number=>number!==null))];
  for(const number of numbers)await draw(number);
 
@@ -66,28 +71,40 @@ export async function exerciseCr06({assert,call,evaluate,until,click,navigate,se
  await shot('cr06-three-lines-one-card');
  report.checks.push('Two independent browser requests on one card recorded exactly three different lines, with timestamps and names. Reload and another check created no further tickets.');
 
- await finishRound();
- await click('Nächste Runde anzeigen');
- await click('Runde starten');
- await until(async()=>{const current=await live();return current.round.id!==first.round.id&&current.state.presentation==='PLAY';},'themed round running');
- const themed=await live();
+ const beginNextRound=async(previousRound)=>{
+  await finishRound();
+  await click('Nächste Runde anzeigen');
+  await click('Runde starten');
+  await until(async()=>{const current=await live();return current.round.id!==previousRound&&current.state.presentation==='PLAY';},'next round running');
+  return live();
+ };
+ const checkSingleLine=async(target,count,roundId)=>{
+  for(const number of target.cells[0].filter(value=>value!==null))await draw(number);
+  await stageCard(s,target);
+  await submitCard(s);
+  await until(async()=>(await live()).raffle.count===count,'round ticket recorded');
+  const current=await live();
+  assert.deepEqual(current.raffle.entries.map(ticket=>ticket.number),Array.from({length:count},(_,index)=>index+1));
+  assert.equal(current.raffle.entries.at(-1).cardId,target.id);
+  assert.equal(current.raffle.entries.at(-1).roundId,roundId);
+  return current.raffle.entries.at(-1);
+ };
+ const themed=await beginNextRound(first.round.id);
  assert.ok(themed.round.matching);
  const unnamed=themed.cards[0];
- for(const number of unnamed.cells[0].filter(value=>value!==null))await draw(number);
- await stageCard(s,unnamed);
- await submitCard(s);
- await until(async()=>(await live()).raffle.count===4,'unnamed themed ticket recorded');
- state=await live();
- assert.deepEqual(state.raffle.entries.map(ticket=>ticket.number),[1,2,3,4]);
- assert.equal(state.raffle.entries[3].cardId,unnamed.id);
- assert.equal(state.raffle.entries[3].nickname,'');
- assert.equal(state.raffle.entries[3].roundId,themed.round.id);
+ assert.equal((await checkSingleLine(unnamed,4,themed.round.id)).nickname,'');
+ const numericAgain=await beginNextRound(themed.round.id);
+ assert.equal(numericAgain.round.matching,undefined);
+ assert.equal((await checkSingleLine(card,5,numericAgain.round.id)).nickname,'Synthetische Gewinnerin');
+ const themedAgain=await beginNextRound(numericAgain.round.id);
+ assert.ok(themedAgain.round.matching);
+ await checkSingleLine(themedAgain.cards[0],6,themedAgain.round.id);
  await finishRound();
  await evaluate(s,`document.querySelector('[aria-label="Weitere Aktionen"]').parentElement.open=true`);
  await click('Event abschließen');
  await click('Bestätigen');
  await until(async()=>(await live()).state.run.status==='ENDED','event ended');
- report.checks.push('The second, themed round continued the same numbering and accepted a card with no name.');
+ report.checks.push('Four numeric and themed rounds shared one numbering sequence. The same numeric wildcard won in two rounds, and a themed card won with no name.');
 
  const drawing='[aria-label="Gewinnerrunde"] form input';
  const selectPlace=place=>click(`Platz ${place} auslosen`);
@@ -115,9 +132,9 @@ export async function exerciseCr06({assert,call,evaluate,until,click,navigate,se
  await drawWinner(4);
  await published(2,unnamed.shortCode,'');
  await selectPlace(1);
- await drawWinner(2);
+ await drawWinner(5);
  await published(1,card.shortCode,'Synthetische Gewinnerin');
- const expected=[[3,3],[2,4],[1,2]];
+ const expected=[[3,3],[2,4],[1,5]];
  const placement=async()=>(await read()).ceremony.winnerRound.results.map(entry=>[entry.place,entry.number]);
  assert.deepEqual(await placement(),expected);
  await Promise.all([navigate(moderation),navigate(presentation,audience)]);
