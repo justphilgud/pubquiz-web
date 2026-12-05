@@ -2,12 +2,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {initialEventRun,applyEventRunEvent,currentEventRound,parseEventCommand} from './eventRun';
 import {generateCard,type BingoCard} from '../core/cards';
-import {raffleEntries,registerStageTicket,type RaffleTicket} from './raffle';
+import {raffleEntries,registerStageTicket,registerTickets,raffleSummary,type RaffleTicket} from './raffle';
 import {parseTicketWithdrawals,withoutWithdrawnTickets,chooseWinnerPlace,publishWinner,parseWinnerRound,cleanWinnerName,winnerPlaces} from './winnerRound';
 import {defaultCeremony,parseCeremony,parseCeremonyConfig,winnerRoundEnabled,audienceCeremony} from '@/app/rendering/ceremony/ceremony';
+import {parseTermSet} from '../preparation/termSet';
+import {bingoStatistics} from './statistics';
 const id=(n:number)=>`00000000-0000-4000-8000-${String(n).padStart(12,'0')}`;
 const card={...generateCard(id(10),()=>0),shortCode:'A-001'},context='a'.repeat(64);
-function fixture(){let state=initialEventRun(id(1),id(2),{id:id(3),label:'Round',target:25,issued:null,seriesIds:[id(4)]},1000),seq=100;return {get state(){return state;},send(command:Parameters<typeof applyEventRunEvent>[1]['command'],cards:readonly BingoCard[]=[card]){state=applyEventRunEvent(state,{id:id(seq++),actorId:1,at:seq+2000,command},cards);}};}
+function fixture(){let state=initialEventRun(id(1),id(2),{id:id(3),label:'Round',target:25,issued:null,seriesIds:[id(4)]},1000),seq=100;return {get state(){return state;},send(command:Parameters<typeof applyEventRunEvent>[1]['command'],cards:readonly BingoCard[]=[card],frozen?:Parameters<typeof applyEventRunEvent>[1]['frozen']){state=applyEventRunEvent(state,{id:id(seq++),actorId:1,at:seq+2000,command,frozen},cards);}};}
 test('new journal discriminator allocates one stable ticket per stage, repeat/undo/history remain coherent',()=>{
  const f=fixture(),check={kind:'checkAndRecord' as const,cardId:card.id,context,raffleVersion:2 as const};
  assert.deepEqual(parseEventCommand(check),check);assert.throws(()=>parseEventCommand({...check,raffleVersion:4}));
@@ -70,6 +72,26 @@ test('line-based checks allocate simultaneous wins, preserve journal order and d
  f.send(check);
  assert.deepEqual(f.state.tickets?.map(t=>t.number),[1,2,3,4]);
  assert.equal(f.state.tickets?.at(-1)?.line,'ROW_4');
+ const firstRound=currentEventRound(f.state);
+ const occupied=Array.from({length:90},(_,i)=>({...first[0],number:i+1,cardId:id(1000+i)}));
+ const overflow=registerTickets(occupied,firstRound,first[0].claimIds[0],card,3000);
+ assert.deepEqual(overflow.slice(90).map(ticket=>ticket.number),[91,92,93]);
+ assert.equal(raffleSummary(raffleEntries(overflow,[firstRound],[card])).overCapacity,true);
+
+ f.send({kind:'closeRound'});
+ const themed={...f.state.frozen[0],id:id(5),label:'Themenbingo',terms:parseTermSet({
+  version:1,name:'Themenbingo',publication:'HIDDEN',
+  entries:Array.from({length:75},(_,i)=>({number:i+1,text:`Lösung ${i+1}`}))
+ })};
+ f.send({kind:'startRound',roundId:themed.id,preparationRevision:0},[card],themed);
+ for(const n of card.cells[0])if(n!==null)f.send({kind:'draw',number:n});
+ assert.deepEqual(bingoStatistics([card],currentEventRound(f.state).draws).openCardIds,[card.id]);
+ f.send(check);
+ const current=currentEventRound(f.state),entries=raffleEntries(f.state.tickets!,f.state.run.rounds,[card]);
+ assert.deepEqual(entries.map(ticket=>ticket.number),[1,2,3,4,5]);
+ assert.equal(entries.at(-1)?.roundId,themed.id);
+ assert.deepEqual(bingoStatistics([card],current.draws,current.claims,entries.filter(ticket=>ticket.roundId===current.id)).openCardIds,[]);
+
 });
 
 test('draw target acknowledgement is round-scoped and does not prevent continuing',()=>{
@@ -81,4 +103,11 @@ test('draw target acknowledgement is round-scoped and does not prevent continuin
  f.send({kind:'draw',number:2});
  assert.deepEqual(f.state.acknowledgedTargets,[id(3)]);
  assert.equal(currentEventRound(f.state).draws.length,2);
+ f.send({kind:'closeRound'});
+ const next={...f.state.frozen[0],id:id(5)};
+ f.send({kind:'startRound',roundId:next.id,preparationRevision:0},[card],next);
+ f.send({kind:'target',number:1});
+ f.send({kind:'draw',number:1});
+ f.send({kind:'acknowledgeTarget',roundId:next.id});
+ assert.deepEqual(f.state.acknowledgedTargets,[id(3),id(5)]);
 });
