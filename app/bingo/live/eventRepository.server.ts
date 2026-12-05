@@ -25,7 +25,7 @@ import {activeElapsedMs} from "../core/run";
 import {applyEventRunEvent,assertCurrentEventCommand,blockingCalls,callContextData,currentEventRound,initialEventRun,parseEventCommand,type EventCommand} from "./eventRun";
 import {parseRoundSnapshot} from "./roundSnapshot";
 import {readPreparation} from "../preparation/readPreparation.server";
-import {frozenMatching,readMatchingEntry,audienceMatching} from '../matching/repository.server';
+import {frozenMatching,readMatchingEntry,readModerationMatching,audienceMatching} from '../matching/repository.server';
 type Tx=Prisma.TransactionClient;
 type Row={id:string;game_id:string;round_id:string;eventreihe_id:number;status:string;revision:number;started_at:Date;round_snapshot:unknown;design_snapshot:SharedDesign;audience_key:string;start_request_hash:string};
 
@@ -231,8 +231,8 @@ export async function readEventModeration(userId:number,gameId:string,runId?:str
   const frozenDecks=row?await tx.$queryRaw<{roundId:string;id:string;code:string;count:number;firstOrdinal?:number;lastOrdinal?:number;prefix?:number;wildcard?:boolean;publicFirst?:string|null;publicLast?:string|null}[]>`SELECT rc.round_id AS "roundId",s.id,s.code,count(*)::int AS count,min(c.ordinal)::int AS "firstOrdinal",max(c.ordinal)::int AS "lastOrdinal",l.prefix,min(c.public_code) AS "publicFirst",max(c.public_code) AS "publicLast",EXISTS(SELECT 1 FROM pubquiz.bingo_wildcard_series w WHERE w.series_id=s.id) AS wildcard FROM pubquiz.bingo_event_round_cards rc JOIN pubquiz.bingo_card_series s ON s.id=rc.series_id JOIN pubquiz.bingo_cards c ON c.id=rc.card_id JOIN pubquiz.bingo_series_labels l ON l.series_id=s.id WHERE rc.run_id=${row.id}::uuid AND rc.game_id=${gameId}::uuid GROUP BY rc.round_id,s.id,s.code,l.prefix ORDER BY rc.round_id,s.code`:[];
   const next=plan.find(p=>!loaded?.state.frozen.some(r=>r.id===p.round_id));
   const matching=round&&loaded?.state.frozen.find(f=>f.id===round.id)?.matching,last=round?.draws.at(-1);
-  const matchingEntry=matching&&last?await readMatchingEntry(tx,gameId,matching,last.number):null;
-  const matchingDrawTerms=matching&&round?.draws.length?(await tx.$queryRaw<{terms:Record<number,string>}[]>`SELECT coalesce(jsonb_object_agg(entry->>'number',entry->>'text'),'{}'::jsonb) AS terms FROM pubquiz.bingo_term_sets s CROSS JOIN LATERAL jsonb_array_elements(s.config->'entries') AS entries(entry) WHERE s.id=${matching.id}::uuid AND s.game_id=${gameId}::uuid AND s.config_hash=${matching.hash} AND (entry->>'number')::int=ANY(${round.draws.map(draw=>draw.number)}::int[])`)[0].terms:{};
+  const matchingHistory=matching&&last&&round?await readModerationMatching(tx,gameId,matching,last.number,round.draws.map(draw=>draw.number)):null;
+  const matchingEntry=matchingHistory?.entry??null,matchingDrawTerms=matchingHistory?.terms??{};
   const pageRound=rounds.find(r=>r.id===next?.round_id)??rounds.find(r=>!loaded?.state.frozen.some(f=>f.id===r.id));
   const ceremony=await readCeremony(tx,gameId);
   const raffle=loaded?withoutWithdrawnTickets(raffleEntries(loaded.state.tickets??[],loaded.state.run.rounds,[...[...loaded.cardsByRound.values()].flat(),...loaded.checkCards],loaded.state.checks?.map(c=>c.id)??[]),ceremony.ticketWithdrawals,row!.id):[];
