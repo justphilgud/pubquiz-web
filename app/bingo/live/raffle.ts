@@ -1,21 +1,21 @@
 import {evaluateClaim,isConfirmed,type BingoRound} from '../core/round';
 import type {BingoCard,LineId,Stage} from '../core/cards';
 
-export type RaffleTicket = {number:number;roundId:string;cardId:string;line:LineId|null;claimIds:string[];stage?:Stage};
+export type RaffleTicket = {number:number;roundId:string;cardId:string;line:LineId|null;claimIds:string[];stage?:Stage;registeredAt?:number};
 export type RaffleEntry = RaffleTicket & {valid:boolean;needsReview:boolean;blocksDraw?:boolean};
 const stageSize={BINGO:1,DOUBLE:2,TRIPLE:3} as const;
 /** Stable allocation order follows confirmed journal events, never ball numbers. */
-export function registerTickets(tickets:readonly RaffleTicket[],round:BingoRound,claimId:string,card:BingoCard):RaffleTicket[] {
+export function registerTickets(tickets:readonly RaffleTicket[],round:BingoRound,claimId:string,card:BingoCard, registeredAt?:number):RaffleTicket[] {
   const claim=round.claims.find(c=>c.id===claimId);
   if(!claim||!isConfirmed(claim))return [...tickets];
   const achieved=evaluateClaim(round,claim,card).lines;
   const prior=tickets.filter(t=>t.roundId===round.id&&t.cardId===card.id&&t.line!==null&&achieved.includes(t.line)).map(t=>t.line).filter((line):line is LineId=>line!==null);
-  const lines=[...new Set([...prior,...achieved])].slice(0,stageSize[claim.stage]);
+  const lines=registeredAt===undefined?[...new Set([...prior,...achieved])].slice(0,stageSize[claim.stage]):achieved;
   const next=tickets.map(t=>({...t,claimIds:[...t.claimIds]}));
   for(const line of lines){
     const existing=next.find(t=>t.roundId===round.id&&t.cardId===card.id&&t.line===line);
     if(existing){if(!existing.claimIds.includes(claimId))existing.claimIds.push(claimId);}
-    else next.push({number:next.length+1,roundId:round.id,cardId:card.id,line,claimIds:[claimId]});
+    else next.push({number:next.length+1,roundId:round.id,cardId:card.id,line,claimIds:[claimId],...(registeredAt===undefined?{}:{registeredAt})});
   }
   return next;
 }

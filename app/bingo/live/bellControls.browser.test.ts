@@ -31,7 +31,8 @@ test('Bingo checks: compact responsive grid/history, mobile containment, fresh i
   check([...grid.querySelectorAll('a')].every(a=>a.target==='_blank'),'card snapshots open separately');
   const input=document.querySelector('input');set(input,'unknown');flushSync(()=>input.form.requestSubmit());await wait(()=>document.querySelector('[role=alert]'));check(grid.children.length===32,'unknown does not register');
   set(input,'a-001');flushSync(()=>input.form.requestSubmit());await wait(()=>input.value===''&&document.activeElement===input);check(grid.children.length===32,'repeat is grouped, input ready and focused');
-  flushSync(()=>tiles[0].querySelector('button').click());await wait(()=>document.querySelector('[aria-label="Ausgewählte Kartenprüfung"]'));
+  check(grid.firstElementChild===tiles.at(-1),'rechecked card moves to the first tile');
+  flushSync(()=>grid.firstElementChild.querySelector('button').click());await wait(()=>document.querySelector('[aria-label="Ausgewählte Kartenprüfung"]'));
   const detail=document.querySelector('[aria-label="Ausgewählte Kartenprüfung"]');check(detail.querySelectorAll('a').length===2,'both original/repeat snapshots retained');
   check(!detail.querySelector('input[name=reason]'),'no reason field');flushSync(()=>[...detail.querySelectorAll('button')].find(b=>b.textContent==='Rückgängig').click());check(choice?.kind==='undoCheck'&&choice.checkId==='c0','undo uses original confirmed check without confirmation');
   const initial=document.getElementById('clock').innerText;await wait(()=>document.getElementById('clock').innerText!==initial);
