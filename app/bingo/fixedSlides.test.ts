@@ -16,6 +16,14 @@ test('live fixed slides use retained asset routes without weakening persisted de
  const html=renderToStaticMarkup(createElement(BingoFixedSlide,{state,title:'Bingo',design,assetBase:base}));
  assert.ok(html.includes(`src="${base}/logo"`));assert.ok(html.includes(`${base}/body`));assert.ok(html.includes(`${base}/display`));assert.match(html,/data-phil-gud-template="true"/);assert.match(html,/booking-slide/);assert.equal(JSON.stringify(design),before);
 });
+test('LOVD Bingo shows Bingo in the intro and footer without changing the saved theme',()=>{
+ const template=getPresentationTemplate('lovd-ungegoogelt')!;
+ const design={version:1 as const,templateId:template.id,name:'LOVD',config:{version:1 as const,tokens:template.tokens,design:template.design,surfaces:{presentation:template.variant,moderation:'BRANDED' as const,answerForm:'BRANDED' as const}}};
+ const html=renderToStaticMarkup(createElement(BingoFixedSlide,{state:defaultCeremony(),title:'Binglöckchen',design}));
+ assert.match(html,/presentation-editorial-intro-title">Bingo</);
+ assert.match(html,/<span>LOVD Bingo<\/span>/);
+ assert.equal(design.config.design.occasion.eventTitle,'LOVD PubQuiz');
+});
 test('legacy slides are adapted without a persistence write or truncation',()=>{
  const c=defaultCeremony().config;c.waiting='x'.repeat(3990);const before=JSON.stringify(c);
  assert.equal(ceremonyFixedSlide(c,'waiting','Bingo').body,c.waiting);

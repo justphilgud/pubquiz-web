@@ -17,6 +17,7 @@ test("Quiz and Bingo use the same fixed-slide canvas, booking layout and scannab
  const source=String.raw`import React from 'react';import{createRoot}from'react-dom/client';import{flushSync}from'react-dom';
 import jsQR from 'jsqr';
 import Bingo from './app/bingo/live/BingoFixedSlide';
+import GrandFinale from './app/bingo/live/GrandFinaleSlide';
 import Quiz from './app/rendering/presentation/PresentationSlideRenderer';
 import{buildPresentationQualityFixture}from'./app/rendering/presentation/presentationQualityFixtures';
 import{defaultCeremony,CEREMONY_SLIDES}from'./app/rendering/ceremony/ceremony';
@@ -26,6 +27,7 @@ import{getPresentationTemplate}from'./app/rendering/templateRegistry';
 import{resolveQuizTheme}from'./app/rendering/theme/quizTheme';
 import{toRuntimePresentationTemplate,toRuntimeAnswerFormTemplate}from'./app/rendering/presentationTemplates/presentationTemplate';
 const root=createRoot(document.getElementById('app'));
+window.renderGrandFinale=()=>flushSync(()=>root.render(<GrandFinale/>));
 window.renderCase=async(id,kind,style,withAudio=false)=>{
  const t=getPresentationTemplate(style),managed={id:t.id,name:t.displayName,config:{version:1,tokens:t.tokens,design:t.design,surfaces:{presentation:t.variant,moderation:'BRANDED',answerForm:'BRANDED'}}};
  const design={version:1,templateId:t.id,name:managed.name,config:managed.config},title='Binglöckchen',state={...defaultCeremony(),slide:id,revealCount:3};
@@ -139,6 +141,13 @@ window.measureCase=async()=>{
      for(let attempt=0;attempt<100;attempt++){if(await evaluate('!!document.querySelector(\'[aria-label="Verbleibende Intro-Musik"]\')'))break;await new Promise(r=>setTimeout(r,30));}
      assert.equal(await evaluate('document.querySelector(\'[aria-label="Verbleibende Intro-Musik"]\')?.textContent'),'00:02',kind+' actual intro music duration');
     }
+    await evaluate('window.renderGrandFinale()');
+    assert.equal(await evaluate('document.querySelector("h1").textContent'),'Grand Finale');
+    assert.equal(await evaluate('document.querySelector("section p").textContent'),'Verlosung der drei Hauptpreise unter allen Bingos der Runden 1–6');
+    assert.equal(await evaluate('document.querySelectorAll("[data-podium-friend]").length'),5);
+    assert.equal(await evaluate('getComputedStyle(document.querySelector("[data-podium-friend=gudi]")).animationName'),'podium-dance-gudi');
+    await call('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]},sessionId);
+    assert.equal(await evaluate('getComputedStyle(document.querySelector("[data-podium-friend=gudi]")).animationName'),'none');
     assert.deepEqual(await evaluate('window.__errors'),[]);
     writeFileSync(out+'/report.json',JSON.stringify({status:'PASS',additionalQuizLayouts:20,layoutGuardNegative:true,results},null,2));
 

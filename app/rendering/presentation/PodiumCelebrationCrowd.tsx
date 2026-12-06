@@ -49,7 +49,7 @@ export function PodiumCelebrationCrowd({
 }: {
   phase: PodiumCelebrationPhase;
   burstKey: number;
-  onRocketEnd: (event: AnimationEvent<HTMLSpanElement>) => void;
+  onRocketEnd?: (event: AnimationEvent<HTMLSpanElement>) => void;
 }) {
   const confettiRank = phase === "rank3-reveal" ? 3 : phase === "rank2-reveal" ? 2 : phase === "winner" ? 1 : null;
 
