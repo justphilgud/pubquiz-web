@@ -4,7 +4,7 @@ import {samePrintedCardTerms} from '../preparation/cardTerms';
 import {pixelSource} from '../preparation/matching';
 import {specialAudience} from './specialAudience';
 import {needsAudioReversal} from './audioDirection';
-import {outroConfig,CEREMONY_SLIDES,ceremonyAt,audienceCeremony} from '@/app/rendering/ceremony/ceremony';
+import {outroConfig,CEREMONY_SLIDES,ceremonyAt,audienceCeremony,winnerRoundEnabled} from '@/app/rendering/ceremony/ceremony';
 import {readCeremony} from "../ceremonyRepository.server";
 import {raffleEntries,raffleSummary} from "./raffle";
 import {MAX_BINGO_ROUNDS,roundColor} from "../roundColors";
@@ -266,6 +266,11 @@ export async function readEventAudience(userId:number,key:string){
   const frozen=state.frozen.find(f=>f.id===round.id)!,last=round.draws.at(-1),matching=frozen.matching;
   const between=round.status==='CLOSED'&&state.run.status!=='ENDED';
   const position=await plannedRoundNumber(tx,row.id,round.id);
+  const outro=outroConfig(ceremony.config);
+  const firstOutroSlide=CEREMONY_SLIDES.find(slide=>slide.phase==='OUTRO'&&slide.id!=='raffle'&&outro.enabled.includes(slide.id));
+  const grandFinale=position===6&&ceremony.slide!==null&&ceremony.slide===firstOutroSlide?.id
+    &&ceremony.winnerRound?.runId!==row.id&&winnerRoundEnabled(ceremony.config)
+    &&ceremony.config.prizes.slice(0,3).filter(prize=>prize.trim()).length===3;
   const [following]=between?await tx.$queryRaw<{label:string}[]>`
    SELECT r.label
    FROM pubquiz.bingo_event_round_plan p JOIN pubquiz.bingo_rounds r ON r.id=p.round_id
@@ -277,7 +282,7 @@ export async function readEventAudience(userId:number,key:string){
   const entry=matching&&last&&!between?await readMatchingEntry(tx,row.game_id,matching,last.number):null;
   const special=matching?.special?specialAudience(matching.special,round.draws.length,entry,row.game_id,state.playback):undefined;
   const content=!special&&entry?{...audienceMatching(entry,state.revealed?.includes(last!.id)??false,matching!.publication,row.game_id,state.playback?.pixelStage),reverse:entry.presentation.kind==='MEDIA'&&!!entry.presentation.source&&needsAudioReversal(entry.presentation.source.variant,state.playback?.direction)}:undefined;
-  return {presentation:state.presentation,themed:Boolean(frozen.terms||frozen.matching),eventTitle,winnerRound:publicWinnerRound(ceremony,row.id),ceremony:audienceCeremony({...ceremonyAt(ceremony),raffleNumber:ceremony.revealCount>=2?ceremony.raffleNumber:null}),winner,roundColor:frozen.color,id:row.id,revision:row.revision,startedAt:row.started_at.getTime(),status:state.wasReset?'PREPARED' as const:state.run.status,roundNumber:position,label:state.frozen.find(f=>f.id===round.id)!.label,
+  return {presentation:state.presentation,themed:Boolean(frozen.terms||frozen.matching),eventTitle,grandFinale,winnerRound:publicWinnerRound(ceremony,row.id),ceremony:audienceCeremony({...ceremonyAt(ceremony),raffleNumber:ceremony.revealCount>=2?ceremony.raffleNumber:null}),winner,roundColor:frozen.color,id:row.id,revision:row.revision,startedAt:row.started_at.getTime(),status:state.wasReset?'PREPARED' as const:state.run.status,roundNumber:position,label:state.frozen.find(f=>f.id===round.id)!.label,
    ...(special?{special}:{}),termMode:Boolean(state.frozen.find(f=>f.id===round.id)?.terms),labels:Object.fromEntries(round.draws.map(draw=>{const terms=state.frozen.find(f=>f.id===round.id)?.terms;return [draw.number,terms?publishedTerm(terms,draw.number,true,state.revealed?.includes(draw.id)??false):null];}).filter(([,text])=>text!==null)),
    ...(content?{content}:{}),serverAt:Math.max(await clock(tx),state.playback?.at??0),playback:special?undefined:state.playback,target:round.plannedDraws,draws:special?[]:round.draws,design:row.design_snapshot,assetBase:`/api/bingo/presentation/${row.audience_key}/assets`,
    phase:between?"BETWEEN" as const:undefined,

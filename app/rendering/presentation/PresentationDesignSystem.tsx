@@ -186,10 +186,12 @@ export function PresentationDesignBackdrop({
   theme,
   images,
   storybookComposition = null,
+  editorialIntroTitle = "PUBQUIZ",
 }: {
   theme: ResolvedQuizTheme;
   images: readonly TemplateAssetReference[];
   storybookComposition?: StorybookComposition | null;
+  editorialIntroTitle?: string;
 }) {
   const decorativeImages = theme.design.composition.decoration === "NONE"
     ? []
@@ -228,7 +230,7 @@ export function PresentationDesignBackdrop({
         {theme.identity.logoUrl && (
           <img data-template-asset-role="LOGO" data-logo-framing="lovd-wordmark" src={theme.identity.logoUrl} alt="" className="presentation-editorial-intro-logo" />
         )}
-        <span className="presentation-editorial-intro-title">PUBQUIZ</span>
+        <span className="presentation-editorial-intro-title">{editorialIntroTitle}</span>
         <span className="presentation-editorial-intro-collaboration">{theme.design.occasion.extraText || "LOVD × Phil Gud"}</span>
       </div>
     );
