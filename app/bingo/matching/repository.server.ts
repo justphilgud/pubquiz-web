@@ -130,6 +130,6 @@ export function audienceMatching(entry:MatchingEntry,revealed:boolean,publicatio
  if(entry.presentation.kind==='SPEECH')return {kind:'SPEECH' as const,speech:entry.presentation.source.speech,...(revealed?{answer:printedMatchingText(entry)}:{})};
  if(entry.presentation.kind==='TEXT')return {kind:'TEXT' as const,text:publication==='HIDDEN'&&!revealed?'Verdeckt':entry.presentation.text};
  const primary=entry.presentation.source;
- const source=primary?.variant.startsWith('pixel_stage_')?pixelSource(entry,pixelStage??entry.initialPixelStage??2):primary;if(!source?.assetId)throw new MatchingError('Gespeichertes Medium fehlt.');
+ const source=primary?.variant.startsWith('pixel_stage_')?(pixelStage?pixelSource(entry,pixelStage):null)??pixelSource(entry):primary;if(!source?.assetId)throw new MatchingError('Gespeichertes Medium fehlt.');
  return {kind:source.kind,url:`/api/bingo/matching/${gameId}/assets/${source.assetId}`,...(revealed&&pixelStage!=='ORIGINAL'?{answer:printedMatchingText(entry)}:{})};
 }

@@ -1,7 +1,8 @@
 import {resetSuccessor} from './resetSuccessor.server';
 import {withoutWithdrawnTickets} from './winnerRound';
 import {samePrintedCardTerms} from '../preparation/cardTerms';
-import {pixelSource} from '../preparation/matching';
+import type {MatchingEntry} from '../preparation/matching';
+import {assertRoundPlayback,currentRoundMedia} from './currentRoundMedia';
 import {specialAudience} from './specialAudience';
 import {needsAudioReversal} from './audioDirection';
 import {outroConfig,CEREMONY_SLIDES,ceremonyAt,audienceCeremony,winnerRoundEnabled} from '@/app/rendering/ceremony/ceremony';
@@ -90,6 +91,19 @@ async function load(tx:Tx,row:Row){
 async function plannedRoundNumber(tx:Tx,runId:string,roundId:string){
  return (await tx.$queryRaw<{number:number}[]>`SELECT count(*)::int AS number FROM pubquiz.bingo_event_round_plan WHERE run_id=${runId}::uuid AND position<=(SELECT position FROM pubquiz.bingo_event_round_plan WHERE run_id=${runId}::uuid AND round_id=${roundId}::uuid)`)[0].number;
 }
+/** Resolve only current media for an open round. Card terms and historic runs keep the frozen reference. */
+async function activeRoundMedia(tx:Tx,gameId:string,roundId:string,frozen:MatchingEntry,active:boolean,special:boolean){
+ if(!active)return {entry:frozen,mediaGameId:gameId};
+ const [current]=await tx.$queryRaw<{entry:MatchingEntry|null;mediaGameId:string}[]>`
+  SELECT t.config->'entries'->(${frozen.number-1}::int) AS entry,t.source_game_id AS "mediaGameId"
+  FROM pubquiz.bingo_content_assignments a
+  JOIN pubquiz.bingo_round_templates t ON t.id=a.template_id
+  JOIN pubquiz.game_drafts g ON g.id=a.game_id AND g.eventreihe_id=t.eventreihe_id
+  WHERE a.game_id=${gameId}::uuid AND a.round_id=${roundId}::uuid AND a.detached_at IS NULL AND g.archived_at IS NULL
+    AND t.config->>'version'='2'`;
+ const entry=currentRoundMedia(frozen,current?.entry??null,special);
+ return {entry,mediaGameId:entry===frozen?gameId:current?.mediaGameId??gameId};
+}
 async function freeze(tx:Tx,gameId:string,runId:string,roundId:string,at:number){
  const round=await tx.bingo_rounds.findFirst({where:{id:roundId,game_id:gameId},include:{series:true}});
  if(!round||!round.series.length)throw Error("NO_ASSIGNED_CARDS");
@@ -162,9 +176,9 @@ export async function commandEventRun(userId:number,input:{gameId:string;runId:s
   if(command.kind==='playback'){
    const ref=state.frozen.find(f=>f.id===round.id)?.matching,last=round.draws.at(-1);
    if(!ref||!last||last.id!==command.drawId)throw Error('MEDIA_CONTEXT_CHANGED');
-   const entry=await readMatchingEntry(tx,game.id,ref,last.number);if(entry.keepNumber||(entry.presentation.kind!=='MEDIA'&&entry.presentation.kind!=='SPEECH')||entry.presentation.kind==='MEDIA'&&entry.presentation.source?.kind==='IMAGE'&&!ref.special)throw Error('MEDIA_NOT_PLAYABLE');
-   if(command.pixelStage&&!pixelSource(entry,command.pixelStage)?.assetId)throw Error('PIXEL_STAGE_UNAVAILABLE');
-   if(command.direction&&(entry.presentation.kind!=='MEDIA'||!['music_original_audio','music_reverse_audio'].includes(entry.presentation.source?.variant??'')))throw Error('AUDIO_DIRECTION_UNAVAILABLE');
+   const frozen=await readMatchingEntry(tx,game.id,ref,last.number);
+   const {entry}=await activeRoundMedia(tx,game.id,round.id,frozen,round.status==='OPEN'&&state.run.status!=='ENDED',!!ref.special);
+   assertRoundPlayback(entry,command,!!ref.special);
   }
   if(command.kind==="appendRound"||command.kind==="startRound"||(command.kind==="navigateRound"||command.kind==="showRound")){
    if((await tx.bingo_preparations.findUnique({where:{game_id:game.id}}))?.revision!==command.preparationRevision)throw Error("PREPARATION_CHANGED");
@@ -232,7 +246,8 @@ export async function readEventModeration(userId:number,gameId:string,runId?:str
   const next=plan.find(p=>!loaded?.state.frozen.some(r=>r.id===p.round_id));
   const matching=round&&loaded?.state.frozen.find(f=>f.id===round.id)?.matching,last=round?.draws.at(-1);
   const matchingHistory=matching&&last&&round?await readModerationMatching(tx,gameId,matching,last.number,round.draws.map(draw=>draw.number)):null;
-  const matchingEntry=matchingHistory?.entry??null,matchingDrawTerms=matchingHistory?.terms??{};
+  const matchingEntry=matchingHistory&&round&&loaded?(await activeRoundMedia(tx,gameId,round.id,matchingHistory.entry,
+   round.status==='OPEN'&&loaded.state.run.status!=='ENDED',!!matching?.special)).entry:null,matchingDrawTerms=matchingHistory?.terms??{};
   const pageRound=rounds.find(r=>r.id===next?.round_id)??rounds.find(r=>!loaded?.state.frozen.some(f=>f.id===r.id));
   const ceremony=await readCeremony(tx,gameId);
   const raffle=loaded?withoutWithdrawnTickets(raffleEntries(loaded.state.tickets??[],loaded.state.run.rounds,[...[...loaded.cardsByRound.values()].flat(),...loaded.checkCards],loaded.state.checks?.map(c=>c.id)??[]),ceremony.ticketWithdrawals,row!.id):[];
@@ -279,9 +294,11 @@ export async function readEventAudience(userId:number,key:string){
    )
    ORDER BY p.position LIMIT 1
   `:[];
-  const entry=matching&&last&&!between?await readMatchingEntry(tx,row.game_id,matching,last.number):null;
-  const special=matching?.special?specialAudience(matching.special,round.draws.length,entry,row.game_id,state.playback):undefined;
-  const content=!special&&entry?{...audienceMatching(entry,state.revealed?.includes(last!.id)??false,matching!.publication,row.game_id,state.playback?.pixelStage),reverse:entry.presentation.kind==='MEDIA'&&!!entry.presentation.source&&needsAudioReversal(entry.presentation.source.variant,state.playback?.direction)}:undefined;
+  const frozenEntry=matching&&last&&!between?await readMatchingEntry(tx,row.game_id,matching,last.number):null;
+  const resolved=frozenEntry?await activeRoundMedia(tx,row.game_id,round.id,frozenEntry,round.status==='OPEN'&&state.run.status!=='ENDED',!!matching?.special):null;
+  const entry=resolved?.entry??null,mediaGameId=resolved?.mediaGameId??row.game_id;
+  const special=matching?.special?specialAudience(matching.special,round.draws.length,entry,mediaGameId,state.playback):undefined;
+  const content=!special&&entry?{...audienceMatching(entry,state.revealed?.includes(last!.id)??false,matching!.publication,mediaGameId,state.playback?.pixelStage),reverse:entry.presentation.kind==='MEDIA'&&!!entry.presentation.source&&needsAudioReversal(entry.presentation.source.variant,state.playback?.direction)}:undefined;
   return {presentation:state.presentation,themed:Boolean(frozen.terms||frozen.matching),eventTitle,grandFinale,winnerRound:publicWinnerRound(ceremony,row.id),ceremony:audienceCeremony({...ceremonyAt(ceremony),raffleNumber:ceremony.revealCount>=2?ceremony.raffleNumber:null}),winner,roundColor:frozen.color,id:row.id,revision:row.revision,startedAt:row.started_at.getTime(),status:state.wasReset?'PREPARED' as const:state.run.status,roundNumber:position,label:state.frozen.find(f=>f.id===round.id)!.label,
    ...(special?{special}:{}),termMode:Boolean(state.frozen.find(f=>f.id===round.id)?.terms),labels:Object.fromEntries(round.draws.map(draw=>{const terms=state.frozen.find(f=>f.id===round.id)?.terms;return [draw.number,terms?publishedTerm(terms,draw.number,true,state.revealed?.includes(draw.id)??false):null];}).filter(([,text])=>text!==null)),
    ...(content?{content}:{}),serverAt:Math.max(await clock(tx),state.playback?.at??0),playback:special?undefined:state.playback,target:round.plannedDraws,draws:special?[]:round.draws,design:row.design_snapshot,assetBase:`/api/bingo/presentation/${row.audience_key}/assets`,
