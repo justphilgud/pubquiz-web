@@ -12,11 +12,28 @@ import {preparationContext} from '../preparation/access.server';
 import {canonical,sha256} from '../preparation/printSnapshot';
 import {matchingAnswers,MatchingError,pixelVariants} from '../preparation/matching';
 import {isMediaSlotKey,getMediaSlotDefinition} from '@/app/fragen/editor/mediaSlots';
-const sourceSelect={fragen_id:true,frage:true,template_config_json:true,updated_at:true,ist_archiviert:true,freigegeben:true,gueltig_bis:true,geltungsbereich:true,created_by_user_id:true,review_status:true,eventreihen:{select:{eventreihe_id:true}},vorlage:{select:{code:true,name:true}},source_vorlage:{select:{code:true,name:true}},antwortfelder:{orderBy:{sortierung:'asc' as const},select:{antwortfeld_id:true,label:true,medien:{select:{medien_id:true,datei:true,slot_key:true,medientyp:{select:{medientyp:true}}}},loesungen:{where:{ist_akzeptiert:true},orderBy:{sortierung:'asc' as const},select:{loesung_text:true}}}},antworten:{where:{ist_richtig:true},select:{antwort_id:true,antwort:true,medien:{select:{medien_id:true,datei:true,slot_key:true,medientyp:{select:{medientyp:true}}}}}},medien:{select:{medien_id:true,datei:true,slot_key:true,medientyp:{select:{medientyp:true}}}}} satisfies Prisma.fragenSelect;
+const sourceSelect={fragen_id:true,frage:true,template_config_json:true,updated_at:true,ist_archiviert:true,freigegeben:true,gueltig_bis:true,geltungsbereich:true,created_by_user_id:true,review_status:true,eventreihen:{select:{eventreihe_id:true}},vorlage:{select:{code:true,name:true}},source_vorlage:{select:{code:true,name:true}},antwortfelder:{orderBy:[{sortierung:'asc' as const},{antwortfeld_id:'asc' as const}],select:{antwortfeld_id:true,label:true,medien:{select:{medien_id:true,datei:true,slot_key:true,medientyp:{select:{medientyp:true}}}},loesungen:{where:{ist_akzeptiert:true},orderBy:[{sortierung:'asc' as const},{loesung_id:'asc' as const}],select:{loesung_text:true}}}},antworten:{where:{ist_richtig:true},select:{antwort_id:true,antwort:true,medien:{select:{medien_id:true,datei:true,slot_key:true,medientyp:{select:{medientyp:true}}}}}},medien:{select:{medien_id:true,datei:true,slot_key:true,medientyp:{select:{medientyp:true}}}}} satisfies Prisma.fragenSelect;
 type SourceRow=Prisma.fragenGetPayload<{select:typeof sourceSelect}>;
 export function matchingMediaRows(q:SourceRow){return [...q.medien,...q.antwortfelder.flatMap(f=>f.medien),...q.antworten.flatMap(a=>a.medien)];}
+// Keep relation order out of the revision where the database does not define it.
+function sortById<T>(rows: readonly T[], id: (row: T) => number): T[] {
+ return [...rows].sort((a,b)=>id(a)-id(b));
+}
+export function matchingSourceRevision(q:SourceRow){
+ const media=(rows:SourceRow['medien'])=>sortById(rows,m=>m.medien_id);
+ return sha256(canonical({
+  ...q,
+  updated_at:q.updated_at.toISOString(),
+  gueltig_bis:q.gueltig_bis?.toISOString()??null,
+  eventreihen:sortById(q.eventreihen,e=>e.eventreihe_id),
+  medien:media(q.medien),
+  antwortfelder:q.antwortfelder.map(f=>({...f,medien:media(f.medien)})),
+  antworten:sortById(q.antworten,a=>a.antwort_id).map(a=>({...a,medien:media(a.medien)})),
+ }));
+}
 export function projectMatchingSource(q:SourceRow){
- const revision=sha256(canonical({...q,updated_at:q.updated_at.toISOString(),gueltig_bis:q.gueltig_bis?.toISOString()??null}));
+ const hasPixelStages=q.medien.some(m=>pixelVariants.some(v=>v===m.slot_key));
+ const revision=hasPixelStages?matchingSourceRevision(q):sha256(canonical({...q,updated_at:q.updated_at.toISOString(),gueltig_bis:q.gueltig_bis?.toISOString()??null}));
  const media=createQuestionMediaDraftFromStoredMedia(q.medien,q.vorlage?.code).filter(m=>m.slotKey!=='pixel_original_image'&&!m.blockedReasonCode&&m.mediaType&&m.existingMediaId&&m.url).map(m=>({id:m.existingMediaId!,kind:m.mediaType!,variant:m.slotKey}));
  for(const m of q.medien){const kind=getQuestionMediaTypeFromName(m.medientyp.medientyp);if(!kind||!m.datei||m.slot_key==='pixel_original_image'||media.some(v=>v.id===m.medien_id))continue;
   const slot=m.slot_key&&isMediaSlotKey(m.slot_key)?getMediaSlotDefinition(m.slot_key):null;
