@@ -39,10 +39,19 @@ function MatchingEditorForm({data,completenessFilter,setCompletenessFilter}:{dat
      if(!source?.variant.startsWith('pixel_stage_'))continue;
      let result=sources.get(source.questionId);
      if(!result){result=await getMatchingSource(data.gameId,source.questionId);sources.set(source.questionId,result);}
-     if(!result.success||!('id' in result.item)||result.item.revision!==source.revision)throw Error(`Kugel ${entry.number}: Quellfassung geändert oder nicht mehr berechtigt. Bitte über die Lupe neu auswählen.`);
-     const pixelSources=result.item.pixelMedia.map(m=>({questionId:source.questionId,revision:source.revision,mediaId:m.id,kind:m.kind,variant:m.variant}));
+     if(!result.success||!('id' in result.item))throw Error(`Kugel ${entry.number}: Quizquelle nicht mehr verfügbar oder berechtigt.`);
+     const current=result.item;
+     if(!current.pixelMedia.some(m=>m.id===source.mediaId&&m.kind===source.kind&&m.variant===source.variant))throw Error(`Kugel ${entry.number}: Hauptmedium geändert. Bitte über die Lupe neu auswählen.`);
+     let primary=source;
+     if(current.revision!==source.revision){
+      const retained=source.assetId?await getMatchingSource(data.gameId,source.questionId,source.assetId):null;
+      const ordered=(answers:SourceAnswer[])=>JSON.stringify([...answers].sort((a,b)=>a.key.localeCompare(b.key)));
+      if(!retained?.success||ordered(retained.item.answers)!==ordered(current.answers))throw Error(`Kugel ${entry.number}: Quellfassung geändert. Bitte über die Lupe neu auswählen.`);
+      primary={questionId:source.questionId,mediaId:source.mediaId,kind:source.kind,variant:source.variant,revision:current.revision};
+     }
+     const pixelSources=current.pixelMedia.map(m=>entry.pixelSources?.find(s=>s.assetId&&s.revision===primary.revision&&s.mediaId===m.id&&s.kind===m.kind&&s.variant===m.variant)??{questionId:source.questionId,revision:primary.revision,mediaId:m.id,kind:m.kind,variant:m.variant});
      if(!pixelSources.some(s=>s.variant==='pixel_stage_2_image'))throw Error(`Kugel ${entry.number}: Pixelstufe 2 fehlt im Fragenbestand.`);
-     replacements.set(entry.number,{...entry,pixelSources,initialPixelStage:entry.initialPixelStage??2});
+     replacements.set(entry.number,{...entry,presentation:{kind:'MEDIA',source:primary},pixelSources,initialPixelStage:entry.initialPixelStage??2});
     }
     if(!replacements.size){setMessage('Keine nummerierten Pixelaufgaben vorhanden.');return;}
     setDraft(d=>({...d,entries:d.entries.map(e=>replacements.get(e.number)??e)}));

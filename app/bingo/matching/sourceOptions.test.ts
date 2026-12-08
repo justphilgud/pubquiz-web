@@ -30,6 +30,22 @@ test('template options use fresh permissions, page metadata and preserve source-
  const compiledModule={exports:{}};
  new Function('require','module','exports','fixture',compiled.outputFiles[0].text)(createRequire(import.meta.url),compiledModule,compiledModule.exports,fixture);
  const api=compiledModule.exports as {listMatchingTemplates:(user:number,game:string)=>Promise<MatchingTemplateOption[]>;searchMatchingSources:(user:number,game:string,input:unknown)=>Promise<unknown>};
+ const {matchingSourceRevision}=compiledModule.exports as typeof import('./source.server');
+ const makeSource=(ids:number[]):Parameters<typeof matchingSourceRevision>[0]=>({
+  ...base,fragen_id:1887,frage:'Welche Figur ist gesucht?',updated_at:new Date(0),gueltig_bis:null,
+  geltungsbereich:'GLOBAL',review_status:'APPROVED',template_config_json:null,
+  eventreihen:ids.map(eventreihe_id=>({eventreihe_id})),
+  medien:ids.map(medien_id=>({medien_id,datei:`stage-${medien_id}.jpg`,slot_key:`pixel_stage_${medien_id}_image`,medientyp:{medientyp:'Bild'}})),
+  antwortfelder:[],antworten:ids.map(antwort_id=>({antwort_id,antwort:`Antwort ${antwort_id}`,medien:[]})),
+ });
+ const singleRead=makeSource([1,2,3]), batchedRead=makeSource([3,1,2]);
+ const {authorizedSource,authorizedSources}=compiledModule.exports as typeof import('./source.server');
+ const tx={fragen:{findUnique:async()=>singleRead,findMany:async()=>[batchedRead]}} as unknown as Parameters<typeof authorizedSource>[0];
+ const single=await authorizedSource(tx,7,10,1887);
+ const batch=await authorizedSources(tx,7,10,[1887]);
+ assert.equal(single.view.revision,batch.get(1887)?.view.revision);
+ batchedRead.medien[0].datei='different.jpg';
+ assert.notEqual(matchingSourceRevision(singleRead),matchingSourceRevision(batchedRead));
  const options=await api.listMatchingTemplates(7,'game');
  assert.deepEqual(options.map(o=>o.code),['__general__','base','reverse']);
  assert.equal(calls.length,2,'options after the first 200 eligible rows are retained');
