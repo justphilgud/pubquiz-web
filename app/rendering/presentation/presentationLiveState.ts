@@ -322,6 +322,11 @@ export function resolvePresentationLiveState(
   }
 
   const identity = parsePresentationSlideKey(status.slide_key ?? null);
+  const prizes = identity?.kind === "NON_QUESTION" &&
+    (identity.slideType === "preise" || identity.slideType === "PRIZES");
+  // Legacy prize sections share the intro key. Only preserve an explicit zero.
+  const sectionIntro = identity?.kind === "NON_QUESTION" &&
+    identity.slideType === "intro" && status.slide_key?.startsWith("section:");
   const podium = identity?.kind === "NON_QUESTION" &&
     (identity.slideType === "WINNER" || identity.slideType === "final");
   return {
@@ -331,7 +336,10 @@ export function resolvePresentationLiveState(
     slideKey: status.slide_key ?? null,
     slideStartedAt: serializeDate(status.slide_started_at),
     quizStartedAt: serializeDate(status.quiz_started_at),
-    revealCount: Math.max(podium ? 0 : 1, status.endstand_reveal_count ?? 1),
+    revealCount: Math.max(
+      podium || prizes || sectionIntro ? 0 : 1,
+      status.endstand_reveal_count ?? (prizes ? 0 : 1),
+    ),
     mediaOverlayActive: status.medium_overlay_aktiv ?? false,
     playbackCommand: normalizePlaybackCommand(status.audio_aktion),
     playbackCommandId: status.audio_aktion_id ?? 0,
