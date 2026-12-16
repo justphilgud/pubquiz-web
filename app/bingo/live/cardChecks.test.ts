@@ -1,3 +1,4 @@
+import {frozenCodeContext} from '../preparation/numericCardCode';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {generateCard,evaluateCard} from '../core/cards';
@@ -97,4 +98,14 @@ test('legacy confirmation does not block a fresh direct decision; only direct re
   assert.equal(blockingCalls(state),false);
   const claims=structuredClone(currentEventRound(state).claims);send({kind:'end'});
   assert.deepEqual(currentEventRound(state).claims,claims);
+});
+
+test('transferred cards use only the active frozen numeric prefix',()=>{
+ const card=(shortCode:string)=>({shortCode});
+ for(const round of [5,6]){
+  const cards=Array.from({length:120},(_,i)=>card('26-12-1-0'+round+'-'+String(i+1).padStart(3,'0')));
+  assert.deepEqual(frozenCodeContext('active',cards),{year:2026,month:12,evening:1,round_id:'active',round_number:round});
+ }
+ for(const codes of [[],['A-042'],['26-12-1-00-042'],['26-12-1-05-042','26-12-1-06-042']])
+  assert.equal(frozenCodeContext('active',codes.map(card)),null);
 });

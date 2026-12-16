@@ -165,6 +165,12 @@ Historische AP1/AP3-Daten und bestehende Druckstände bleiben erhalten.
 
 ## Numerische Kartencodes und Wildcard-Prüfung
 
+Fehlt dem Abend eine eigene Codezuordnung, ermittelt die Moderation die Vorwahl
+aus den eingefrorenen Karten der aktiven Runde. Alle regulären Karten müssen
+dieselbe numerische Vorwahl besitzen. Runde 00 bestimmt keine Vorwahl.
+Bei uneindeutigen oder historischen Codes bleibt die vollständige Eingabe aktiv.
+Der Server prüft die zusammengesetzte Kennung wie bisher.
+
 [Druckbögen und numerische Codes](bingo-sheet-workflow.md) ergänzt die Prüfung:
 neue Karten verwenden JJ-MM-A-RR-NNN; historische Kennungen bleiben lesbar.
 Eine Wildcard darf außerhalb ihres ursprünglichen Decks nur bei exakt passendem
