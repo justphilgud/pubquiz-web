@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { visiblePrizes } from "../ceremony/prizeSequence";
 
 import {
   parsePresentationSlideKey,
@@ -186,4 +187,21 @@ test("legacy status without a key still uses the bounded slide index", () => {
     resolvePresentationAudienceState({ slideKey: null }, []).kind,
     "LEGACY",
   );
+});
+
+test("prize slides acknowledge the stored count and reveal third, second, first", () => {
+  for (const slide_key of ["fixed:preise", "flow:27:PRIZES", "default:PRIZES", "section:7:intro"]) {
+    for (const count of [0, 1, 2, 3]) {
+      const state = resolvePresentationLiveState({
+        slide_index: 3, slide_key, endstand_reveal_count: count,
+      });
+      assert.equal(state.revealCount, count, slide_key);
+      assert.deepEqual(
+        visiblePrizes(["A", "B", "C"], state.revealCount).map(p => p.place),
+        [3, 2, 1].slice(0, count),
+      );
+    }
+  }
+  assert.equal(resolvePresentationLiveState({ slide_index: 3, slide_key: "fixed:preise" }).revealCount, 0);
+  assert.equal(resolvePresentationLiveState({ slide_index: 3, slide_key: "section:7:intro" }).revealCount, 1);
 });
