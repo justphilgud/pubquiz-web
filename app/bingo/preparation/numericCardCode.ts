@@ -9,3 +9,19 @@ export function numericCardCode(year:number,month:number,evening:number,round:nu
  if(!parseNumericCardCode(code))throw Error('INVALID_CARD_CODE');return code;
 }
 export const displayCardCode=(publicCode:string|null|undefined,legacy:string)=>publicCode??legacy;
+
+/** Infer only an unambiguous prefix from the active frozen deck. */
+export function frozenCodeContext(round_id:string,cards:readonly {shortCode?:string|null}[]){
+ let prefix:string|undefined;
+ for(const card of cards){
+  const code=card.shortCode??'';
+  const parsed=parseNumericCardCode(code);
+  if(!parsed)return null;
+  if(parsed.round==='00')continue;
+  if(prefix && prefix!==code.slice(0,-3))return null;
+  prefix=code.slice(0,-3);
+ }
+ if(!prefix)return null;
+ const [year,month,evening,round_number]=prefix.split('-').map(Number);
+ return {year:2000+year,month,evening,round_id,round_number};
+}
