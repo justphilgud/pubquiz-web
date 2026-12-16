@@ -689,7 +689,7 @@ export default function ModerationClient({
     if (!sponsorMoment) {
       setShowAuswertungDialog(false);
       setAuswertungDialogBereitsGezeigt(false);
-      setEndstandRevealCountLokal(isPodiumRevealSlide(nextSlide) ? 0 : 1);
+      setEndstandRevealCountLokal(isPodiumRevealSlide(nextSlide) || isPrizeSlide(nextSlide) ? 0 : 1);
       setMediumOverlayAktivLokal(false);
       setAudioLaeuft(false);
       setPlaybackCommand("stop");
