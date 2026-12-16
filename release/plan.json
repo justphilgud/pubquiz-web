@@ -1,7 +1,7 @@
 {
   "version": 1,
   "kind": "NO_DELTA",
-  "baselineSha": "8e4c0f135dba4e87397fa0fdcd9b67fccfc980db",
+  "baselineSha": "af80127138dea8ebbf1ace55c976574edd681ac7",
   "migrationCount": 88,
   "lastMigration": "20261204100000_bingo_event_operations",
   "manifestSha256": "50f99f1dd9a57f3900a473fcad1eedaf64ed254bf8b2628c6bcce4cda18f8b23",
