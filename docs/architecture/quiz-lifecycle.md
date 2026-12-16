@@ -321,3 +321,11 @@ STOPPED/PREPARATION und fehlender Status erlauben sie. Signierte Teilnahme- und
 Antwortpfade prüfen die Produktfreischaltung ebenfalls. Es gibt keine neuen
 Lifecyclezustände, keine neue Durchlaufidentität und keinen impliziten Reset.
 Details: [Rollen-/Eventartenvertrag](role-assignments.md).
+
+## Preisfolie im Intro
+
+Beim Betreten setzt die Moderation wie der Server die Anzahl sichtbarer Preise auf null.
+Die Präsentation bestätigt genau den gespeicherten Stand, auch bei null und nach einem
+Neuladen. Jeder bestätigte Weiter-Schritt zeigt einen weiteren Preis in der Reihenfolge
+3, 2, 1. Bei älteren Abschnittsfolien bleibt eine ausdrücklich gespeicherte Null erhalten.
+Testabdeckung in `presentationLiveState.test.ts` und `prizeReveal.test.tsx`.
