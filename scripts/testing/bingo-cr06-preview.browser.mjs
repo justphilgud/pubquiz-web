@@ -24,7 +24,7 @@ export async function exerciseCr06({assert,call,evaluate,until,click,navigate,se
   await until(()=>evaluate(s,'document.querySelector(\'[aria-label="Neue Zahl"]\')?.value===""'),'cleared draw field');
  };
  const stageCard=async(session,card)=>{
-  await until(()=>evaluate(session,`(()=>{if(document.querySelector('[role=dialog]'))return true;const b=[...document.querySelectorAll('button')].find(button=>button.textContent==='Bingo prüfen'&&!button.disabled);b?.click();return Boolean(b);})()`),'open check dialog');
+  await until(()=>evaluate(session,`(()=>{if(document.querySelector(${JSON.stringify(checkSelector)}))return true;const button=[...document.querySelectorAll('button')].find(item=>item.textContent==='Bingo prüfen'&&!item.disabled);button?.click();return false;})()`),'open check dialog');
   await until(()=>evaluate(session,`(()=>{
    const input=document.querySelector(${JSON.stringify(checkSelector)});
    if(!input||input.disabled)return false;
@@ -122,7 +122,13 @@ export async function exerciseCr06({assert,call,evaluate,until,click,navigate,se
 
  report.cr06Step='parallel-card-check';
  const secondModerator=await newWindow(moderation);
- await Promise.all([stageCard(s,card),stageCard(secondModerator,card)]);
+ try {
+  await Promise.all([stageCard(s,card),stageCard(secondModerator,card)]);
+ } catch(error) {
+  report.parallelCardWindows=await Promise.all([s,secondModerator].map(session=>evaluate(session,`(()=>{const dialog=document.querySelector('[role=dialog]');return {path:location.pathname,ready:document.readyState,dialog:dialog?.innerText,inputs:[...dialog?.querySelectorAll('input')??[]].map(input=>({label:input.getAttribute('aria-label'),value:input.value,disabled:input.disabled})),buttons:[...dialog?.querySelectorAll('button')??[]].map(button=>({text:button.textContent,disabled:button.disabled}))};})()`)));
+  await shot('cr06-parallel-second-failure',secondModerator);
+  throw error;
+ }
  await Promise.all([submitCard(s),submitCard(secondModerator)]);
  await until(async()=>((await live()).state.checks?.length??0)===priorChecks+2,'two independent card requests recorded');
  let state=await live();
