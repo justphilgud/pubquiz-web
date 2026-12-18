@@ -10,27 +10,38 @@ import type { StoredCard } from '../preparation/policy';
 import type { EventCommand } from './eventRun';
 import type { Claim } from '../core/round';
 import type { Draw } from '../core/round';
+import {Modal} from '@/components/ui';
 import {CheckIcon,EllipsisHorizontalIcon} from '@heroicons/react/24/outline';
 import type {ReactNode} from 'react';
 import styles from './EventModerationPanel.module.css';
 
-export default function CardChecksPanel({gameId,runId,checks,cards,draws,claims,tickets,disabled,onCheck,onDecision,codeContext,decks,nicknames,onNickname}:{nicknames?:Record<string,string>;onNickname?:(cardId:string,name:string)=>Promise<string|null>;decks?:ReactNode;codeContext?:NumericCodeContext|null;gameId:string;runId:string;checks:readonly CardCheck[];cards:readonly StoredCard[];draws:readonly Draw[];claims:readonly Claim[];tickets?:readonly {number:number;cardId:string;valid:boolean}[];onDecision:(command:Extract<EventCommand,{kind:"undoCheck"|"decideCheck"}>)=>void;disabled:boolean;onCheck:(cardId:string)=>Promise<boolean|undefined>}) {
+export default function CardChecksPanel({gameId,runId,checks,cards,draws,claims,tickets,disabled,onCheck,onDecision,codeContext,decks,nicknames,onNickname,open,onClose,operationMessage}:{open:boolean;onClose:()=>void;operationMessage:string;nicknames?:Record<string,string>;onNickname?:(cardId:string,name:string)=>Promise<string|null>;decks?:ReactNode;codeContext?:NumericCodeContext|null;gameId:string;runId:string;checks:readonly CardCheck[];cards:readonly StoredCard[];draws:readonly Draw[];claims:readonly Claim[];tickets?:readonly {number:number;cardId:string;valid:boolean}[];onDecision:(command:Extract<EventCommand,{kind:"undoCheck"|"decideCheck"}>)=>void;disabled:boolean;onCheck:(cardId:string)=>Promise<boolean|undefined>}) {
   const [code,setCode]=useState(''),[message,setMessage]=useState(''),[pending,setPending]=useState(false),[selected,setSelected]=useState<string|null>(null);
   const [manualReason,setManualReason]=useState(''),[manualStage,setManualStage]=useState<'BINGO'|'DOUBLE'|'TRIPLE'>('BINGO');
   const [wildcard,setWildcard]=useState(false),[fullCode,setFullCode]=useState(false);
   const numeric=Boolean(codeContext)&&!fullCode;
   const submittedCode=numeric?numericCheckCode(codeContext!,code,wildcard):code;
-  const input=useRef<HTMLInputElement>(null),inflight=useRef(false),focusNext=useRef(false);
-  useEffect(()=>{if(focusNext.current&&!pending&&!disabled){input.current?.focus();focusNext.current=false;}},[pending,disabled]);
+  const input=useRef<HTMLInputElement>(null),resultRef=useRef<HTMLDivElement>(null),inflight=useRef(false);
+  const [checkedCard,setCheckedCard]=useState<string|null>(null),[attempted,setAttempted]=useState(false);
+  useEffect(()=>{if(open&&!checkedCard&&!pending&&!disabled){const frame=requestAnimationFrame(()=>input.current?.focus());return()=>cancelAnimationFrame(frame);}},[open,checkedCard,fullCode,wildcard,pending,disabled]);
+  useEffect(()=>{if(open&&checkedCard&&!disabled){const frame=requestAnimationFrame(()=>{const result=resultRef.current;const name=result?.querySelector<HTMLInputElement>('form[aria-label="Gewinnername"] input');(name??result)?.focus();});return()=>cancelAnimationFrame(frame);}},[open,checkedCard,disabled]);
+  function close(){if(inflight.current)return;setCode('');setMessage('');setCheckedCard(null);setAttempted(false);setWildcard(false);setFullCode(false);onClose();}
   const groups=groupChecks(checks);
-  return <section id="card-checks" className={styles.panel} aria-label="Automatische Kartenprüfung"><h2>Karte prüfen</h2>
-    <div className={styles.checkDesk}><div><form className={styles.checkForm} onSubmit={async e=>{e.preventDefault();if(inflight.current||disabled)return;inflight.current=true;setPending(true);setMessage('');try{const result=await resolveCardCode(gameId,submittedCode);if(!result.success){setMessage(result.message);return;}if(await onCheck(result.cardId)){setCode('');focusNext.current=true;}}catch{setMessage('Prüfung fehlgeschlagen. Eingabe bleibt erhalten.');}finally{inflight.current=false;setPending(false);}}}>
-      <div>{numeric&&<CardCodeFields context={codeContext!} wildcard={wildcard} disabled={pending||disabled}/>}<label><span>{numeric?'Kartennummer (3 Ziffern)':'Vollständige Kartenkennung'}</span><input ref={input} inputMode={numeric?'numeric':'text'} pattern={numeric?'[0-9]{3}':undefined} placeholder={numeric?'001':'Karte prüfen'} required maxLength={numeric?3:64} value={code} onChange={e=>setCode(numeric?e.target.value.replace(/\D/g,''):e.target.value)} disabled={pending||disabled} autoComplete="off"/></label></div><button className={styles.call} aria-label="Karte prüfen" disabled={pending||disabled||!code.trim()}><CheckIcon aria-hidden="true"/>{pending?'Prüft …':'Prüfen'}</button>
+  const latest=checkedCard?groups.find(g=>g[0].cardId===checkedCard)?.at(-1):undefined;
+  const checked=latest?cards.find(card=>card.id===latest.cardId):undefined;
+  const evaluation=latest&&checked?checkResult(checkEvaluation(latest,checked,draws)):undefined;
+  const hasWin=checked&&claims.some(claim=>claim.cardId===checked.id&&claim.decisions.at(-1)?.action==='CONFIRM'&&!claim.needsReview);
+  return <section id="card-checks" className={styles.panel} aria-label="Automatische Kartenprüfung"><h2>Kartenprüfungen</h2>{decks}
+    <Modal open={open} title="Bingo prüfen" className={styles.dialog} onClose={close} footer={<button type="button" disabled={pending} onClick={close}>{checkedCard?'Zurück zur Zahleneingabe':'Abbrechen'}</button>}>
+    {checkedCard?<div ref={resultRef} tabIndex={-1} aria-live="polite"><h3>{checked?.shortCode??checked?.code} · {evaluation?.label??'Prüfung gespeichert'}</h3><p role="status">{operationMessage}</p>{latest&&<p>{evaluation?.lines} Gewinnlinien · Ziehung {latest.throughPosition} · <Link href={`/bingo/${gameId}/pruefungen/${latest.id}?run=${runId}`} target="_blank" rel="noopener">Karte ansehen</Link></p>}{hasWin&&checked&&onNickname&&<WinnerNickname name={nicknames?.[checked.id]??''} disabled={disabled} onSave={name=>onNickname(checked.id,name)}/>}<button type="button" disabled={disabled} onClick={()=>{setCheckedCard(null);setAttempted(false);setMessage('');}}>Weitere Karte prüfen</button></div>:<>
+    <form className={styles.checkForm} onSubmit={async e=>{e.preventDefault();if(inflight.current||disabled)return;inflight.current=true;setPending(true);setMessage('');setAttempted(false);try{const result=await resolveCardCode(gameId,submittedCode);if(!result.success){setMessage(result.message);return;}setAttempted(true);if(await onCheck(result.cardId)){setCode('');setCheckedCard(result.cardId);}}catch{setMessage('Prüfung fehlgeschlagen. Eingabe bleibt erhalten.');}finally{inflight.current=false;setPending(false);}}}>
+      <div>{numeric&&<CardCodeFields context={codeContext!} wildcard={wildcard} disabled={pending||disabled}/>}<label><span>{numeric?'Kartennummer (3 Ziffern)':'Vollständige Kartenkennung'}</span><input ref={input} inputMode={numeric?'numeric':'text'} pattern={numeric?'[0-9]{3}':undefined} placeholder={numeric?'001':'Karte prüfen'} required maxLength={numeric?3:64} value={code} onChange={e=>setCode(numeric?e.target.value.replace(/\D/g,''):e.target.value)} disabled={pending||disabled} autoComplete="off" aria-label={numeric?'Kartennummer (3 Ziffern)':'Vollständige Kartenkennung'} onKeyDown={e=>{if(e.key==='Enter'&&e.repeat)e.preventDefault();}}/></label></div><button type="submit" className={styles.call} aria-label="Prüfen und erfassen" disabled={pending||disabled||!code.trim()}><CheckIcon aria-hidden="true"/>{pending?'Prüft …':'Prüfen und erfassen'}</button>
     </form>
     {codeContext&&<div className="flex flex-wrap gap-3"><button type="button" disabled={pending||disabled} aria-pressed={wildcard} onClick={()=>{setWildcard(!wildcard);setCode('');setFullCode(false);}}>{wildcard?'Rundenkarte prüfen':'Wildcard prüfen'}</button><button type="button" disabled={pending||disabled} onClick={()=>{setFullCode(!fullCode);setCode('');}}>{fullCode?'Nur Kartennummer eingeben':'Alte / vollständige Kennung eingeben'}</button></div>}
-    </div>{decks}</div>
     {wildcard&&numeric&&<p className={styles.hint}>Runde 00: Die Wildcard wird für die aktuelle Runde geprüft. Ihr Inhalt muss genau passen.</p>}
-    {message&&<p role="alert">{message}</p>}
+    {(message||attempted&&operationMessage)&&<p role="alert">{message||operationMessage}</p>}
+    </>}
+    </Modal>
     <p className={styles.legend}><span data-result="0">✕ Kein Bingo</span><span data-result="1">✓ Bingo</span><span data-result="2">✓✓ Doppel</span><span data-result="3">★ Triple</span></p>
     <div className={styles.checkScroll} tabIndex={0} aria-label="Gespeicherte Kartenprüfungen"><ol className={styles.checkGrid}>{groups.map(history=>{
       const check=history.at(-1)!,card=cards.find(c=>c.id===check.cardId);if(!card)return null;

@@ -211,3 +211,10 @@ test('matching hydration Review branch stays pinned to its synthetic database', 
  assertValidationCode({...evening,databaseUrl:previewInput.databaseUrl},'DATABASE_HOST_MISMATCH');
  assertValidationCode({...evening,deploymentEnvironment:'production',deploymentRef:'refs/heads/main'},'ISOLATED_PREVIEW_SCOPE_MISMATCH');
 });
+
+test('V3 Preview is bound to the isolated Bingo evening database',()=>{
+ const review={...previewInput,deploymentRef:'refs/heads/codex/bingo-v3-ux',expectedDatabaseHost:BINGO_EVENING_REVIEW_DATABASE.pooledHost,expectedDatabaseName:BINGO_EVENING_REVIEW_DATABASE.name,expectedDatabaseBranch:BINGO_EVENING_REVIEW_DATABASE.endpoint,databaseUrl:'postgresql://test:test@'+BINGO_EVENING_REVIEW_DATABASE.pooledHost+'/'+BINGO_EVENING_REVIEW_DATABASE.name};
+ assert.doesNotThrow(()=>validateDeploymentEnvironment(review));
+ assertValidationCode({...previewInput,deploymentRef:review.deploymentRef},'BINGO_EVENING_REVIEW_IDENTITY_MISMATCH');
+ assertValidationCode({...review,deploymentEnvironment:'production',deploymentRef:'refs/heads/main'},'ISOLATED_PREVIEW_SCOPE_MISMATCH');
+});

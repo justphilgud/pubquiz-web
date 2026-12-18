@@ -28,17 +28,17 @@ import{resolveQuizTheme}from'./app/rendering/theme/quizTheme';
 import{toRuntimePresentationTemplate,toRuntimeAnswerFormTemplate}from'./app/rendering/presentationTemplates/presentationTemplate';
 const root=createRoot(document.getElementById('app'));
 window.renderGrandFinale=()=>flushSync(()=>root.render(<GrandFinale/>));
-window.renderCase=async(id,kind,style,withAudio=false)=>{
+window.renderCase=async(id,kind,style,withAudio=false,longPrizes=false,revealCount=3)=>{
  const t=getPresentationTemplate(style),managed={id:t.id,name:t.displayName,config:{version:1,tokens:t.tokens,design:t.design,surfaces:{presentation:t.variant,moderation:'BRANDED',answerForm:'BRANDED'}}};
- const design={version:1,templateId:t.id,name:managed.name,config:managed.config},title='Binglöckchen',state={...defaultCeremony(),slide:id,revealCount:3};
+ const design={version:1,templateId:t.id,name:managed.name,config:managed.config},title='Binglöckchen',state={...defaultCeremony(),slide:id,revealCount};
  if(withAudio)state.config.introMusicUrl='/fixture-intro.wav';
- state.config.prizes=['Ein Abendessen','Zwei Kinokarten','Eine Überraschung'];
+ state.config.prizes=longPrizes?['Goldpreis mit Wochenende und Abendessen für zwei Personen ','Silberpreis mit Gutschein und ausgewählten Spezialitäten ','Bronzepreis mit Weihnachtspaket und Veranstaltungsgutschein '].map(name=>name.repeat(6).slice(0,300)):['Ein Abendessen','Zwei Kinokarten','Eine Überraschung'];
  const config=ceremonyFixedSlide(state.config,id,title),theme=resolveQuizTheme({displayName:title,presentation:{template:toRuntimePresentationTemplate(managed),source:'EVENT_SERIES',requestedId:t.id,usedFallback:false},answerForm:{template:toRuntimeAnswerFormTemplate(managed),source:'EVENT_SERIES',requestedId:t.id,usedFallback:false}});
  const fixture=buildPresentationQualityFixture('booking',style==='phil-gud'?'PHIL_GUD':'EDITORIAL');
  const section=CEREMONY_SLIDES.filter(s=>s.id!=='raffle'&&s.phase===CEREMONY_SLIDES.find(s=>s.id===id).phase);
  fixture.quiz.intro_musik_url=withAudio?'/fixture-intro.wav':'';fixture.quiz.titel=title;fixture.quiz.intro_begruessungstitel=title;fixture.quiz.intro_preise=state.config.prizes.join('\n');fixture.quiz.intro_wartetext=config.body;fixture.quiz.intro_startzeit=config.startTime;fixture.quiz.intro_startsequenz_text=config.body;
  const slide={...fixture.slide,element:{...fixture.slide.element,type:FIXED_SLIDE_FLOW_TYPES[id],label:config.title,config,isStandard:true}};
- const props={...fixture,quiz:fixture.quiz,slide,slides:Array.from({length:section.length},()=>slide),slideIndex:section.findIndex(s=>s.id===id),slideLabel:id==='waiting'?'VOR DEM START':CEREMONY_SLIDES.find(s=>s.id===id).label,theme,displayState:{...fixture.displayState,renderMode:'DESIGN_PREVIEW',templateRevealCount:3}};
+ const props={...fixture,quiz:fixture.quiz,slide,slides:Array.from({length:section.length},()=>slide),slideIndex:section.findIndex(s=>s.id===id),slideLabel:id==='waiting'?'VOR DEM START':CEREMONY_SLIDES.find(s=>s.id===id).label,theme,displayState:{...fixture.displayState,renderMode:'DESIGN_PREVIEW',templateRevealCount:revealCount,endstandRevealCount:revealCount}};
  flushSync(()=>root.render(<div style={{height:'100vh',width:'100vw'}}>{kind==='bingo'?<Bingo state={state} title={title} design={design} preview/>:<Quiz {...props}/>}</div>));
  await new Promise(r=>setTimeout(r,60));await document.fonts.ready;
 };
@@ -120,6 +120,17 @@ window.measureCase=async()=>{
       if(id==='booking')assert.deepEqual(measurements.bingo.qr.map(q=>q.target),['https://philgud.events/']);
       if(id==='calendar'){assert.equal(measurements.bingo.qr.length,2);assert.ok(measurements.bingo.qr[0].target!.endsWith('/calendar/bingo.ics'));assert.ok(measurements.bingo.qr[1].target!.endsWith('/calendar/all.ics'));}
       results.push({width,height,style,id,measurements});
+     }
+    }
+    // Shared prize geometry: all reveal steps with long stored names and the two live themes.
+    for(const style of ['lovd-ungegoogelt','phil-gud'])for(const kind of ['quiz','bingo'])for(const [width,height] of [[1366,768],[1920,1080],[1092,614],[1536,864]]){
+     await call('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false},sessionId);
+     for(const count of [0,1,2,3]){
+      await evaluate(`window.renderCase('prizes','${kind}','${style}',false,true,${count})`);
+      const geometry=JSON.parse(String(await evaluate(`JSON.stringify((()=>{const v=document.querySelector('.presentation-content-viewport'),b=v.getBoundingClientRect(),rows=[...document.querySelectorAll('.ceremony-prize')];return {overflow:v.scrollHeight>v.clientHeight+2||v.scrollWidth>v.clientWidth+2,rows:rows.map(r=>{const box=r.getBoundingClientRect();return {visible:box.top>=b.top-1&&box.bottom<=b.bottom+1&&box.left>=b.left-1&&box.right<=b.right+1&&r.scrollHeight<=r.clientHeight+2&&r.scrollWidth<=r.clientWidth+2,revealed:r.dataset.revealed==='true'};})};})())`)));
+      if(geometry.overflow){const shot=await call('Page.captureScreenshot',{format:'png'},sessionId);writeFileSync(out+`/v3-prizes-failure-${kind}-${style}-${width}.png`,Buffer.from(shot.data!,'base64'));console.log(JSON.stringify({kind,style,width,height,count,geometry}));}assert.equal(geometry.overflow,false,`${kind} ${style} ${width}x${height} step ${count} scroll`);
+      assert.deepEqual(geometry.rows,Array.from({length:3},(_,i)=>({visible:true,revealed:i<count})),`${kind} ${style} ${width}x${height} step ${count}`);
+      if(count===3){const shot=await call('Page.captureScreenshot',{format:'png'},sessionId);writeFileSync(out+`/v3-prizes-${kind}-${style}-${width}.png`,Buffer.from(shot.data!,'base64'));}
      }
     }
     for(const style of ['ungegoogelt-default','ungegoogelt-dark','corporate-reference','birthday-reference','komm-one-pubquiz'])for(const [width,height]of [[1280,720],[1920,1080]]){

@@ -1,4 +1,5 @@
 export async function exerciseCr06({assert,call,evaluate,until,click,navigate,setInput,shot,startBingo,fixture,report,s,origin,registerAudience}) {
+ const v3=process.env.DEPLOYMENT_BRANCH==='codex/bingo-v3-ux';
  const moderation=`/bingo/${fixture.publicId}/moderation`;
  const presentation=`/bingo/${fixture.publicId}/praesentation`;
  const newWindow=async path=>{
@@ -12,20 +13,24 @@ export async function exerciseCr06({assert,call,evaluate,until,click,navigate,se
  const read=()=>evaluate(s,`fetch('/api/bingo/live/${fixture.gameId}',{cache:'no-store'}).then(response=>{if(!response.ok)throw Error('Moderation read failed '+response.status);return response.json();})`);
  const live=async()=>{const result=await read();assert.equal(result.gameId,fixture.gameId);assert.ok(result.live);return result.live;};
  const round=async()=>{const result=await live();return result.state.run.rounds.find(item=>item.id===result.round.id);};
- const checkSelector='#card-checks form input[placeholder="001"], #card-checks form input[placeholder="Karte prüfen"]';
- const draw=async number=>{
+ const checkSelector='[role=dialog] form input[placeholder="001"], [role=dialog] form input[placeholder="Karte prüfen"]';
+ const closeCard=async session=>{await until(()=>evaluate(session,`(()=>{const b=[...document.querySelectorAll('[role=dialog] button')].find(button=>button.textContent==='Zurück zur Zahleneingabe');if(!b||b.disabled)return false;b.click();return true;})()`),'check result ready');await until(()=>evaluate(session,`!document.querySelector('[role=dialog]')`),'check dialog closed');};
+ const key=async (name,code,windowsVirtualKeyCode)=>{await call('Page.bringToFront',{},s);await call('Input.dispatchKeyEvent',{type:'keyDown',key:name,code,windowsVirtualKeyCode},s);await call('Input.dispatchKeyEvent',{type:'keyUp',key:name,code,windowsVirtualKeyCode},s);};
+ const draw=async (number,keyboard=false)=>{
   await setInput('[aria-label="Neue Zahl"]',String(number));
-  await evaluate(s,'document.querySelector(\'[aria-label="Zahl veröffentlichen"]\').click()');
+  if(keyboard){await evaluate(s,`document.querySelector('[aria-label="Neue Zahl"]').focus()`);await key('Enter','Enter',13);}
+  else await evaluate(s,'document.querySelector(\'[aria-label="Zahl veröffentlichen"]\').click()');
   await until(async()=>(await round()).draws.some(item=>item.number===number),'stored draw '+number);
   await until(()=>evaluate(s,'document.querySelector(\'[aria-label="Neue Zahl"]\')?.value===""'),'cleared draw field');
  };
  const stageCard=async(session,card)=>{
+  await until(()=>evaluate(session,`(()=>{if(document.querySelector('[role=dialog]'))return true;const b=[...document.querySelectorAll('button')].find(button=>button.textContent==='Bingo prüfen'&&!button.disabled);b?.click();return Boolean(b);})()`),'open check dialog');
   await until(()=>evaluate(session,`(()=>{
    const input=document.querySelector(${JSON.stringify(checkSelector)});
    if(!input||input.disabled)return false;
    if(!${card.id===fixture.wildcard?.id}||input.placeholder==='Karte prüfen')return true;
-   if(document.querySelector('#card-checks [aria-label="Runde"]')?.value==='00')return true;
-   const toggle=[...document.querySelectorAll('#card-checks button')].find(button=>button.textContent==='Wildcard prüfen'&&!button.disabled);
+   if(document.querySelector('[role=dialog] [aria-label="Runde"]')?.value==='00')return true;
+   const toggle=[...document.querySelectorAll('[role=dialog] button')].find(button=>button.textContent==='Wildcard prüfen'&&!button.disabled);
    toggle?.click();
    return false;
   })()`),'editable card identifier and wildcard mode');
@@ -37,10 +42,10 @@ export async function exerciseCr06({assert,call,evaluate,until,click,navigate,se
     Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(input,${JSON.stringify(code)});
     input.dispatchEvent(new Event('input',{bubbles:true}));
    }
-   return document.querySelector('[aria-label="Karte prüfen"]')?.disabled===false;
+   return document.querySelector('[aria-label="Prüfen und erfassen"]')?.disabled===false;
   })()`),'card submit ready');
  };
- const submitCard=session=>evaluate(session,'document.querySelector(\'[aria-label="Karte prüfen"]\').click()');
+ const submitCard=session=>evaluate(session,'document.querySelector(\'[aria-label="Prüfen und erfassen"]\').click()');
  const finishRound=async()=>{
   await click('Runde abschließen');
   await click('Bestätigen');
@@ -50,6 +55,25 @@ export async function exerciseCr06({assert,call,evaluate,until,click,navigate,se
  const audience=await newWindow(presentation);
  registerAudience(audience);
  await startBingo();
+ if(v3){
+  report.cr06Step='v3-intro-prizes';
+  for(let i=0;i<5;i++){
+   const before=await read();if(before.ceremony.slide==='prizes')break;
+   await click('Nächste Slide →');await until(async()=>(await read()).ceremony.revision>before.ceremony.revision,'next Intro slide');
+  }
+  assert.equal((await read()).ceremony.slide,'prizes');
+  for(let count=0;count<=3;count++){
+   if(count){await click(`Nächsten Preis aufdecken (${count-1})`);await until(async()=>(await read()).ceremony.revealCount===count,'stored reveal '+count);}
+   await until(()=>evaluate(audience,`document.querySelectorAll('.ceremony-prize[data-revealed="true"]').length===${count}&&document.querySelectorAll('.ceremony-prize').length===3`),'audience reveal '+count);
+   for(const [width,height] of [[1366,768],[1920,1080],[1092,614],[1536,864]]){
+    await call('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false},audience);
+    await until(()=>evaluate(audience,`(()=>{const v=document.querySelector('.presentation-content-viewport');if(!v||document.fonts.status!=='loaded')return false;const b=v.getBoundingClientRect();const elements=[...document.querySelectorAll('.ceremony-prize,.presentation-prizes-slide h2,.presentation-prizes-slide .presentation-legacy-kicker')];return elements.length>=4&&v.scrollHeight<=v.clientHeight+2&&v.scrollWidth<=v.clientWidth+2&&elements.every(e=>{const r=e.getBoundingClientRect();return r.top>=b.top-1&&r.bottom<=b.bottom+1&&r.left>=b.left-1&&r.right<=b.right+1&&e.scrollHeight<=e.clientHeight+2&&e.scrollWidth<=e.clientWidth+2;});})()`),'scroll-free prize stage '+count+' at '+width+'x'+height);
+    await shot(`v3-prizes-${width}x${height}-stage-${count}`,audience);
+   }
+  }
+  await call('Emulation.setDeviceMetricsOverride',{width:1366,height:768,deviceScaleFactor:1,mobile:false},audience);
+  report.checks.push('V3: Intro prizes 0–3 fully visible at both resolutions and corresponding 125% layout viewports.');
+ }
  await click('Runde 1 anzeigen');
  await click('Runde starten');
  await until(async()=>(await live()).state.presentation==='PLAY','first round running');
@@ -57,29 +81,60 @@ export async function exerciseCr06({assert,call,evaluate,until,click,navigate,se
  assert.equal(first.raffle.count,0);
  const card=fixture.wildcard;
  assert.ok(card?.id&&card.shortCode);
+ let priorChecks=0;
+ if(v3){
+  report.cr06Step='v3-card-dialog-keyboard';
+  const drawSelector='[aria-label="Neue Zahl"]';
+  await evaluate(s,`document.querySelector('${drawSelector}').focus()`);
+  await key('-','NumpadSubtract',109);
+  await until(()=>evaluate(s,`document.activeElement===document.querySelector(${JSON.stringify(checkSelector)})`),'numpad minus focuses card');
+  await key('Escape','Escape',27);
+  await until(()=>evaluate(s,`!document.querySelector('[role=dialog]')&&document.activeElement===document.querySelector('${drawSelector}')`),'Escape restores draw focus');
+  assert.equal((await live()).state.checks?.length??0,0);
+  assert.ok(fixture.foreignCard?.shortCode);
+  await click('Bingo prüfen');
+  await evaluate(s,`[...document.querySelectorAll('[role=dialog] button')].find(b=>b.textContent.includes('Alte / vollständige'))?.click()`);
+  await until(()=>evaluate(s,`document.querySelector('[role=dialog] input[placeholder="Karte prüfen"]')?.disabled===false`),'full code entry');
+  await setInput('[role=dialog] input[placeholder="Karte prüfen"]',fixture.foreignCard.shortCode);
+  await submitCard(s);
+  await until(()=>evaluate(s,`!!document.querySelector('[role=dialog] [role=alert]')`),'foreign card rejected');
+  assert.equal((await live()).state.checks?.length??0,0);
+  await key('Escape','Escape',27);
+  await until(()=>evaluate(s,`!document.querySelector('[role=dialog]')`),'foreign dialog closed');
+  await stageCard(s,first.cards[0]);await submitCard(s);
+  await until(async()=>((await live()).state.checks?.length??0)===1,'negative check saved');
+  await until(()=>evaluate(s,`document.querySelector('[role=dialog]')?.innerText.includes('Kein Bingo')`),'negative check visible');
+  assert.equal((await live()).raffle.count,0);await shot('v3-negative-card');await closeCard(s);
+  priorChecks=1;
+  await key('+','NumpadAdd',107);
+  await until(()=>evaluate(s,`document.activeElement===document.querySelector('${drawSelector}')`),'plus focuses draw input');
+  report.checks.push('V3: Numpad minus and Escape focus, abort without persistence, wrong round rejected, negative result with no ticket, plus focuses number field.');
+ }
  const numbers=[...new Set(card.cells.slice(0,3).flat().filter(number=>number!==null))];
- for(const number of numbers)await draw(number);
+ for(const [index,number] of numbers.entries())await draw(number,v3&&index===0);
 
  report.cr06Step='parallel-card-check';
  const secondModerator=await newWindow(moderation);
  await Promise.all([stageCard(s,card),stageCard(secondModerator,card)]);
  await Promise.all([submitCard(s),submitCard(secondModerator)]);
- await until(async()=>((await live()).state.checks?.length??0)===2,'two independent card requests recorded');
+ await until(async()=>((await live()).state.checks?.length??0)===priorChecks+2,'two independent card requests recorded');
  let state=await live();
  assert.equal(state.raffle.count,3);
  assert.deepEqual(state.raffle.entries.map(ticket=>ticket.number),[1,2,3]);
  assert.equal(new Set(state.raffle.entries.map(ticket=>ticket.line)).size,3);
  assert.ok(state.raffle.entries.every(ticket=>ticket.valid&&ticket.cardId===card.id&&ticket.roundId===first.round.id&&Number.isFinite(ticket.registeredAt)));
- const nickname='#card-checks form[aria-label="Gewinnername"] input';
+ const nickname='[role=dialog] form[aria-label="Gewinnername"] input';
+ await until(()=>evaluate(s,`!!document.querySelector(${JSON.stringify(nickname)})`),'name field after result');
  await setInput(nickname,'Synthetische Gewinnerin');
- await click('Speichern');
+ await evaluate(s,`document.querySelector('[role=dialog] form[aria-label="Gewinnername"]').requestSubmit()`);
  await until(async()=>(await live()).raffle.entries.every(ticket=>ticket.nickname==='Synthetische Gewinnerin'),'optional name persisted');
+ await closeCard(s);await closeCard(secondModerator);
  await navigate(moderation);
  await stageCard(s,card);
  await submitCard(s);
- await until(async()=>((await live()).state.checks?.length??0)===3,'recheck after reload recorded');
+ await until(async()=>((await live()).state.checks?.length??0)===priorChecks+3,'recheck after reload recorded');
  assert.equal((await live()).raffle.count,3);
- await shot('cr06-three-lines-one-card');
+ await closeCard(s);await shot('cr06-three-lines-one-card');
  report.checks.push('Two independent browser requests on one card recorded exactly three different lines, with timestamps and names. Reload and another check created no further tickets.');
 
  const beginNextRound=async(previousRound)=>{
@@ -94,6 +149,7 @@ export async function exerciseCr06({assert,call,evaluate,until,click,navigate,se
   await stageCard(s,target);
   await submitCard(s);
   await until(async()=>(await live()).raffle.count===count,'round ticket recorded');
+  await closeCard(s);
   const current=await live();
   assert.deepEqual(current.raffle.entries.map(ticket=>ticket.number),Array.from({length:count},(_,index)=>index+1));
   assert.equal(current.raffle.entries.at(-1).cardId,target.id);
@@ -122,6 +178,7 @@ export async function exerciseCr06({assert,call,evaluate,until,click,navigate,se
  const drawing='[aria-label="Gewinnerrunde"] form input';
  const selectPlace=async place=>{
   await navigate(moderation);
+  if(v3)await until(()=>evaluate(s,`(()=>{const b=[...document.querySelectorAll('button')].find(b=>b.textContent==='Platz ${place} auslosen');return !!b&&!b.disabled&&!b.closest('aside')&&!!b.closest('[aria-label=Gewinnerrunde]')&&b.getBoundingClientRect().top<240;})()`),'central winner action '+place);
   await click(`Platz ${place} auslosen`);
   await until(async()=>{
    if((await read()).ceremony.winnerRound?.place===place)return true;
@@ -139,7 +196,7 @@ export async function exerciseCr06({assert,call,evaluate,until,click,navigate,se
  await selectPlace(3);
  await until(()=>evaluate(audience,`!!document.querySelector(${JSON.stringify(section(3))})`),'third-place audience frame');
  assert.equal(await evaluate(audience,`document.querySelector(${JSON.stringify(section(3))}).innerText.includes(${JSON.stringify(card.shortCode)})`),false);
- await drawWinner(90);
+ await setInput(drawing,'90');
  await until(()=>evaluate(s,'!!document.querySelector(\'[aria-label="Gewinnerrunde"] [role="alert"]\')'),'invalid number rejected');
  assert.equal((await read()).ceremony.winnerRound.results.length,0);
  await setInput(drawing,'1');
@@ -148,7 +205,7 @@ export async function exerciseCr06({assert,call,evaluate,until,click,navigate,se
  await click('Gewinner veröffentlichen');
  await published(3,card.shortCode,'Synthetische Gewinnerin');
  await selectPlace(2);
- await drawWinner(3);
+ await setInput(drawing,'3');
  await until(()=>evaluate(s,'!!document.querySelector(\'[aria-label="Gewinnerrunde"] [role="alert"]\')'),'duplicate number rejected');
  assert.equal((await read()).ceremony.winnerRound.results.length,1);
  await drawWinner(4);

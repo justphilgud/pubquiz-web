@@ -1,6 +1,10 @@
 /* AP5: geometry and type roles only. Branding remains in the resolved theme. */
-.presentation-prizes-slide .ceremony-prizes{display:grid;gap:16px;max-height:65%;overflow:auto;width:min(100%,1100px);margin-top:24px}
-.presentation-prizes-slide .ceremony-prize{display:flex;align-items:center;gap:24px;border:2px solid var(--quiz-border,#fff9e9);border-radius:12px;padding:20px 28px;font-size:clamp(22px,2.5cqw,44px);text-align:left}
+.presentation-template.presentation-readable[data-design-style] .presentation-prizes-slide.presentation-legacy-slide{container-type:size;display:flex;gap:clamp(5px,1.8vh,18px);padding:clamp(10px,2vh,24px) clamp(12px,3vw,48px)!important;justify-content:center;min-height:0}
+.presentation-template.presentation-readable[data-design-style] .presentation-prizes-slide .presentation-legacy-kicker{margin:0;flex:none}
+.presentation-template.presentation-readable[data-design-style] .presentation-prizes-slide.presentation-legacy-slide h2{flex:none;max-width:100%!important;margin:0;font-size:clamp(24px,6.8cqh,58px)!important;line-height:1.1!important;text-wrap:balance}
+.presentation-prizes-slide .ceremony-prizes{display:grid;gap:clamp(4px,1.6cqh,12px);width:min(100%,1600px);margin:0;min-width:0}
+.presentation-prizes-slide .ceremony-prize{display:flex;align-items:center;gap:clamp(8px,2cqw,24px);border:2px solid var(--quiz-border,#fff9e9);border-radius:12px;padding:clamp(5px,1.3cqh,16px) clamp(10px,2cqw,28px);font-size:clamp(15px,min(3.9cqh,2.4cqw),32px);line-height:1.2;text-align:left;min-width:0}
+.presentation-prizes-slide .ceremony-prize span{min-width:0;overflow-wrap:anywhere}
 .presentation-prizes-slide .ceremony-prize strong{flex-shrink:0}
 .presentation-prizes-slide .ceremony-prize[data-revealed=false]{border-style:dashed;color:var(--quiz-text-muted,#d4d4d8)}
 .presentation-prizes-slide .ceremony-prize[data-revealed=true]{background:var(--quiz-surface,#18181b);color:var(--quiz-text,#fff9e9)}
