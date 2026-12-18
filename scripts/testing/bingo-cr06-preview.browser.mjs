@@ -15,7 +15,7 @@ export async function exerciseCr06({assert,call,evaluate,until,click,navigate,se
  const round=async()=>{const result=await live();return result.state.run.rounds.find(item=>item.id===result.round.id);};
  const checkSelector='[role=dialog] form input[placeholder="001"], [role=dialog] form input[placeholder="Karte prüfen"]';
  const closeCard=async session=>{await until(()=>evaluate(session,`(()=>{const b=[...document.querySelectorAll('[role=dialog] button')].find(button=>button.textContent==='Zurück zur Zahleneingabe');if(!b||b.disabled)return false;b.click();return true;})()`),'check result ready');await until(()=>evaluate(session,`!document.querySelector('[role=dialog]')`),'check dialog closed');};
- const key=async (name,code,windowsVirtualKeyCode)=>{await call('Page.bringToFront',{},s);await call('Input.dispatchKeyEvent',{type:'keyDown',key:name,code,windowsVirtualKeyCode},s);await call('Input.dispatchKeyEvent',{type:'keyUp',key:name,code,windowsVirtualKeyCode},s);};
+ const key=async (name,code,windowsVirtualKeyCode)=>{await call('Page.bringToFront',{},s);await call('Input.dispatchKeyEvent',{type:'keyDown',key:name,code,windowsVirtualKeyCode,...(name==='Enter'?{text:'\r',unmodifiedText:'\r'}:{})},s);await call('Input.dispatchKeyEvent',{type:'keyUp',key:name,code,windowsVirtualKeyCode},s);};
  const draw=async (number,keyboard=false)=>{
   await setInput('[aria-label="Neue Zahl"]',String(number));
   if(keyboard){await evaluate(s,`document.querySelector('[aria-label="Neue Zahl"]').focus()`);await key('Enter','Enter',13);}
@@ -89,8 +89,9 @@ export async function exerciseCr06({assert,call,evaluate,until,click,navigate,se
  if(v3){
   report.cr06Step='v3-card-dialog-keyboard';
   const drawSelector='[aria-label="Neue Zahl"]';
-  await until(()=>evaluate(s,`document.querySelector('${drawSelector}')?.disabled===false`),'draw field ready after round start');
-  await evaluate(s,`document.querySelector('${drawSelector}').focus()`);
+  await call('Page.bringToFront',{},s);
+  await until(()=>evaluate(s,`(()=>{const input=document.querySelector('${drawSelector}');const button=[...document.querySelectorAll('button')].find(b=>b.textContent==='Bingo prüfen');return input?.disabled===false&&button?.disabled===false&&!document.querySelector('[aria-modal="true"]');})()`),'draw field and check action ready after round start');
+  await evaluate(s,`document.querySelector('${drawSelector}').focus();new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))`);
   await key('-','NumpadSubtract',109);
   await until(()=>evaluate(s,`document.activeElement===document.querySelector(${JSON.stringify(checkSelector)})`),'numpad minus focuses card');
   await key('Escape','Escape',27);
