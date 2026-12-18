@@ -125,3 +125,16 @@
 .root .nicknameForm button{min-height:32px}
 
 .root>.toolbar{position:static;margin:4px 14px;padding:4px 8px;flex-wrap:wrap}
+.dialog form{display:flex;flex-wrap:wrap;align-items:end;gap:10px;margin-block:12px}
+.dialog form label{display:grid;gap:4px;font-size:13px}
+.dialog input{min-height:44px;width:100%;border:1px solid #a1a1aa;border-radius:6px;padding:8px;background:#27272a;color:#faf8f2;font:inherit}
+.dialog .checkForm input:not([readonly]){font-size:24px;min-height:48px}
+.dialog .codeContext{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px}
+.dialog .codeContext input{max-width:56px}
+.dialog .checkForm button{display:inline-flex;align-items:center;gap:6px}
+.dialog .checkForm svg{width:24px;height:24px}
+.dialog [role=alert]{color:#fecaca}
+.dialog a{color:#f6c4dc;text-decoration:underline}
+.dialog .nicknameForm input{min-width:12rem}
+.workspace:has(>[aria-label="Gewinnerrunde"]){display:flex;overflow:auto}
+.workspace:has(>[aria-label="Gewinnerrunde"])>.panel{flex:none}
