@@ -55,6 +55,7 @@ test('Bingo workstation, editable history, seven Full-HD colour schemes and ten 
  window.showAudienceScene=scene=>{const frame={...defaultCeremony(),slide:scene,placement:['announcements','calendar','booking'].includes(scene)?'outro':undefined};const data={id:'audience-'+scene,revision:0,startedAt:Date.now(),status:'PAUSED',label:'Film und Musik',eventTitle:'Binglöckchen',roundNumber:2,themed:true,draws:[],claims:[],target:25,design,...(scene==='roundTitle'?{presentation:'ROUND_TITLE'}:scene==='winner'?{winnerRound:{place:1,prize:'Hauptpreis',result:{cardCode:'A-001',nickname:'Testteam',revealKey:1}}}:{ceremony:frame})};flushSync(()=>root.render(<Audience key={++mount} initial={data}/>));};
  window.setInput=(input,value)=>flushSync(()=>{Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(input,value);input.dispatchEvent(new Event('input',{bubbles:true}));});
  window.setSelect=(select,value)=>flushSync(()=>{select.value=value;select.dispatchEvent(new Event('change',{bubbles:true}));});
+ window.showLongWinner=shown=>flushSync(()=>root.render(<div style={{height:'100dvh'}}><WinnerRoundSlide data={{place:3,prize:('QA Bronze Weihnachtsüberraschung mit Veranstaltungsgutschein ').repeat(6).slice(0,300),...(shown?{result:{cardCode:'A-001',nickname:('Synthetische Gewinnerin mit einem langen Namen ').repeat(3).slice(0,80),revealKey:3}}:{})}}/></div>));
  window.showWinner=(place,shown=false,remount=false)=>flushSync(()=>root.render(<div key={remount?'reload'+place:place} style={{height:'100dvh'}}><WinnerRoundSlide data={{place,prize:['Reisegutschein','Abendessen','Überraschung'][place-1],...(shown?{result:{cardCode:'A-001',nickname:'Agatha',revealKey:place}}:{})}}/></div>));
  window.errors=[];window.onerror=m=>window.errors.push(m);window.showModeration();
  window.showProfile=dark=>flushSync(()=>root.render(<div {...(dark?{'data-admin-ui':'phil-gud'}:{})}><header className={dark?'admin-brand-header':undefined} style={{background:dark?'black':'white',minHeight:120,padding:20,display:'flex',justifyContent:'flex-end'}}><UserMenu email="synthetic@example.invalid" name="Test Person" roleLabel="Admin" isAdmin={true} logoutAction={async()=>{}}/></header></div>));
@@ -110,6 +111,14 @@ test('Bingo workstation, editable history, seven Full-HD colour schemes and ten 
     assert.equal(await evaluate('document.querySelector(".podium-ceremony").dataset.phase'),place===1?'finale':`rank${place}-hold`);
     assert.equal(await evaluate('document.documentElement.scrollWidth>innerWidth'),false);
     await shot(`winner-${place}-hold-${width}`);
+   }
+  }
+  for(const [width,height] of [[1366,768],[1920,1080],[1092,614],[1536,864]]){
+   await call('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false},sessionId);
+   for(const shown of [false,true]){
+    await evaluate(`window.showLongWinner(${shown});document.fonts.ready`);await new Promise(r=>setTimeout(r,shown?2450:80));
+    assert.equal(await evaluate(`(()=>{const h=document.querySelector('[aria-label^="Gewinnerrunde Platz"] h1'),box=h.getBoundingClientRect();const winner=document.querySelector('.podium-team-content');return h.textContent.length===300&&h.scrollHeight<=h.clientHeight+2&&box.top>=0&&box.bottom<=innerHeight&&(!${shown}||!!winner&&winner.getBoundingClientRect().bottom<=innerHeight+1&&winner.scrollHeight<=winner.clientHeight+2&&document.querySelector('.bingo-winner-code').textContent==='A-001'&&document.querySelector('.podium-nameplate strong').textContent.length===80);})()`),true,`long winner title/name ${width}x${height}, shown=${shown}`);
+    await shot(`v3-winner-long-${width}-${Number(shown)}`);
    }
   }
   for(const [width,height] of [[1280,720],[1366,768],[1920,1080]]){

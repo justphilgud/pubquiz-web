@@ -67,7 +67,11 @@ export async function exerciseCr06({assert,call,evaluate,until,click,navigate,se
    await until(()=>evaluate(audience,`document.querySelectorAll('.ceremony-prize[data-revealed="true"]').length===${count}&&document.querySelectorAll('.ceremony-prize').length===3`),'audience reveal '+count);
    for(const [width,height] of [[1366,768],[1920,1080],[1092,614],[1536,864]]){
     await call('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false},audience);
-    await until(()=>evaluate(audience,`(()=>{const v=document.querySelector('.presentation-content-viewport');if(!v||document.fonts.status!=='loaded')return false;const b=v.getBoundingClientRect();const elements=[...document.querySelectorAll('.ceremony-prize,.presentation-prizes-slide h2,.presentation-prizes-slide .presentation-legacy-kicker')];return elements.length>=4&&v.scrollHeight<=v.clientHeight+2&&v.scrollWidth<=v.clientWidth+2&&elements.every(e=>{const r=e.getBoundingClientRect();return r.top>=b.top-1&&r.bottom<=b.bottom+1&&r.left>=b.left-1&&r.right<=b.right+1&&e.scrollHeight<=e.clientHeight+2&&e.scrollWidth<=e.clientWidth+2;});})()`),'scroll-free prize stage '+count+' at '+width+'x'+height);
+    const measure=`(()=>{const v=document.querySelector('.presentation-content-viewport');if(!v||document.fonts.status!=='loaded')return null;const b=v.getBoundingClientRect(),elements=[...document.querySelectorAll('.ceremony-prize,.presentation-prizes-slide h2,.presentation-prizes-slide .presentation-legacy-kicker')];return {viewport:{height:v.clientHeight,scrollHeight:v.scrollHeight,width:v.clientWidth,scrollWidth:v.scrollWidth},elements:elements.map(e=>{const r=e.getBoundingClientRect(),range=document.createRange();range.selectNodeContents(e);const t=range.getBoundingClientRect();return {className:e.className,within:r.top>=b.top-1&&r.bottom<=b.bottom+1&&r.left>=b.left-1&&r.right<=b.right+1,textWithin:t.top>=b.top-1&&t.bottom<=b.bottom+1&&t.left>=b.left-1&&t.right<=b.right+1,height:e.clientHeight,scrollHeight:e.scrollHeight,width:e.clientWidth,scrollWidth:e.scrollWidth};})};})()`;
+    const geometry=()=>evaluate(audience,measure);
+    try {await until(async()=>{const g=await geometry();return g&&g.elements.length>=4&&g.viewport.scrollHeight<=g.viewport.height+2&&g.viewport.scrollWidth<=g.viewport.width+2&&g.elements.every(e=>e.within&&e.textWithin);},'scroll-free prize stage '+count+' at '+width+'x'+height);}
+    catch(error){report.prizeFailureGeometry=await geometry();await shot(`v3-prizes-failure-${width}x${height}-stage-${count}`,audience);throw error;}
+    (report.prizeGeometry??=[]).push({width,height,count,...await geometry()});
     await shot(`v3-prizes-${width}x${height}-stage-${count}`,audience);
    }
   }
@@ -85,6 +89,7 @@ export async function exerciseCr06({assert,call,evaluate,until,click,navigate,se
  if(v3){
   report.cr06Step='v3-card-dialog-keyboard';
   const drawSelector='[aria-label="Neue Zahl"]';
+  await until(()=>evaluate(s,`document.querySelector('${drawSelector}')?.disabled===false`),'draw field ready after round start');
   await evaluate(s,`document.querySelector('${drawSelector}').focus()`);
   await key('-','NumpadSubtract',109);
   await until(()=>evaluate(s,`document.activeElement===document.querySelector(${JSON.stringify(checkSelector)})`),'numpad minus focuses card');
@@ -93,7 +98,7 @@ export async function exerciseCr06({assert,call,evaluate,until,click,navigate,se
   assert.equal((await live()).state.checks?.length??0,0);
   assert.ok(fixture.foreignCard?.shortCode);
   await click('Bingo prüfen');
-  await evaluate(s,`[...document.querySelectorAll('[role=dialog] button')].find(b=>b.textContent.includes('Alte / vollständige'))?.click()`);
+  await until(()=>evaluate(s,`(()=>{if(document.querySelector('[role=dialog] input[placeholder="Karte prüfen"]'))return true;const b=[...document.querySelectorAll('[role=dialog] button')].find(b=>b.textContent.includes('Alte / vollständige')&&!b.disabled);b?.click();return false;})()`),'switch to full code');
   await until(()=>evaluate(s,`document.querySelector('[role=dialog] input[placeholder="Karte prüfen"]')?.disabled===false`),'full code entry');
   await setInput('[role=dialog] input[placeholder="Karte prüfen"]',fixture.foreignCard.shortCode);
   await submitCard(s);
@@ -106,6 +111,7 @@ export async function exerciseCr06({assert,call,evaluate,until,click,navigate,se
   await until(()=>evaluate(s,`document.querySelector('[role=dialog]')?.innerText.includes('Kein Bingo')`),'negative check visible');
   assert.equal((await live()).raffle.count,0);await shot('v3-negative-card');await closeCard(s);
   priorChecks=1;
+  await evaluate(s,`[...document.querySelectorAll('button')].find(b=>b.textContent==='Bingo prüfen').focus()`);
   await key('+','NumpadAdd',107);
   await until(()=>evaluate(s,`document.activeElement===document.querySelector('${drawSelector}')`),'plus focuses draw input');
   report.checks.push('V3: Numpad minus and Escape focus, abort without persistence, wrong round rejected, negative result with no ticket, plus focuses number field.');
@@ -191,6 +197,7 @@ export async function exerciseCr06({assert,call,evaluate,until,click,navigate,se
  const drawWinner=async value=>{await setInput(drawing,String(value));await click('Gewinner veröffentlichen');};
  const published=async(place,code,name)=>{
   await until(()=>evaluate(audience,`(()=>{const e=document.querySelector(${JSON.stringify(section(place))});return e?.innerText.includes(${JSON.stringify(code)})${name?'&&e.innerText.includes('+JSON.stringify(name)+')':''};})()`),'winner published in separate presentation for '+place);
+  if(v3)await until(()=>evaluate(audience,`(()=>{const h=document.querySelector(${JSON.stringify(section(place))}+' h1'),winner=document.querySelector('.podium-team-content');if(!h||!winner)return false;const b=h.getBoundingClientRect(),r=winner.getBoundingClientRect();return b.top>=0&&b.bottom<=innerHeight&&h.scrollHeight<=h.clientHeight+2&&r.top>=0&&r.bottom<=innerHeight+1&&winner.scrollHeight<=winner.clientHeight+2;})()`),'scroll-free published winner '+place);
   await shot('cr06-winner-'+place,audience);
  };
  await selectPlace(3);
