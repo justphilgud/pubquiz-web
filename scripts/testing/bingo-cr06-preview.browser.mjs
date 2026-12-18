@@ -102,7 +102,7 @@ export async function exerciseCr06({assert,call,evaluate,until,click,navigate,se
   await until(()=>evaluate(s,`document.querySelector('[role=dialog] input[placeholder="Karte prüfen"]')?.disabled===false`),'full code entry');
   await setInput('[role=dialog] input[placeholder="Karte prüfen"]',fixture.foreignCard.shortCode);
   await submitCard(s);
-  await until(()=>evaluate(s,`!!document.querySelector('[role=dialog] [role=alert]')`),'foreign card rejected');
+  await until(()=>evaluate(s,`(()=>{const dialog=document.querySelector('[role=dialog]');const alert=dialog?.querySelector('[role=alert]');const input=dialog?.querySelector('input[placeholder="Karte prüfen"]');const cancel=[...dialog?.querySelectorAll('button')??[]].find(b=>b.textContent==='Abbrechen');return Boolean(alert?.textContent.includes('anderen Bingorunde')&&input?.disabled===false&&cancel?.disabled===false);})()`),'foreign card rejected and check completed');
   assert.equal((await live()).state.checks?.length??0,0);
   await key('Escape','Escape',27);
   await until(()=>evaluate(s,`!document.querySelector('[role=dialog]')`),'foreign dialog closed');
