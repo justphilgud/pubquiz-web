@@ -77,7 +77,7 @@ export async function startLive(userId: number, input: { gameId: string; roundId
     if (active) fail("ACTIVE_RUN_EXISTS");
     const preparation = await tx.bingo_preparations.findUnique({ where: { game_id: game.id } });
     if (preparation?.revision !== input.preparationRevision) fail("PREPARATION_CHANGED");
-    const round = await tx.bingo_rounds.findFirst({ where: { id: input.roundId, game_id: game.id }, include: { series: true } });
+    const round = await tx.bingo_rounds.findFirst({ where: { id: input.roundId, game_id: game.id }, include: { series: {select:{series_id:true,round_id:true,game_id:true}} } });
     if (!round || !round.series.length) fail("NO_ASSIGNED_CARDS");
     const snapshot: FrozenRound = { id: round.id, label: round.label, target: round.planned_draws, issued: round.issued_count, seriesIds: round.series.map(s => s.series_id).sort() };
     const design = (await resolveSharedDesign(tx, game.shared_design_template_id, series)).design;
@@ -129,7 +129,7 @@ export async function readLegacyLive(userId: number, gameId: string, runId?: str
     const at = Math.max(await now(tx), data?.events.at(-1)?.at ?? row?.started_at.getTime() ?? 0);
     return { gameId, title: game.titel, seriesId: game.eventreihe_id, archived: series.ist_archiviert,
       preparationRevision: (await tx.bingo_preparations.findUnique({ where: { game_id: gameId } }))?.revision ?? 0,
-      rounds: await tx.bingo_rounds.findMany({ where: { game_id: gameId }, orderBy: { position: "asc" }, include: { series: { include: { series: { select: { code: true, card_count: true } } } } } }),
+      rounds: await tx.bingo_rounds.findMany({ where: { game_id: gameId }, orderBy: { position: "asc" }, include: { series: { select: {series_id:true,round_id:true,game_id:true,series: { select: { code: true, card_count: true } } } } } }),
       runs: runs.map(r => ({ id: r.id, status: r.status, startedAt: r.started_at.toISOString() })),
       live: row && data ? { ...data, id: row.id, revision: row.revision, startedAt: row.started_at.getTime(), round: frozen(row), design: row.design_snapshot, audienceKey: row.audience_key, serverAt: at, elapsedMs: activeElapsedMs(data.state.run, at) } : null };
   }, { isolationLevel: "RepeatableRead" });
@@ -155,8 +155,8 @@ export async function readAudience(userId: number, key: string) {
   }, { isolationLevel: "RepeatableRead" });
 }
 export type ModerationView = Awaited<ReturnType<typeof readLegacyLive>>;
-export type AudienceContent={kind:'SPEECH';speech:import('../preparation/speech').BingoSpeech;answer?:string}|{kind:'TEXT';text:string}|{kind:'AUDIO'|'VIDEO'|'IMAGE';url:string;answer?:string;reverse?:boolean};
-export type AudienceView = {grandFinale?:boolean;winnerRound?:{place:1|2|3;prize:string;result?:{cardCode:string;nickname:string;revealKey:number}};presentation?:'INTRO'|'ROUND_TITLE'|'PLAY';themed?:boolean;nextRound?:{number:number;label:string};special?:import("./specialAudience").SpecialAudience;roundColor?:string;ceremony?:import("@/app/rendering/ceremony/ceremony").CeremonyState;winner?:import("@/app/rendering/ceremony/CeremonySlide").CeremonyWinner|null;eventTitle?:string;roundNumber?:number;serverAt?:number;content?:AudienceContent;playback?:import('./eventRun').BingoPlayback;termMode?:boolean;labels?:Record<string,string|null>} & Omit<Awaited<ReturnType<typeof readAudience>>, "assetBase"> & { assetBase: string | null; phase?:"BETWEEN" };
+export type AudienceContent=({column?:string;prompt?:string;audioKind?:import('./audioPresentation').AudioPresentationKind}) & ({kind:'SPEECH';speech:import('../preparation/speech').BingoSpeech;answer?:string}|{kind:'TEXT';text:string}|{kind:'AUDIO'|'VIDEO'|'IMAGE';url:string;answer?:string;reverse?:boolean});
+export type AudienceView = {notices?:import('./liveNotices').BingoNotice[];hint?:string;breakTimer?:{roundId:string;endsAt:number|null;ended:boolean};grandFinale?:boolean;winnerRound?:{place:1|2|3;prize:string;result?:{cardCode:string;nickname:string;revealKey:number}};presentation?:'INTRO'|'ROUND_TITLE'|'PLAY';themed?:boolean;nextRound?:{number:number;label:string};special?:import("./specialAudience").SpecialAudience;roundColor?:string;ceremony?:import("@/app/rendering/ceremony/ceremony").CeremonyState;winner?:import("@/app/rendering/ceremony/CeremonySlide").CeremonyWinner|null;eventTitle?:string;roundNumber?:number;serverAt?:number;content?:AudienceContent;playback?:import('./eventRun').BingoPlayback;termMode?:boolean;labels?:Record<string,string|null>} & Omit<Awaited<ReturnType<typeof readAudience>>, "assetBase"> & { assetBase: string | null; phase?:"BETWEEN" };
 /** Stable authenticated entry can already be opened before the conscious start. */
 export async function readGameAudience(userId: number, gameId: string): Promise<AudienceView> {
   assertUuid(gameId);

@@ -23,5 +23,5 @@ export default function DirectedAudio({src,reverse,command,commandId,context,sho
   },[src,reverse]);
   const url=reverse?(result?.src===src?result.url:undefined):src;
   if(!url)return <p data-bingo-audio-error={result?.src===src&&result.error||undefined} role={result?.src===src&&result.error?'alert':'status'}>{result?.src===src&&result.error?'Audio konnte nicht vorbereitet werden. Bitte in der Moderation erneut starten.':'Audio wird vorbereitet …'}</p>;
-  return <div style={{display:'contents'}} onEndedCapture={onEnd}><SynchronizedMedia key={`${context}:${url}`} kind="audio" src={url} command={command} commandId={commandId} renderMode="PRESENTATION" resumeContext={context} showCountdown={showCountdown} countdownClassName={countdownClassName} className={className}/></div>;
+  return <div style={{display:'contents'}} onEndedCapture={onEnd}><SynchronizedMedia key={`${context}:${url}`} kind="audio" src={url} command={command} commandId={commandId} renderMode="PRESENTATION" resumeContext={context} resumePolicy="observed" showCountdown={showCountdown} countdownClassName={countdownClassName} className={className}/></div>;
 }

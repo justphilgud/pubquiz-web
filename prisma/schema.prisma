@@ -1759,11 +1759,13 @@ model bingo_cards {
   @@schema("pubquiz")
 }
 model bingo_round_series {
+  active_from Int?
+  active_to Int?
   round_id String @db.Uuid
   series_id String @db.Uuid
   game_id String @db.Uuid
   round bingo_rounds @relation(fields:[round_id,game_id],references:[id,game_id],onDelete:Restrict)
-  series bingo_card_series @relation(fields:[series_id,game_id],references:[id,game_id],onDelete:Restrict)
+  series bingo_card_series @relation(fields:[series_id],references:[id],onDelete:Restrict)
   @@id([round_id,series_id])
   @@index([series_id])
   @@schema("pubquiz")
@@ -1903,7 +1905,7 @@ model bingo_event_round_cards {
  card_id String @db.Uuid
  series_id String @db.Uuid
  round bingo_event_rounds @relation(fields:[run_id,round_id,game_id],references:[run_id,round_id,game_id],onDelete:Restrict,onUpdate:NoAction)
- series bingo_card_series @relation(fields:[series_id,game_id],references:[id,game_id],onDelete:Restrict,onUpdate:NoAction)
+ series bingo_card_series @relation(fields:[series_id],references:[id],onDelete:Restrict,onUpdate:NoAction)
  card bingo_cards @relation(fields:[card_id,series_id],references:[id,series_id],onDelete:Restrict,onUpdate:NoAction)
  @@id([run_id,round_id,card_id])
  @@schema("pubquiz")

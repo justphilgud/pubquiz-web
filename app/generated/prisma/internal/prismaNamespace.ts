@@ -8306,6 +8306,8 @@ export type Bingo_cardsScalarFieldEnum = (typeof Bingo_cardsScalarFieldEnum)[key
 
 
 export const Bingo_round_seriesScalarFieldEnum = {
+  active_from: 'active_from',
+  active_to: 'active_to',
   round_id: 'round_id',
   series_id: 'series_id',
   game_id: 'game_id'

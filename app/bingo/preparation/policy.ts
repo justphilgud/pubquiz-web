@@ -24,7 +24,8 @@ export type BingoCommand = Base & (
   | { operation: "removeRound"; roundId: string }
   | { operation: "generateEvening"; count:number; requestId:string; printLayout?:PrintLayout }
   | { operation: "generate"; roundId: string; count: number; requestId: string; printLayout?: PrintLayout }
-  | { operation: "attach" | "detach"; roundId: string; seriesId: string }
+  | { operation: "attach"; roundId: string; seriesId: string; from?:number;to?:number }
+  | { operation: "detach"; roundId: string; seriesId: string }
 );
 function integer(value: unknown, min: number, max: number, field: string): number {
   if (typeof value !== "number" || !Number.isSafeInteger(value) || value < min || value > max) {
@@ -56,7 +57,12 @@ export function parseCommand(input: unknown): BingoCommand {
     case "removeRound": result = { ...base, operation: r.operation, roundId: uuid(r.roundId) }; break;
     case "generateEvening": result = {...base,operation:r.operation,count:integer(r.count,1,MAX_GENERATE,'count'),requestId:uuid(r.requestId),...(r.printLayout===undefined?{}:{printLayout:parsePrintLayout(r.printLayout)})};break;
     case "generate": result = { ...base, operation: r.operation, roundId: uuid(r.roundId), count: integer(r.count, 1, MAX_GENERATE, "count"), requestId: uuid(r.requestId), ...(r.printLayout===undefined?{}:{printLayout:parsePrintLayout(r.printLayout)}) }; break;
-    case "attach": case "detach": result = { ...base, operation: r.operation, roundId: uuid(r.roundId), seriesId: uuid(r.seriesId) }; break;
+    case "attach": {
+      const from=r.from===undefined&&r.to===undefined?undefined:integer(r.from,1,1000,"from");
+      const to=from===undefined?undefined:integer(r.to,from,1000,"to");
+      result={...base,operation:r.operation,roundId:uuid(r.roundId),seriesId:uuid(r.seriesId),...(from===undefined?{}:{from,to})};break;
+    }
+    case "detach": result = { ...base, operation: r.operation, roundId: uuid(r.roundId), seriesId: uuid(r.seriesId) }; break;
     default: throw denied();
   }
   if (Object.keys(r).some(key => !Object.hasOwn(result, key))) throw denied();
@@ -81,7 +87,7 @@ export function exportRange(from: unknown, to: unknown, count: number): { from: 
 export function decodeCard(value: unknown): CardLayout {
   try { validateCard(value); return value; } catch { throw new BingoPreparationError("Die gespeicherte Karte ist ungültig. Bitte die Administration informieren."); }
 }
-export type RoundView = { contentTemplateId?:string; contentName?:string; color?:string|null; terms?:TermSet|null; locked?:boolean; id: string; position: number; label: string; target: number; strategy: CardStrategy; issued: number | null; cardCount: number; series: { id: string; code: string; count: number;duplex?:boolean }[]; history: { actor: string; at: string; before: number | null; after: number | null }[] };
-export type SeriesView = { id: string; code: string; count: number; originRoundId: string; createdAt: string; designName: string; olderDesign: boolean };
-export type PreparationView = {contentReferences?:{id:string;name:string}[]; templates?:{id:string;name:string;special:boolean;target:number}[]; printLayout?:PrintLayout; termSets?:{id:string;config:TermSet;createdAt?:string}[]; gameId: string; title: string; seriesId: number; revision: number; archived: boolean; rounds: RoundView[]; roundCount: number; page: number; available: SeriesView[]; seriesPage: number; seriesCount: number };
+export type RoundView = { contentTemplateId?:string; contentName?:string; color?:string|null; terms?:TermSet|null; locked?:boolean; id: string; position: number; label: string; target: number; strategy: CardStrategy; issued: number | null; cardCount: number; series: { id: string; code: string; count: number;duplex?:boolean;gameId?:string;from?:number;to?:number;stockCount?:number }[]; history: { actor: string; at: string; before: number | null; after: number | null }[] };
+export type SeriesView = { gameId?:string;originTitle?:string;id: string; code: string; count: number; originRoundId: string; createdAt: string; designName: string; olderDesign: boolean };
+export type PreparationView = {contentReferences?:{id:string;name:string}[]; templates?:{id:string;name:string;special:boolean;target:number}[]; printLayout?:PrintLayout; termSets?:{id:string;config:TermSet;createdAt?:string}[]; gameId: string; title: string; seriesId: number; revision: number; archived: boolean; rounds: RoundView[]; roundCount: number; page: number; available: SeriesView[]; reusable?:SeriesView[]; seriesPage: number; seriesCount: number };
 export type StoredCard = { id: string; code: string; shortCode?: string; ordinal: number; cells: CardLayout };

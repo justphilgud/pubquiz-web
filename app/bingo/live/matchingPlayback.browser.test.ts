@@ -25,8 +25,8 @@ test('Bingo actual browser media activation, stable polling, pause/replay, reloa
   show({playback:cue('play','PLAY',2)});await wait(()=>!document.querySelector('audio').paused);const first=document.querySelector('audio');await wait(()=>first.currentTime>.1);const count=playCount;
   for(let i=0;i<8;i++){show({revision:i,playback:{...data.playback},serverAt:1000+i});await delay(20);}check(playCount===count,'poll restarted media');check(document.querySelector('audio')===first,'poll replaced media node');
   const timer=document.querySelector('output'),panel=document.querySelector('[aria-label="Zugeordneter Präsentationsinhalt"]');check(timer&&timer.getBoundingClientRect().width<=panel.getBoundingClientRect().width,'audio countdown exceeds its Bingo container');check(panel.scrollWidth<=panel.clientWidth,'media panel requires horizontal scrolling');check(panel.scrollHeight<=panel.clientHeight,'media panel requires vertical scrolling');
-  show({playback:cue('pause','PAUSE',3,1.2)});await wait(()=>first.paused&&Math.abs(first.currentTime-1.2)<.2);
-  show({playback:cue('resume','PLAY',4,1.2)});await wait(()=>!first.paused&&first.currentTime>=1.2);
+  const heard=first.currentTime;show({playback:cue('pause','PAUSE',3,9)});await wait(()=>first.paused);check(Math.abs(first.currentTime-heard)<.2,'pause jumped over unheard audio');
+  show({playback:cue('resume','PLAY',4,9)});await wait(()=>!first.paused&&first.currentTime>=heard);check(first.currentTime<heard+.5,'resume skipped unheard audio');
   show({playback:cue('replay','REPLAY',5,0,'replay')});await wait(()=>document.querySelector('audio')!==first&&!document.querySelector('audio').paused);check(first.paused,'old replay node continues');check(document.querySelector('audio').currentTime<1,'replay did not restart');
   const replay=document.querySelector('audio');show({status:'PAUSED',playback:cue('global-pause','PAUSE',6,.4,'replay')});await wait(()=>replay.paused);show({status:'RUNNING'});await delay(120);check(replay.paused,'resume auto-replayed stale command');
   show({playback:cue('after-pause','PLAY',7,.4,'replay')});await wait(()=>!replay.paused);

@@ -1,5 +1,6 @@
 export async function exerciseCr06({assert,call,evaluate,until,click,navigate,setInput,shot,startBingo,fixture,report,s,origin,registerAudience}) {
- const v3=process.env.DEPLOYMENT_BRANCH==='codex/bingo-v3-ux';
+ const newUx=process.env.DEPLOYMENT_BRANCH==='codex/bingo-evening-2027-01-ux';
+ const v3=['codex/bingo-v3-ux','codex/bingo-evening-2027-01-ux'].includes(process.env.DEPLOYMENT_BRANCH??'');
  const moderation=`/bingo/${fixture.publicId}/moderation`;
  const presentation=`/bingo/${fixture.publicId}/praesentation`;
  const newWindow=async path=>{
@@ -110,7 +111,7 @@ export async function exerciseCr06({assert,call,evaluate,until,click,navigate,se
   await stageCard(s,first.cards[0]);await submitCard(s);
   await until(async()=>((await live()).state.checks?.length??0)===1,'negative check saved');
   await until(()=>evaluate(s,`document.querySelector('[role=dialog]')?.innerText.includes('Kein Bingo')`),'negative check visible');
-  assert.equal((await live()).raffle.count,0);await shot('v3-negative-card');await closeCard(s);
+  assert.equal((await live()).raffle.count,0);if(newUx){await until(()=>evaluate(audience,`document.querySelector('[aria-label="Bingo-Rückmeldung"]')?.innerText.includes('Noch kein Bingo!')`),'anonymous negative overlay');await shot('new-ux-negative',audience);}await shot('v3-negative-card');await closeCard(s);
   priorChecks=1;
   await evaluate(s,`[...document.querySelectorAll('button')].find(b=>b.textContent==='Bingo prüfen').focus()`);
   await key('+','NumpadAdd',107);
@@ -139,8 +140,9 @@ export async function exerciseCr06({assert,call,evaluate,until,click,navigate,se
  const nickname='[role=dialog] form[aria-label="Gewinnername"] input';
  await until(()=>evaluate(s,`!!document.querySelector(${JSON.stringify(nickname)})`),'name field after result');
  await setInput(nickname,'Synthetische Gewinnerin');
- await evaluate(s,`document.querySelector('[role=dialog] form[aria-label="Gewinnername"]').requestSubmit()`);
+ if(newUx){await evaluate(s,`document.querySelector(${JSON.stringify(nickname)}).focus()`);await key('Enter','Enter',13);}else await evaluate(s,`document.querySelector('[role=dialog] form[aria-label="Gewinnername"]').requestSubmit()`);
  await until(async()=>(await live()).raffle.entries.every(ticket=>ticket.nickname==='Synthetische Gewinnerin'),'optional name persisted');
+ if(newUx){await until(()=>evaluate(audience,`document.querySelector('[aria-label="Bingo-Rückmeldung"]')?.innerText.includes('Synthetische Gewinnerin')`),'one celebration after Enter');await shot('new-ux-celebration',audience);}
  await closeCard(s);await closeCard(secondModerator);
  await navigate(moderation);
  await stageCard(s,card);
@@ -152,6 +154,17 @@ export async function exerciseCr06({assert,call,evaluate,until,click,navigate,se
 
  const beginNextRound=async(previousRound)=>{
   await finishRound();
+  if(newUx){
+   await until(()=>evaluate(audience,`!!document.querySelector('[aria-label="Kurze Pause"]')`),'static break slide');
+   await click('Countdown starten / ändern');
+   await until(async()=>Number.isFinite((await live()).state.breakTimer?.endsAt),'break timer persisted');
+   const end=(await live()).state.breakTimer.endsAt;
+   await click('+ 1 Min.');await until(async()=>(await live()).state.breakTimer.endsAt>end,'break extended');
+   await click('− 1 Min.');await until(async()=>(await live()).state.breakTimer.endsAt<end+60000,'break shortened');
+   await shot('new-ux-break',audience);
+   await click('Pause beenden');await until(async()=>(await live()).state.breakTimer?.ended===true,'break ended manually');
+   assert.equal((await round()).status,'CLOSED');
+  }
   await click('Nächste Runde anzeigen');
   await click('Runde starten');
   await until(async()=>{const current=await live();return current.round.id!==previousRound&&current.state.presentation==='PLAY';},'next round running');
@@ -176,7 +189,7 @@ export async function exerciseCr06({assert,call,evaluate,until,click,navigate,se
  assert.equal((await checkSingleLine(unnamed,4,themed.round.id)).nickname,'');
  const numericAgain=await beginNextRound(themed.round.id);
  assert.equal(numericAgain.round.matching,undefined);
- assert.equal((await checkSingleLine(card,5,numericAgain.round.id)).nickname,'Synthetische Gewinnerin');
+ assert.equal((await checkSingleLine(card,5,numericAgain.round.id)).nickname,newUx?'':'Synthetische Gewinnerin');
  const themedAgain=await beginNextRound(numericAgain.round.id);
  assert.ok(themedAgain.round.matching);
  await checkSingleLine(themedAgain.cards[0],6,themedAgain.round.id);
@@ -226,13 +239,13 @@ export async function exerciseCr06({assert,call,evaluate,until,click,navigate,se
  await published(2,unnamed.shortCode,'');
  await selectPlace(1);
  await drawWinner(5);
- await published(1,card.shortCode,'Synthetische Gewinnerin');
+ await published(1,card.shortCode,newUx?'':'Synthetische Gewinnerin');
  const expected=[[3,3],[2,4],[1,5]];
  const placement=async()=>(await read()).ceremony.winnerRound.results.map(entry=>[entry.place,entry.number]);
  assert.deepEqual(await placement(),expected);
  report.cr06Step='publication-restored';
  await Promise.all([navigate(moderation),navigate(presentation,audience)]);
  assert.deepEqual(await placement(),expected);
- await published(1,card.shortCode,'Synthetische Gewinnerin');
+ await published(1,card.shortCode,newUx?'':'Synthetische Gewinnerin');
  report.checks.push('All three places were released manually. An invalid number and a duplicate were rejected, input was corrected before publication, and both windows restored the published result after reload.');
 }

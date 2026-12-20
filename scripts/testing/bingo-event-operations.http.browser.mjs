@@ -12,7 +12,7 @@ import {waitForChromeEndpoint} from './chrome-endpoint.ts';
 import {exerciseCr06} from './bingo-cr06-preview.browser.mjs';
 import {startPreviewHeaderProxy} from './preview-header-proxy.ts';
 
-assert.equal(process.env.DEPLOYMENT_ENV,'preview');assert.ok(['codex/bingo-event-operations','codex/bingloeckchen-live-test','codex/bingo-v3-ux'].includes(process.env.DEPLOYMENT_BRANCH??''));
+assert.equal(process.env.DEPLOYMENT_ENV,'preview');assert.ok(['codex/bingo-event-operations','codex/bingloeckchen-live-test','codex/bingo-v3-ux','codex/bingo-evening-2027-01-ux'].includes(process.env.DEPLOYMENT_BRANCH??''));
 const origin=process.env.BINGO_EVENING_PREVIEW_URL;
 assert.match(origin??'',/^https:\/\/pubquiz-[a-z0-9]+-just-phil-gud\.vercel\.app$/);
 const out='.artifacts/bingo-event-operations-preview',fixture=JSON.parse(fs.readFileSync(`${out}/fixture.json`,'utf8')),account=JSON.parse(process.env.BINGO_EVENING_ACCOUNTS);
@@ -73,7 +73,7 @@ try{
   await evaluate(s,`(()=>{const e=document.querySelector(${JSON.stringify(selector)});Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(e,${JSON.stringify(value)});e.dispatchEvent(new Event('input',{bubbles:true}));})()`);
  };
  const shot=async(name,targetSession=s)=>{await call('Page.bringToFront',{},targetSession);await evaluate(targetSession,'new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))');const image=await call('Page.captureScreenshot',{format:'png',captureBeyondViewport:false},targetSession);fs.writeFileSync(`${out}/${name}.png`,Buffer.from(image.data,'base64'));};
- if(['codex/bingloeckchen-live-test','codex/bingo-v3-ux'].includes(process.env.DEPLOYMENT_BRANCH)){
+ if(['codex/bingloeckchen-live-test','codex/bingo-v3-ux','codex/bingo-evening-2027-01-ux'].includes(process.env.DEPLOYMENT_BRANCH)){
   phase='CR06';
   await exerciseCr06({assert,call,evaluate,until,click,navigate,setInput,shot,startBingo,fixture,report,s,origin,registerAudience:session=>{audienceSession=session;}});
  }else{

@@ -18,7 +18,7 @@ export async function writeRoundTerms(userId:number,input:unknown){
     const {game}=await preparationContext(tx,userId,value.gameId as string,true);
     const prep=await tx.bingo_preparations.findUnique({where:{game_id:game.id}});
     if(!prep||prep.revision!==value.revision)throw new BingoPreparationError('Die Vorbereitung wurde inzwischen geändert. Bitte neu laden; deine Eingaben bleiben erhalten.');
-    const round=await tx.bingo_rounds.findFirst({where:{id:value.roundId as string,game_id:game.id},include:{series:true}});
+    const round=await tx.bingo_rounds.findFirst({where:{id:value.roundId as string,game_id:game.id},include:{series:{select:{series_id:true,round_id:true,game_id:true}}}});
     if(!round)throw denied();
     if(await tx.bingo_content_assignments.count({where:{round_id:round.id}}))throw new BingoPreparationError('Zentrale Zuordnung bitte im Content bearbeiten.');
     if(round.series.length||await tx.bingo_card_series.count({where:{origin_round_id:round.id,NOT:{wildcard:{is:{scope:'NUMERIC'}}}}}))throw new BingoPreparationError('Diese Runde hat bereits Karten. Ihre Zuordnung bleibt erhalten. Bitte für ein anderes Begriffsset eine neue Runde anlegen.');

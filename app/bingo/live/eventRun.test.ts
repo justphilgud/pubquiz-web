@@ -78,3 +78,42 @@ test("V2 rejects forged context, round identifiers and legacy last-draw correcti
 test("context cannot return to an old boundary after pause/resume or target backtracking",()=>{
  const f=fixture(),before=callContextData(f.state);f.send({kind:"pause"});f.send({kind:"resume"});assert.notDeepEqual(callContextData(f.state),before);const second=callContextData(f.state);f.send({kind:"target",number:40});f.send({kind:"target",number:30});assert.notDeepEqual(callContextData(f.state),second);
 });
+
+
+test('new call feedback waits for the name and queues only genuinely new stages',()=>{
+ const f=fixture(),check=()=>f.send({kind:'checkAndRecord',cardId:card.id,context:'a'.repeat(64),raffleVersion:3,feedback:true},6000);
+ check();assert.equal(f.state.notices?.[0].stage,undefined);assert.equal(f.state.notices?.[0].name,undefined);
+ for(const number of card.cells[0])if(number!==null)f.send({kind:'draw',number});
+ check();assert.equal(f.state.pendingCelebrations?.[frozen.id+':'+card.id]?.stage,'BINGO');
+ assert.equal(f.state.notices?.length,1);
+ f.send({kind:'saveNickname',cardId:card.id,name:'Katja'},6500);
+ assert.equal(f.state.notices?.at(-1)?.name,'Katja');assert.equal(f.state.notices?.at(-1)?.stage,'BINGO');
+ const first=f.state.notices?.at(-1)!;
+ f.send({kind:'saveNickname',cardId:card.id,name:'Katja QA'},6600);
+ assert.equal(f.state.notices?.at(-1)?.id,first.id);
+ for(const number of card.cells[1])if(number!==null)f.send({kind:'draw',number});
+ check();assert.equal(f.state.notices?.at(-1)?.stage,'DOUBLE');assert.equal(f.state.notices?.at(-1)?.name,'Katja QA');
+ const doubled=f.state.notices?.at(-1)!;assert.ok(doubled.startsAt>=first.endsAt);
+ check();assert.equal(f.state.notices?.at(-1)?.id,doubled.id);
+ for(const number of card.cells[2])if(number!==null)f.send({kind:'draw',number});
+ check();assert.equal(f.state.notices?.at(-1)?.stage,'TRIPLE');
+ assert.equal(f.state.tickets?.length,3);
+ f.send({kind:'closeRound'});assert.deepEqual(f.state.notices,[]);
+ f.send({kind:'startRound',roundId:id(5),preparationRevision:0},8000,{...frozen,id:id(5)});
+ assert.equal(f.state.roundNames?.[id(5)+':'+card.id],undefined);
+});
+
+test('break countdown is journaled, can change or end, and never starts a round',()=>{
+ const f=fixture();
+ assert.throws(()=>f.send({kind:'breakTimer',roundId:frozen.id,seconds:60}),/ROUND_NOT_OPEN/);
+ f.send({kind:'closeRound'},3000);
+ f.send({kind:'breakTimer',roundId:frozen.id,seconds:120},4000);
+ assert.deepEqual(f.state.breakTimer,{roundId:frozen.id,endsAt:124000,ended:false});
+ f.send({kind:'breakTimer',roundId:frozen.id,seconds:180},5000);
+ assert.equal(f.state.breakTimer?.endsAt,185000);
+ f.send({kind:'breakTimer',roundId:frozen.id,seconds:null,ended:true},6000);
+ assert.equal(f.state.breakTimer?.ended,true);
+ assert.equal(f.state.run.rounds.length,1);assert.equal(currentEventRound(f.state).status,'CLOSED');
+ f.send({kind:'startRound',roundId:id(5),preparationRevision:0},7000,{...frozen,id:id(5)});
+ assert.equal(f.state.breakTimer,undefined);assert.equal(currentEventRound(f.state).draws.length,0);
+});

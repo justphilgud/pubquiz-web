@@ -1,3 +1,4 @@
+import {roundCardKey} from './liveNotices';
 import {resetSuccessor} from './resetSuccessor.server';
 import {withoutWithdrawnTickets} from './winnerRound';
 import {frozenCodeContext} from '../preparation/numericCardCode';
@@ -7,6 +8,7 @@ import {assertRoundPlayback,currentRoundMedia} from './currentRoundMedia';
 import {specialAudience} from './specialAudience';
 import {needsAudioReversal} from './audioDirection';
 import {outroConfig,CEREMONY_SLIDES,ceremonyAt,audienceCeremony,winnerRoundEnabled} from '@/app/rendering/ceremony/ceremony';
+import {authorizedSource} from '../matching/source.server';
 import {readCeremony} from "../ceremonyRepository.server";
 import {raffleEntries,raffleSummary} from "./raffle";
 import {MAX_BINGO_ROUNDS,roundColor} from "../roundColors";
@@ -27,6 +29,9 @@ import {activeElapsedMs} from "../core/run";
 import {applyEventRunEvent,assertCurrentEventCommand,blockingCalls,callContextData,currentEventRound,initialEventRun,parseEventCommand,type EventCommand} from "./eventRun";
 import {parseRoundSnapshot} from "./roundSnapshot";
 import {readPreparation} from "../preparation/readPreparation.server";
+import {audioPresentationKind} from './audioPresentation';
+import {bingoLetter} from './numberDisplay';
+import {specialPrompt} from '../preparation/specialBingo';
 import {frozenMatching,readMatchingEntry,readModerationMatching,audienceMatching} from '../matching/repository.server';
 type Tx=Prisma.TransactionClient;
 type Row={id:string;game_id:string;round_id:string;eventreihe_id:number;status:string;revision:number;started_at:Date;round_snapshot:unknown;design_snapshot:SharedDesign;audience_key:string;start_request_hash:string};
@@ -67,7 +72,7 @@ async function load(tx:Tx,row:Row){
  if(!frozenRows.length||frozenRows[0].opened_at.getTime()!==row.started_at.getTime()||canonical(frozenRows[0].round_snapshot)!==canonical(first))throw Error("INVALID_FROZEN_ROUND");
  const events=await tx.$queryRaw<{request_id:string;request_hash:string;revision:number;actor_id:number;occurred_at:Date;command:unknown;event_round_id:string}[]>`SELECT request_id,request_hash,revision,actor_id,occurred_at,command,event_round_id FROM pubquiz.bingo_live_events WHERE run_id=${row.id}::uuid ORDER BY revision`;
  const checkedIds=[...new Set(events.flatMap(e=>{const c=parseEventEnvelope(e.command).input.command;return (c.kind==='check'||c.kind==='checkAndRecord')?[c.cardId]:[];}))];
- const checkRows=checkedIds.length?await tx.$queryRaw<CardRow[]>`SELECT c.id,c.series_id,c.cells,c.layout_hash,c.printed_code,c.public_code,c.ordinal,l.prefix,EXISTS(SELECT 1 FROM pubquiz.bingo_wildcard_series w WHERE w.series_id=c.series_id) AS wildcard FROM pubquiz.bingo_cards c JOIN pubquiz.bingo_series_labels l ON l.series_id=c.series_id WHERE l.game_id=${row.game_id}::uuid AND c.id=ANY(${checkedIds}::uuid[])`:[];
+ const checkRows=checkedIds.length?await tx.$queryRaw<CardRow[]>`SELECT c.id,c.series_id,c.cells,c.layout_hash,c.printed_code,c.public_code,c.ordinal,l.prefix,EXISTS(SELECT 1 FROM pubquiz.bingo_wildcard_series w WHERE w.series_id=c.series_id) AS wildcard FROM pubquiz.bingo_cards c JOIN pubquiz.bingo_series_labels l ON l.series_id=c.series_id WHERE (l.game_id=${row.game_id}::uuid OR EXISTS(SELECT 1 FROM pubquiz.bingo_event_round_cards f WHERE f.run_id=${row.id}::uuid AND f.card_id=c.id)) AND c.id=ANY(${checkedIds}::uuid[])`:[];
  const checkCards=checkRows.map(c=>({...storedCard(c),shortCode:shortCardCode(c.prefix,c.ordinal,c.wildcard,c.public_code)}));
  if(checkCards.length!==checkedIds.length)throw Error('INVALID_FROZEN_CARDS');
  if(events.length!==row.revision)throw Error("INVALID_EVENT_HISTORY");
@@ -105,13 +110,21 @@ async function activeRoundMedia(tx:Tx,gameId:string,roundId:string,frozen:Matchi
  const entry=currentRoundMedia(frozen,current?.entry??null,special);
  return {entry,mediaGameId:entry===frozen?gameId:current?.mediaGameId??gameId};
 }
+async function matchingNote(tx:Tx,userId:number,seriesId:number,entry:MatchingEntry|null){
+ const source=entry?.presentation.kind==='MEDIA'||entry?.presentation.kind==='SPEECH'?entry.presentation.source:null;
+ if(!source)return null;
+ try{await authorizedSource(tx,userId,seriesId,source.questionId);}
+ catch{return null;}
+ const question=await tx.fragen.findUnique({where:{fragen_id:source.questionId},select:{moderationsnotizen:true}});
+ return question?.moderationsnotizen?.trim().slice(0,1000)||null;
+}
 async function freeze(tx:Tx,gameId:string,runId:string,roundId:string,at:number){
- const round=await tx.bingo_rounds.findFirst({where:{id:roundId,game_id:gameId},include:{series:true}});
+ const round=await tx.bingo_rounds.findFirst({where:{id:roundId,game_id:gameId},include:{series:{select:{series_id:true,round_id:true,game_id:true}}}});
  if(!round||!round.series.length)throw Error("NO_ASSIGNED_CARDS");
  const position=await plannedRoundNumber(tx,runId,roundId);
  const snapshot=parseRoundSnapshot({id:round.id,color:roundColor(position,round.presentation_color).background,label:round.label,target:round.planned_draws,issued:round.issued_count,seriesIds:round.series.map(s=>s.series_id).sort(),...await roundContent(tx,gameId,round.id,round.term_snapshot)});
  await tx.$executeRaw`INSERT INTO pubquiz.bingo_event_rounds(run_id,round_id,game_id,round_snapshot,opened_at) VALUES(${runId}::uuid,${roundId}::uuid,${gameId}::uuid,${JSON.stringify(snapshot)}::jsonb,${new Date(at)})`;
- await tx.$executeRaw`INSERT INTO pubquiz.bingo_event_round_cards(run_id,round_id,game_id,card_id,series_id) SELECT ${runId}::uuid,${roundId}::uuid,${gameId}::uuid,c.id,c.series_id FROM pubquiz.bingo_cards c JOIN pubquiz.bingo_round_series rs ON rs.series_id=c.series_id WHERE rs.round_id=${roundId}::uuid AND rs.game_id=${gameId}::uuid`;
+ await tx.$executeRaw`INSERT INTO pubquiz.bingo_event_round_cards(run_id,round_id,game_id,card_id,series_id) SELECT ${runId}::uuid,${roundId}::uuid,${gameId}::uuid,c.id,c.series_id FROM pubquiz.bingo_cards c JOIN pubquiz.bingo_round_series rs ON rs.series_id=c.series_id WHERE rs.round_id=${roundId}::uuid AND rs.game_id=${gameId}::uuid AND coalesce(right(c.public_code,3)::int,c.ordinal) BETWEEN coalesce((to_jsonb(rs)->>'active_from')::int,1) AND coalesce((to_jsonb(rs)->>'active_to')::int,2147483647)`;
  const count=(await tx.$queryRaw<{n:number}[]>`SELECT count(*)::int n FROM pubquiz.bingo_event_round_cards WHERE run_id=${runId}::uuid AND round_id=${roundId}::uuid`)[0].n;
  if(!count||(snapshot.issued!==null&&snapshot.issued>count))throw Error("INVALID_FROZEN_CARDS");return snapshot;
 }
@@ -131,7 +144,7 @@ export async function startEventRun(userId:number,input:{gameId:string;requestId
   if(old){if(old.start_request_hash!==hash)throw Error("REQUEST_REUSED");return {runId:old.id};}
   if(await tx.bingo_live_runs.count({where:{game_id:game.id,status:{in:["RUNNING","PAUSED"]}}}))throw Error("ACTIVE_RUN_EXISTS");
   if((await tx.bingo_preparations.findUnique({where:{game_id:game.id}}))?.revision!==input.preparationRevision)throw Error("PREPARATION_CHANGED");
-  const plan=await tx.bingo_rounds.findMany({where:{game_id:game.id},orderBy:{position:"asc"},include:{series:true}}),first=plan[0];
+  const plan=await tx.bingo_rounds.findMany({where:{game_id:game.id},orderBy:{position:"asc"},include:{series:{select:{series_id:true,round_id:true,game_id:true}}}}),first=plan[0];
   if(!first?.series.length)throw Error("NO_ASSIGNED_CARDS");
   if(plan.length>MAX_BINGO_ROUNDS)throw Error("ROUND_LIMIT");
   const snapshot=parseRoundSnapshot({id:first.id,color:roundColor(1,first.presentation_color).background,label:first.label,target:first.planned_draws,issued:first.issued_count,seriesIds:first.series.map(s=>s.series_id).sort(),...await roundContent(tx,game.id,first.id,first.term_snapshot)});
@@ -174,6 +187,13 @@ export async function commandEventRun(userId:number,input:{gameId:string;runId:s
   if(command.kind==="call"||command.kind==="check"||command.kind==="checkAndRecord"){if(input.revision>row.revision||command.context!==sha256(canonical(callContextData(state))))throw Error("CALL_CONTEXT_CONFLICT");}
   else if(input.revision!==row.revision)throw Error("REVISION_CONFLICT");
   const at=Math.max(await clock(tx),loaded.previousAt),round=currentEventRound(state);let opened:FrozenRound|null=null;
+  if(command.kind==='hint'&&command.text!==null){
+   const ref=state.frozen.find(f=>f.id===round.id)?.matching,last=round.draws.at(-1);
+   if(!ref||!last||last.id!==command.drawId)throw Error('MEDIA_CONTEXT_CHANGED');
+   const frozen=await readMatchingEntry(tx,game.id,ref,last.number);
+   const {entry}=await activeRoundMedia(tx,game.id,round.id,frozen,round.status==='OPEN',!!ref.special);
+   if(await matchingNote(tx,userId,game.eventreihe_id,entry)!==command.text)throw Error('HINT_CHANGED');
+  }
   if(command.kind==='playback'){
    const ref=state.frozen.find(f=>f.id===round.id)?.matching,last=round.draws.at(-1);
    if(!ref||!last||last.id!==command.drawId)throw Error('MEDIA_CONTEXT_CHANGED');
@@ -201,7 +221,7 @@ export async function commandEventRun(userId:number,input:{gameId:string;runId:s
     if(!next||next.round_id!==command.roundId)throw Error("INVALID_NEXT_ROUND");opened=await freeze(tx,game.id,row.id,command.roundId,at);
    }
   }
-  const checkRows=(command.kind==='check'||command.kind==='checkAndRecord')?await tx.$queryRaw<CardRow[]>`SELECT c.id,c.series_id,c.cells,c.layout_hash,c.printed_code,c.public_code,c.ordinal,l.prefix,EXISTS(SELECT 1 FROM pubquiz.bingo_wildcard_series w WHERE w.series_id=c.series_id) AS wildcard FROM pubquiz.bingo_cards c JOIN pubquiz.bingo_series_labels l ON l.series_id=c.series_id WHERE l.game_id=${game.id}::uuid AND c.id=${command.cardId}::uuid`:[];
+  const checkRows=(command.kind==='check'||command.kind==='checkAndRecord')?await tx.$queryRaw<CardRow[]>`SELECT c.id,c.series_id,c.cells,c.layout_hash,c.printed_code,c.public_code,c.ordinal,l.prefix,EXISTS(SELECT 1 FROM pubquiz.bingo_wildcard_series w WHERE w.series_id=c.series_id) AS wildcard FROM pubquiz.bingo_cards c JOIN pubquiz.bingo_series_labels l ON l.series_id=c.series_id WHERE (l.game_id=${game.id}::uuid OR EXISTS(SELECT 1 FROM pubquiz.bingo_event_round_cards f WHERE f.run_id=${row.id}::uuid AND f.round_id=${round.id}::uuid AND f.card_id=c.id )) AND c.id=${command.cardId}::uuid`:[];
   if((command.kind==='check'||command.kind==='checkAndRecord')&&!checkRows.length)throw Error('CARD_OR_CALL_NOT_FOUND');
   if((command.kind==='check'||command.kind==='checkAndRecord')&&!loaded.cardsByRound.get(round.id)?.some(card=>card.id===command.cardId)){
    if(!checkRows[0].wildcard)throw Error('WRONG_ROUND');
@@ -242,13 +262,14 @@ export async function readEventModeration(userId:number,gameId:string,runId?:str
   const loaded=row?await load(tx,row):null,reset=loaded?.state.wasReset===true,round=loaded?currentEventRound(loaded.state):null;
   const at=Math.max(await clock(tx),loaded?.previousAt??0);
   const plan=row?await tx.$queryRaw<{round_id:string;position:number}[]>`SELECT round_id,position FROM pubquiz.bingo_event_round_plan WHERE run_id=${row.id}::uuid ORDER BY position`:[];
-  const rounds=await tx.bingo_rounds.findMany({where:{game_id:gameId},orderBy:{position:"asc"},select:{id:true,position:true,label:true,series:{select:{series_id:true,series:{select:{code:true,card_count:true,wildcard:{select:{series_id:true}}}}}}}});
-  const frozenDecks=row?await tx.$queryRaw<{roundId:string;id:string;code:string;count:number;firstOrdinal?:number;lastOrdinal?:number;prefix?:number;wildcard?:boolean;publicFirst?:string|null;publicLast?:string|null}[]>`SELECT rc.round_id AS "roundId",s.id,s.code,count(*)::int AS count,min(c.ordinal)::int AS "firstOrdinal",max(c.ordinal)::int AS "lastOrdinal",l.prefix,min(c.public_code) AS "publicFirst",max(c.public_code) AS "publicLast",EXISTS(SELECT 1 FROM pubquiz.bingo_wildcard_series w WHERE w.series_id=s.id) AS wildcard FROM pubquiz.bingo_event_round_cards rc JOIN pubquiz.bingo_card_series s ON s.id=rc.series_id JOIN pubquiz.bingo_cards c ON c.id=rc.card_id JOIN pubquiz.bingo_series_labels l ON l.series_id=s.id WHERE rc.run_id=${row.id}::uuid AND rc.game_id=${gameId}::uuid GROUP BY rc.round_id,s.id,s.code,l.prefix ORDER BY rc.round_id,s.code`:[];
+  const rounds=await tx.bingo_rounds.findMany({where:{game_id:gameId},orderBy:{position:"asc"},select:{id:true,position:true,label:true,series:{select:{series_id:true,series:{select:{code:true,card_count:true,game_id:true,wildcard:{select:{series_id:true}}}}}}}});
+  const frozenDecks=row?await tx.$queryRaw<{roundId:string;id:string;code:string;count:number;firstOrdinal?:number;lastOrdinal?:number;prefix?:number;wildcard?:boolean;publicFirst?:string|null;publicLast?:string|null;gameId?:string}[]>`SELECT rc.round_id AS "roundId",s.id,s.code,s.game_id AS "gameId",count(*)::int AS count,min(c.ordinal)::int AS "firstOrdinal",max(c.ordinal)::int AS "lastOrdinal",l.prefix,min(c.public_code) AS "publicFirst",max(c.public_code) AS "publicLast",EXISTS(SELECT 1 FROM pubquiz.bingo_wildcard_series w WHERE w.series_id=s.id) AS wildcard FROM pubquiz.bingo_event_round_cards rc JOIN pubquiz.bingo_card_series s ON s.id=rc.series_id JOIN pubquiz.bingo_cards c ON c.id=rc.card_id JOIN pubquiz.bingo_series_labels l ON l.series_id=s.id WHERE rc.run_id=${row.id}::uuid AND rc.game_id=${gameId}::uuid GROUP BY rc.round_id,s.id,s.code,s.game_id,l.prefix ORDER BY rc.round_id,s.code`:[];
   const next=plan.find(p=>!loaded?.state.frozen.some(r=>r.id===p.round_id));
   const matching=round&&loaded?.state.frozen.find(f=>f.id===round.id)?.matching,last=round?.draws.at(-1);
   const matchingHistory=matching&&last&&round?await readModerationMatching(tx,gameId,matching,last.number,round.draws.map(draw=>draw.number)):null;
   const matchingEntry=matchingHistory&&round&&loaded?(await activeRoundMedia(tx,gameId,round.id,matchingHistory.entry,
    round.status==='OPEN'&&loaded.state.run.status!=='ENDED',!!matching?.special)).entry:null,matchingDrawTerms=matchingHistory?.terms??{};
+  const matchingNotes=await matchingNote(tx,userId,game.eventreihe_id,matchingEntry);
   const pageRound=rounds.find(r=>r.id===next?.round_id)??rounds.find(r=>!loaded?.state.frozen.some(f=>f.id===r.id));
   const ceremony=await readCeremony(tx,gameId);
   const raffle=loaded?withoutWithdrawnTickets(raffleEntries(loaded.state.tickets??[],loaded.state.run.rounds,[...[...loaded.cardsByRound.values()].flat(),...loaded.checkCards],loaded.state.checks?.map(c=>c.id)??[]),ceremony.ticketWithdrawals,row!.id):[];
@@ -259,7 +280,7 @@ export async function readEventModeration(userId:number,gameId:string,runId?:str
    rounds,plan,frozenDecks,runs:rows.map(r=>({id:r.id,status:r.status,startedAt:r.started_at.toISOString()})),
    preparationPage:pageRound?Math.floor((pageRound.position-1)/25)+1:1,
    live:!reset&&row&&loaded&&round?{events:loaded.events.map(e=>({id:e.request_id,at:e.occurred_at.getTime(),actorId:e.actor_id,command:parseEventEnvelope(e.command).input.command})),id:row.id,revision:row.revision,startedAt:row.started_at.getTime(),round:loaded.state.frozen.find(f=>f.id===round.id)!,state:loaded.state,
-    codeContext:codeScopes.find(s=>s.round_id===round.id&&s.round_number>0)??(codeScopes[0]?{...codeScopes[0],round_number:rounds.findIndex(r=>r.id===round.id)+1}:frozenCodeContext(round.id,loaded.cardsByRound.get(round.id)??[])),raffle:{...raffleSummary(raffle),pending:loaded.state.pendingTickets?.filter(t=>t.claimIds.some(id=>loaded.state.run.rounds.find(r=>r.id===t.roundId)?.claims.some(c=>c.id===id&&c.decisions.at(-1)?.action==='CONFIRM'&&!c.needsReview))).length??0,entries:raffle.map(e=>({...e,nickname:ceremony.nicknames?.[`${row.id}:${e.cardId}`]??'',cardCode:raffleCards.find(c=>c.id===e.cardId)?.shortCode??e.cardId,roundLabel:loaded.state.frozen.find(r=>r.id===e.roundId)?.label??e.roundId}))},matchingEntry,matchingDrawTerms,checkCards:loaded.checkCards,cards:loaded.cardsByRound.get(round.id)??[],design:row.design_snapshot,audienceKey:row.audience_key,serverAt:at,elapsedMs:activeElapsedMs(loaded.state.run,at),
+    codeContext:frozenCodeContext(round.id,loaded.cardsByRound.get(round.id)??[])??codeScopes.find(s=>s.round_id===round.id&&s.round_number>0)??(codeScopes[0]?{...codeScopes[0],round_number:rounds.findIndex(r=>r.id===round.id)+1}:null),raffle:{...raffleSummary(raffle),pending:loaded.state.pendingTickets?.filter(t=>t.claimIds.some(id=>loaded.state.run.rounds.find(r=>r.id===t.roundId)?.claims.some(c=>c.id===id&&c.decisions.at(-1)?.action==='CONFIRM'&&!c.needsReview))).length??0,entries:raffle.map(e=>({...e,nickname:loaded.state.roundNames?.[roundCardKey(e.roundId,e.cardId)]??ceremony.nicknames?.[`${row.id}:${e.cardId}`]??'',cardCode:raffleCards.find(c=>c.id===e.cardId)?.shortCode??e.cardId,roundLabel:loaded.state.frozen.find(r=>r.id===e.roundId)?.label??e.roundId}))},matchingEntry,matchingNotes,matchingDrawTerms,checkCards:loaded.checkCards,cards:loaded.cardsByRound.get(round.id)??[],design:row.design_snapshot,audienceKey:row.audience_key,serverAt:at,elapsedMs:activeElapsedMs(loaded.state.run,at),
     roundElapsedMs:(loaded.durations.get(round.id)??0)+(round.status==="OPEN"?activeElapsedMs(loaded.state.run,at)-(loaded.starts.get(round.id)??0):0),
     blocked:blockingCalls(loaded.state),callContext:sha256(canonical(callContextData(loaded.state))),between:round.status==="CLOSED"&&loaded.state.run.status!=="ENDED",
     summary:loaded.state.run.rounds.map(r=>({id:r.id,label:loaded.state.frozen.find(f=>f.id===r.id)!.label,draws:r.draws.length,confirmed:r.claims.filter(c=>c.decisions.at(-1)?.action==="CONFIRM").length,activeMs:(loaded.durations.get(r.id)??0)+(r.id===round.id&&r.status==="OPEN"?activeElapsedMs(loaded.state.run,at)-(loaded.starts.get(r.id)??0):0)}))}:null};
@@ -299,8 +320,9 @@ export async function readEventAudience(userId:number,key:string){
   const resolved=frozenEntry?await activeRoundMedia(tx,row.game_id,round.id,frozenEntry,round.status==='OPEN'&&state.run.status!=='ENDED',!!matching?.special):null;
   const entry=resolved?.entry??null,mediaGameId=resolved?.mediaGameId??row.game_id;
   const special=matching?.special?specialAudience(matching.special,round.draws.length,entry,mediaGameId,state.playback):undefined;
-  const content=!special&&entry?{...audienceMatching(entry,state.revealed?.includes(last!.id)??false,matching!.publication,mediaGameId,state.playback?.pixelStage),reverse:entry.presentation.kind==='MEDIA'&&!!entry.presentation.source&&needsAudioReversal(entry.presentation.source.variant,state.playback?.direction)}:undefined;
-  return {presentation:state.presentation,themed:Boolean(frozen.terms||frozen.matching),eventTitle,grandFinale,winnerRound:publicWinnerRound(ceremony,row.id),ceremony:audienceCeremony({...ceremonyAt(ceremony),raffleNumber:ceremony.revealCount>=2?ceremony.raffleNumber:null}),winner,roundColor:frozen.color,id:row.id,revision:row.revision,startedAt:row.started_at.getTime(),status:state.wasReset?'PREPARED' as const:state.run.status,roundNumber:position,label:state.frozen.find(f=>f.id===round.id)!.label,
+  const content=!special&&entry?{column:bingoLetter(entry.number),prompt:specialPrompt(entry),audioKind:audioPresentationKind(entry,state.playback?.direction),...audienceMatching(entry,state.revealed?.includes(last!.id)??false,matching!.publication,mediaGameId,state.playback?.pixelStage),reverse:entry.presentation.kind==='MEDIA'&&!!entry.presentation.source&&needsAudioReversal(entry.presentation.source.variant,state.playback?.direction)}:undefined;
+  const now=Math.max(await clock(tx),loaded.previousAt);const notices=state.notices?.filter(n=>n.roundId===round.id&&n.endsAt>now)??[];
+  return {presentation:state.presentation,...(!between&&state.run.status!=='ENDED'&&notices.length?{notices}:{}),...(!between&&state.run.status!=='ENDED'&&state.hint&&state.hint.drawId===last?.id?{hint:state.hint.text}:{}),...(between&&state.breakTimer?.roundId===round.id?{breakTimer:state.breakTimer}:{}),themed:Boolean(frozen.terms||frozen.matching),eventTitle,grandFinale,winnerRound:publicWinnerRound(ceremony,row.id),ceremony:audienceCeremony({...ceremonyAt(ceremony),raffleNumber:ceremony.revealCount>=2?ceremony.raffleNumber:null}),winner,roundColor:frozen.color,id:row.id,revision:row.revision,startedAt:row.started_at.getTime(),status:state.wasReset?'PREPARED' as const:state.run.status,roundNumber:position,label:state.frozen.find(f=>f.id===round.id)!.label,
    ...(special?{special}:{}),termMode:Boolean(state.frozen.find(f=>f.id===round.id)?.terms),labels:Object.fromEntries(round.draws.map(draw=>{const terms=state.frozen.find(f=>f.id===round.id)?.terms;return [draw.number,terms?publishedTerm(terms,draw.number,true,state.revealed?.includes(draw.id)??false):null];}).filter(([,text])=>text!==null)),
    ...(content?{content}:{}),serverAt:Math.max(await clock(tx),state.playback?.at??0),playback:special?undefined:state.playback,target:round.plannedDraws,draws:special?[]:round.draws,design:row.design_snapshot,assetBase:`/api/bingo/presentation/${row.audience_key}/assets`,
    phase:between?"BETWEEN" as const:undefined,
@@ -310,13 +332,33 @@ export async function readEventAudience(userId:number,key:string){
 }
 
 /** Only the currently authorized evening is searched; known old cards reveal no foreign metadata. */
-export async function resolveEveningCard(userId:number,gameId:string,code:string) {
+export async function resolveEveningCard(userId:number,gameId:string,code:string,scope?:{runId:string;ordinal?:number;wildcard?:boolean}) {
  assertUuid(gameId);
  if(typeof code!=='string'||code.length>64||!code.trim())throw Error('CARD_NOT_FOUND');
+ if(scope){assertUuid(scope.runId);if(scope.ordinal!==undefined&&(!Number.isInteger(scope.ordinal)||scope.ordinal<1||scope.ordinal>999))throw Error('CARD_NOT_FOUND');}
  const normalized=code.trim().toUpperCase(),short=isWildcardCode(normalized)?normalized.slice(3):normalized;
  return prisma.$transaction(async tx=>{
   await tx.$executeRaw`SET TRANSACTION READ ONLY`;
   const {game}=await preparationContext(tx,userId,gameId);
+  if(scope){
+   const [run]=await tx.$queryRaw<Row[]>`SELECT * FROM pubquiz.bingo_live_runs WHERE id=${scope.runId}::uuid AND game_id=${gameId}::uuid`;
+   if(!run)throw Error('CARD_NOT_FOUND');
+   const {state}=await load(tx,run),round=currentEventRound(state);
+   if(scope.ordinal!==undefined&&scope.wildcard){
+    const wildcard=await tx.$queryRaw<{id:string}[]>`SELECT c.id FROM pubquiz.bingo_cards c JOIN pubquiz.bingo_wildcard_series w ON w.series_id=c.series_id WHERE w.game_id=${gameId}::uuid AND coalesce(right(c.public_code,3)::int,c.ordinal)=${scope.ordinal}`;
+    if(wildcard.length>1)throw Error('AMBIGUOUS_CARD');
+    if(!wildcard.length)throw Error('CARD_NOT_FOUND');
+    return wildcard[0].id;
+   }
+   const active=await tx.$queryRaw<{id:string;ordinal:number;prefix:number;printed_code:string;public_code:string|null;wildcard:boolean}[]>`SELECT c.id,c.ordinal,l.prefix,c.printed_code,c.public_code,EXISTS(SELECT 1 FROM pubquiz.bingo_wildcard_series w WHERE w.series_id=c.series_id) wildcard FROM pubquiz.bingo_event_round_cards f JOIN pubquiz.bingo_cards c ON c.id=f.card_id JOIN pubquiz.bingo_series_labels l ON l.series_id=c.series_id WHERE f.run_id=${run.id}::uuid AND f.round_id=${round.id}::uuid`;
+   const matches=active.filter(c=>scope.ordinal!==undefined?!c.wildcard&&(c.public_code?Number(c.public_code.slice(-3)):c.ordinal)===scope.ordinal:[c.id,c.printed_code,shortCardCode(c.prefix,c.ordinal,c.wildcard,c.public_code)].some(v=>v.toUpperCase()===normalized));
+   if(matches.length>1)throw Error('AMBIGUOUS_CARD');
+   if(matches.length===1)return matches[0].id;
+   const seriesIds=state.frozen.find(f=>f.id===round.id)?.seriesIds??[];
+   const inactive=seriesIds.length?await tx.$queryRaw<{id:string;ordinal:number;prefix:number;printed_code:string;public_code:string|null}[]>`SELECT c.id,c.ordinal,l.prefix,c.printed_code,c.public_code FROM pubquiz.bingo_cards c JOIN pubquiz.bingo_series_labels l ON l.series_id=c.series_id WHERE c.series_id=ANY(${seriesIds}::uuid[])`:[];
+   if(inactive.some(c=>scope.ordinal!==undefined?(c.public_code?Number(c.public_code.slice(-3)):c.ordinal)===scope.ordinal:[c.id,c.printed_code,shortCardCode(c.prefix,c.ordinal,false,c.public_code)].some(v=>v.toUpperCase()===normalized)))throw Error('CARD_NOT_ACTIVE');
+   if(scope.ordinal!==undefined)throw Error('CARD_NOT_FOUND');
+  }
   const rows=await tx.$queryRaw<{id:string;game_id:string;ordinal:number;prefix:number;wildcard:boolean;printed_code:string;public_code:string|null}[]>`SELECT c.id,l.game_id,c.ordinal,l.prefix,c.printed_code,c.public_code,EXISTS(SELECT 1 FROM pubquiz.bingo_wildcard_series w WHERE w.series_id=c.series_id) AS wildcard FROM pubquiz.bingo_cards c JOIN pubquiz.bingo_series_labels l ON l.series_id=c.series_id JOIN pubquiz.game_drafts g ON g.id=l.game_id WHERE g.eventreihe_id=${game.eventreihe_id} AND (c.public_code=${normalized} OR upper(c.printed_code)=${normalized} OR c.id::text=${normalized.toLowerCase()} OR (l.prefix=${/^([A-Z]+)-/.test(short)?shortPrefix(short.split('-')[0]):0} AND c.ordinal=${/^[A-Z]+-\d{1,3}$/.test(short)?Number(short.split('-')[1]):0}))`;
   const matches=rows.filter(c=>[c.id,c.printed_code,shortCardCode(c.prefix,c.ordinal,c.wildcard,c.public_code)].some(v=>v.toUpperCase()===normalized));
   const current=matches.filter(c=>c.game_id===gameId);
@@ -351,7 +393,7 @@ export async function winnerRoundPool(tx:Tx,gameId:string,runId:string,requireCl
  const loaded=await load(tx,row),cards=[...[...loaded.cardsByRound.values()].flat(),...loaded.checkCards];
  const pending=loaded.state.pendingTickets?.filter(t=>t.claimIds.some(id=>loaded.state.run.rounds.find(r=>r.id===t.roundId)?.claims.some(c=>c.id===id&&c.decisions.at(-1)?.action==='CONFIRM'&&!c.needsReview))).length??0;
  const framing=await readCeremony(tx,gameId);
- const entries=withoutWithdrawnTickets(raffleEntries(loaded.state.tickets??[],loaded.state.run.rounds,cards,loaded.state.checks?.map(c=>c.id)??[]),framing.ticketWithdrawals,runId).map(t=>({...t,cardCode:cards.find(c=>c.id===t.cardId)?.shortCode??t.cardId}));
+ const entries=withoutWithdrawnTickets(raffleEntries(loaded.state.tickets??[],loaded.state.run.rounds,cards,loaded.state.checks?.map(c=>c.id)??[]),framing.ticketWithdrawals,runId).map(t=>({...t,nickname:loaded.state.roundNames?.[roundCardKey(t.roundId,t.cardId)]??framing.nicknames?.[`${runId}:${t.cardId}`]??'',cardCode:cards.find(c=>c.id===t.cardId)?.shortCode??t.cardId}));
  return {entries,pending};
 }
 function publicWinnerRound(state:import('@/app/rendering/ceremony/ceremony').CeremonyState,runId:string){

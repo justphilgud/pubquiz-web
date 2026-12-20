@@ -41,8 +41,11 @@ export async function writePreparation(userId: number, input: unknown) {
     }
     const prep = await tx.bingo_preparations.upsert({ where: { game_id: game.id }, create: { game_id: game.id }, update: {} });
     if (prep.revision !== command.revision) throw new BingoPreparationError("Die Vorbereitung wurde inzwischen geändert. Bitte neu laden; deine Eingaben bleiben erhalten.");
-    const round = "roundId" in command ? await tx.bingo_rounds.findFirst({ where: { id: command.roundId, game_id: game.id }, include: { series: { include: { series: { select: { id: true, code: true, card_count: true, origin_round_id: true } } } } } }) : null;
+    const round = "roundId" in command ? await tx.bingo_rounds.findFirst({ where: { id: command.roundId, game_id: game.id }, include: { series: { select: {series_id:true,series: { select: { id: true, code: true, card_count: true, origin_round_id: true } } } } } }) : null;
     if ("roundId" in command && !round) throw denied();
+    const ranges=round?await tx.$queryRaw<{series_id:string;active_from:number|null;active_to:number|null}[]>`SELECT series_id,(to_jsonb(rs)->>'active_from')::int active_from,(to_jsonb(rs)->>'active_to')::int active_to FROM pubquiz.bingo_round_series rs WHERE round_id=${round.id}::uuid`:[];
+    const range=(id:string)=>ranges.find(r=>r.series_id===id);
+    const countFor=(s:{id:string;card_count:number})=>{const r=range(s.id);return r?.active_from!=null&&r.active_to!=null?r.active_to-r.active_from+1:s.card_count;};
     if(round&&(await tx.$queryRaw<{present:string|null}[]>`SELECT to_regclass('pubquiz.bingo_event_rounds')::text present`)[0].present){
       if((await tx.$queryRaw<{round_id:string}[]>`SELECT f.round_id FROM pubquiz.bingo_event_rounds f JOIN pubquiz.bingo_live_runs r ON r.id=f.run_id WHERE f.round_id=${round.id}::uuid AND f.game_id=${game.id}::uuid AND r.status IN ('RUNNING','PAUSED') LIMIT 1`).length)throw new BingoPreparationError("Diese Runde wurde bereits gestartet. Karten, Planung und Historie bleiben unverändert.");
     }
@@ -83,7 +86,7 @@ export async function writePreparation(userId: number, input: unknown) {
         break;
       }
       case 'generateEvening': {
-        const rounds=await tx.bingo_rounds.findMany({where:{game_id:game.id},orderBy:{position:'asc'},include:{series:{include:{series:{select:{id:true,code:true,card_count:true,origin_round_id:true}}}}}});
+        const rounds=await tx.bingo_rounds.findMany({where:{game_id:game.id},orderBy:{position:'asc'},include:{series:{select:{series_id:true,series:{select:{id:true,code:true,card_count:true,origin_round_id:true}}}}}});
         if(!rounds.length)throw new BingoPreparationError('Bitte zuerst Runden konfigurieren.');
         const [active]=await tx.$queryRaw<{n:number}[]>`SELECT count(*)::int n FROM pubquiz.bingo_live_runs WHERE game_id=${game.id}::uuid AND status IN ('RUNNING','PAUSED')`;
         if(active.n)throw new BingoPreparationError('Während eines laufenden oder pausierten Abends keine Sammelerzeugung. Bestehende Karten bleiben erhalten.');
@@ -121,7 +124,7 @@ export async function writePreparation(userId: number, input: unknown) {
       }
       case "saveRound": {
         if (command.strategy === "NEW" && round!.series.some(s => s.series.origin_round_id !== round!.id)) throw new BingoPreparationError("Für neue Karten zuerst die ausdrücklich zugeordneten fremden Serien entfernen.", "strategy");
-        const count = round!.series.reduce((n, s) => n + s.series.card_count, 0);
+        const count = round!.series.reduce((n, s) => n + countFor(s.series), 0);
         if (command.issued !== null && command.issued > count) throw new BingoPreparationError(`Es sind nur ${count} unterschiedliche Karten zugeordnet.`, "issued");
         await tx.bingo_rounds.update({ where: { id: round!.id }, data: { label: command.label, planned_draws: command.target, strategy: command.strategy, issued_count: command.issued, ...(command.color===undefined?{}:{presentation_color:command.color}) } });
         if (round!.issued_count !== command.issued) await tx.bingo_issuance_changes.create({ data: { id: randomUUID(), round_id: round!.id, actor_id: userId, previous_count: round!.issued_count, new_count: command.issued } });
@@ -161,17 +164,24 @@ export async function writePreparation(userId: number, input: unknown) {
         await tx.bingo_rounds.delete({ where: { id: round!.id } }); break;
       }
       case "attach": case "detach": {
-        const selected = await tx.bingo_card_series.findFirst({ where: { id: command.seriesId, game_id: game.id } });
+        const selected = await tx.bingo_card_series.findFirst({ where: { id: command.seriesId, game:{eventreihe_id:game.eventreihe_id,eventart:'BINGO'} } });
         if (!selected) throw denied();
         if (command.operation === "attach") {
           const selectedPrint=parsePrintSnapshot(selected.print_snapshot);
           if(!samePrintedCardTerms(round!.term_snapshot,(selectedPrint.version===3||selectedPrint.version===4)?selectedPrint.terms:null))throw new BingoPreparationError('Karten und Runde müssen dieselbe eingefrorene Begriffszuordnung verwenden.');
           if (round!.strategy === "NEW" && selected.origin_round_id !== round!.id) throw new BingoPreparationError("Bitte zuerst „Vorhandene Karten verwenden“ auswählen.");
-          await tx.bingo_round_series.upsert({ where: { round_id_series_id: { round_id: round!.id, series_id: selected.id } }, create: { round_id: round!.id, series_id: selected.id, game_id: game.id }, update: {} });
+          if(selected.game_id!==game.id&&await tx.bingo_wildcard_series.count({where:{series_id:selected.id}}))throw denied();
+          if(command.from!==undefined&&command.to!==undefined){
+            const [range]=await tx.$queryRaw<{n:number}[]>`SELECT count(*)::int n FROM pubquiz.bingo_cards WHERE series_id=${selected.id}::uuid AND coalesce(right(public_code,3)::int,ordinal) BETWEEN ${command.from} AND ${command.to}`;
+            if(range.n!==command.to-command.from+1)throw new BingoPreparationError('Der Bereich liegt außerhalb des Kartensatzes oder enthält fehlende Kennungen.');
+          }
+          const existing=round!.series.find(s=>s.series_id===selected.id);
+          if(existing){if((range(existing.series_id)?.active_from??null)!==(command.from??null)||(range(existing.series_id)?.active_to??null)!==(command.to??null))throw new BingoPreparationError('Die bestehende Zuordnung zunächst entfernen.');}
+          else await tx.bingo_round_series.create({data:{round_id:round!.id,series_id:selected.id,game_id:game.id,...(command.from!==undefined?{active_from:command.from,active_to:command.to}:{})},select:{series_id:true}});
         } else {
-          const remaining = round!.series.filter(s => s.series_id !== selected.id).reduce((n, s) => n + s.series.card_count, 0);
+          const remaining = round!.series.filter(s => s.series_id !== selected.id).reduce((n, s) => n + countFor(s.series), 0);
           if (round!.issued_count !== null && round!.issued_count > remaining) throw new BingoPreparationError("Die ausgegebene Gesamtmenge ist höher als die verbleibende Kartenmenge. Bitte zuerst die Ausgabeangabe korrigieren.");
-          await tx.bingo_round_series.delete({ where: { round_id_series_id: { round_id: round!.id, series_id: selected.id } } });
+          await tx.bingo_round_series.delete({ where: { round_id_series_id: { round_id: round!.id, series_id: selected.id } },select:{series_id:true} });
         } break;
       }
       case "generate": {
@@ -184,7 +194,7 @@ export async function writePreparation(userId: number, input: unknown) {
 }
 
 
-export async function generateRound(tx:Prisma.TransactionClient,userId:number,game:Prisma.game_draftsGetPayload<object>,series:Prisma.eventreihenGetPayload<object>,round:Prisma.bingo_roundsGetPayload<{include:{series:{include:{series:{select:{id:true;code:true;card_count:true;origin_round_id:true}}}}}}>,command:Extract<import('./policy').BingoCommand,{operation:'generate'}>,requestHash:string,wildcard=false,numericWildcard=false) {
+export async function generateRound(tx:Prisma.TransactionClient,userId:number,game:Prisma.game_draftsGetPayload<object>,series:Prisma.eventreihenGetPayload<object>,round:Prisma.bingo_roundsGetPayload<{include:{series:{select:{series_id:true;series:{select:{id:true;code:true;card_count:true;origin_round_id:true}}}}}}>,command:Extract<import('./policy').BingoCommand,{operation:'generate'}>,requestHash:string,wildcard=false,numericWildcard=false) {
         if (round.strategy !== "NEW") throw new BingoPreparationError("Diese Runde verwendet vorhandene Karten. Bitte eine Serie ausdrücklich zuordnen.");
         const snapshot=await generationSnapshot(tx,game,series,round,command.printLayout,wildcard,numericWildcard);
         const publicCodes=await allocateCardCodes(tx,game,round,command.count,wildcard);
@@ -205,7 +215,7 @@ export async function generateRound(tx:Prisma.TransactionClient,userId:number,ga
           const requestId=offset===0?command.requestId:`${suffix.slice(0,8)}-${suffix.slice(8,12)}-4${suffix.slice(13,16)}-a${suffix.slice(17,20)}-${suffix.slice(20,32)}`;
           await tx.bingo_card_series.create({data:{id:seriesId,game_id:game.id,origin_round_id:round.id,code,card_count:count,request_id:requestId,request_hash:requestHash,print_snapshot:snapshot as unknown as Prisma.InputJsonValue,created_by:userId}});
           await tx.bingo_cards.createMany({data:cards});
-          if(!numericWildcard)await tx.bingo_round_series.create({data:{game_id:game.id,round_id:round.id,series_id:seriesId}});
+          if(!numericWildcard)await tx.bingo_round_series.create({data:{game_id:game.id,round_id:round.id,series_id:seriesId},select:{series_id:true}});
           firstSeriesId??=seriesId;
         }
         return {seriesId:firstSeriesId!,repeated:false};

@@ -1,3 +1,5 @@
+import {cleanWinnerName} from './winnerRound';
+import {appendNotice,stageRank,roundCardKey,type BingoNotice,type PendingCelebration} from './liveNotices';
 import {registerStageTicket,registerTickets,type PendingTicket,type RaffleTicket} from "./raffle";
 import type { CardCheck } from './cardChecks';
 import { evaluateCard, requireNumber, type BingoCard, type Stage } from "../core/cards";
@@ -9,8 +11,8 @@ import { applyLiveEvent, assertUuid, initialState, parseLiveCommand, type Call, 
 export type EventCall = Call & { roundId: string; recordedAt: number };
 export type AudioDirection = 'FORWARD'|'REVERSE';
 export type BingoPlayback = {id:string;drawId:string;action:'PLAY'|'PAUSE'|'REPLAY'|'STOP';direction?:AudioDirection;pixelStage?:1|2|3|'ORIGINAL';at:number;sequence:number;restartId:string|null;position:number};
-export type EventRunState = { wasReset?:boolean; presentation?: 'INTRO'|'ROUND_TITLE'|'PLAY'; selectedRoundId?:string; acknowledgedTargets?:readonly string[]; tickets?:readonly RaffleTicket[]; pendingTickets?:readonly PendingTicket[]; stageChecks?:readonly string[]; checks?: readonly CardCheck[]; playback?:BingoPlayback; revealed?:readonly string[]; version: 2; contextRevision:number; run: BingoRun; calls: readonly EventCall[]; frozen: readonly FrozenRound[] };
-export type EventCommand = {kind:'reset'} | {kind:'beginIntro'} | {kind:'showRoundTitle'} | {kind:'beginRound'} | {kind:'acknowledgeTarget';roundId:string} | {kind:'checkAndRecord';cardId:string;context:string;raffleVersion?:2|3} | {kind:'undoCheck';checkId:string} | Exclude<LiveCommand, { kind: "call" } | { kind: "correct" }> |
+export type EventRunState = { roundNames?:Record<string,string>;pendingCelebrations?:Record<string,PendingCelebration>;notices?:BingoNotice[];feedbackChecks?:string[]; hint?:{drawId:string;text:string}; breakTimer?:{roundId:string;endsAt:number|null;ended:boolean}; wasReset?:boolean; presentation?: 'INTRO'|'ROUND_TITLE'|'PLAY'; selectedRoundId?:string; acknowledgedTargets?:readonly string[]; tickets?:readonly RaffleTicket[]; pendingTickets?:readonly PendingTicket[]; stageChecks?:readonly string[]; checks?: readonly CardCheck[]; playback?:BingoPlayback; revealed?:readonly string[]; version: 2; contextRevision:number; run: BingoRun; calls: readonly EventCall[]; frozen: readonly FrozenRound[] };
+export type EventCommand = {kind:'saveNickname';cardId:string;name:string}|{kind:'hint';drawId:string;text:string|null}|{kind:'breakTimer';roundId:string;seconds:number|null;ended?:true}|{kind:'reset'} | {kind:'beginIntro'} | {kind:'showRoundTitle'} | {kind:'beginRound'} | {kind:'acknowledgeTarget';roundId:string} | {kind:'checkAndRecord';cardId:string;context:string;raffleVersion?:2|3;feedback?:true} | {kind:'undoCheck';checkId:string} | Exclude<LiveCommand, { kind: "call" } | { kind: "correct" }> |
   { kind: "call"; stage: Stage; context: string } | {kind:"check";cardId:string;context:string} | {kind:"decideCheck";checkId:string;action:"CONFIRM"|"REJECT"|"REVOKE";reason:string;manualStage?:Stage} | {kind:"reveal";drawId:string} |
   {kind:'playback';drawId:string;action:'PLAY'|'PAUSE'|'REPLAY'|'STOP';direction?:AudioDirection;pixelStage?:1|2|3|'ORIGINAL'} |
   { kind: "correct"; drawId: string; number: number; reason: string } |
@@ -20,10 +22,19 @@ export function parseEventCommand(value: unknown): EventCommand {
   if (!value || typeof value !== "object" || Array.isArray(value)) throw Error("INVALID_COMMAND");
   const r = value as Record<string, unknown>;
   if(['reset','beginIntro','showRoundTitle','beginRound'].includes(String(r.kind))){if(Object.keys(r).join()!=='kind')throw Error('INVALID_COMMAND');return r as EventCommand;}
+  if(r.kind==='saveNickname'){
+    assertUuid(r.cardId);if(Object.keys(r).sort().join()!=='cardId,kind,name'||typeof r.name!=='string'||cleanWinnerName(r.name)!==r.name)throw Error('INVALID_COMMAND');return r as EventCommand;
+  }
+  if(r.kind==='hint'){
+    assertUuid(r.drawId);if(Object.keys(r).sort().join()!=='drawId,kind,text'||r.text!==null&&(typeof r.text!=='string'||!r.text.trim()||r.text.length>1000))throw Error('INVALID_COMMAND');return r as EventCommand;
+  }
+  if(r.kind==='breakTimer'){
+    assertUuid(r.roundId);if(Object.keys(r).sort().join()!==(Object.hasOwn(r,'ended')?'ended,kind,roundId,seconds':'kind,roundId,seconds')||r.seconds!==null&&(!Number.isInteger(r.seconds)||Number(r.seconds)<1||Number(r.seconds)>3600)||Object.hasOwn(r,'ended')&&(r.ended!==true||r.seconds!==null))throw Error('INVALID_COMMAND');return r as EventCommand;
+  }
   if(r.kind==='acknowledgeTarget'){assertUuid(r.roundId);if(Object.keys(r).sort().join()!=='kind,roundId')throw Error('INVALID_COMMAND');return r as EventCommand;}
   if(r.kind==='undoCheck'){assertUuid(r.checkId);if(Object.keys(r).sort().join()!=='checkId,kind')throw Error('INVALID_COMMAND');return r as EventCommand;}
   if(r.kind==='decideCheck'){assertUuid(r.checkId);if(Object.keys(r).sort().join()!==('action,checkId,kind'+(Object.hasOwn(r,'manualStage')?',manualStage':'')+',reason'))throw Error('INVALID_COMMAND');if(Object.hasOwn(r,'manualStage')&&(r.action!=='CONFIRM'||!['BINGO','DOUBLE','TRIPLE'].includes(String(r.manualStage))))throw Error('INVALID_COMMAND');parseLiveCommand({kind:'decide',callId:r.checkId,action:r.action,reason:r.reason});return r as EventCommand;}
-  if(r.kind==='check'||r.kind==='checkAndRecord') {assertUuid(r.cardId);if(Object.keys(r).sort().join()!==('cardId,context,kind'+(r.kind==='checkAndRecord'&&Object.hasOwn(r,'raffleVersion')?',raffleVersion':''))||Object.hasOwn(r,'raffleVersion')&&r.raffleVersion!==2&&r.raffleVersion!==3||typeof r.context!=='string'||! /^[a-f0-9]{64}$/.test(r.context))throw Error('INVALID_CALL_CONTEXT');return r as EventCommand;}
+  if(r.kind==='check'||r.kind==='checkAndRecord') {assertUuid(r.cardId);if(Object.keys(r).sort().join()!==('cardId,context'+(r.kind==='checkAndRecord'&&Object.hasOwn(r,'feedback')?',feedback':'')+',kind'+(r.kind==='checkAndRecord'&&Object.hasOwn(r,'raffleVersion')?',raffleVersion':''))||Object.hasOwn(r,'feedback')&&(r.kind!=='checkAndRecord'||r.feedback!==true)||Object.hasOwn(r,'raffleVersion')&&r.raffleVersion!==2&&r.raffleVersion!==3||typeof r.context!=='string'||! /^[a-f0-9]{64}$/.test(r.context))throw Error('INVALID_CALL_CONTEXT');return r as EventCommand;}
   if(r.kind==='playback'){assertUuid(r.drawId);if(Object.keys(r).sort().join()!==('action,'+(Object.hasOwn(r,'direction')?'direction,':'')+'drawId,kind'+(Object.hasOwn(r,'pixelStage')?',pixelStage':''))||!['PLAY','PAUSE','REPLAY','STOP'].includes(String(r.action))||Object.hasOwn(r,'direction')&&(!['FORWARD','REVERSE'].includes(String(r.direction))||r.action!=='REPLAY')||Object.hasOwn(r,'pixelStage')&&(![1,2,3,'ORIGINAL'].includes(r.pixelStage as number|string)||r.action!=='REPLAY'||Object.hasOwn(r,'direction')))throw Error('INVALID_COMMAND');return r as EventCommand;}
   if(r.kind==='reveal'){assertUuid(r.drawId);if(Object.keys(r).sort().join()!=='drawId,kind')throw Error('INVALID_COMMAND');return r as EventCommand;}
   if (r.kind === "closeRound") { if (Object.keys(r).join() !== "kind") throw Error("INVALID_COMMAND"); return {kind:"closeRound"}; }
@@ -67,11 +78,29 @@ function applyEventRunEventInner(state: EventRunState, event: EventRunEvent, car
   if (!Number.isSafeInteger(event.at)||event.at<run.lastTransitionAt||!Number.isSafeInteger(event.actorId)||event.actorId<1)throw Error("INVALID_EVENT");
   if(c.kind==='reset'){
     if(state.wasReset)throw Error('ALREADY_RESET');
-    return {...state,wasReset:true,presentation:undefined,calls:[],checks:[],stageChecks:[],tickets:[],pendingTickets:[],revealed:[],playback:undefined,
+    return {...state,wasReset:true,hint:undefined,breakTimer:undefined,roundNames:{},pendingCelebrations:{},notices:[],feedbackChecks:[],presentation:undefined,calls:[],checks:[],stageChecks:[],tickets:[],pendingTickets:[],revealed:[],playback:undefined,
       run:{...run,status:'ENDED',activeMs:0,activeSince:null,lastTransitionAt:event.at,rounds:run.rounds.map(r=>({...createRound(r.id,r.plannedDraws),status:'CLOSED' as const}))}};
   }
   if(run.status==="ENDED")throw Error("RUN_ENDED");
   const replace=(next:typeof round):EventRunState=>({...state,run:{...run,rounds:run.rounds.map(r=>r.id===round.id?next:r)}});
+  if(c.kind==='saveNickname'){
+    const claim=round.claims.find(item=>item.cardId===c.cardId&&isConfirmed(item)&&!item.needsReview);
+    if(!claim||round.status!=='OPEN')throw Error('CARD_OR_CALL_NOT_FOUND');
+    const key=roundCardKey(round.id,c.cardId),candidate=state.pendingCelebrations?.[key];
+    const pending=candidate&&round.claims.some(item=>item.cardId===c.cardId&&item.stage===candidate.stage&&isConfirmed(item)&&!item.needsReview)?candidate:undefined;
+    if(pending&&!c.name)throw Error('INVALID_WINNER_NAME');
+    const pendingCelebrations={...state.pendingCelebrations};delete pendingCelebrations[key];
+    return {...state,roundNames:{...state.roundNames,[key]:c.name},pendingCelebrations,
+      ...(pending&&c.name?{notices:appendNotice(state.notices,{id:event.id,roundId:round.id,stage:pending.stage,name:c.name,at:event.at})}:{})};
+  }
+  if(c.kind==='hint'){
+    if(round.status!=='OPEN'||round.draws.at(-1)?.id!==c.drawId||!state.frozen.find(f=>f.id===round.id)?.matching)throw Error('MEDIA_CONTEXT_CHANGED');
+    return {...state,hint:c.text===null?undefined:{drawId:c.drawId,text:c.text}};
+  }
+  if(c.kind==='breakTimer'){
+    if(round.status!=='CLOSED'||round.id!==c.roundId)throw Error('ROUND_NOT_OPEN');
+    return {...state,breakTimer:{roundId:round.id,endsAt:c.seconds===null?null:event.at+c.seconds*1000,ended:c.ended===true}};
+  }
   if(c.kind==='acknowledgeTarget'){
     if(c.roundId!==round.id||round.status!=='OPEN'||round.draws.length<round.plannedDraws)throw Error('TARGET_NOT_REACHED');
     if(state.acknowledgedTargets?.includes(round.id))return state;
@@ -201,6 +230,24 @@ export function applyEventRunEvent(state:EventRunState,event:EventRunEvent,cards
  const next=applyEventRunEventInner(state,event,cards);
  if(event.command.kind==='reset')return {...next,contextRevision:state.contextRevision+1};
  let tickets=next.tickets,pendingTickets=next.pendingTickets;
+ let feedbackChecks=next.feedbackChecks,pendingCelebrations=next.pendingCelebrations,notices=next.notices;
+ const command=event.command;
+ if(command.kind==='checkAndRecord'&&command.feedback)feedbackChecks=[...(feedbackChecks??[]),event.id];
+ if(command.kind==='checkAndRecord'&&command.feedback||command.kind==='decideCheck'&&command.action==='CONFIRM'&&feedbackChecks?.includes(command.checkId)){
+  const round=currentEventRound(next),previous=currentEventRound(state);
+  const check=next.checks?.find(item=>item.id===(command.kind==='checkAndRecord'?event.id:command.checkId));
+  const claim=round.claims.find(item=>item.id===check?.id&&isConfirmed(item)&&!item.needsReview);
+  if(check&&!claim&&command.kind==='checkAndRecord'&&check.original.lines.length===0)
+    notices=appendNotice(notices,{id:event.id,roundId:round.id,at:event.at});
+  if(claim&&check){
+    const rank=Math.max(0,...previous.claims.filter(item=>item.cardId===claim.cardId&&isConfirmed(item)).map(item=>stageRank(item.stage)));
+    if(stageRank(claim.stage)>rank){
+      const key=roundCardKey(round.id,claim.cardId),name=next.roundNames?.[key];
+      if(name)notices=appendNotice(notices,{id:event.id,roundId:round.id,stage:claim.stage,name,at:event.at});
+      else pendingCelebrations={...pendingCelebrations,[key]:{stage:claim.stage}};
+    }
+  }
+ }
  const stageChecks=event.command.kind==='checkAndRecord'&&event.command.raffleVersion===2?[...(state.stageChecks??[]),event.id]:event.command.kind==='decideCheck'&&event.command.manualStage?[...new Set([...(state.stageChecks??[]),event.command.checkId])]:state.stageChecks;
  if(event.command.kind==='checkAndRecord'){const round=currentEventRound(next),claim=round.claims.find(c=>c.id===event.id),card=cards.find(c=>c.id===claim?.cardId);if(card){if(event.command.raffleVersion===2){const allocated=registerStageTicket(tickets??[],pendingTickets??[],round,event.id,card);tickets=allocated.tickets;pendingTickets=allocated.pending;}else tickets=registerTickets(tickets??[],round,event.id,card,event.command.raffleVersion===3?event.at:undefined);}}
  if((event.command.kind==="decideCheck"||event.command.kind==="decide")&&event.command.action==="CONFIRM"){const id=event.command.kind==="decideCheck"?event.command.checkId:event.command.callId;const round=currentEventRound(next),claim=round.claims.find(c=>c.id===id),card=cards.find(c=>c.id===claim?.cardId);if(card){if(stageChecks?.includes(id)){const allocated=registerStageTicket(tickets??[],pendingTickets??[],round,id,card);tickets=allocated.tickets;pendingTickets=allocated.pending;}else tickets=registerTickets(tickets??[],round,id,card,tickets?.some(ticket=>ticket.registeredAt!==undefined&&ticket.claimIds.includes(id))?event.at:undefined);}}
@@ -208,5 +255,5 @@ export function applyEventRunEvent(state:EventRunState,event:EventRunEvent,cards
   const special=next.frozen.find(f=>f.id===currentEventRound(next).id)?.matching?.special;
  const automatic=special&&event.command.kind==='draw'?{playback:{id:event.id,drawId:event.id,action:'PLAY' as const,at:event.at,sequence:(state.playback?.sequence??0)+1,restartId:event.id,position:0}}:{};
  const paused=event.command.kind==='pause'&&state.playback?{playback:{...state.playback,id:event.id,action:'PAUSE' as const,at:event.at,sequence:state.playback.sequence+1,position:state.playback.position+(state.playback.action==='PAUSE'?0:Math.max(0,event.at-state.playback.at)/1000)}}:{};
- return {...next,...(stageChecks?{stageChecks}:{}),...(tickets?{tickets}:{}),...(pendingTickets?{pendingTickets}:{}),...(clear?{playback:undefined}:paused),...automatic,contextRevision:["call","check","checkAndRecord","undoCheck","decideCheck","identify","decide","reveal","playback","acknowledgeTarget"].includes(event.command.kind)?state.contextRevision:state.contextRevision+1};
+ return {...next,...(clear?{hint:undefined}:{}),...(['closeRound','startRound','navigateRound','showRound','end'].includes(command.kind)?{notices:[]}:notices?{notices}:{}),...(pendingCelebrations?{pendingCelebrations}:{}),...(feedbackChecks?{feedbackChecks}:{}),...(['startRound','navigateRound','showRound','beginRound','end'].includes(event.command.kind)?{breakTimer:undefined}:{}),...(stageChecks?{stageChecks}:{}),...(tickets?{tickets}:{}),...(pendingTickets?{pendingTickets}:{}),...(clear?{playback:undefined}:paused),...automatic,contextRevision:["call","check","checkAndRecord","undoCheck","decideCheck","identify","decide","reveal","playback","acknowledgeTarget","hint","breakTimer","saveNickname"].includes(event.command.kind)?state.contextRevision:state.contextRevision+1};
 }
