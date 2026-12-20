@@ -3,7 +3,7 @@
 import {useMediaReceipt} from './mediaReceipt';
 import {useEffect,useState} from 'react';
 
-import {PlayIcon,PauseIcon,ArrowPathIcon} from '@heroicons/react/24/solid';
+import {PlayIcon,PauseIcon,ArrowPathIcon,LightBulbIcon} from '@heroicons/react/24/solid';
 
 import {IconButton} from '@/components/ui';
 
@@ -13,7 +13,7 @@ import {MatchingPreview} from '../matching/SourcePicker';
 
 import type {BingoPlayback,EventCommand} from './eventRun';
 
-export default function MatchingModeration({gameId,runId,number,entry,drawId,publication,revealed,disabled,onCommand,special=false,playback}:{playback?:BingoPlayback;special?:boolean;gameId:string;runId:string;number:number|null;entry:MatchingEntry|null;drawId?:string;publication:string;revealed:boolean;disabled:boolean;onCommand:(command:EventCommand)=>void}){
+export default function MatchingModeration({gameId,runId,number,entry,drawId,publication,revealed,disabled,onCommand,special=false,playback,notes,hintVisible}:{notes?:string|null;hintVisible?:boolean;playback?:BingoPlayback;special?:boolean;gameId:string;runId:string;number:number|null;entry:MatchingEntry|null;drawId?:string;publication:string;revealed:boolean;disabled:boolean;onCommand:(command:EventCommand)=>void}){
 
  const receipt=useMediaReceipt(runId,playback?.id);
  const [preview,setPreview]=useState<{number:number;entry:MatchingEntry}|null>(null);
@@ -26,10 +26,12 @@ export default function MatchingModeration({gameId,runId,number,entry,drawId,pub
 
  const music=!!liveSource&&['music_original_audio','music_reverse_audio'].includes(liveSource.variant);
 
+ const transport=drawId&&(entry?.presentation.kind==='SPEECH'||liveSource?.kind==='AUDIO')?<div className="flex flex-wrap gap-2"><IconButton icon={PlayIcon} label="Präsentationsmedium starten / fortsetzen" disabled={disabled} onClick={()=>onCommand({kind:'playback',drawId,action:'PLAY'})}/><IconButton icon={PauseIcon} label="Präsentationsmedium pausieren" disabled={disabled} onClick={()=>onCommand({kind:'playback',drawId,action:'PAUSE'})}/><IconButton icon={ArrowPathIcon} label="Präsentationsmedium erneut abspielen" disabled={disabled} onClick={()=>onCommand({kind:'playback',drawId,action:'REPLAY'})}/></div>:null;
  const audioControls=drawId&&music?<div className="space-y-2" aria-label="Audiosteuerung"><div className="flex flex-wrap gap-2">{(['FORWARD','REVERSE'] as const).map(direction=><button type="button" key={direction} disabled={disabled} aria-pressed={playback?.direction===direction&&playback.action!=='STOP'} onClick={()=>onCommand({kind:'playback',drawId,action:'REPLAY',direction})}>{direction==='FORWARD'?'Vorwärts abspielen':'Rückwärts abspielen'}</button>)}<button type="button" disabled={disabled} onClick={()=>onCommand({kind:'playback',drawId,action:'STOP'})}>Stopp</button></div><p role="status">{receipt??(playback?.action==='STOP'?'Stopp angefordert':playback?.direction?`${playback.direction==='FORWARD'?'Vorwärts':'Rückwärts'} angefordert`:'Konfigurierte Erstwiedergabe')} · Ausgabe im Präsentationsfenster. Dort muss Audio aktiviert sein. Statusbestätigung gilt für Fenster im selben Browser.</p></div>:null;
 
+ const hint=drawId&&(notes||hintVisible)?<div className="space-y-2"><p>Moderationsnotizen: {notes??'Hinweis bereits veröffentlicht'}</p><IconButton icon={LightBulbIcon} label={hintVisible?'Hinweis ausblenden':'Hinweis anzeigen'} title={hintVisible?'Hinweis ausblenden':'Hinweis anzeigen'} aria-pressed={Boolean(hintVisible)} disabled={disabled} onClick={()=>onCommand({kind:'hint',drawId,text:hintVisible?null:notes??null})}/></div>:null;
  const pixel=liveSource?.variant.startsWith('pixel_')&&entry&&drawId?<div aria-label="Pixelsteuerung" className="space-y-2"><div className="flex flex-wrap gap-2">{([1,2,3,'ORIGINAL'] as const).map(stage=><button type="button" key={stage} disabled={disabled||!pixelSource(entry,stage)?.assetId} aria-pressed={(playback?.pixelStage??entry.initialPixelStage??2)===stage} onClick={()=>onCommand({kind:'playback',drawId,action:'REPLAY',pixelStage:stage})}>{stage==='ORIGINAL'?'Originalbild anzeigen':`Stufe ${stage}`}</button>)}</div><p>Fehlende Bildstufen in Content → Bingo über „Verfügbare Pixelstufen ergänzen“ vorbereiten und speichern. Originalbild ohne Lösungstext.</p></div>:null;
- if(special)return <section aria-label="Sonderbingo-Steuerung"><p>Rätsellösungen bleiben in der Vorbereitung und auf den Karten.</p>{pixel??audioControls??<button type="button" disabled={disabled||!drawId||!entry||entry.keepNumber||(entry.presentation.kind!=='MEDIA'&&entry.presentation.kind!=='SPEECH')||!entry.presentation.source} onClick={()=>{if(drawId)onCommand({kind:'playback',drawId,action:'REPLAY'});}}>Rätsel erneut zeigen/abspielen</button>}</section>;
+ if(special)return <section aria-label="Sonderbingo-Steuerung"><p>Rätsellösungen bleiben in der Vorbereitung und auf den Karten.</p>{pixel??audioControls??<button type="button" disabled={disabled||!drawId||!entry||entry.keepNumber||(entry.presentation.kind!=='MEDIA'&&entry.presentation.kind!=='SPEECH')||!entry.presentation.source} onClick={()=>{if(drawId)onCommand({kind:'playback',drawId,action:'REPLAY'});}}>Rätsel erneut zeigen/abspielen</button>}{transport}{hint}</section>;
 
  if(!selected)return <p>Zuordnung wird bei Bedarf geladen.</p>;
 
@@ -39,7 +41,7 @@ export default function MatchingModeration({gameId,runId,number,entry,drawId,pub
 
  {!selected.keepNumber&&source&&<details><summary>Medium in der Moderation prüfen</summary><MatchingPreview kind={source.kind} url={`/api/bingo/matching/${gameId}/assets/${source.assetId}`}/></details>}
 
- {number===null&&(pixel??audioControls)}
+ {number===null&&(pixel??audioControls)}{number===null&&music&&transport}{hint}
 
  {number===null&&!music&&drawId&&!selected.keepNumber&&(selected.presentation.kind==='SPEECH'||source&&source.kind!=='IMAGE')&&<div className="flex flex-wrap gap-2"><IconButton icon={PlayIcon} label="Präsentationsmedium starten" disabled={disabled} onClick={()=>onCommand({kind:'playback',drawId,action:'PLAY'})}/><IconButton icon={PauseIcon} label="Präsentationsmedium pausieren" disabled={disabled} onClick={()=>onCommand({kind:'playback',drawId,action:'PAUSE'})}/><IconButton icon={ArrowPathIcon} label="Präsentationsmedium erneut abspielen" disabled={disabled} onClick={()=>onCommand({kind:'playback',drawId,action:'REPLAY'})}/></div>}
 

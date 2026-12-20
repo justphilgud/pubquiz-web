@@ -457,6 +457,7 @@ export type bingo_event_round_cardsCreateWithoutSeriesInput = {
 export type bingo_event_round_cardsUncheckedCreateWithoutSeriesInput = {
   run_id: string
   round_id: string
+  game_id: string
   card_id: string
 }
 
@@ -573,6 +574,7 @@ export type bingo_event_round_cardsUpdateManyWithWhereWithoutRoundInput = {
 export type bingo_event_round_cardsCreateManySeriesInput = {
   run_id: string
   round_id: string
+  game_id: string
   card_id: string
 }
 
@@ -584,12 +586,14 @@ export type bingo_event_round_cardsUpdateWithoutSeriesInput = {
 export type bingo_event_round_cardsUncheckedUpdateWithoutSeriesInput = {
   run_id?: Prisma.StringFieldUpdateOperationsInput | string
   round_id?: Prisma.StringFieldUpdateOperationsInput | string
+  game_id?: Prisma.StringFieldUpdateOperationsInput | string
   card_id?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
 export type bingo_event_round_cardsUncheckedUpdateManyWithoutSeriesInput = {
   run_id?: Prisma.StringFieldUpdateOperationsInput | string
   round_id?: Prisma.StringFieldUpdateOperationsInput | string
+  game_id?: Prisma.StringFieldUpdateOperationsInput | string
   card_id?: Prisma.StringFieldUpdateOperationsInput | string
 }
 

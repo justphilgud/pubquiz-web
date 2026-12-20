@@ -31,7 +31,7 @@ test('Bingo checks: compact responsive grid/history, mobile containment, fresh i
   check([...grid.querySelectorAll('a')].every(a=>a.target==='_blank'),'card snapshots open separately');
   flushSync(()=>[...document.querySelectorAll('button')].find(b=>b.textContent==='Bingo prüfen').click());await wait(()=>document.querySelector('[role=dialog] input'));
   const input=document.querySelector('[role=dialog] input');await wait(()=>document.activeElement===input);set(input,'unknown');flushSync(()=>input.form.requestSubmit());await wait(()=>document.querySelector('[role=dialog] [role=alert]'));check(grid.children.length===32,'unknown does not register');
-  set(input,'a-001');flushSync(()=>input.form.requestSubmit());await wait(()=>document.querySelector('[role=dialog] [aria-label=Gewinnername]'));check(grid.children.length===32,'repeat is grouped');
+  set(input,'a-001');flushSync(()=>input.form.requestSubmit());await wait(()=>document.querySelector('[role=dialog]')?.textContent.includes('Ein außergewöhnlich langer Name'));check(!document.querySelector('[role=dialog] [aria-label=Gewinnername]'),'same round nickname reused');check(grid.children.length===32,'repeat is grouped');
   flushSync(()=>[...document.querySelectorAll('[role=dialog] button')].find(b=>b.textContent==='Weitere Karte prüfen').click());await wait(()=>{const next=document.querySelector('[role=dialog] input');return next&&next.value===''&&document.activeElement===next;});
   flushSync(()=>[...document.querySelectorAll('[role=dialog] button')].find(b=>b.textContent==='Abbrechen').click());await wait(()=>!document.querySelector('[role=dialog]'));
   check(grid.firstElementChild===tiles.at(-1),'rechecked card moves to the first tile');

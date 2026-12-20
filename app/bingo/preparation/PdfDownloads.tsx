@@ -3,9 +3,9 @@ import {BingoAnchor} from '@/app/bingo/BingoLink';
 import { useRef,useState } from 'react';
 import { exportParts } from './printFormats';
 import { Button } from '@/components/ui';
-export default function PdfDownloads({gameId,series,version=1}:{gameId:string;series:{id:string;code:string;count:number;duplex?:boolean}[];version?:number}){
+export default function PdfDownloads({gameId,series,version=1}:{gameId:string;series:{id:string;code:string;count:number;duplex?:boolean;gameId?:string}[];version?:number}){
  const [mode,setMode]=useState(series.every(s=>s.duplex)?'duplex':'front'),[message,setMessage]=useState(''),[pending,setPending]=useState(false),busy=useRef(false);
- const jobs=series.flatMap(s=>exportParts(s.count).map(range=>({href:`/bingo/${gameId}/karten/${s.id}/pdf?from=${range.from}&to=${range.to}&version=${version}&mode=${mode}`,name:`${s.code}-${range.from}-${range.to}-v${version}-${mode}.pdf`,...range,code:s.code})));
+ const jobs=series.flatMap(s=>exportParts(s.count).map(range=>({href:`/bingo/${s.gameId??gameId}/karten/${s.id}/pdf?from=${range.from}&to=${range.to}&version=${version}&mode=${mode}`,name:`${s.code}-${range.from}-${range.to}-v${version}-${mode}.pdf`,...range,code:s.code})));
  const count=series.reduce((n,s)=>n+s.count,0);
  async function download(){
   if(busy.current)return;busy.current=true;setPending(true);

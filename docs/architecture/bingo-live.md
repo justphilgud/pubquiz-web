@@ -187,3 +187,9 @@ Europe/Berlin. Server- und Browserzeitzonen dürfen die erste Textausgabe nicht
 bleiben unverändert. Keine Unterdrückung von Hydrierungswarnungen.
 Regression: journalTime.test.ts sowie bingo-hydration.browser.test.ts (echtes
 UTC-SSR, Los-Angeles-Browser, geschlossene historische Rufe, pausierte Uhr).
+
+### Moderation, audio and short-lived audience feedback (Dezember 2026)
+
+Die Rundenauswahl und das Ereignisjournal bleiben die Zustandsautorität. Bingo-Aufnahmen beginnen an der tatsächlichen lokalen Medienposition; verzögerte Medienbereitschaft zählt nicht als abgespielte Zeit. Replay hat eine neue Wiedergabeidentität. Vorlesen verwendet weiterhin den gemeinsamen Sprachplayer. Der Medientyp und die echte Bingo-Spalte werden aus der registrierten Medienvariante und Kugelnummer projiziert.
+
+Moderationsnotizen werden autorisiert zum aktuellen Content geladen. Nur der explizit veröffentlichte Text der betreffenden Ziehung gelangt in den Publikumszustand. Die Rundenpause besitzt einen optionalen absoluten Endzeitpunkt; ihr Ablauf startet keine Runde. Gewinnrückmeldungen sind kurzlebige, zeitlich geordnete Journalfolgen. Ein Name wird je Durchlauf, Runde und Karte gespeichert; eine erstmalige Namensbestätigung oder eine neue bestätigte Stufe erzeugt genau eine Rückmeldung. Wiederholungen und Namenskorrekturen erzeugen keine weitere Feier. Die ursprüngliche Loslogik bleibt maßgeblich.

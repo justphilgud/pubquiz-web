@@ -113,6 +113,26 @@ export async function exerciseLiveModeration(api:typeof Prep&{eventRun:typeof Ev
  assert.equal(followed.live!.state.checks?.length??0,0);
  assert.equal(JSON.stringify(followed.live!.cards),original);
  await assert.rejects(api.eventRun.commandEventRun(1,{...resetRequest,revision:resetView.resetRevision!,requestId:randomUUID()}),/RESET_CONTEXT_CHANGED/);
+ // A new name lives in the round journal and must reach the immutable prize result.
+ const newView=()=>api.eventRun.readEventModeration(1,game.id,restarted.runId);
+ const newSend=async(command:EventCommand)=>api.eventRun.commandEventRun(1,{gameId:game.id,runId:restarted.runId,revision:(await newView()).live!.revision,requestId:randomUUID(),command});
+ await newSend({kind:'showRoundTitle'});await newSend({kind:'beginRound'});
+ const namedCard=(await newView()).live!.cards[0];
+ for(const number of namedCard.cells[0])if(number!==null)await newSend({kind:'draw',number});
+ await newSend({kind:'checkAndRecord',cardId:namedCard.id,context:(await newView()).live!.callContext,raffleVersion:3,feedback:true});
+ await newSend({kind:'saveNickname',cardId:namedCard.id,name:'Rundenname QA'});
+ await newSend({kind:'closeRound'});
+ for(const index of [1,2]){
+  await newSend({kind:'showRound',roundId:prep.rounds[index].id,preparationRevision:(await newView()).preparationRevision});
+  await newSend({kind:'beginRound'});await newSend({kind:'closeRound'});
+ }
+ await newSend({kind:'end'});
+ let newFrame=(await newView()).ceremony;
+ newFrame=await api.ceremony.writeCeremony(1,game.id,newFrame.revision,{kind:'configure',config:{...newFrame.config,prizes:['Gold','Silver','Bronze']}});
+ newFrame=await api.ceremony.writeCeremony(1,game.id,newFrame.revision,{kind:'winnerPlace',runId:restarted.runId,place:3});
+ newFrame=await api.ceremony.writeCeremony(1,game.id,newFrame.revision,{kind:'winnerDraw',runId:restarted.runId,number:1});
+ assert.equal(newFrame.winnerRound?.results[0]?.nickname,'Rundenname QA');
+ assert.equal((await api.eventRun.readEventAudience(1,(await newView()).live!.audienceKey)).winnerRound?.result?.nickname,'Rundenname QA');
  console.info('Reset real PostgreSQL: authorization, retry, preserved preparation/cards, empty state and old-window restart synchronization PASS');
  console.info('Winner round real PostgreSQL: ticket persistence, nickname snapshot, ordered manual draw, invalid/repeated numbers, CAS, authorization and public privacy PASS');
  console.info('Live moderation real PostgreSQL: automatic intro/title/play/outro, atomic check+record, concurrent dedup, retry, undo, authorization and immutable cards PASS');

@@ -12,6 +12,7 @@ const messages: Record<string, string> = {
   ROUND_LIMIT: "Höchstens zehn Runden pro Bingoabend.",
   ALREADY_CONFIRMED: "Diese Gewinnstufe wurde für diese Karte bereits bestätigt. Es werden keine doppelten Lose vergeben.",
   OLD_CARD: "Alte Bingokarte – gehört nicht zum aktuellen Bingo-Abend",
+  CARD_NOT_ACTIVE: "Diese Karte liegt außerhalb der aktiven Kartenauswahl dieser Runde.",
   CARD_NOT_FOUND: "Karte im aktuellen Bingo-Abend nicht gefunden",
   AMBIGUOUS_CARD: "Kartenkennung ist nicht eindeutig. Bitte die vollständige Kennung verwenden.",
   INVALID_NUMBER: "Bitte eine ganze Zahl von 1 bis 75 eingeben.",
@@ -52,8 +53,8 @@ export async function saveEventRun(input:
  catch(error){const code=error instanceof Error?error.message:"";return {success:false as const,code,message:error instanceof MatchingError?error.message:code==="MATCHING_CARDS_CONFLICT"?"Karten und Rundenzuordnung stimmen nicht überein. Bitte die gespeicherten Fassungen in der Vorbereitung prüfen.":code==="CALL_CONTEXT_CONFLICT"?"Der Ziehungsstand hat sich geändert. Der Ruf wurde nicht umgedeutet. Bitte den aktuellen Stand prüfen und den Konflikt klären.":code==="OPEN_CLAIMS"?"Bitte erforderliche Nachprüfungen gespeicherter Kartenentscheidungen zuerst klären.":code==="ROUND_NOT_OPEN"?"Diese Runde ist geschlossen und kann nicht verändert werden.":messages[code]??"Nicht gespeichert. Bitte aktuellen Stand, Rechte und Karten prüfen. Deine Eingaben bleiben erhalten."};}
 }
 
-export async function resolveCardCode(gameId:string,code:string) {
+export async function resolveCardCode(gameId:string,code:string,scope?:{runId:string;ordinal?:number;wildcard?:boolean}) {
  const {actor}=await requireActor();
- try {const {resolveEveningCard}=await import('./eventRepository.server');return {success:true as const,cardId:await resolveEveningCard(actor.userId,gameId,code)};}
+ try {const {resolveEveningCard}=await import('./eventRepository.server');return {success:true as const,cardId:await resolveEveningCard(actor.userId,gameId,code,scope)};}
  catch(error){return {success:false as const,message:messages[error instanceof Error?error.message:'']??'Karte nicht gefunden oder kein Zugriff.'};}
 }

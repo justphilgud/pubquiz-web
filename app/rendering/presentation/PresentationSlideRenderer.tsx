@@ -1,4 +1,5 @@
 "use client";
+import {PresentationAudioWaveform} from "./PresentationAudioWaveform";
 
 import { getQuizIntroAudioUrl } from "@/app/quiz/quizIntroMedia";
 /* eslint-disable @next/next/no-img-element -- Slides render dynamic quiz media whose URLs and dimensions are not known at build time. */
@@ -196,6 +197,7 @@ export function SynchronizedMedia({
   countdownClassName,
   resumeContext,
   onPlaybackBlocked,
+  resumePolicy = "command-clock",
 }: {
   kind: "audio" | "video";
   src: string;
@@ -211,6 +213,7 @@ export function SynchronizedMedia({
   countdownClassName?: string;
   resumeContext?: string;
   onPlaybackBlocked?: () => void;
+  resumePolicy?: "command-clock" | "observed";
 }) {
   const mediaRef = useRef<HTMLMediaElement | null>(null);
   const handledCommandIdRef = useRef<number | null>(null);
@@ -221,35 +224,45 @@ export function SynchronizedMedia({
   const playbackIntentRef = useRef(command);
   const pendingIntroPositionRef = useRef<number | null>(null);
   const introResumeAppliedRef = useRef<{ source: string; commandId: number } | null>(null);
-  const resumeSource = resumeContext ? JSON.stringify([resumeContext, src]) : src;
+  const observed = resumePolicy === "observed";
+  const persistResume = showCountdown || observed;
+  const resumeSource = observed && resumeContext ? JSON.stringify([resumeContext, kind]) : resumeContext ? JSON.stringify([resumeContext, src]) : src;
+  const resumePosition = useCallback((value: unknown, duration: number) => {
+    if (!observed) return introResumePosition(value, resumeSource, commandId, duration, Date.now());
+    if (!value || typeof value !== "object") return null;
+    const record = value as {source?: unknown; duration?: unknown; position?: unknown};
+    return record.source === resumeSource && typeof record.duration === "number" && Math.abs(record.duration - duration) < .1 &&
+      typeof record.position === "number" && Number.isFinite(record.position) && record.position >= 0
+      ? Math.min(record.position,duration) : null;
+  }, [observed, resumeSource, commandId]);
   const resumeKey = `pubquiz:intro-media:${resumeSource}`;
   const readResume = useCallback((): unknown => {
-    if (!showCountdown || renderMode !== "PRESENTATION") return null;
+    if (!persistResume || renderMode !== "PRESENTATION") return null;
     try { return JSON.parse(sessionStorage.getItem(resumeKey) ?? "null"); } catch { return null; }
-  }, [showCountdown, renderMode, resumeKey]);
+  }, [persistResume, renderMode, resumeKey]);
   const restoreIntro = useCallback((media: HTMLMediaElement) => {
-    if (media !== mediaRef.current || !showCountdown || renderMode !== "PRESENTATION" || (command !== "play" && command !== "pause")) return null;
-    const position = introResumePosition(readResume(), resumeSource, commandId, media.duration, Date.now());
+    if (media !== mediaRef.current || !persistResume || renderMode !== "PRESENTATION" || (command !== "play" && command !== "pause")) return null;
+    const position = resumePosition(readResume(), media.duration);
     if (position !== null) { pendingIntroPositionRef.current = position; media.currentTime = position; }
     return position;
-  }, [showCountdown, renderMode, command, readResume, resumeSource, commandId]);
+  }, [persistResume, renderMode, command, readResume, resumePosition]);
   const updateProgress = useCallback((media: HTMLMediaElement) => {
     if (media !== mediaRef.current) return;
-    if (showCountdown && renderMode === "PRESENTATION" && command !== null && Number.isFinite(media.duration) && media.duration > 0 &&
-      (introResumeAppliedRef.current?.source !== resumeSource || introResumeAppliedRef.current.commandId !== commandId)) {
+    if (persistResume && renderMode === "PRESENTATION" && command !== null && Number.isFinite(media.duration) && media.duration > 0 &&
+      (introResumeAppliedRef.current?.source !== resumeSource || !observed && introResumeAppliedRef.current.commandId !== commandId)) {
       introResumeAppliedRef.current = { source: resumeSource, commandId };
       pendingIntroPositionRef.current = null;
       restoreIntro(media);
     }
-    const position = showCountdown && media.seeking && pendingIntroPositionRef.current !== null
+    const position = persistResume && media.seeking && pendingIntroPositionRef.current !== null
       ? pendingIntroPositionRef.current : media.currentTime;
     if (!media.seeking) pendingIntroPositionRef.current = null;
     setMediaProgress({ src, remaining: mediaRemainingSeconds(media.duration, position) });
-    if (showCountdown && renderMode === "PRESENTATION" && command !== null && Number.isFinite(media.duration) && media.duration > 0) {
+    if (persistResume && renderMode === "PRESENTATION" && command !== null && Number.isFinite(media.duration) && media.duration > 0) {
       try { sessionStorage.setItem(resumeKey, JSON.stringify({ source: resumeSource, commandId,
         duration: media.duration, position, recordedAt: Date.now(), playing: !media.paused && !media.ended && !media.seeking && media.readyState >= 2 })); } catch { /* Playback still works when storage is unavailable. */ }
     }
-  }, [showCountdown, renderMode, command, resumeSource, commandId, restoreIntro, src, resumeKey]);
+  }, [persistResume, observed, renderMode, command, resumeSource, commandId, restoreIntro, src, resumeKey]);
 
   async function play() {
     const target = mediaRef.current;
@@ -270,7 +283,7 @@ export function SynchronizedMedia({
     const media = mediaRef.current;
     if (!media) return;
     // A paused intro restored into a fresh node still needs metadata for its seek.
-    if (showCountdown && command !== "play" && media.readyState === 0) media.load();
+    if (persistResume && command !== "play" && media.readyState === 0) media.load();
     if (command === null) {
       media.pause();
       handledCommandIdRef.current = null;
@@ -282,12 +295,12 @@ export function SynchronizedMedia({
 
     // Activation temporarily gates the command to null. Its metadata events must
     // not overwrite the saved position; restore before issuing the real command.
-    if (showCountdown && Number.isFinite(media.duration) && media.duration > 0) updateProgress(media);
+    if (persistResume && Number.isFinite(media.duration) && media.duration > 0) updateProgress(media);
 
     if (command === "play") {
       const saved = readResume() as { duration?: number } | null;
-      if (showCountdown && saved && typeof saved.duration === "number" &&
-        introResumePosition(saved, resumeSource, commandId, saved.duration, Date.now()) === saved.duration) {
+      if (persistResume && saved && typeof saved.duration === "number" &&
+        resumePosition(saved, saved.duration) === saved.duration) {
         media.pause();
         return;
       }
@@ -314,7 +327,7 @@ export function SynchronizedMedia({
       media.currentTime = 0;
       setMediaProgress({ src, remaining: mediaRemainingSeconds(media.duration, 0) });
     }
-  }, [command, commandId, renderMode, src, showCountdown, readResume, resumeSource, updateProgress, allowPublicActivation, onPlaybackBlocked]);
+  }, [command, commandId, renderMode, src, persistResume, readResume, resumePosition, resumeSource, updateProgress, allowPublicActivation, onPlaybackBlocked]);
 
   useEffect(() => {
     const media = mediaRef.current;
@@ -653,11 +666,7 @@ function PresentationAudioStatus({
       data-audio-visualization
       data-playback-status={playbackCommand ?? "ready"}
     >
-      <div className="presentation-audio-waveform flex h-24 w-full items-center justify-center gap-2" aria-hidden="true">
-        {Array.from({ length: 24 }, (_, index) => (
-          <span key={index} style={{ "--wave-index": index } as CSSProperties} />
-        ))}
-      </div>
+      <PresentationAudioWaveform />
       <div>
         <div className="presentation-audio-control-label text-sm font-black uppercase tracking-[0.3em]">
           Wiedergabe durch die Moderation

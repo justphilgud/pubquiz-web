@@ -20,23 +20,41 @@ export type bingo_round_seriesModel = runtime.Types.Result.DefaultSelection<Pris
 
 export type AggregateBingo_round_series = {
   _count: Bingo_round_seriesCountAggregateOutputType | null
+  _avg: Bingo_round_seriesAvgAggregateOutputType | null
+  _sum: Bingo_round_seriesSumAggregateOutputType | null
   _min: Bingo_round_seriesMinAggregateOutputType | null
   _max: Bingo_round_seriesMaxAggregateOutputType | null
 }
 
+export type Bingo_round_seriesAvgAggregateOutputType = {
+  active_from: number | null
+  active_to: number | null
+}
+
+export type Bingo_round_seriesSumAggregateOutputType = {
+  active_from: number | null
+  active_to: number | null
+}
+
 export type Bingo_round_seriesMinAggregateOutputType = {
+  active_from: number | null
+  active_to: number | null
   round_id: string | null
   series_id: string | null
   game_id: string | null
 }
 
 export type Bingo_round_seriesMaxAggregateOutputType = {
+  active_from: number | null
+  active_to: number | null
   round_id: string | null
   series_id: string | null
   game_id: string | null
 }
 
 export type Bingo_round_seriesCountAggregateOutputType = {
+  active_from: number
+  active_to: number
   round_id: number
   series_id: number
   game_id: number
@@ -44,19 +62,35 @@ export type Bingo_round_seriesCountAggregateOutputType = {
 }
 
 
+export type Bingo_round_seriesAvgAggregateInputType = {
+  active_from?: true
+  active_to?: true
+}
+
+export type Bingo_round_seriesSumAggregateInputType = {
+  active_from?: true
+  active_to?: true
+}
+
 export type Bingo_round_seriesMinAggregateInputType = {
+  active_from?: true
+  active_to?: true
   round_id?: true
   series_id?: true
   game_id?: true
 }
 
 export type Bingo_round_seriesMaxAggregateInputType = {
+  active_from?: true
+  active_to?: true
   round_id?: true
   series_id?: true
   game_id?: true
 }
 
 export type Bingo_round_seriesCountAggregateInputType = {
+  active_from?: true
+  active_to?: true
   round_id?: true
   series_id?: true
   game_id?: true
@@ -101,6 +135,18 @@ export type Bingo_round_seriesAggregateArgs<ExtArgs extends runtime.Types.Extens
   /**
    * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
    *
+   * Select which fields to average
+  **/
+  _avg?: Bingo_round_seriesAvgAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   *
+   * Select which fields to sum
+  **/
+  _sum?: Bingo_round_seriesSumAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   *
    * Select which fields to find the minimum value
   **/
   _min?: Bingo_round_seriesMinAggregateInputType
@@ -131,15 +177,21 @@ export type bingo_round_seriesGroupByArgs<ExtArgs extends runtime.Types.Extensio
   take?: number
   skip?: number
   _count?: Bingo_round_seriesCountAggregateInputType | true
+  _avg?: Bingo_round_seriesAvgAggregateInputType
+  _sum?: Bingo_round_seriesSumAggregateInputType
   _min?: Bingo_round_seriesMinAggregateInputType
   _max?: Bingo_round_seriesMaxAggregateInputType
 }
 
 export type Bingo_round_seriesGroupByOutputType = {
+  active_from: number | null
+  active_to: number | null
   round_id: string
   series_id: string
   game_id: string
   _count: Bingo_round_seriesCountAggregateOutputType | null
+  _avg: Bingo_round_seriesAvgAggregateOutputType | null
+  _sum: Bingo_round_seriesSumAggregateOutputType | null
   _min: Bingo_round_seriesMinAggregateOutputType | null
   _max: Bingo_round_seriesMaxAggregateOutputType | null
 }
@@ -163,6 +215,8 @@ export type bingo_round_seriesWhereInput = {
   AND?: Prisma.bingo_round_seriesWhereInput | Prisma.bingo_round_seriesWhereInput[]
   OR?: Prisma.bingo_round_seriesWhereInput[]
   NOT?: Prisma.bingo_round_seriesWhereInput | Prisma.bingo_round_seriesWhereInput[]
+  active_from?: Prisma.IntNullableFilter<"bingo_round_series"> | number | null
+  active_to?: Prisma.IntNullableFilter<"bingo_round_series"> | number | null
   round_id?: Prisma.UuidFilter<"bingo_round_series"> | string
   series_id?: Prisma.UuidFilter<"bingo_round_series"> | string
   game_id?: Prisma.UuidFilter<"bingo_round_series"> | string
@@ -171,6 +225,8 @@ export type bingo_round_seriesWhereInput = {
 }
 
 export type bingo_round_seriesOrderByWithRelationInput = {
+  active_from?: Prisma.SortOrderInput | Prisma.SortOrder
+  active_to?: Prisma.SortOrderInput | Prisma.SortOrder
   round_id?: Prisma.SortOrder
   series_id?: Prisma.SortOrder
   game_id?: Prisma.SortOrder
@@ -183,6 +239,8 @@ export type bingo_round_seriesWhereUniqueInput = Prisma.AtLeast<{
   AND?: Prisma.bingo_round_seriesWhereInput | Prisma.bingo_round_seriesWhereInput[]
   OR?: Prisma.bingo_round_seriesWhereInput[]
   NOT?: Prisma.bingo_round_seriesWhereInput | Prisma.bingo_round_seriesWhereInput[]
+  active_from?: Prisma.IntNullableFilter<"bingo_round_series"> | number | null
+  active_to?: Prisma.IntNullableFilter<"bingo_round_series"> | number | null
   round_id?: Prisma.UuidFilter<"bingo_round_series"> | string
   series_id?: Prisma.UuidFilter<"bingo_round_series"> | string
   game_id?: Prisma.UuidFilter<"bingo_round_series"> | string
@@ -191,56 +249,75 @@ export type bingo_round_seriesWhereUniqueInput = Prisma.AtLeast<{
 }, "round_id_series_id">
 
 export type bingo_round_seriesOrderByWithAggregationInput = {
+  active_from?: Prisma.SortOrderInput | Prisma.SortOrder
+  active_to?: Prisma.SortOrderInput | Prisma.SortOrder
   round_id?: Prisma.SortOrder
   series_id?: Prisma.SortOrder
   game_id?: Prisma.SortOrder
   _count?: Prisma.bingo_round_seriesCountOrderByAggregateInput
+  _avg?: Prisma.bingo_round_seriesAvgOrderByAggregateInput
   _max?: Prisma.bingo_round_seriesMaxOrderByAggregateInput
   _min?: Prisma.bingo_round_seriesMinOrderByAggregateInput
+  _sum?: Prisma.bingo_round_seriesSumOrderByAggregateInput
 }
 
 export type bingo_round_seriesScalarWhereWithAggregatesInput = {
   AND?: Prisma.bingo_round_seriesScalarWhereWithAggregatesInput | Prisma.bingo_round_seriesScalarWhereWithAggregatesInput[]
   OR?: Prisma.bingo_round_seriesScalarWhereWithAggregatesInput[]
   NOT?: Prisma.bingo_round_seriesScalarWhereWithAggregatesInput | Prisma.bingo_round_seriesScalarWhereWithAggregatesInput[]
+  active_from?: Prisma.IntNullableWithAggregatesFilter<"bingo_round_series"> | number | null
+  active_to?: Prisma.IntNullableWithAggregatesFilter<"bingo_round_series"> | number | null
   round_id?: Prisma.UuidWithAggregatesFilter<"bingo_round_series"> | string
   series_id?: Prisma.UuidWithAggregatesFilter<"bingo_round_series"> | string
   game_id?: Prisma.UuidWithAggregatesFilter<"bingo_round_series"> | string
 }
 
 export type bingo_round_seriesCreateInput = {
+  active_from?: number | null
+  active_to?: number | null
   round: Prisma.bingo_roundsCreateNestedOneWithoutSeriesInput
   series: Prisma.bingo_card_seriesCreateNestedOneWithoutRoundsInput
 }
 
 export type bingo_round_seriesUncheckedCreateInput = {
+  active_from?: number | null
+  active_to?: number | null
   round_id: string
   series_id: string
   game_id: string
 }
 
 export type bingo_round_seriesUpdateInput = {
+  active_from?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  active_to?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   round?: Prisma.bingo_roundsUpdateOneRequiredWithoutSeriesNestedInput
   series?: Prisma.bingo_card_seriesUpdateOneRequiredWithoutRoundsNestedInput
 }
 
 export type bingo_round_seriesUncheckedUpdateInput = {
+  active_from?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  active_to?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   round_id?: Prisma.StringFieldUpdateOperationsInput | string
   series_id?: Prisma.StringFieldUpdateOperationsInput | string
   game_id?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
 export type bingo_round_seriesCreateManyInput = {
+  active_from?: number | null
+  active_to?: number | null
   round_id: string
   series_id: string
   game_id: string
 }
 
 export type bingo_round_seriesUpdateManyMutationInput = {
-
+  active_from?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  active_to?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
 }
 
 export type bingo_round_seriesUncheckedUpdateManyInput = {
+  active_from?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  active_to?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   round_id?: Prisma.StringFieldUpdateOperationsInput | string
   series_id?: Prisma.StringFieldUpdateOperationsInput | string
   game_id?: Prisma.StringFieldUpdateOperationsInput | string
@@ -262,21 +339,37 @@ export type bingo_round_seriesRound_idSeries_idCompoundUniqueInput = {
 }
 
 export type bingo_round_seriesCountOrderByAggregateInput = {
+  active_from?: Prisma.SortOrder
+  active_to?: Prisma.SortOrder
   round_id?: Prisma.SortOrder
   series_id?: Prisma.SortOrder
   game_id?: Prisma.SortOrder
 }
 
+export type bingo_round_seriesAvgOrderByAggregateInput = {
+  active_from?: Prisma.SortOrder
+  active_to?: Prisma.SortOrder
+}
+
 export type bingo_round_seriesMaxOrderByAggregateInput = {
+  active_from?: Prisma.SortOrder
+  active_to?: Prisma.SortOrder
   round_id?: Prisma.SortOrder
   series_id?: Prisma.SortOrder
   game_id?: Prisma.SortOrder
 }
 
 export type bingo_round_seriesMinOrderByAggregateInput = {
+  active_from?: Prisma.SortOrder
+  active_to?: Prisma.SortOrder
   round_id?: Prisma.SortOrder
   series_id?: Prisma.SortOrder
   game_id?: Prisma.SortOrder
+}
+
+export type bingo_round_seriesSumOrderByAggregateInput = {
+  active_from?: Prisma.SortOrder
+  active_to?: Prisma.SortOrder
 }
 
 export type bingo_round_seriesCreateNestedManyWithoutRoundInput = {
@@ -364,10 +457,14 @@ export type bingo_round_seriesUncheckedUpdateManyWithoutSeriesNestedInput = {
 }
 
 export type bingo_round_seriesCreateWithoutRoundInput = {
+  active_from?: number | null
+  active_to?: number | null
   series: Prisma.bingo_card_seriesCreateNestedOneWithoutRoundsInput
 }
 
 export type bingo_round_seriesUncheckedCreateWithoutRoundInput = {
+  active_from?: number | null
+  active_to?: number | null
   series_id: string
 }
 
@@ -401,17 +498,24 @@ export type bingo_round_seriesScalarWhereInput = {
   AND?: Prisma.bingo_round_seriesScalarWhereInput | Prisma.bingo_round_seriesScalarWhereInput[]
   OR?: Prisma.bingo_round_seriesScalarWhereInput[]
   NOT?: Prisma.bingo_round_seriesScalarWhereInput | Prisma.bingo_round_seriesScalarWhereInput[]
+  active_from?: Prisma.IntNullableFilter<"bingo_round_series"> | number | null
+  active_to?: Prisma.IntNullableFilter<"bingo_round_series"> | number | null
   round_id?: Prisma.UuidFilter<"bingo_round_series"> | string
   series_id?: Prisma.UuidFilter<"bingo_round_series"> | string
   game_id?: Prisma.UuidFilter<"bingo_round_series"> | string
 }
 
 export type bingo_round_seriesCreateWithoutSeriesInput = {
+  active_from?: number | null
+  active_to?: number | null
   round: Prisma.bingo_roundsCreateNestedOneWithoutSeriesInput
 }
 
 export type bingo_round_seriesUncheckedCreateWithoutSeriesInput = {
+  active_from?: number | null
+  active_to?: number | null
   round_id: string
+  game_id: string
 }
 
 export type bingo_round_seriesCreateOrConnectWithoutSeriesInput = {
@@ -441,40 +545,61 @@ export type bingo_round_seriesUpdateManyWithWhereWithoutSeriesInput = {
 }
 
 export type bingo_round_seriesCreateManyRoundInput = {
+  active_from?: number | null
+  active_to?: number | null
   series_id: string
 }
 
 export type bingo_round_seriesUpdateWithoutRoundInput = {
+  active_from?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  active_to?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   series?: Prisma.bingo_card_seriesUpdateOneRequiredWithoutRoundsNestedInput
 }
 
 export type bingo_round_seriesUncheckedUpdateWithoutRoundInput = {
+  active_from?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  active_to?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   series_id?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
 export type bingo_round_seriesUncheckedUpdateManyWithoutRoundInput = {
+  active_from?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  active_to?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   series_id?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
 export type bingo_round_seriesCreateManySeriesInput = {
+  active_from?: number | null
+  active_to?: number | null
   round_id: string
+  game_id: string
 }
 
 export type bingo_round_seriesUpdateWithoutSeriesInput = {
+  active_from?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  active_to?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   round?: Prisma.bingo_roundsUpdateOneRequiredWithoutSeriesNestedInput
 }
 
 export type bingo_round_seriesUncheckedUpdateWithoutSeriesInput = {
+  active_from?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  active_to?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   round_id?: Prisma.StringFieldUpdateOperationsInput | string
+  game_id?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
 export type bingo_round_seriesUncheckedUpdateManyWithoutSeriesInput = {
+  active_from?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  active_to?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   round_id?: Prisma.StringFieldUpdateOperationsInput | string
+  game_id?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
 
 
 export type bingo_round_seriesSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  active_from?: boolean
+  active_to?: boolean
   round_id?: boolean
   series_id?: boolean
   game_id?: boolean
@@ -483,6 +608,8 @@ export type bingo_round_seriesSelect<ExtArgs extends runtime.Types.Extensions.In
 }, ExtArgs["result"]["bingo_round_series"]>
 
 export type bingo_round_seriesSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  active_from?: boolean
+  active_to?: boolean
   round_id?: boolean
   series_id?: boolean
   game_id?: boolean
@@ -491,6 +618,8 @@ export type bingo_round_seriesSelectCreateManyAndReturn<ExtArgs extends runtime.
 }, ExtArgs["result"]["bingo_round_series"]>
 
 export type bingo_round_seriesSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  active_from?: boolean
+  active_to?: boolean
   round_id?: boolean
   series_id?: boolean
   game_id?: boolean
@@ -499,12 +628,14 @@ export type bingo_round_seriesSelectUpdateManyAndReturn<ExtArgs extends runtime.
 }, ExtArgs["result"]["bingo_round_series"]>
 
 export type bingo_round_seriesSelectScalar = {
+  active_from?: boolean
+  active_to?: boolean
   round_id?: boolean
   series_id?: boolean
   game_id?: boolean
 }
 
-export type bingo_round_seriesOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"round_id" | "series_id" | "game_id", ExtArgs["result"]["bingo_round_series"]>
+export type bingo_round_seriesOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"active_from" | "active_to" | "round_id" | "series_id" | "game_id", ExtArgs["result"]["bingo_round_series"]>
 export type bingo_round_seriesInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   round?: boolean | Prisma.bingo_roundsDefaultArgs<ExtArgs>
   series?: boolean | Prisma.bingo_card_seriesDefaultArgs<ExtArgs>
@@ -525,6 +656,8 @@ export type $bingo_round_seriesPayload<ExtArgs extends runtime.Types.Extensions.
     series: Prisma.$bingo_card_seriesPayload<ExtArgs>
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
+    active_from: number | null
+    active_to: number | null
     round_id: string
     series_id: string
     game_id: string
@@ -611,8 +744,8 @@ export interface bingo_round_seriesDelegate<ExtArgs extends runtime.Types.Extens
    * // Get first 10 Bingo_round_series
    * const bingo_round_series = await prisma.bingo_round_series.findMany({ take: 10 })
    *
-   * // Only select the `round_id`
-   * const bingo_round_seriesWithRound_idOnly = await prisma.bingo_round_series.findMany({ select: { round_id: true } })
+   * // Only select the `active_from`
+   * const bingo_round_seriesWithActive_fromOnly = await prisma.bingo_round_series.findMany({ select: { active_from: true } })
    *
    */
   findMany<T extends bingo_round_seriesFindManyArgs>(args?: Prisma.SelectSubset<T, bingo_round_seriesFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$bingo_round_seriesPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
@@ -656,9 +789,9 @@ export interface bingo_round_seriesDelegate<ExtArgs extends runtime.Types.Extens
    *   ]
    * })
    *
-   * // Create many Bingo_round_series and only return the `round_id`
-   * const bingo_round_seriesWithRound_idOnly = await prisma.bingo_round_series.createManyAndReturn({
-   *   select: { round_id: true },
+   * // Create many Bingo_round_series and only return the `active_from`
+   * const bingo_round_seriesWithActive_fromOnly = await prisma.bingo_round_series.createManyAndReturn({
+   *   select: { active_from: true },
    *   data: [
    *     // ... provide data here
    *   ]
@@ -747,9 +880,9 @@ export interface bingo_round_seriesDelegate<ExtArgs extends runtime.Types.Extens
    *   ]
    * })
    *
-   * // Update zero or more Bingo_round_series and only return the `round_id`
-   * const bingo_round_seriesWithRound_idOnly = await prisma.bingo_round_series.updateManyAndReturn({
-   *   select: { round_id: true },
+   * // Update zero or more Bingo_round_series and only return the `active_from`
+   * const bingo_round_seriesWithActive_fromOnly = await prisma.bingo_round_series.updateManyAndReturn({
+   *   select: { active_from: true },
    *   where: {
    *     // ... provide filter here
    *   },
@@ -953,6 +1086,8 @@ export interface Prisma__bingo_round_seriesClient<T, Null = never, ExtArgs exten
  * Fields of the bingo_round_series model
  */
 export interface bingo_round_seriesFieldRefs {
+  readonly active_from: Prisma.FieldRef<"bingo_round_series", 'Int'>
+  readonly active_to: Prisma.FieldRef<"bingo_round_series", 'Int'>
   readonly round_id: Prisma.FieldRef<"bingo_round_series", 'String'>
   readonly series_id: Prisma.FieldRef<"bingo_round_series", 'String'>
   readonly game_id: Prisma.FieldRef<"bingo_round_series", 'String'>

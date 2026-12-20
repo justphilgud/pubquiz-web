@@ -318,3 +318,9 @@ zusätzlich 120 Zahlen-Wildcards), `pdfDownload.test.ts`, Mengen-/Manifest-Tests
 Chromium-Mengenplanung, echte PostgreSQL-Gültigkeits-/Rechte-/Idempotenztests und
 der enge Release-Delta-/Rollback-Test. Der Releaseplan liegt im selben Feature-PR;
 Production-Freigaben werden durch diese Vorbereitung nicht erteilt.
+
+### Wiederverwendung gedruckter Bestände über mehrere Abende
+
+Ein vorbereiteter Abend kann auf einen Kartensatz eines anderen Bingo-Abends derselben Eventreihe verweisen. Die Zuordnung ist unabhängig vom Druckbestand, standardmäßig vollständig und optional inklusive zweier gedruckter Kartenkennungen begrenzt. Der eingefrorene Kartensatz pro Lauf und Runde bleibt die maßgebliche Prüfung und Statistik. Bereiche werden auf die gedruckte dreistellige Nummer angewendet; bei historischen Kennungen gilt die Serienordinalzahl. Mehrere passende Karten erfordern eine vollständige Kennung. Wildcards behalten ihre vorhandenen abendspezifischen Regeln. Begriffe und Nummernzuordnung müssen übereinstimmen.
+
+Die Migration `20261220120000_bingo_reusable_card_sets` ergänzt zwei nullable Grenzen und bindet Kartenserien unabhängig vom Zielabend. Datenbanktrigger sichern Eventreihenbindung, Kartenzugehörigkeit und Grenzen. Original-PDFs werden am Quellbestand geöffnet. Ein neuer Abend-Druckauftrag mit fremden Serien ist gesperrt, damit kein neuer Druckstand für alte Karten entsteht. Die Rückkehr zur vorherigen Anwendung nach erstmals gespeicherter Wiederverwendung erfordert einen abgestimmten Restore beziehungsweise eine fachlich geprüfte Datenmigration. Keine automatische Rückmigration oder Änderung alter Karten.

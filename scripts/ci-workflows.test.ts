@@ -289,7 +289,7 @@ test('Matching UX Preview cannot run the shared migration job and retains all ex
 
  test('Bingo colors uses only its approved isolated migration and exact branch', () => {
   const job = preview.slice(preview.indexOf('  isolated-preview:'));
-  assert.ok(job.includes("(github.ref == 'refs/heads/codex/bingo-evening-dramaturgy' || github.ref == 'refs/heads/codex/bingo-presentation-colors' || github.ref == 'refs/heads/codex/bingo-moderation-hydration' || github.ref == 'refs/heads/codex/sonderbingo' || github.ref == 'refs/heads/codex/bingo-pdf-numeric-wildcards' || github.ref == 'refs/heads/codex/bingo-print-clarity' || github.ref == 'refs/heads/codex/bingo-live-moderation' || github.ref == 'refs/heads/codex/bingo-winner-round' || github.ref == 'refs/heads/codex/bingo-ui-media-import' || github.ref == 'refs/heads/codex/bingo-text-speech' || github.ref == 'refs/heads/codex/bingo-matching-hydration' || github.ref == 'refs/heads/codex/bingo-central-content' || github.ref == 'refs/heads/codex/bingloeckchen-preparation' || github.ref == 'refs/heads/codex/bingo-event-operations' || github.ref == 'refs/heads/codex/bingloeckchen-live-test' || github.ref == 'refs/heads/codex/bingo-v3-ux')"));
+  assert.ok(job.includes("(github.ref == 'refs/heads/codex/bingo-evening-dramaturgy' || github.ref == 'refs/heads/codex/bingo-presentation-colors' || github.ref == 'refs/heads/codex/bingo-moderation-hydration' || github.ref == 'refs/heads/codex/sonderbingo' || github.ref == 'refs/heads/codex/bingo-pdf-numeric-wildcards' || github.ref == 'refs/heads/codex/bingo-print-clarity' || github.ref == 'refs/heads/codex/bingo-live-moderation' || github.ref == 'refs/heads/codex/bingo-winner-round' || github.ref == 'refs/heads/codex/bingo-ui-media-import' || github.ref == 'refs/heads/codex/bingo-text-speech' || github.ref == 'refs/heads/codex/bingo-matching-hydration' || github.ref == 'refs/heads/codex/bingo-central-content' || github.ref == 'refs/heads/codex/bingloeckchen-preparation' || github.ref == 'refs/heads/codex/bingo-event-operations' || github.ref == 'refs/heads/codex/bingloeckchen-live-test' || github.ref == 'refs/heads/codex/bingo-v3-ux' || github.ref == 'refs/heads/codex/bingo-evening-2027-01-ux')"));
   assert.ok(preview.includes("github.ref != 'refs/heads/codex/bingo-presentation-colors' &&"));
   assert.ok(job.indexOf('scripts/verify-preview-ci.ts') < job.indexOf('scripts/operations/apply-bingo-color-preview.ts'));
   assert.ok(job.includes("if: github.ref == 'refs/heads/codex/bingo-presentation-colors'"));
@@ -404,4 +404,13 @@ test('Bingo V3 Preview is accepted only through the manually dispatched isolated
   const step=isolated.slice(isolated.indexOf(name),isolated.indexOf(name)+300);
   assert.ok(step.includes("github.ref == 'refs/heads/codex/bingo-v3-ux'"),name);
  }
+});
+
+test('reusable card set Preview requires exact CI and the specific isolated migration',()=>{
+ const job=preview.slice(preview.indexOf('  isolated-preview:'));
+ assert.ok(preview.includes("github.ref != 'refs/heads/codex/bingo-evening-2027-01-ux' &&"));
+ assert.match(job,/if: github.ref == 'refs\/heads\/codex\/bingo-evening-2027-01-ux'\s+run: node --import tsx scripts\/operations\/apply-bingo-reusable-preview.ts/);
+ assert.ok(job.includes('EXPECTED_DATABASE_NAME: bingo_evening_review'));
+ assert.ok(job.indexOf('verify-evidence')<job.indexOf('apply-bingo-reusable-preview.ts'));
+ assert.ok(job.indexOf('apply-bingo-reusable-preview.ts')<job.indexOf('scripts/deploy-vercel-git-preview.ts'));
 });

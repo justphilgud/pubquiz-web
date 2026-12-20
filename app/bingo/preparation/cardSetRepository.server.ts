@@ -71,6 +71,7 @@ export async function writeCardSet(userId:number,input:unknown){
    // Validate every section before saving any result; the transaction rolls back on any failure.
    for(const [index,section] of sections.entries()){
     const round=rounds.find(r=>r.id===section.id)!;
+    if(!section.wildcard&&await tx.bingo_round_series.count({where:{round_id:round.id,series:{game_id:{not:game.id}}}}))throw new BingoPreparationError('Für wiederverwendete Karten bitte die Original-PDFs über den Kartensatz in der Rundenvorbereitung öffnen. Der Druckstand bleibt erhalten.');
     const snapshot=await generationSnapshot(tx,game,series,round,{format:'SRA3_TWELVE',cardProfile:'A4_FOUR'},section.wildcard,section.wildcard&&numeric);
     let existing=await stock(tx,game.id,round.id,section.wildcard,numeric);
     if(!existing.length){

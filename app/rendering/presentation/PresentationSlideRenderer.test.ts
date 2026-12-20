@@ -611,7 +611,6 @@ test("renderer exposes semantic hooks for LOVD badges, media and legacy flow sli
     "presentation-audio-control",
     "presentation-media-fallback",
     "presentation-audio-status",
-    "presentation-audio-waveform",
     "presentation-estimation-slide",
     "presentation-legacy-slide",
     "presentation-countdown-slide",
@@ -621,6 +620,8 @@ test("renderer exposes semantic hooks for LOVD badges, media and legacy flow sli
   ]) {
     assert.match(rendererSource, new RegExp(semanticHook));
   }
+  assert.match(rendererSource, /<PresentationAudioWaveform/);
+  assert.match(readFileSync("app/rendering/presentation/PresentationAudioWaveform.tsx","utf8"), /presentation-audio-waveform/);
   assert.match(rendererSource, /data-correct=\{antwort\.ist_richtig\}/);
   assert.match(rendererSource, /data-correct="true"/);
   assert.doesNotMatch(rendererSource, /PreviewAudioPlayer|presentation-preview-audio|presentation-audio-play-mark/);
