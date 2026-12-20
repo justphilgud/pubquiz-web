@@ -88,12 +88,12 @@ test('new call feedback waits for the name and queues only genuinely new stages'
  assert.equal(f.state.notices?.length,1);
  f.send({kind:'saveNickname',cardId:card.id,name:'Katja'},6500);
  assert.equal(f.state.notices?.at(-1)?.name,'Katja');assert.equal(f.state.notices?.at(-1)?.stage,'BINGO');
- const first=f.state.notices?.at(-1)!;
+ const first=f.state.notices?.at(-1);assert.ok(first);
  f.send({kind:'saveNickname',cardId:card.id,name:'Katja QA'},6600);
  assert.equal(f.state.notices?.at(-1)?.id,first.id);
  for(const number of card.cells[1])if(number!==null)f.send({kind:'draw',number});
  check();assert.equal(f.state.notices?.at(-1)?.stage,'DOUBLE');assert.equal(f.state.notices?.at(-1)?.name,'Katja QA');
- const doubled=f.state.notices?.at(-1)!;assert.ok(doubled.startsAt>=first.endsAt);
+ const doubled=f.state.notices?.at(-1);assert.ok(doubled);assert.ok(doubled.startsAt>=first.endsAt);
  check();assert.equal(f.state.notices?.at(-1)?.id,doubled.id);
  for(const number of card.cells[2])if(number!==null)f.send({kind:'draw',number});
  check();assert.equal(f.state.notices?.at(-1)?.stage,'TRIPLE');

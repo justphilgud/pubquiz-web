@@ -4,4 +4,3 @@ export function PresentationAudioWaveform() {
     {Array.from({ length: 24 }, (_, index) => <span key={index} style={{ "--wave-index": index } as CSSProperties} />)}
   </div>;
 }
-

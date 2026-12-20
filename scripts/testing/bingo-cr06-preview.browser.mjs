@@ -171,7 +171,7 @@ export async function exerciseCr06({assert,call,evaluate,until,click,navigate,se
   return live();
  };
  const checkSingleLine=async(target,count,roundId)=>{
-  for(const number of target.cells[0].filter(value=>value!==null))await draw(number);
+  for(const number of target.cells[0].filter(value=>value!==null))if(!(await round()).draws.some(item=>item.number===number))await draw(number);
   await stageCard(s,target);
   await submitCard(s);
   await until(async()=>(await live()).raffle.count===count,'round ticket recorded');
@@ -185,6 +185,30 @@ export async function exerciseCr06({assert,call,evaluate,until,click,navigate,se
  report.cr06Step='additional-rounds';
  const themed=await beginNextRound(first.round.id);
  assert.ok(themed.round.matching);
+ if(newUx){
+  report.cr06Step='new-ux-audio-hint';
+  for(const [number,kind] of [[1,'FORWARD'],[2,'REVERSE'],[3,'EIGHT_BIT'],[5,'SPEECH']]){
+   await draw(number);
+   const selector='[data-audio-kind="'+kind+'"]';
+   await until(()=>evaluate(audience,`!!document.querySelector(${JSON.stringify(selector)})&&document.body.innerText.includes('Spalte B')`),'audio type and B column '+kind);
+   if(number===1){
+    const note='Synthetischer Hinweis: Achte auf den Anfang des Testtons.';
+    await until(()=>evaluate(s,`document.body.innerText.includes(${JSON.stringify(note)})`),'private moderation note');
+    assert.equal(await evaluate(audience,`document.body.innerText.includes(${JSON.stringify(note)})`),false);
+    await evaluate(s,`document.querySelector('[aria-label="Hinweis anzeigen"]').click()`);
+    await until(()=>evaluate(audience,`document.querySelector('[aria-label="Hinweis"]')?.innerText.includes(${JSON.stringify(note)})`),'published note');
+    await shot('new-ux-hint',audience);
+    await evaluate(s,`document.querySelector('[aria-label="Hinweis ausblenden"]').click()`);
+    await until(()=>evaluate(audience,`!document.querySelector('[aria-label="Hinweis"]')`),'hidden again');
+   }
+   for(const [width,height] of [[1366,768],[1920,1080]]){
+    await call('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false},audience);
+    await shot('new-ux-'+kind+'-'+width+'x'+height,audience);
+   }
+  }
+  await call('Emulation.setDeviceMetricsOverride',{width:1366,height:768,deviceScaleFactor:1,mobile:false},audience);
+  report.checks.push('Four media types and B column, private/published hint toggle, two presentation resolutions.');
+ }
  const unnamed=themed.cards[0];
  assert.equal((await checkSingleLine(unnamed,4,themed.round.id)).nickname,'');
  const numericAgain=await beginNextRound(themed.round.id);

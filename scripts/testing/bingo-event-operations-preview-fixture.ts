@@ -54,6 +54,11 @@ async function main(){
   const config:MatchingSet={version:2,name:'Mediensteuerung · synthetische QA',publication:'HIDDEN',special:{motto:'Geometrie und Testtöne',delaySeconds:0,imageSeconds:5},entries};
   for(let i=0;i<3;i++){delete config.entries[i].pixelSources;config.entries[i].answerType=i===2?'SONG':'ARTIST';config.entries[i].presentation={kind:'MEDIA',source:refs.get(['music_original_audio','music_reverse_audio','music_bitcrush_audio'][i])!};}
   config.entries[3].initialPixelStage=1;
+  if(process.env.DEPLOYMENT_BRANCH==='codex/bingo-evening-2027-01-ux'){
+   const question=await prisma.fragen.create({data:{frage:'Synthetisches Vorleserätsel '+game.publicId,freigegeben:true,review_status:'APPROVED',geltungsbereich:'GLOBAL',template_config_json:{templateData:{kind:'TRANSLATION_READ_ALOUD',translation:'Synthetischer Vorlesetext für die Abnahme.',targetLanguage:'de',voiceId:'default',speed:1}}}});
+   const source=await prisma.$transaction(tx=>api.sources.authorizedSource(tx,user.id,series.id,question.fragen_id));assert.ok(source.view.speech);
+   delete config.entries[4].pixelSources;config.entries[4].answerType='FILM';config.entries[4].presentation={kind:'SPEECH',source:{questionId:question.fragen_id,revision:source.view.revision,speech:source.view.speech}};
+  }
   const template=await api.content.saveRoundTemplate(user.id,{seriesId:series.id,name:config.name,target:25,config:null,sourceGameId:game.id});
   await api.matching.writeMatching(user.id,{gameId:game.id,roundId:round.id,templateId:template.id,revision:0,config});
   await api.links.saveContentAssignment(user.id,{templateId:template.id,templateRevision:1,gameId:game.id,roundId:round.id});
