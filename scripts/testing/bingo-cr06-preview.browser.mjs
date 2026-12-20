@@ -111,7 +111,7 @@ export async function exerciseCr06({assert,call,evaluate,until,click,navigate,se
   await stageCard(s,first.cards[0]);await submitCard(s);
   await until(async()=>((await live()).state.checks?.length??0)===1,'negative check saved');
   await until(()=>evaluate(s,`document.querySelector('[role=dialog]')?.innerText.includes('Kein Bingo')`),'negative check visible');
-  assert.equal((await live()).raffle.count,0);if(newUx){await until(()=>evaluate(audience,`document.querySelector('[aria-label="Bingo-Rückmeldung"]')?.innerText.includes('Noch kein Bingo!')`),'anonymous negative overlay');await shot('new-ux-negative',audience);}await shot('v3-negative-card');await closeCard(s);
+  assert.equal((await live()).raffle.count,0);if(newUx){await until(()=>evaluate(audience,`document.querySelector('[aria-label="Bingo-Rückmeldung"]')?.innerText.includes('Noch kein Bingo!')`),'anonymous negative overlay');await until(()=>evaluate(audience,`getComputedStyle(document.querySelector('[aria-label="Bingo-Rückmeldung"] section')).opacity==='1'`),'negative animation settled');await shot('new-ux-negative',audience);}await shot('v3-negative-card');await closeCard(s);
   priorChecks=1;
   await evaluate(s,`[...document.querySelectorAll('button')].find(b=>b.textContent==='Bingo prüfen').focus()`);
   await key('+','NumpadAdd',107);
@@ -142,7 +142,7 @@ export async function exerciseCr06({assert,call,evaluate,until,click,navigate,se
  await setInput(nickname,'Synthetische Gewinnerin');
  if(newUx){await evaluate(s,`document.querySelector(${JSON.stringify(nickname)}).focus()`);await key('Enter','Enter',13);}else await evaluate(s,`document.querySelector('[role=dialog] form[aria-label="Gewinnername"]').requestSubmit()`);
  await until(async()=>(await live()).raffle.entries.every(ticket=>ticket.nickname==='Synthetische Gewinnerin'),'optional name persisted');
- if(newUx){await until(()=>evaluate(audience,`document.querySelector('[aria-label="Bingo-Rückmeldung"]')?.innerText.includes('Synthetische Gewinnerin')`),'one celebration after Enter');await shot('new-ux-celebration',audience);}
+ if(newUx){await until(()=>evaluate(audience,`document.querySelector('[aria-label="Bingo-Rückmeldung"]')?.innerText.includes('Synthetische Gewinnerin')`),'one celebration after Enter');await until(()=>evaluate(audience,`getComputedStyle(document.querySelector('[aria-label="Bingo-Rückmeldung"] section')).opacity==='1'`),'celebration animation settled');await shot('new-ux-celebration',audience);}
  await closeCard(s);await closeCard(secondModerator);
  await navigate(moderation);
  await stageCard(s,card);
@@ -195,19 +195,24 @@ export async function exerciseCr06({assert,call,evaluate,until,click,navigate,se
     if(await evaluate(audience,`[...document.querySelectorAll('button')].some(b=>b.textContent==='Audio für diese Präsentation aktivieren')`))await click('Audio für diese Präsentation aktivieren',audience);
     const press=async label=>{await until(()=>evaluate(s,`(()=>{const b=document.querySelector('[aria-label="'+${JSON.stringify(label)}+'"]');if(!b||b.disabled)return false;b.click();return true;})()`),'media action '+label);};
     await until(()=>evaluate(audience,`(()=>{const a=document.querySelector('audio');if(!a||a.paused)return false;window.__beforeReplay=a;return true;})()`),'first playback observed before replay');
+    await evaluate(audience,`(()=>{window.__replayStart=null;document.addEventListener('playing',event=>{const a=event.target;if(a instanceof HTMLAudioElement&&a!==window.__beforeReplay&&!window.__replayStart){window.__replayedAudio=a;window.__replayStart={time:a.currentTime};} },true);})()`);
     const beforeReplay=(await live()).state.playback.id;
     await press('Präsentationsmedium erneut abspielen');
     await until(async()=>{const cue=(await live()).state.playback;return cue.action==='REPLAY'&&cue.id!==beforeReplay;},'new replay command stored');
-    await until(()=>evaluate(audience,`(()=>{const a=document.querySelector('audio');return a&&a!==window.__beforeReplay&&!a.paused&&a.currentTime<1;})()`),'distinct replay starts at first audible second');
-    const replayPosition=await evaluate(audience,`(()=>{window.__replayedAudio=document.querySelector('audio');return window.__replayedAudio.currentTime;})()`);
+    await until(()=>evaluate(audience,`window.__replayStart!==null&&document.querySelector('audio')===window.__replayedAudio`),'distinct replay observed');
+    assert.ok((await evaluate(audience,'window.__replayStart.time'))<.5,'replay must start at the actual beginning');
+    const replayPosition=await evaluate(audience,`window.__replayedAudio.currentTime`);
     await press('Präsentationsmedium pausieren');
     await until(async()=>(await live()).state.playback?.action==='PAUSE','pause command stored');
     await until(()=>evaluate(audience,`document.querySelector('audio')===window.__replayedAudio&&window.__replayedAudio.paused===true`),'same replay audio paused');
     const heard=await evaluate(audience,`document.querySelector('audio').currentTime`);
     assert.ok(heard>=replayPosition-.1&&heard<12,'pause must retain heard media position');
+    await evaluate(audience,`(()=>{window.__resumeStart=null;window.__replayedAudio.addEventListener('playing',()=>{window.__resumeStart=window.__replayedAudio.currentTime;},{once:true});})()`);
     await press('Präsentationsmedium starten / fortsetzen');
     await until(async()=>(await live()).state.playback?.action==='PLAY','resume command stored');
-    await until(()=>evaluate(audience,`(()=>{const a=document.querySelector('audio');return a===window.__replayedAudio&&!a.paused&&a.currentTime>=${heard}-.1&&a.currentTime<${heard}+2;})()`),'resume from heard position');
+    await until(()=>evaluate(audience,`window.__resumeStart!==null`),'actual resume playing event');
+    const resumedAt=await evaluate(audience,`window.__resumeStart`);
+    assert.ok(resumedAt>=heard-.1&&resumedAt<heard+.5,'resume from heard position');
     const note='Synthetischer Hinweis: Achte auf den Anfang des Testtons.';
     await until(()=>evaluate(s,`document.body.innerText.includes(${JSON.stringify(note)})`),'private moderation note');
     assert.equal(await evaluate(audience,`document.body.innerText.includes(${JSON.stringify(note)})`),false);
