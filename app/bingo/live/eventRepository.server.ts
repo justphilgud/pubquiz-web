@@ -10,7 +10,7 @@ import {needsAudioReversal} from './audioDirection';
 import {outroConfig,CEREMONY_SLIDES,ceremonyAt,audienceCeremony,winnerRoundEnabled} from '@/app/rendering/ceremony/ceremony';
 import {authorizedSource} from '../matching/source.server';
 import {readCeremony} from "../ceremonyRepository.server";
-import {raffleEntries,raffleSummary} from "./raffle";
+import {raffleEntries,raffleSummary,type RaffleTicket} from "./raffle";
 import {MAX_BINGO_ROUNDS,roundColor} from "../roundColors";
 import { parseTermSet, publishedTerm } from '../preparation/termSet';
 import "server-only";
@@ -26,7 +26,7 @@ import {parseSharedDesign,type SharedDesign} from "@/app/rendering/sharedDesign/
 import {captureLiveAssets} from "./visualAssets.server";
 import {assertUuid,type FrozenRound} from "./live";
 import {activeElapsedMs} from "../core/run";
-import {applyEventRunEvent,assertCurrentEventCommand,blockingCalls,callContextData,currentEventRound,initialEventRun,parseEventCommand,type EventCommand} from "./eventRun";
+import {applyEventRunEvent,assertCurrentEventCommand,blockingCalls,callContextData,currentEventRound,initialEventRun,parseEventCommand,type EventCommand,type EventRunState} from "./eventRun";
 import {parseRoundSnapshot} from "./roundSnapshot";
 import {readPreparation} from "../preparation/readPreparation.server";
 import {audioPresentationKind} from './audioPresentation';
@@ -280,7 +280,7 @@ export async function readEventModeration(userId:number,gameId:string,runId?:str
    rounds,plan,frozenDecks,runs:rows.map(r=>({id:r.id,status:r.status,startedAt:r.started_at.toISOString()})),
    preparationPage:pageRound?Math.floor((pageRound.position-1)/25)+1:1,
    live:!reset&&row&&loaded&&round?{events:loaded.events.map(e=>({id:e.request_id,at:e.occurred_at.getTime(),actorId:e.actor_id,command:parseEventEnvelope(e.command).input.command})),id:row.id,revision:row.revision,startedAt:row.started_at.getTime(),round:loaded.state.frozen.find(f=>f.id===round.id)!,state:loaded.state,
-    codeContext:frozenCodeContext(round.id,loaded.cardsByRound.get(round.id)??[])??codeScopes.find(s=>s.round_id===round.id&&s.round_number>0)??(codeScopes[0]?{...codeScopes[0],round_number:rounds.findIndex(r=>r.id===round.id)+1}:null),raffle:{...raffleSummary(raffle),pending:loaded.state.pendingTickets?.filter(t=>t.claimIds.some(id=>loaded.state.run.rounds.find(r=>r.id===t.roundId)?.claims.some(c=>c.id===id&&c.decisions.at(-1)?.action==='CONFIRM'&&!c.needsReview))).length??0,entries:raffle.map(e=>({...e,nickname:loaded.state.roundNames?.[roundCardKey(e.roundId,e.cardId)]??ceremony.nicknames?.[`${row.id}:${e.cardId}`]??'',cardCode:raffleCards.find(c=>c.id===e.cardId)?.shortCode??e.cardId,roundLabel:loaded.state.frozen.find(r=>r.id===e.roundId)?.label??e.roundId}))},matchingEntry,matchingNotes,matchingDrawTerms,checkCards:loaded.checkCards,cards:loaded.cardsByRound.get(round.id)??[],design:row.design_snapshot,audienceKey:row.audience_key,serverAt:at,elapsedMs:activeElapsedMs(loaded.state.run,at),
+    codeContext:frozenCodeContext(round.id,loaded.cardsByRound.get(round.id)??[])??codeScopes.find(s=>s.round_id===round.id&&s.round_number>0)??(codeScopes[0]?{...codeScopes[0],round_number:rounds.findIndex(r=>r.id===round.id)+1}:null),raffle:{...raffleSummary(raffle),pending:loaded.state.pendingTickets?.filter(t=>t.claimIds.some(id=>loaded.state.run.rounds.find(r=>r.id===t.roundId)?.claims.some(c=>c.id===id&&c.decisions.at(-1)?.action==='CONFIRM'&&!c.needsReview))).length??0,entries:raffle.map(e=>({...e,nickname:ticketNickname(loaded.state,e,ceremony.nicknames,row.id),cardCode:raffleCards.find(c=>c.id===e.cardId)?.shortCode??e.cardId,roundLabel:loaded.state.frozen.find(r=>r.id===e.roundId)?.label??e.roundId}))},matchingEntry,matchingNotes,matchingDrawTerms,checkCards:loaded.checkCards,cards:loaded.cardsByRound.get(round.id)??[],design:row.design_snapshot,audienceKey:row.audience_key,serverAt:at,elapsedMs:activeElapsedMs(loaded.state.run,at),
     roundElapsedMs:(loaded.durations.get(round.id)??0)+(round.status==="OPEN"?activeElapsedMs(loaded.state.run,at)-(loaded.starts.get(round.id)??0):0),
     blocked:blockingCalls(loaded.state),callContext:sha256(canonical(callContextData(loaded.state))),between:round.status==="CLOSED"&&loaded.state.run.status!=="ENDED",
     summary:loaded.state.run.rounds.map(r=>({id:r.id,label:loaded.state.frozen.find(f=>f.id===r.id)!.label,draws:r.draws.length,confirmed:r.claims.filter(c=>c.decisions.at(-1)?.action==="CONFIRM").length,activeMs:(loaded.durations.get(r.id)??0)+(r.id===round.id&&r.status==="OPEN"?activeElapsedMs(loaded.state.run,at)-(loaded.starts.get(r.id)??0):0)}))}:null};
@@ -385,6 +385,13 @@ export async function allEventRoundsClosed(tx:Tx,gameId:string):Promise<boolean>
  return plan.length>0&&plan.every(p=>state.run.rounds.some(r=>r.id===p.round_id&&r.status==='CLOSED'));
 }
 
+/** Retain previously recorded names for old tickets; new checks are round-scoped. */
+function ticketNickname(state:EventRunState,ticket:RaffleTicket,legacy:Record<string,string>|undefined,runId:string){
+ const name=state.roundNames?.[roundCardKey(ticket.roundId,ticket.cardId)];
+ const old=ticket.claimIds.some(id=>!state.feedbackChecks?.includes(id));
+ return name??(old?legacy?.[`${runId}:${ticket.cardId}`]:undefined)??'';
+}
+
 /** Called only under the existing game lock; moderation-only, never an audience payload. */
 export async function winnerRoundPool(tx:Tx,gameId:string,runId:string,requireClosed=true){
  assertUuid(runId);
@@ -393,7 +400,7 @@ export async function winnerRoundPool(tx:Tx,gameId:string,runId:string,requireCl
  const loaded=await load(tx,row),cards=[...[...loaded.cardsByRound.values()].flat(),...loaded.checkCards];
  const pending=loaded.state.pendingTickets?.filter(t=>t.claimIds.some(id=>loaded.state.run.rounds.find(r=>r.id===t.roundId)?.claims.some(c=>c.id===id&&c.decisions.at(-1)?.action==='CONFIRM'&&!c.needsReview))).length??0;
  const framing=await readCeremony(tx,gameId);
- const entries=withoutWithdrawnTickets(raffleEntries(loaded.state.tickets??[],loaded.state.run.rounds,cards,loaded.state.checks?.map(c=>c.id)??[]),framing.ticketWithdrawals,runId).map(t=>({...t,nickname:loaded.state.roundNames?.[roundCardKey(t.roundId,t.cardId)]??framing.nicknames?.[`${runId}:${t.cardId}`]??'',cardCode:cards.find(c=>c.id===t.cardId)?.shortCode??t.cardId}));
+ const entries=withoutWithdrawnTickets(raffleEntries(loaded.state.tickets??[],loaded.state.run.rounds,cards,loaded.state.checks?.map(c=>c.id)??[]),framing.ticketWithdrawals,runId).map(t=>({...t,nickname:ticketNickname(loaded.state,t,framing.nicknames,runId),cardCode:cards.find(c=>c.id===t.cardId)?.shortCode??t.cardId}));
  return {entries,pending};
 }
 function publicWinnerRound(state:import('@/app/rendering/ceremony/ceremony').CeremonyState,runId:string){
