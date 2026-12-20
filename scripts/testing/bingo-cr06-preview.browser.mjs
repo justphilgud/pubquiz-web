@@ -192,6 +192,15 @@ export async function exerciseCr06({assert,call,evaluate,until,click,navigate,se
    const selector='[data-audio-kind="'+kind+'"]';
    await until(()=>evaluate(audience,`!!document.querySelector(${JSON.stringify(selector)})&&document.body.innerText.includes('Spalte B')`),'audio type and B column '+kind);
    if(number===1){
+    if(await evaluate(audience,`[...document.querySelectorAll('button')].some(b=>b.textContent==='Audio für diese Präsentation aktivieren')`))await click('Audio für diese Präsentation aktivieren',audience);
+    const press=async label=>{await until(()=>evaluate(s,`(()=>{const b=document.querySelector('[aria-label="'+${JSON.stringify(label)}+'"]');if(!b||b.disabled)return false;b.click();return true;})()`),'media action '+label);};
+    await press('Präsentationsmedium erneut abspielen');
+    await until(()=>evaluate(audience,`(()=>{const a=document.querySelector('audio');return a&&!a.paused&&a.currentTime<1;})()`),'replay starts at first audible second');
+    await press('Präsentationsmedium pausieren');
+    await until(()=>evaluate(audience,`document.querySelector('audio')?.paused===true`),'actual audio paused');
+    const heard=await evaluate(audience,`document.querySelector('audio').currentTime`);
+    await press('Präsentationsmedium starten / fortsetzen');
+    await until(()=>evaluate(audience,`(()=>{const a=document.querySelector('audio');return a&&!a.paused&&a.currentTime>=${heard}-.1&&a.currentTime<${heard}+2;})()`),'resume from heard position');
     const note='Synthetischer Hinweis: Achte auf den Anfang des Testtons.';
     await until(()=>evaluate(s,`document.body.innerText.includes(${JSON.stringify(note)})`),'private moderation note');
     assert.equal(await evaluate(audience,`document.body.innerText.includes(${JSON.stringify(note)})`),false);
@@ -209,7 +218,11 @@ export async function exerciseCr06({assert,call,evaluate,until,click,navigate,se
   await call('Emulation.setDeviceMetricsOverride',{width:1366,height:768,deviceScaleFactor:1,mobile:false},audience);
   report.checks.push('Four media types and B column, private/published hint toggle, two presentation resolutions.');
  }
- const unnamed=themed.cards[0];
+ const unnamed=newUx?themed.cards.find(card=>{
+  const marked=new Set([1,2,3,5,...card.cells[0].filter(n=>n!==null)]);
+  const lines=[...card.cells,...Array.from({length:5},(_,i)=>card.cells.map(row=>row[i])),card.cells.map((row,i)=>row[i]),card.cells.map((row,i)=>row[4-i])];
+  return lines.filter(line=>line.every(n=>n===null||marked.has(n))).length===1;
+ }):themed.cards[0];assert.ok(unnamed);
  assert.equal((await checkSingleLine(unnamed,4,themed.round.id)).nickname,'');
  const numericAgain=await beginNextRound(themed.round.id);
  assert.equal(numericAgain.round.matching,undefined);

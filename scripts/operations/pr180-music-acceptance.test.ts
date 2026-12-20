@@ -19,13 +19,19 @@ test('PR180 immutable candidate: earlier music/media correction, publication, ch
  assert.match(originalRenderer,/<SynchronizedMedia\b[^>]*showCountdown=\{content.kind==='AUDIO'\}/);
  const adapter=normalize(readFileSync('app/bingo/live/DirectedAudio.tsx','utf8'));
  assert.match(currentRenderer,/<DirectedAudio\b[^>]*showCountdown countdownClassName=\{styles.matchingCountdown\}/);
- assert.match(adapter,/<SynchronizedMedia\b[^>]*kind="audio"[^>]*command=\{command\} commandId=\{commandId\} renderMode="PRESENTATION" resumeContext=\{context\} showCountdown=\{showCountdown\}/);
+ assert.match(adapter,/<SynchronizedMedia\b[^>]*kind="audio"[^>]*command=\{command\} commandId=\{commandId\} renderMode="PRESENTATION" resumeContext=\{context\} resumePolicy="observed" showCountdown=\{showCountdown\}/);
  assert.match(currentRenderer,/<SynchronizedMedia\b[^>]*kind="video"[^>]*command=\{command\} commandId=\{cue\?\.sequence\?\?0\} renderMode="PRESENTATION"/);
  assert.match(currentRenderer,/<img key=\{`\$\{content.url\}:\$\{cue\?\.id\?\?''\}`\} src=\{content.url\}/);
  assert.match(currentRenderer,/command=!enabled\|\|cue\?\.id===activation.beforeCue\|\|!connected\|\|!current\|\|data.status==='ENDED'\|\|data.phase==='BETWEEN'\?null:data.status==='PAUSED'\|\|cue\?\.action==='PAUSE'\|\|cue\?\.action==='STOP'\?'pause':'play'/);
  const bootstrapFix='c7dd372b00cfc22438f41e344b238e408e7b2018';
  const repaired=execFileSync('git',['show',`${bootstrapFix}:${browser}`],{encoding:'utf8'});
- assert.equal(normalize(readFileSync(browser,'utf8')),normalize(repaired));
+ // AP3 changes only pause/resume expectations: the measured playback position,
+ // rather than elapsed server command time, is authoritative for Bingo.
+ const observed=normalize(repaired).replace(
+  "show({playback:cue('pause','PAUSE',3,1.2)});await wait(()=>first.paused&&Math.abs(first.currentTime-1.2)<.2);\n  show({playback:cue('resume','PLAY',4,1.2)});await wait(()=>!first.paused&&first.currentTime>=1.2);",
+  "const heard=first.currentTime;show({playback:cue('pause','PAUSE',3,9)});await wait(()=>first.paused);check(Math.abs(first.currentTime-heard)<.2,'pause jumped over unheard audio');\n  show({playback:cue('resume','PLAY',4,9)});await wait(()=>!first.paused&&first.currentTime>=heard);check(first.currentTime<heard+.5,'resume skipped unheard audio');");
+ assert.notEqual(observed,normalize(repaired));
+ assert.equal(normalize(readFileSync(browser,'utf8')),observed);
  const scenario=(text:string)=>{const match=/const source=String\.raw`([\s\S]*?)`;\s*const bundle=/.exec(normalize(text));assert.ok(match,'Pinned browser scenario missing');return match[1];};
  assert.equal(scenario(repaired),scenario(show(browser)));
 
