@@ -53,9 +53,11 @@ export function bridgeOrigin(value: string | undefined): string {
   return url.origin;
 }
 export function validateGrant(grant: Grant, body: AccessRequest, now = Date.now()) {
+  const rule = objectRule(body.name, body.key.startsWith("synthetic/") ? "synthetic" : "acceptance");
+  requireCondition(body.kind === rule.kind, "SIGNED_GRANT_REJECTED");
   requireCondition(grant && grant.method === (body.operation === "backup-upload" ? "PUT" : "GET") &&
     Number.isFinite(grant.expiresAt) && grant.expiresAt > now && grant.expiresAt <= now + TTL_MS &&
-    Number.isSafeInteger(grant.maximumSize) && grant.maximumSize > 0 && grant.maximumSize <= 128 * 1024 * 1024, "SIGNED_GRANT_REJECTED");
+    Number.isSafeInteger(grant.maximumSize) && grant.maximumSize > 0 && grant.maximumSize <= rule.maximumSize, "SIGNED_GRANT_REJECTED");
   const url = new URL(grant.url);
   requireCondition(url.protocol === "https:" && !url.username && !url.password && !url.port && !url.hash &&
     parseStoreIdFromDelegationToken(url.searchParams.get("vercel-blob-delegation") ?? "") === STORE_ID.slice(6), "SIGNED_STORE_REJECTED");

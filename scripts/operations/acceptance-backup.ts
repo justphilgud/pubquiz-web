@@ -10,10 +10,12 @@ import { PgSession, pgTool, toolsVersion } from "./pg-session";
 import { collectSnapshot, sha256, type Snapshot } from "./snapshot";
 import { captureMedia, PrivateArtifacts, type Artifact } from "./private-artifacts";
 import { backupMetadataFromEnvironment, type BackupMetadata } from "./backup-metadata";
+import { splitDatabaseArchive, validateDatabaseArchive, type DatabaseArchive } from "./database-archive";
 
 export type AcceptanceManifest = {
   version: 2 | 3; mode: "ap94-manual" | "production-backup"; key: string; snapshotAt: string; completedAt: string;
   backup?: BackupMetadata;
+  databaseArchive?: DatabaseArchive;
   release: string; operationsCommit: string; source: { host: string; name: string; schema: string };
   target: typeof RESTORE_TARGET; authExcluded: string[];
   expected: Omit<Snapshot, "authRows">; artifacts: Artifact[];
@@ -27,8 +29,8 @@ export function dumpArguments(snapshot: string, path: string) {
 }
 import { backupPhaseError, type BackupPhase } from "./backup-diagnostics";
 export { backupPhaseError } from "./backup-diagnostics";
-export function backupUploadPlan(mediaNames: string[]) {
-  const data = ["database.dump", "auth-redacted.json", ...mediaNames];
+export function backupUploadPlan(mediaNames: string[], databaseNames = ["database.dump"]) {
+  const data = [...databaseNames, "auth-redacted.json", ...mediaNames];
   const total = data.length + 1;
   return {
     data: data.map((name, index) => ({ name, position: { index: index + 1, total } })),
@@ -87,13 +89,15 @@ export async function acceptanceBackup(env: Environment) {
       phase = "AUTH_OVERLAY_FILE";
       await writeFile(join(directory, "auth-redacted.json"), JSON.stringify(state.authRows), { mode: 0o600 });
       phase = "DATA_UPLOAD";
-      const uploadPlan = backupUploadPlan(media.map(item => item.name));
+      const databaseArchive = await splitDatabaseArchive(directory);
+      const uploadPlan = backupUploadPlan(media.map(item => item.name), databaseArchive?.parts);
       const artifacts = await uploadBackupData(uploadPlan, name => readFile(join(directory!, name)),
         (name, bytes, position) => store!.upload(name, bytes, position));
+      validateDatabaseArchive(databaseArchive, artifacts);
       const { authRows: _auth, ...expected } = state; void _auth;
       const manifest: AcceptanceManifest = { version: 3, mode: "production-backup", key, snapshotAt: snapshot.time, completedAt: new Date().toISOString(), backup,
         release: env.PRODUCTION_RELEASE_SHA!, operationsCommit: env.GITHUB_SHA!, source: verified.identity, target: RESTORE_TARGET,
-        authExcluded: Object.keys(AUTH_COLUMNS), expected, artifacts, media, sequenceSql, timings: { backupMs: Date.now() - started, mediaMs } };
+        authExcluded: Object.keys(AUTH_COLUMNS), expected, artifacts, media, sequenceSql, ...(databaseArchive ? { databaseArchive } : {}), timings: { backupMs: Date.now() - started, mediaMs } };
       phase = "MANIFEST_UPLOAD";
       const bytes = Buffer.from(JSON.stringify(manifest)); await store.upload(uploadPlan.manifest.name, bytes, uploadPlan.manifest.position);
       // An anonymous request must not be able to obtain the private manifest.

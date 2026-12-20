@@ -76,7 +76,7 @@ Referenced Production Blob originals are fetched without credentials or redirect
 privately backed up and authenticated-readback checked. Restore downloads original bytes
 and validates the URL-to-file mapping. Other remote media sources fail for explicit review;
 repository-owned static assets remain tied to the Production release commit. No originals
-are written back into the public Production media store. Limit: 128 MiB per artifact,
+are written back into the public Production media store. Limit: 128 MiB per legacy database dump or media artifact,
 2048 artifacts per manifest; exceeding a limit fails instead of silently omitting media.
 
 ## Before dispatch
@@ -97,6 +97,27 @@ After approval inspect the secretsafe validation result in the protected GitHub 
 smoke against the isolated target. Record all failures honestly. Snapshot age at restore,
 measured restore/validation durations and total recovery duration are separate from an
 operational RPO/RTO guarantee. No automatic cleanup or retention is enabled.
+
+## Large database archives (December 2026)
+
+The 14 and 18 December backups failed before the first database upload:
+their dumps exceeded the 128 MiB object ceiling (137,959,396 and 145,226,479
+bytes). Database dumps above 64 MiB are now split locally into at most
+32 ordered, immutable `database-part-NN.dump` objects of at most 64 MiB
+each. Each object uses the existing exact-object OIDC grant, private upload
+and checksum readback. The version 3 manifest records the ordered parts,
+original byte count and SHA-256 in `databaseArchive`, in addition to the
+individual artifact hashes. The manifest is uploaded only after the parts,
+auth overlay and all media have passed readback. Existing version 2 and
+version 3 single-file manifests remain restorable.
+
+Restore validates the manifest and contiguous part sizes before downloading;
+the verified parts are reassembled locally and the complete archive must
+match its original size and SHA-256 before any SQL is restored. Retention
+uses the manifest's complete artifact inventory, including every part.
+Other artifact sizes, identity rules, restore isolation and reviewer gates
+retain their existing limits. The operations bridge and GitHub runner must
+both contain the new contract before a real backup can establish acceptance.
 
 ## Validation of this implementation
 
