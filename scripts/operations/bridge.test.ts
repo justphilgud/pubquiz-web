@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { generateKeyPair, exportJWK, createLocalJWKSet, SignJWT } from "jose";
-import { AUDIENCE, ISSUER, REPOSITORY, STORE_ID, STORE_HOST, WORKFLOW, objectRule, runKey, TTL_MS, INVENTORY_TOTAL_LIMIT, INVENTORY_MAX_PAGES, INVENTORY_PAGE_LIMIT, type Grant } from "./bridge/lib/contract";
+import { AUDIENCE, ISSUER, REPOSITORY, STORE_ID, STORE_HOST, WORKFLOW, objectRule, runKey, TTL_MS, INVENTORY_TOTAL_LIMIT, INVENTORY_MAX_PAGES, INVENTORY_PAGE_LIMIT, DATABASE_PART_BYTES, databasePartName, type Grant } from "./bridge/lib/contract";
 import { verifyGithub, type Identity } from "./bridge/lib/identity";
 import { executeAccess, grantAccess, type BlobProvider, type Scope } from "./bridge/lib/service";
 import { handleAccess, configuration } from "./bridge/lib/handler";
@@ -643,6 +643,45 @@ test("synthetic object roundtrip, readback, restore read only and expiration (pr
   clock = get.expiresAt + 1; assert.throws(() => use(get, "GET"), /expired/);
 });
 
+test("backup preflight checks the new bridge contract before opening Production", async t => {
+  const settings = { AP94_BRIDGE_ORIGIN: "https://pubquiz-backup-operations.vercel.app", AP94_TRANSPORT_MODE: "acceptance", AP94_OIDC_TRANSPORT_ACCEPTED: "true",
+    GITHUB_RUN_ID: identity.run, GITHUB_RUN_ATTEMPT: identity.attempt, BACKUP_PRIVATE_BLOB_HOST: STORE_HOST };
+  const calls: string[] = [];
+  const mock = t.mock.method(BridgeClient.prototype, "grant", async (name: string, bytes: number) => {
+    calls.push(name); assert.equal(bytes, 1);
+    if (name === databasePartName(1)) throw new Error("old bridge");
+    return {} as Grant;
+  });
+  const storage = new PrivateArtifacts(settings, runKey("acceptance", identity.run, identity.attempt), "backup");
+  await assert.rejects(storage.clientPreflight(), /old bridge/);
+  assert.deepEqual(calls, ["database.dump", databasePartName(1)]);
+  mock.mock.restore();
+});
+test("database archive parts are limited to the exact run, type, names and 64 MiB", async () => {
+  const productionKey = runKey("acceptance", identity.run, identity.attempt);
+  const name = databasePartName(1);
+  const body = { operation: "backup-upload", store: STORE_ID, key: productionKey, name, kind: "database", bytes: DATABASE_PART_BYTES };
+  const provider = completeProvider({
+    async size() { return null; },
+    async sign(scope) { assert.equal(scope.maximumSize, DATABASE_PART_BYTES); assert.equal(scope.pathname, `${productionKey}/${name}`); return "synthetic"; },
+  });
+  assert.equal((await grantAccess(body, identity, "acceptance", provider, now)).maximumSize, DATABASE_PART_BYTES);
+  for (const mutation of [{ bytes: DATABASE_PART_BYTES + 1 }, { name: "database-part-00.dump" }, { name: "database-part-33.dump" },
+    { name: "../database-part-01.dump" }, { key: `${productionKey}-other` }, { kind: "media" }]) {
+    await assert.rejects(grantAccess({ ...body, ...mutation }, identity, "acceptance", provider, now));
+  }
+  await assert.rejects(grantAccess({ ...body, key }, identity, "synthetic", provider, now));
+  await assert.rejects(grantAccess(body, { ...identity, environment: "operations-restore" }, "acceptance", provider, now));
+  const readProvider = completeProvider({ ...provider, async size() { return DATABASE_PART_BYTES; } });
+  const read = { operation: "restore-read", store: STORE_ID, key: productionKey, name, kind: "database" };
+  assert.equal((await grantAccess(read, { ...identity, environment: "operations-restore" }, "acceptance", readProvider, now)).maximumSize, DATABASE_PART_BYTES);
+  await assert.rejects(grantAccess(read, { ...identity, environment: "operations-restore" }, "acceptance",
+    completeProvider({ ...provider, async size() { return DATABASE_PART_BYTES + 1; } }), now), /OBJECT_TOO_LARGE/);
+  assert.throws(() => validateGrant({ url: "unused", method: "PUT", expiresAt: now + 1000, maximumSize: DATABASE_PART_BYTES + 1 },
+    { ...body, operation: "backup-upload", kind: "database" }, now), /SIGNED_GRANT_REJECTED/);
+  assert.equal(objectRule("database.dump", "acceptance").maximumSize, 128 * 1024 * 1024);
+  assert.equal(objectRule(`media-${"a".repeat(64)}.bin`, "acceptance").maximumSize, 128 * 1024 * 1024);
+});
 test("diagnostic matrix permits only fixed synthetic names and exact size ceilings", () => {
   const expected = new Map([
     ["diagnostic-1k.bin", 1024],
@@ -772,6 +811,7 @@ test("runner-to-HTTP-to-SDK fixes exactly one MIME type per artifact, preserving
     ["synthetic", "probe.bin", "application/octet-stream"],
     ["synthetic", "probe.json", "application/json"],
     ["acceptance", "database.dump", "application/octet-stream"],
+    ["acceptance", "database-part-01.dump", "application/octet-stream"],
     ["acceptance", "auth-redacted.json", "application/json"],
     ["acceptance", "manifest.json", "application/json"],
     ["acceptance", `media-${"a".repeat(64)}.bin`, "application/octet-stream"],

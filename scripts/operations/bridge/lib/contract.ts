@@ -8,6 +8,12 @@ export const OWNER_ID = "288915542";
 export const WORKFLOW = `${REPOSITORY}/.github/workflows/ap94-acceptance.yml@refs/heads/main`;
 export const ISSUER = "https://token.actions.githubusercontent.com";
 export const TTL_MS = 5 * 60 * 1000;
+export const DATABASE_PART_BYTES = 64 * 1024 * 1024;
+export const MAX_DATABASE_PARTS = 32;
+export function databasePartName(index: number) {
+  check(Number.isInteger(index) && index >= 1 && index <= MAX_DATABASE_PARTS);
+  return `database-part-${String(index).padStart(2, "0")}.dump`;
+}
 export const INVENTORY_PAGE_LIMIT = 1000;
 export const INVENTORY_TOTAL_LIMIT = 64_000;
 export const INVENTORY_MAX_PAGES = 64;
@@ -53,6 +59,10 @@ export function objectRule(name: string, mode: Mode): { kind: ObjectKind; maximu
     return { kind: "probe", maximumSize: 16 * 1024, contentType: name === "probe.json" ? "application/json" : "application/octet-stream" };
   }
   if (name === "database.dump") return { kind: "database", maximumSize: 128 * 1024 * 1024, contentType: "application/octet-stream" };
+  const part = /^database-part-([0-9]{2})\.dump$/.exec(name);
+  if (part && Number(part[1]) >= 1 && Number(part[1]) <= MAX_DATABASE_PARTS) {
+    return { kind: "database", maximumSize: DATABASE_PART_BYTES, contentType: "application/octet-stream" };
+  }
   if (name === "auth-redacted.json") return { kind: "auth-overlay", maximumSize: 16 * 1024 * 1024, contentType: "application/json" };
   if (name === "manifest.json") return { kind: "manifest", maximumSize: 16 * 1024 * 1024, contentType: "application/json" };
   check(/^media-[a-f0-9]{64}\.bin$/.test(name));

@@ -9,6 +9,7 @@ import { authInsertSql, collectSnapshot, compareSnapshots, sha256 } from "./snap
 import { artifactName, backupKey, PrivateArtifacts, verifyMediaFiles } from "./private-artifacts";
 import type { AcceptanceManifest } from "./acceptance-backup";
 import { validateBackupMetadata } from "./backup-metadata";
+import { reassembleDatabaseArchive, validateDatabaseArchive } from "./database-archive";
 import { temporaryRestoreTarget, temporaryRestoreConnection, temporaryDatabaseMarker, assertTemporaryDatabaseMarker, TEMPORARY_DATABASE_ACCESS_SQL, assertTemporaryDatabaseAccess } from "./temporary-restore-target";
 import { formatQuizPoints } from "../../app/quiz/formatQuizPoints";
 import { rankScores } from "../../app/rendering/presentation/presentationRankingPolicy";
@@ -26,8 +27,10 @@ export function parseManifest(bytes: Buffer, expectedSha: string, key: string): 
   requireCondition(m.authExcluded.slice().sort().join() === "pubquiz.teams.team_passwort,pubquiz.users.password_hash", "MANIFEST_AUTH_POLICY_MISMATCH");
   requireCondition(Array.isArray(m.artifacts) && m.artifacts.length >= 2 && m.artifacts.length <= 2048, "MANIFEST_ARTIFACTS_INVALID");
   const names = m.artifacts.map(a => artifactName(a.name));
-  requireCondition(new Set(names).size === names.length && names.includes("database.dump") && names.includes("auth-redacted.json") &&
+  requireCondition(new Set(names).size === names.length && names.includes("auth-redacted.json") &&
     m.media.every(a => names.includes(a.name)) && m.expected.media.join() === m.media.map(a => a.url).join(), "MANIFEST_INCOMPLETE");
+  requireCondition(current || m.databaseArchive === undefined, "MANIFEST_DATABASE_ARCHIVE_INVALID");
+  validateDatabaseArchive(m.databaseArchive, m.artifacts);
   requireCondition(Number.isFinite(Date.parse(m.snapshotAt)) && Date.parse(m.completedAt) >= Date.parse(m.snapshotAt), "MANIFEST_TIMES_INVALID");
   return m;
 }
@@ -87,6 +90,7 @@ export async function acceptanceRestore(env: Environment) {
   const directory = await mkdtemp(join(tmpdir(), "pubquiz-ap94-restore-"));
   try {
     for (const artifact of manifest.artifacts) await store.download(artifact, directory);
+    await reassembleDatabaseArchive(directory, manifest.databaseArchive, manifest.artifacts);
     const media = await verifyMediaFiles(manifest.media, directory);
     const auth = JSON.parse(await readFile(join(directory, "auth-redacted.json"), "utf8")) as Record<string, string>;
     const marker = temporaryDatabaseMarker(target);

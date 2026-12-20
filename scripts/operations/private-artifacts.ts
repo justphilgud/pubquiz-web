@@ -6,6 +6,7 @@ import { type OidcDiagnostics } from "./oidc-token";
 import { requireCondition } from "./guards";
 import { backupPhase } from "./backup-diagnostics";
 import { sha256 } from "./snapshot";
+import { databasePartName } from "./bridge/lib/contract";
 
 export type Artifact = { name: string; bytes: number; sha256: string };
 export function artifactName(name: string) {
@@ -29,7 +30,10 @@ export class PrivateArtifacts {
   constructor(env: Environment, readonly key: string, role: "backup" | "restore") {
     backupKey(key); this.client = new BridgeClient(env, role, key);
   }
-  async clientPreflight() { await this.client.grant("database.dump", 1); }
+  async clientPreflight() {
+    await this.client.grant("database.dump", 1);
+    await this.client.grant(databasePartName(1), 1);
+  }
   oidcDiagnostics(): OidcDiagnostics { return this.client.oidcDiagnostics(); }
   emitOidcDiagnostics() { console.error(JSON.stringify({ event: "github-oidc-diagnostics", ...this.oidcDiagnostics() })); }
   async read(name: string) {

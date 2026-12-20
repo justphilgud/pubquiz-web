@@ -7,7 +7,7 @@ import type { InventoryObject } from "./bridge/lib/contract";
 import { applyRetentionPlan, createRetentionPlan, retentionAfterBackup, retentionClientKey } from "./retention";
 import { BridgeClient } from "./bridge-client";
 import { inventoryLimitReason, retentionInventoryBudget } from "./retention-inventory";
-import { STORE_HOST } from "./bridge/lib/contract";
+import { DATABASE_PART_BYTES, STORE_HOST, databasePartName } from "./bridge/lib/contract";
 import { sha256 } from "./snapshot";
 
 const now = Date.UTC(2026, 8, 17, 12);
@@ -95,6 +95,31 @@ test("retention keeps latest, daily, weekly, protected and legacy backups while 
   assert.equal(plan.afterBytes, plan.beforeBytes - decision(weeklyDuplicate.key).bytes - decision(old.key).bytes);
 });
 
+test("retention accepts a complete split database manifest and protects missing or malformed parts", () => {
+  const legacy = backup(904, 5, null);
+  const current = backup(905, 0, { type: "pre-deployment", protected: true, trigger: "workflow_dispatch" });
+  const manifest: AcceptanceManifest = JSON.parse(current.bytes.toString());
+  const parts = [databasePartName(1), databasePartName(2)];
+  const chunkArtifacts = [
+    { name: parts[0], bytes: DATABASE_PART_BYTES, sha256: "a".repeat(64) },
+    { name: parts[1], bytes: 42, sha256: "b".repeat(64) },
+  ];
+  manifest.artifacts = [...chunkArtifacts, manifest.artifacts[1]];
+  manifest.databaseArchive = { bytes: DATABASE_PART_BYTES + 42, sha256: "c".repeat(64), parts };
+  const manifestBytes = Buffer.from(JSON.stringify(manifest));
+  const objects = [...manifest.artifacts, { name: "manifest.json", bytes: manifestBytes.length }].map(artifact => ({
+    pathname: `${current.key}/${artifact.name}`, size: artifact.bytes, uploadedAt: manifest.snapshotAt, etag: artifact.name,
+  }));
+  const manifests = new Map([[current.key, manifestBytes], [legacy.key, legacy.bytes]]);
+  const inventory = [...objects, ...legacy.objects];
+  const plan = createRetentionPlan(inventory, manifests, current.key, sha256(manifestBytes), now);
+  assert.equal(plan.decisions.find(decision => decision.key === current.key)?.reason, "latest-valid");
+  assert.equal(plan.decisions.find(decision => decision.key === legacy.key)?.reason, "legacy-protected");
+  assert.throws(() => createRetentionPlan(inventory.slice(1), manifests, current.key, sha256(manifestBytes), now), /RETENTION_CURRENT_BACKUP_NOT_VALID/);
+  const malformed = Buffer.from(JSON.stringify({ ...manifest, databaseArchive: { ...manifest.databaseArchive, parts: parts.slice().reverse() } }));
+  assert.throws(() => createRetentionPlan(inventory, new Map([[current.key, malformed], [legacy.key, legacy.bytes]]),
+    current.key, sha256(malformed), now), /RETENTION_CURRENT_BACKUP_NOT_VALID/);
+});
 test("retention dry run never deletes and enabled execution rechecks inventory and removes manifest first", async () => {
   const current = backup(910, 0, { type: "scheduled", protected: false, trigger: "schedule" });
   const old = backup(909, 90, { type: "scheduled", protected: false, trigger: "schedule" });

@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { readFileSync } from "node:fs";
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { createReadStream, readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { mkdtemp, open, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawn } from "node:child_process";
@@ -13,6 +14,8 @@ import { canonicalCatalog, canonicalCatalogDefinition } from "./catalog-comparis
 import catalogCastCases from "./fixtures/run19-catalog-casts.json";
 import { backupPhaseError, backupUploadPlan, dumpArguments, uploadBackupData } from "./acceptance-backup";
 import { backupFailureCodes, backupFailureEvidence, backupPhase } from "./backup-diagnostics";
+import { DATABASE_PART_BYTES, databasePartName } from "./bridge/lib/contract";
+import { reassembleDatabaseArchive, splitDatabaseArchive, validateDatabaseArchive } from "./database-archive";
 import { PgSession, sessionFailureCategory } from "./pg-session";
 import { OperationsError, safeError } from "./guards";
 import { BlobAccessError, BlobFileTooLargeError, BlobError, BlobServiceRateLimited } from "@vercel/blob";
@@ -37,6 +40,68 @@ test("failed data upload stops the series before manifest publication", async ()
   }), /PRIVATE_UPLOAD_MEDIA_HTTP_503_SERVICE_UNAVAILABLE/);
   assert.deepEqual(calls, ["database.dump", "auth-redacted.json", media[0]]);
   assert.ok(!calls.includes(plan.manifest.name)); assert.ok(!calls.includes(media[1]));
+});
+test("a synthetic dump of the last failed Production size is uploaded in bounded parts and restored byte-for-byte", async () => {
+  const source = await mkdtemp(join(tmpdir(), "ap94-archive-source-"));
+  const target = await mkdtemp(join(tmpdir(), "ap94-archive-target-"));
+  const bytes = 145_226_479;
+  const digest = async (path: string) => {
+    const hash = createHash("sha256");
+    for await (const chunk of createReadStream(path)) hash.update(chunk);
+    return hash.digest("hex");
+  };
+  try {
+    const dump = await open(join(source, "database.dump"), "wx", 0o600);
+    try {
+      await dump.truncate(bytes);
+      for (const [index, position] of [0, DATABASE_PART_BYTES - 1, DATABASE_PART_BYTES, 2 * DATABASE_PART_BYTES, bytes - 1].entries()) {
+        await dump.write(Buffer.from([index + 1]), 0, 1, position);
+      }
+    } finally { await dump.close(); }
+    const archive = await splitDatabaseArchive(source);
+    assert.ok(archive);
+    assert.equal(archive.bytes, bytes);
+    assert.equal(archive.sha256, await digest(join(source, "database.dump")));
+    assert.deepEqual(archive.parts, [1, 2, 3].map(databasePartName));
+    await writeFile(join(source, "auth-redacted.json"), "{}");
+    const plan = backupUploadPlan([], archive.parts);
+    assert.deepEqual(plan.data.map(item => item.name), [...archive.parts, "auth-redacted.json"]);
+    const artifacts = await uploadBackupData(plan, name => readFile(join(source, name)), async (name, data) => {
+      assert.ok(data.length <= DATABASE_PART_BYTES);
+      const artifact = { name, bytes: data.length, sha256: sha256(data) };
+      await writeFile(join(target, name), data, { mode: 0o600, flag: "wx" });
+      verifyArtifact(await readFile(join(target, name)), artifact);
+      return artifact;
+    });
+    assert.equal(artifacts[2].bytes, bytes - 2 * DATABASE_PART_BYTES);
+    validateDatabaseArchive(archive, artifacts);
+    assert.throws(() => validateDatabaseArchive(archive, artifacts.slice(1)), /MANIFEST_DATABASE_ARCHIVE_INVALID/);
+    assert.throws(() => validateDatabaseArchive({ ...archive, parts: [...archive.parts].reverse() }, artifacts), /MANIFEST_DATABASE_ARCHIVE_INVALID/);
+    assert.throws(() => validateDatabaseArchive(archive, [...artifacts, { name: "database.dump", bytes, sha256: archive.sha256 }]), /MANIFEST_DATABASE_ARCHIVE_INVALID/);
+    await reassembleDatabaseArchive(target, archive, artifacts);
+    assert.equal((await stat(join(target, "database.dump"))).size, bytes);
+    assert.equal(await digest(join(target, "database.dump")), archive.sha256);
+    await rm(join(target, "database.dump"));
+    await assert.rejects(reassembleDatabaseArchive(target, { ...archive, sha256: "0".repeat(64) }, artifacts), /DATABASE_ARCHIVE_CHECKSUM_MISMATCH/);
+    await rm(join(target, "database.dump"));
+    await writeFile(join(target, archive.parts[0]), Buffer.alloc(DATABASE_PART_BYTES, 1));
+    await assert.rejects(reassembleDatabaseArchive(target, archive, artifacts), /ARTIFACT_CHECKSUM_MISMATCH/);
+  } finally {
+    await rm(source, { recursive: true, force: true });
+    await rm(target, { recursive: true, force: true });
+  }
+});
+test("small and historical database dumps retain their single-object format", async () => {
+  const directory = await mkdtemp(join(tmpdir(), "ap94-archive-small-"));
+  try {
+    const data = Buffer.from("legacy archive");
+    await writeFile(join(directory, "database.dump"), data);
+    assert.equal(await splitDatabaseArchive(directory), undefined);
+    const artifacts = [{ name: "database.dump", bytes: data.length, sha256: sha256(data) }];
+    await reassembleDatabaseArchive(directory, undefined, artifacts);
+    assert.deepEqual(await readFile(join(directory, "database.dump")), data);
+    assert.throws(() => validateDatabaseArchive(undefined, [{ ...artifacts[0], name: databasePartName(1) }]), /MANIFEST_DATABASE_ARCHIVE_INVALID/);
+  } finally { await rm(directory, { recursive: true, force: true }); }
 });
 test("Run 19 catalog: all seven CHECKs and partial unique index survive PG array-cast deparsing", () => {
   assert.equal(catalogCastCases.length, 8);
