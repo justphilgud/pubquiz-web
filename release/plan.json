@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "kind": "BINGO_REUSABLE_CARD_SETS",
-  "baselineSha": "5e3f08c4d4d1c516e256b86fa0407ab2a8c566c8",
+  "kind": "NO_DELTA",
+  "baselineSha": "813451bc318c88a683405205de0a184085e644a3",
   "migrationCount": 89,
   "lastMigration": "20261220120000_bingo_reusable_card_sets",
   "manifestSha256": "271328a9a70e4b9397d5523f549590e5ce6862ba4bb209c5e11a9f756445083b",

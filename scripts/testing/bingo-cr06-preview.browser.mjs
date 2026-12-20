@@ -142,7 +142,7 @@ export async function exerciseCr06({assert,call,evaluate,until,click,navigate,se
  await setInput(nickname,'Synthetische Gewinnerin');
  if(newUx){await evaluate(s,`document.querySelector(${JSON.stringify(nickname)}).focus()`);await key('Enter','Enter',13);}else await evaluate(s,`document.querySelector('[role=dialog] form[aria-label="Gewinnername"]').requestSubmit()`);
  await until(async()=>(await live()).raffle.entries.every(ticket=>ticket.nickname==='Synthetische Gewinnerin'),'optional name persisted');
- if(newUx){await until(()=>evaluate(audience,`document.querySelector('[aria-label="Bingo-Rückmeldung"]')?.innerText.includes('Synthetische Gewinnerin')`),'one celebration after Enter');await until(()=>evaluate(audience,`getComputedStyle(document.querySelector('[aria-label="Bingo-Rückmeldung"] section')).opacity==='1'`),'celebration animation settled');await shot('new-ux-celebration',audience);}
+ if(newUx){await until(()=>evaluate(audience,`document.querySelector('[aria-label="Bingo-Rückmeldung"]')?.innerText.toLocaleUpperCase('de-DE').includes('SYNTHETISCHE GEWINNERIN')`),'one celebration after Enter');await until(()=>evaluate(audience,`getComputedStyle(document.querySelector('[aria-label="Bingo-Rückmeldung"] section')).opacity==='1'`),'celebration animation settled');await shot('new-ux-celebration',audience);}
  await closeCard(s);await closeCard(secondModerator);
  await navigate(moderation);
  await stageCard(s,card);

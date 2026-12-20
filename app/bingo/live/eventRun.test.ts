@@ -82,21 +82,21 @@ test("context cannot return to an old boundary after pause/resume or target back
 
 test('new call feedback waits for the name and queues only genuinely new stages',()=>{
  const f=fixture(),check=()=>f.send({kind:'checkAndRecord',cardId:card.id,context:'a'.repeat(64),raffleVersion:3,feedback:true},6000);
- check();assert.equal(f.state.notices?.[0].stage,undefined);assert.equal(f.state.notices?.[0].name,undefined);
+ check();assert.equal(f.state.notices?.[0].stage,undefined);assert.equal(f.state.notices?.[0].name,undefined);assert.equal(f.state.notices![0].endsAt-f.state.notices![0].startsAt,3500);
  for(const number of card.cells[0])if(number!==null)f.send({kind:'draw',number});
  check();assert.equal(f.state.pendingCelebrations?.[frozen.id+':'+card.id]?.stage,'BINGO');
  assert.equal(f.state.notices?.length,1);
  f.send({kind:'saveNickname',cardId:card.id,name:'Katja'},6500);
  assert.equal(f.state.notices?.at(-1)?.name,'Katja');assert.equal(f.state.notices?.at(-1)?.stage,'BINGO');
- const first=f.state.notices?.at(-1);assert.ok(first);
+ const first=f.state.notices?.at(-1);assert.ok(first);assert.equal(first.endsAt-first.startsAt,5000);
  f.send({kind:'saveNickname',cardId:card.id,name:'Katja QA'},6600);
  assert.equal(f.state.notices?.at(-1)?.id,first.id);
  for(const number of card.cells[1])if(number!==null)f.send({kind:'draw',number});
  check();assert.equal(f.state.notices?.at(-1)?.stage,'DOUBLE');assert.equal(f.state.notices?.at(-1)?.name,'Katja QA');
- const doubled=f.state.notices?.at(-1);assert.ok(doubled);assert.ok(doubled.startsAt>=first.endsAt);
+ const doubled=f.state.notices?.at(-1);assert.ok(doubled);assert.ok(doubled.startsAt>=first.endsAt);assert.equal(doubled.endsAt-doubled.startsAt,5000);
  check();assert.equal(f.state.notices?.at(-1)?.id,doubled.id);
  for(const number of card.cells[2])if(number!==null)f.send({kind:'draw',number});
- check();assert.equal(f.state.notices?.at(-1)?.stage,'TRIPLE');
+ check();assert.equal(f.state.notices?.at(-1)?.stage,'TRIPLE');const tripled=f.state.notices!.at(-1)!;assert.equal(tripled.endsAt-tripled.startsAt,5000);assert.ok(tripled.startsAt>=doubled.endsAt);
  assert.equal(f.state.tickets?.length,3);
  f.send({kind:'closeRound'});assert.deepEqual(f.state.notices,[]);
  f.send({kind:'startRound',roundId:id(5),preparationRevision:0},8000,{...frozen,id:id(5)});

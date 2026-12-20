@@ -5,3 +5,11 @@
 .stage button:focus-visible{outline:3px solid currentColor;outline-offset:4px}
 
 .taskMeta{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:12px 24px;flex-shrink:0}.taskMeta strong{border:2px solid currentColor;border-radius:8px;padding:8px 18px;font-size:clamp(20px,2.4vw,36px)}
+
+/* The existing special-round stage reserves its lower edge for the task information. */
+.stage[data-audio-task=true]{align-items:center;gap:clamp(8px,1.5vh,18px)}
+.stage[data-audio-task=true]>[data-audio-kind]{flex:1 1 0}
+.stage[data-audio-task=true] .taskMeta{order:2;align-self:flex-end;justify-content:flex-end;gap:8px 14px;text-align:right}
+.stage[data-audio-task=true] .taskMeta strong{font-size:clamp(17px,2vw,28px);padding:5px 12px}
+.stage[data-audio-task=true] .taskMeta h2{font-size:clamp(18px,2.1vw,30px)}
+.stage[data-audio-task=true]>p{margin:0;flex-shrink:0}
