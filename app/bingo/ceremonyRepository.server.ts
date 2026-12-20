@@ -44,7 +44,7 @@ export async function writeCeremony(userId:number,gameId:string,revision:number,
       }else{
        if(previous.slide!=='raffle'||previous.winnerRound?.runId!==command.runId)throw Error('RAFFLE_NOT_READY');
        const selected=pool.entries.find(t=>t.number===command.number);
-       next={...next,winnerRound:publishWinner(previous.winnerRound,pool.entries,command.number,previous.config.prizes,previous.nicknames?.[`${command.runId}:${selected?.cardId}`]??'',next.revision)};
+       next={...next,winnerRound:publishWinner(previous.winnerRound,pool.entries,command.number,previous.config.prizes,selected?.nickname??'',next.revision)};
       }
     }else if(command.kind==='configure'){
       next={...next,placement:undefined,config:parseCeremonyConfig(command.config),slide:null,revealCount:0,media:{action:'stop',commandId:next.revision}};

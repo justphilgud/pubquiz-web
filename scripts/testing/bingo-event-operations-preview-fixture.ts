@@ -115,6 +115,12 @@ async function main(){
     await send({kind:'saveNickname',cardId:card.id,name});
     assert.equal((await live()).raffle.entries[0].nickname,name);
     await send({kind:'closeRound'});await send({kind:'end'});
+    const frame=(await api.runs.readEventModeration(user.id,gameId,runId)).ceremony;
+    const configured=await api.ceremony.writeCeremony(user.id,gameId,frame.revision,{kind:'configure',config:{...frame.config,prizes:['Gold','Silver','Bronze']}});
+    const place=await api.ceremony.writeCeremony(user.id,gameId,configured.revision,{kind:'winnerPlace',runId,place:3});
+    const published=await api.ceremony.writeCeremony(user.id,gameId,place.revision,{kind:'winnerDraw',runId,number:1});
+    assert.equal(published.winnerRound?.results[0]?.nickname,name);
+    assert.equal((await api.runs.readEventAudience(user.id,(await live()).audienceKey)).winnerRound?.result?.nickname,name);
     return {gameId,runId,count:expectedCount,name};
    };
    const first=await play(source.id,120,'QA Originalname'),second=await play(target.id,71,'QA Neuer Name');
