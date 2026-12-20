@@ -657,6 +657,78 @@ test("backup preflight checks the new bridge contract before opening Production"
   assert.deepEqual(calls, ["database.dump", databasePartName(1)]);
   mock.mock.restore();
 });
+test("backup grant transport timeouts and transient HTTP responses retry the identical bounded request", async t => {
+  const secret = "GRANT_SECRET_CANARY";
+  const logs = t.mock.method(console, "error", () => undefined);
+  t.mock.method(GithubOidcTokenProvider.prototype, "token", async () => secret);
+  const productionKey = runKey("acceptance", identity.run, identity.attempt);
+  const settings = { AP94_BRIDGE_ORIGIN: "https://pubquiz-backup-operations.vercel.app", AP94_TRANSPORT_MODE: "acceptance", AP94_OIDC_TRANSPORT_ACCEPTED: "true",
+    GITHUB_RUN_ID: identity.run, GITHUB_RUN_ATTEMPT: identity.attempt, BACKUP_PRIVATE_BLOB_HOST: STORE_HOST };
+  const path = `${productionKey}/database-part-01.dump`;
+  const token = `${Buffer.from(JSON.stringify({ storeId: STORE_ID })).toString("base64url")}.synthetic`;
+  const makeGrant = (upload: boolean) => {
+    const url = new URL(upload ? "https://vercel.com/api/blob/" : `https://${STORE_HOST}/${path}`);
+    url.searchParams.set("vercel-blob-delegation", token);
+    if (upload) url.searchParams.set("pathname", path);
+    return { url: url.toString(), method: upload ? "PUT" : "GET", expiresAt: Date.now() + 60_000, maximumSize: upload ? 12 : DATABASE_PART_BYTES };
+  };
+  for (const upload of [true, false]) {
+    const waits: number[] = [];
+    let calls = 0, cancelled = 0;
+    const client = new BridgeClient(settings, "backup", productionKey, async (input, init) => {
+      assert.equal(String(input), `${settings.AP94_BRIDGE_ORIGIN}/api/access`);
+      assert.equal(init?.method, "POST");
+      assert.equal(init?.redirect, "error");
+      const body = JSON.parse(String(init?.body));
+      assert.deepEqual(body, { operation: upload ? "backup-upload" : "backup-readback", store: STORE_ID,
+        key: productionKey, name: "database-part-01.dump", kind: "database", ...(upload ? { bytes: 12 } : {}) });
+      if (++calls === 1) throw new DOMException(secret, "TimeoutError");
+      if (calls === 2) return new Response(new ReadableStream({ cancel() { cancelled++; } }), { status: 429, headers: { "retry-after": "120" } });
+      if (calls === 3) return new Response(new ReadableStream({ cancel() { cancelled++; } }), { status: 503, headers: { "retry-after": "2" } });
+      return Response.json(makeGrant(upload));
+    }, { now: Date.now, random: () => 0, sleep: async ms => { waits.push(ms); } });
+    const grant = await client.grant("database-part-01.dump", upload ? 12 : undefined);
+    assert.equal(grant.method, upload ? "PUT" : "GET");
+    assert.equal(calls, 4);
+    assert.equal(cancelled, 2);
+    assert.deepEqual(waits, [500, 60_000, 2000]);
+  }
+  for (const failure of [
+    () => new Response(secret, { status: 403 }),
+    () => new Response(secret, { status: 400 }),
+    () => new Response(secret, { status: 401 }),
+    () => new Response(secret, { status: 404 }),
+    () => new Response(secret, { status: 409 }),
+    () => new Response(secret, { status: 302 }),
+    () => Response.json({ ...makeGrant(true), maximumSize: 13 }),
+    () => { throw new TypeError(secret); }, // Unclassified fetch failure or blocked redirect
+  ]) {
+    let calls = 0;
+    const client = new BridgeClient(settings, "backup", productionKey, async () => { calls++; return failure(); },
+      { now: Date.now, random: () => 0, sleep: async () => assert.fail("hard failures may never retry") });
+    await assert.rejects(client.grant("database-part-01.dump", 12));
+    assert.equal(calls, 1);
+  }
+  const waits: number[] = [];
+  let calls = 0;
+  const exhausted = new BridgeClient(settings, "backup", productionKey, async () => {
+    calls++; throw new TypeError(secret, { cause: { code: "ECONNRESET" } });
+  }, { now: Date.now, random: () => 0, sleep: async ms => { waits.push(ms); } });
+  await assert.rejects(exhausted.grant("database-part-01.dump", 12), /BRIDGE_GRANT_TRANSIENT_TRANSPORT/);
+  assert.equal(calls, 4);
+  assert.deepEqual(waits, [500, 1000, 2000]);
+  for (const [mode, role] of [["acceptance", "restore"], ["synthetic", "backup"]] as const) {
+    let calls = 0;
+    const client = new BridgeClient({ ...settings, AP94_TRANSPORT_MODE: mode }, role, runKey(mode, identity.run, identity.attempt),
+      async () => { calls++; throw new DOMException(secret, "TimeoutError"); },
+      { now: Date.now, random: () => 0, sleep: async () => assert.fail("other operations may never gain retries") });
+    await assert.rejects(client.grant(mode === "acceptance" ? "database-part-01.dump" : "probe.bin"), /BRIDGE_REQUEST_FAILED_DETAILS_WITHHELD/);
+    assert.equal(calls, 1);
+  }
+  await assert.rejects(exhausted.access({ operation: "retention-delete" }), /BRIDGE_REQUEST_FAILED_DETAILS_WITHHELD/);
+  assert.equal(calls, 5);
+  assert.doesNotMatch(JSON.stringify(logs.mock.calls.map(call => call.arguments)), new RegExp(secret));
+});
 test("database archive parts are limited to the exact run, type, names and 64 MiB", async () => {
   const productionKey = runKey("acceptance", identity.run, identity.attempt);
   const name = databasePartName(1);
