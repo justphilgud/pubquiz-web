@@ -194,20 +194,27 @@ export async function exerciseCr06({assert,call,evaluate,until,click,navigate,se
    if(number===1){
     if(await evaluate(audience,`[...document.querySelectorAll('button')].some(b=>b.textContent==='Audio für diese Präsentation aktivieren')`))await click('Audio für diese Präsentation aktivieren',audience);
     const press=async label=>{await until(()=>evaluate(s,`(()=>{const b=document.querySelector('[aria-label="'+${JSON.stringify(label)}+'"]');if(!b||b.disabled)return false;b.click();return true;})()`),'media action '+label);};
+    await until(()=>evaluate(audience,`(()=>{const a=document.querySelector('audio');if(!a||a.paused)return false;window.__beforeReplay=a;return true;})()`),'first playback observed before replay');
+    const beforeReplay=(await live()).state.playback.id;
     await press('Präsentationsmedium erneut abspielen');
-    await until(()=>evaluate(audience,`(()=>{const a=document.querySelector('audio');return a&&!a.paused&&a.currentTime<1;})()`),'replay starts at first audible second');
+    await until(async()=>{const cue=(await live()).state.playback;return cue.action==='REPLAY'&&cue.id!==beforeReplay;},'new replay command stored');
+    await until(()=>evaluate(audience,`(()=>{const a=document.querySelector('audio');return a&&a!==window.__beforeReplay&&!a.paused&&a.currentTime<1;})()`),'distinct replay starts at first audible second');
+    const replayPosition=await evaluate(audience,`(()=>{window.__replayedAudio=document.querySelector('audio');return window.__replayedAudio.currentTime;})()`);
     await press('Präsentationsmedium pausieren');
-    await until(()=>evaluate(audience,`document.querySelector('audio')?.paused===true`),'actual audio paused');
+    await until(async()=>(await live()).state.playback?.action==='PAUSE','pause command stored');
+    await until(()=>evaluate(audience,`document.querySelector('audio')===window.__replayedAudio&&window.__replayedAudio.paused===true`),'same replay audio paused');
     const heard=await evaluate(audience,`document.querySelector('audio').currentTime`);
+    assert.ok(heard>=replayPosition-.1&&heard<12,'pause must retain heard media position');
     await press('Präsentationsmedium starten / fortsetzen');
-    await until(()=>evaluate(audience,`(()=>{const a=document.querySelector('audio');return a&&!a.paused&&a.currentTime>=${heard}-.1&&a.currentTime<${heard}+2;})()`),'resume from heard position');
+    await until(async()=>(await live()).state.playback?.action==='PLAY','resume command stored');
+    await until(()=>evaluate(audience,`(()=>{const a=document.querySelector('audio');return a===window.__replayedAudio&&!a.paused&&a.currentTime>=${heard}-.1&&a.currentTime<${heard}+2;})()`),'resume from heard position');
     const note='Synthetischer Hinweis: Achte auf den Anfang des Testtons.';
     await until(()=>evaluate(s,`document.body.innerText.includes(${JSON.stringify(note)})`),'private moderation note');
     assert.equal(await evaluate(audience,`document.body.innerText.includes(${JSON.stringify(note)})`),false);
-    await evaluate(s,`document.querySelector('[aria-label="Hinweis anzeigen"]').click()`);
+    await press('Hinweis anzeigen');
     await until(()=>evaluate(audience,`document.querySelector('[aria-label="Hinweis"]')?.innerText.includes(${JSON.stringify(note)})`),'published note');
     await shot('new-ux-hint',audience);
-    await evaluate(s,`document.querySelector('[aria-label="Hinweis ausblenden"]').click()`);
+    await press('Hinweis ausblenden');
     await until(()=>evaluate(audience,`!document.querySelector('[aria-label="Hinweis"]')`),'hidden again');
    }
    for(const [width,height] of [[1366,768],[1920,1080]]){
