@@ -41,7 +41,7 @@ export default function SpecialBingoPresentation({data,connected}:{data:Audience
   {media&&<div className={styles.taskMeta}>{special.column&&<strong>Spalte {special.column}</strong>}<h2>{media.prompt}</h2></div>}
   {!connected?<p role="status">Verbindung unterbrochen · Wiedergabe angehalten</p>:failure===id?<p role="alert">Rätselmedium konnte nicht geladen werden. Bitte die Moderation informieren.</p>:!media&&special.count>0?<p role="alert">Rätselmedium nicht verfügbar. Bitte die Moderation informieren.</p>:null}
   {audioKind&&<AudioTaskVisual kind={audioKind} root={root} active={active&&enabled&&showing}/>}
-  {showing&&media?.kind==='SPEECH'&&<BingoSpeech key={id} speech={media.speech} command={command} commandId={cue?.sequence??0} onEnd={finish}/>}
+  {showing&&connected&&data.status!=='ENDED'&&data.phase!=='BETWEEN'&&media?.kind==='SPEECH'&&<BingoSpeech key={id} speech={media.speech} command={command} commandId={cue?.sequence??0} onEnd={finish}/>}
   {showing&&media?.kind==='AUDIO'&&<DirectedAudio key={id} src={media.url} reverse={media.reverse??false} onEnd={finish} command={command} commandId={cue?.sequence??0} context={id}/>}
   {showing&&media?.kind==='IMAGE'&&connected&&<img key={id} src={media.url} alt="Rätselbild" onError={e=>{e.currentTarget.hidden=true;setFailure(id);setPhase({id,value:'DONE'});}}/>}
   {(!media||!showing)&&failure!==id&&<p className={styles.neutral}>Bereit für das nächste Rätsel</p>}
