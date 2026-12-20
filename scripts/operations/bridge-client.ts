@@ -2,12 +2,19 @@ import { createHash } from "node:crypto";
 import { parseStoreIdFromDelegationToken } from "@vercel/blob";
 import { AUDIENCE, INVENTORY_PAGE_LIMIT, inventoryCursor, objectRule, runKey, storedBackupKey, STORE_HOST, STORE_ID, TTL_MS, type AccessRequest, type Grant, type InventoryObject, type Mode, type ObjectKind } from "./bridge/lib/contract";
 import { OperationsError, requireCondition } from "./guards";
-import { defaultUploadRetryRuntime, safeUploadResponse, uploadWithBoundedRetry, type UploadRetryRuntime } from "./upload-retry";
+import { defaultUploadRetryRuntime, isRetryableUploadStatus, MAX_PRIVATE_UPLOAD_ATTEMPTS, retryAfterMilliseconds, safeUploadResponse, uploadWithBoundedRetry, type UploadRetryRuntime } from "./upload-retry";
 import { GithubOidcTokenProvider, type OidcDiagnostics } from "./oidc-token";
 import { isRetryablePrivateReadbackStatus, MAX_PRIVATE_READBACK_ATTEMPTS, privateReadbackRetryDelay } from "./readback-retry";
 import { inventoryLimitReason, retentionInventoryBudget } from "./retention-inventory";
 type Env = Readonly<Record<string, string | undefined>>;
 export type UploadPosition = { index: number; total: number };
+
+function transientGrantTransport(error: unknown) {
+  if (error instanceof DOMException && error.name === "TimeoutError") return true;
+  if (!(error instanceof TypeError) || !error.cause || typeof error.cause !== "object" || !("code" in error.cause)) return false;
+  return typeof error.cause.code === "string" && ["UND_ERR_CONNECT_TIMEOUT", "UND_ERR_HEADERS_TIMEOUT", "UND_ERR_BODY_TIMEOUT", "UND_ERR_SOCKET",
+    "ECONNRESET", "ETIMEDOUT", "EPIPE", "EAI_AGAIN"].includes(error.cause.code);
+}
 
 // Only fixed categories escape. Never emit a provider message, path, URL or header.
 export async function privateUploadFailure(response: Response, kind: ObjectKind): Promise<OperationsError> {
@@ -91,7 +98,7 @@ export class BridgeClient {
       const body: AccessRequest = { operation: uploadBytes !== undefined ? "backup-upload" : this.role === "backup" ? "backup-readback" : "restore-read",
         store: STORE_ID, key: this.key, name, kind: rule.kind, ...(uploadBytes !== undefined ? { bytes: uploadBytes } : {}) };
       if (uploadBytes !== undefined) requireCondition(Number.isSafeInteger(uploadBytes) && uploadBytes > 0 && uploadBytes <= rule.maximumSize, "ARTIFACT_SIZE_LIMIT");
-      const response = await this.access(body);
+      const response = await this.requestGrant(body);
       if (uploadBytes === undefined && !response.ok) console.error(JSON.stringify({
         event: "private-readback-grant-rejected", httpStatus: response.status,
       }));
@@ -99,15 +106,48 @@ export class BridgeClient {
       return validateGrant(JSON.parse((await limitedResponse(response, 20000)).toString()), body);
     } catch (error) { if (error instanceof OperationsError) throw error; throw new OperationsError("BRIDGE_REQUEST_FAILED_DETAILS_WITHHELD"); }
   }
+  // Grants only sign an exact object action; requesting them again cannot upload or delete an object.
+  private async requestGrant(body: AccessRequest): Promise<Response> {
+    if (this.role !== "backup" || this.mode !== "acceptance") return this.access(body);
+    const runtime = this.transportRetryRuntime;
+    for (let attempt = 1; attempt <= MAX_PRIVATE_UPLOAD_ATTEMPTS; attempt++) {
+      let response: Response | undefined;
+      try {
+        response = await this.access(body, true);
+      } catch (error) {
+        if (!(error instanceof OperationsError) || error.code !== "BRIDGE_GRANT_TRANSIENT_TRANSPORT") throw error;
+        if (attempt === MAX_PRIVATE_UPLOAD_ATTEMPTS) {
+          console.error(JSON.stringify({ event: "private-grant-failed", operation: body.operation, attempt, httpStatus: null, reason: "transport" }));
+          throw error;
+        }
+      }
+      if (response && !isRetryableUploadStatus(response.status)) return response;
+      if (response && attempt === MAX_PRIVATE_UPLOAD_ATTEMPTS) {
+        console.error(JSON.stringify({ event: "private-grant-failed", operation: body.operation, attempt, httpStatus: response.status, reason: "http" }));
+        return response;
+      }
+      const retryAfter = response ? retryAfterMilliseconds(response, runtime.now()) : null;
+      const delayMs = retryAfter ?? 500 * (2 ** (attempt - 1)) + Math.floor(Math.max(0, Math.min(0.999999, runtime.random())) * 250);
+      await response?.body?.cancel().catch(() => undefined);
+      console.error(JSON.stringify({ event: "private-grant-retry", operation: body.operation, attempt,
+        maximumAttempts: MAX_PRIVATE_UPLOAD_ATTEMPTS, httpStatus: response?.status ?? null,
+        reason: response ? "http" : "transport", delayMs }));
+      await runtime.sleep(delayMs);
+    }
+    throw new OperationsError("BRIDGE_GRANT_RETRY_EXHAUSTED");
+  }
   // Also used by the explicit synthetic acceptance harness for negative requests.
-  async access(body: unknown) {
+  async access(body: unknown, classifyGrantTransport = false) {
     this.oidc.recordBridgeCall();
     const token = await this.oidc.token(AUDIENCE);
     try {
       return await this.request(`${this.origin}/api/access`, { method: "POST", headers: { "content-type": "application/json",
         authorization: `Bearer ${token}`, "x-vercel-trusted-oidc-idp-token": token }, body: JSON.stringify(body),
         redirect: "error", signal: AbortSignal.timeout(30000) });
-    } catch { throw new OperationsError("BRIDGE_REQUEST_FAILED_DETAILS_WITHHELD"); }
+    } catch (error) {
+      if (classifyGrantTransport && transientGrantTransport(error)) throw new OperationsError("BRIDGE_GRANT_TRANSIENT_TRANSPORT");
+      throw new OperationsError("BRIDGE_REQUEST_FAILED_DETAILS_WITHHELD");
+    }
   }
   async read(name: string) {
     let stage: "GRANT" | "GET" | "BODY" = "GRANT";

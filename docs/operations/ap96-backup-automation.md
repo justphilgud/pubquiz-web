@@ -103,6 +103,19 @@ müssen übereinstimmen; ein abweichendes vorhandenes Objekt bricht mit
 `PRIVATE_UPLOAD_HASH_CONFLICT` ab. Ein Manifest wird weiterhin erst nach allen
 vollständigen und verifizierten Datenartefakten hochgeladen.
 
+Bei Backup-Grant-Anfragen (signierte PUT- und Readback-GET-URLs) gilt ebenfalls
+eine Grenze von vier Versuchen. Ein expliziter Transport-Timeout, ein eng
+allowlist-geprüfter temporärer Netzwerkfehler oder HTTP 429/5xx wird mit
+demselben begrenzten Backoff wiederholt. Diese Bridge-Anfragen erzeugen
+ausschließlich objektgenaue Grants und ändern keine Blob-Objekte. Eine
+Ablehnung, ein Redirect, ein ungültiger oder abgelaufener Grant und ein
+Integritätsfehler bleiben sofortige Abbruchgründe. Inventory, Retention-Delete,
+synthetische Negativprüfungen und Restore-Requests erhalten keine neuen Retries.
+Die Diagnose enthält ausschließlich Operation, Versuch, Status, Fehlerklasse
+und Wartezeit. Im geschützten Backup-Lauf 50640263943 (Attempt 1) wurden alle
+drei Datenbankteile und 151 Objekte übertragen; die Grant-Anfrage für Objekt 152
+endete nach etwa 30 Sekunden ohne erfolgreiche Antwort.
+
 Die Uploaddiagnostik protokolliert nur Objektposition, Gesamtzahl, logischen Typ,
 Bytezahl, MIME-Typ, SHA-256, Versuch, HTTP-Status, Endpunktklasse, begrenztes
 `Retry-After` und allowlist-geprüfte Provider-Request-/Trace-IDs. Objektpfad,
