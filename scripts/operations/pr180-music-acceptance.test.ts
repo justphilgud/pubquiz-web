@@ -28,6 +28,8 @@ test('PR180 immutable candidate: earlier music/media correction, publication, ch
  // AP3 changes only pause/resume expectations: the measured playback position,
  // rather than elapsed server command time, is authoritative for Bingo.
  const observed=normalize(repaired).replace(
+  "show({playback:cue('play','PLAY',2)});await wait(()=>!document.querySelector('audio').paused);const first=document.querySelector('audio');await wait(()=>first.currentTime>.1);const count=playCount;",
+  "show({serverAt:10000,playback:cue('play','PLAY',2)});await wait(()=>!document.querySelector('audio').paused);const first=document.querySelector('audio');await wait(()=>first.currentTime>.1);check(first.currentTime<1,'late delivery skipped the audible beginning');const count=playCount;").replace(
   "show({playback:cue('pause','PAUSE',3,1.2)});await wait(()=>first.paused&&Math.abs(first.currentTime-1.2)<.2);\n  show({playback:cue('resume','PLAY',4,1.2)});await wait(()=>!first.paused&&first.currentTime>=1.2);",
   "const heard=first.currentTime;show({playback:cue('pause','PAUSE',3,9)});await wait(()=>first.paused);check(Math.abs(first.currentTime-heard)<.2,'pause jumped over unheard audio');\n  show({playback:cue('resume','PLAY',4,9)});await wait(()=>!first.paused&&first.currentTime>=heard);check(first.currentTime<heard+.5,'resume skipped unheard audio');");
  assert.notEqual(observed,normalize(repaired));

@@ -1,3 +1,4 @@
+import reusableCards from './schema-reference/bingo-reusable-card-sets-routines.json';
 import codeScopes from './schema-reference/bingo-code-routines.json';
 import cardSet from './schema-reference/bingo-card-set-routines.json';
 import numericWildcards from './schema-reference/bingo-numeric-wildcard-routines.json';
@@ -13,6 +14,7 @@ import { inspectValue } from "./acceptance-policy";
 import { requireCondition } from "./guards";
 
 export const MEME_ARCHIVE_EXECUTABLE_SQL = `SELECT json_build_object(
+ 'bingoReusableColumns',(SELECT coalesce(json_agg(column_name ORDER BY column_name),'[]') FROM information_schema.columns WHERE table_schema='pubquiz' AND table_name='bingo_round_series' AND column_name IN ('active_from','active_to')),
  'bingoCodeTables',(SELECT coalesce(json_agg(c.relname ORDER BY c.relname),'[]') FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='pubquiz' AND c.relkind='r' AND c.relname IN ('bingo_code_evenings','bingo_code_rounds')),
  'bingoCardSetTables',(SELECT coalesce(json_agg(c.relname ORDER BY c.relname),'[]') FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='pubquiz' AND c.relkind='r' AND c.relname IN ('bingo_card_set_settings','bingo_evening_card_sets','bingo_wildcard_series')),
  'bingoMatchingTables',(SELECT coalesce(json_agg(c.relname ORDER BY c.relname),'[]') FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='pubquiz' AND c.relkind='r' AND c.relname='bingo_matching_assets'),
@@ -41,7 +43,7 @@ const trigger = {schema: "pubquiz", name: "capture_confirmed_meme", table: "team
   functionName: "capture_confirmed_meme", type: 5, enabled: "O", deferrable: false, deferred: false, constraint: false, columns: "", arguments: "", condition: null};
 const stable = (value: unknown): string => JSON.stringify(value, (_key, item) => item && typeof item === "object" && !Array.isArray(item)
   ? Object.fromEntries(Object.entries(item).sort(([a], [b]) => a.localeCompare(b, "en"))) : item);
-export type ArchiveSchemaProof = {version: 1; migrationSha256: string; executableSha256: string; roleGuardMigrations?: {name:string;sha256:string}[]; bingoMigrations?: {name:string;sha256:string}[]; bingoLiveMigrations?: {name:string;sha256:string}[]; bingoEventMigrations?: {name:string;sha256:string}[];bingoMatchingMigrations?:{name:string;sha256:string}[]};
+export type ArchiveSchemaProof = {version: 1; migrationSha256: string; executableSha256: string; roleGuardMigrations?: {name:string;sha256:string}[]; bingoMigrations?: {name:string;sha256:string}[]; bingoLiveMigrations?: {name:string;sha256:string}[]; bingoEventMigrations?: {name:string;sha256:string}[];bingoMatchingMigrations?:{name:string;sha256:string}[];bingoReusableMigrations?:{name:string;sha256:string}[]};
 
 export function assertBingoMigrationChecksums(actual: readonly {name:string;sha256:string}[]) {
   requireCondition(stable(actual) === stable(bingo.migrations), "BINGO_MIGRATION_REFERENCE_MISMATCH");
@@ -100,8 +102,16 @@ export function reviewMemeArchiveExecutables(value: unknown): ArchiveSchemaProof
   }).sort((a, b) => String(a.name).localeCompare(String(b.name), "en"));
   const hasNumericWildcards=hasCardSet&&routines.some(r=>numericWildcards.routines.some(n=>n.name===r.name&&n.sourceSha256===r.sourceSha256));
   if(hasNumericWildcards)for(const migration of numericWildcards.migrations){const sql=readFileSync(new URL(`../../prisma/migrations/${migration.name}/migration.sql`,import.meta.url),'utf8').replaceAll('\r\n','\n');requireCondition(createHash('sha256').update(sql).digest('hex')===migration.sha256,'BINGO_NUMERIC_WILDCARD_REFERENCE_MISMATCH');}
-  const expectedRoutines = [...reference.routines, ...(hasRoleGuards ? roleGuards.routines : []), ...(hasBingo ? bingo.routines : []),...(hasCardSet?(hasNumericWildcards?numericWildcards:cardSet).routines:[]),...(hasCodes?codeScopes.routines:[])];
-  const expectedTriggers = [trigger, ...(hasRoleGuards ? roleGuards.triggers : []), ...(hasBingo ? bingo.triggers : []), ...(hasLive ? bingoLive.triggers : []), ...(hasEvent?bingoEvent.triggers:[]),...(hasMatching?bingoMatching.triggers:[]),...(hasCardSet?cardSet.triggers:[]),...(hasCodes?codeScopes.triggers:[])];
+  const reusableColumns=data.bingoReusableColumns??[];
+  requireCondition(Array.isArray(reusableColumns),'SCHEMA_SECURITY_REVIEW_REQUIRED');
+  const hasReuse=reusableColumns.length>0;
+  if(hasReuse){
+    requireCondition(hasBingo&&hasEvent&&hasCardSet&&stable(reusableColumns)===stable(['active_from','active_to']),'SCHEMA_SECURITY_REVIEW_REQUIRED');
+    for(const migration of reusableCards.migrations){const sql=readFileSync(new URL(`../../prisma/migrations/${migration.name}/migration.sql`,import.meta.url),'utf8').replaceAll('\r\n','\n');requireCondition(createHash('sha256').update(sql).digest('hex')===migration.sha256,'BINGO_REUSE_REFERENCE_MISMATCH');}
+  }
+  const reuseNames=new Set(reusableCards.routines.map(r=>r.name));
+  const expectedRoutines = [...reference.routines, ...(hasRoleGuards ? roleGuards.routines : []), ...(hasBingo ? bingo.routines.filter(r=>!hasReuse||!reuseNames.has(r.name)) : []),...(hasReuse?reusableCards.routines:[]),...(hasCardSet?(hasNumericWildcards?numericWildcards:cardSet).routines:[]),...(hasCodes?codeScopes.routines:[])];
+  const expectedTriggers = [trigger, ...(hasRoleGuards ? roleGuards.triggers : []), ...(hasBingo ? bingo.triggers : []), ...(hasLive ? bingoLive.triggers : []), ...(hasEvent?bingoEvent.triggers:[]),...(hasMatching?bingoMatching.triggers:[]),...(hasCardSet?cardSet.triggers:[]),...(hasCodes?codeScopes.triggers:[]),...(hasReuse?reusableCards.triggers:[])];
   const byName = (a: {name: unknown}, b: {name: unknown}) => String(a.name).localeCompare(String(b.name), "en");
   requireCondition(stable(routines) === stable(expectedRoutines.sort(byName)) &&
     stable(data.triggers.slice().sort(byName)) === stable(expectedTriggers.sort(byName)), "SCHEMA_SECURITY_REVIEW_REQUIRED");
@@ -110,7 +120,7 @@ export function reviewMemeArchiveExecutables(value: unknown): ArchiveSchemaProof
     ...(hasRoleGuards ? {roleGuardMigrations: roleGuards.migrations} : {}),
     ...(hasBingo ? {bingoMigrations: bingo.migrations} : {}),
     ...(hasLive ? {bingoLiveMigrations: bingoLive.migrations} : {}),
-    ...(hasEvent?{bingoEventMigrations:bingoEvent.migrations}:{}),...(hasMatching?{bingoMatchingMigrations:bingoMatching.migrations}:{})};
+    ...(hasEvent?{bingoEventMigrations:bingoEvent.migrations}:{}),...(hasMatching?{bingoMatchingMigrations:bingoMatching.migrations}:{}),...(hasReuse?{bingoReusableMigrations:reusableCards.migrations}:{})};
 }
 
 function bytea(value: unknown, maximum: number, exact?: number) {

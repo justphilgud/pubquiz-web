@@ -1,3 +1,4 @@
+import {MEME_ARCHIVE_EXECUTABLE_SQL,reviewMemeArchiveExecutables} from './meme-archive-backup-policy';
 import assert from 'node:assert/strict';
 import {createHash,randomUUID} from 'node:crypto';
 import {generateCard} from '../../app/bingo/core/cards';
@@ -24,6 +25,7 @@ export function testReusableCardSetsDelta(sql:(s:string)=>string,query:(s:string
  sql(REUSABLE_SQL.replace(/COMMIT;\s*$/,'ROLLBACK;'));
  assert.equal(cardDigest(),original);assert.equal(compareFullSchema(baseline,read(),baseline.baselineSha,baseline.manifest).status,'PASS');
  sql(REUSABLE_SQL);assert.equal(cardDigest(),original);
+ assert.equal(reviewMemeArchiveExecutables(query(MEME_ARCHIVE_EXECUTABLE_SQL))?.bingoReusableMigrations?.[0]?.name,REUSABLE_MIGRATION);
  const rejects=(statement:string)=>assert.throws(()=>sql('BEGIN;'+statement+'SET CONSTRAINTS ALL IMMEDIATE;ROLLBACK;'));
  const attach=(round:string,game:string,from:number|null,to:number|null)=>`INSERT INTO pubquiz.bingo_round_series(round_id,series_id,game_id,active_from,active_to) VALUES('${round}','${series}','${game}',${from??'NULL'},${to??'NULL'});`;
  rejects(attach(outside,foreign,null,null));rejects(attach(second,target,120,50));rejects(attach(second,target,1,121));rejects(attach(second,target,50,null));
