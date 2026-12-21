@@ -47,6 +47,10 @@ export function parseQuestionTemplateConfigDraft(
   const config = value as Record<string, unknown>;
   if (config.musicAnswerScope !== undefined && config.musicAnswerScope !== "SINGLE" && config.musicAnswerScope !== "ARTIST_TITLE") return null;
   const musicAnswerScope = config.musicAnswerScope as QuestionTemplateConfig["musicAnswerScope"];
+  const prepared = config.preparedBingoMedia;
+  const validPreparedSlots = ["music_reverse_audio","music_bitcrush_audio","pixel_stage_1_image","pixel_stage_2_image","pixel_stage_3_image"];
+  if (prepared!==undefined && (!Array.isArray(prepared)||prepared.length>3||prepared.some(item=>!item||typeof item!=="object"||!validPreparedSlots.includes(item.slotKey)||!Number.isSafeInteger(item.mediaId)||item.mediaId<=0)||new Set(prepared.map(item=>item.slotKey)).size!==prepared.length)) return null;
+  const preparedBingoMedia=prepared as QuestionTemplateConfig["preparedBingoMedia"];
   const sponsor = parseQuestionSponsor(config.sponsor);
   if (sponsor === null) return null;
   const memeCaptionLayout = parseMemeCaptionLayoutConfig(config.memeCaptionLayout);
@@ -99,6 +103,7 @@ export function parseQuestionTemplateConfigDraft(
     return {
       ...DEFAULT_PIXEL_TEMPLATE_CONFIG,
       ...(musicAnswerScope ? { musicAnswerScope } : {}),
+      ...(preparedBingoMedia?.length ? { preparedBingoMedia } : {}),
       ...(sponsor ? { sponsor } : {}),
       ...(templateId === questionTemplateIds.memeCaption ? { memeCaptionLayout } : {}),
       ...(pixelMode ? { pixelMode } : {}),
@@ -115,6 +120,7 @@ export function parseQuestionTemplateConfigDraft(
   return {
     ...(sponsor ? { sponsor } : {}),
     ...(musicAnswerScope ? { musicAnswerScope } : {}),
+      ...(preparedBingoMedia?.length ? { preparedBingoMedia } : {}),
     ...(templateId === questionTemplateIds.memeCaption ? { memeCaptionLayout } : {}),
     ...(pixelMode ? { pixelMode } : {}),
     stageDurationsSeconds: {

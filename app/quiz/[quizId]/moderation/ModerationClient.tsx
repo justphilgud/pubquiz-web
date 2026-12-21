@@ -319,7 +319,7 @@ export default function ModerationClient({
     );
 
   const [audioLaeuft, setAudioLaeuft] = useState(
-    initialLiveState.playbackCommand === "play",
+    initialLiveState.playbackCommand === "play" || initialLiveState.playbackCommand === "replay",
   );
   const [playbackCommand, setPlaybackCommand] = useState(
     initialLiveState.playbackCommand,
@@ -391,7 +391,7 @@ export default function ModerationClient({
     setMediumOverlayAktivLokal(state.mediaOverlayActive);
     setPlaybackCommand(state.playbackCommand);
     setPlaybackCommandId(state.playbackCommandId);
-    setAudioLaeuft(state.playbackCommand === "play");
+    setAudioLaeuft(state.playbackCommand === "play" || state.playbackCommand === "replay");
     setEndstandRevealCountLokal(state.revealCount);
     setEstimationPhase(state.estimation.phase);
   }, [slideKeysSignature]);
@@ -664,6 +664,17 @@ export default function ModerationClient({
       setActionError("Musiksteuerung nicht gespeichert. Bitte Verbindung prüfen und erneut starten oder pausieren.");
     }
   }, [audioLaeuft, quizId, lifecycleState.lifecycle, lifecycleState.lifecycleRevision]);
+
+  const handleVideoReplay = useCallback(async () => {
+    if (lifecycleState.lifecycle !== "RUNNING") return;
+    try {
+      await setAudioAktion({quizId,lifecycleRevision:lifecycleState.lifecycleRevision,aktion:"replay"});
+      setAudioLaeuft(true);
+      setPlaybackCommand("replay");
+      setPlaybackCommandId(current=>current+1);
+      setActionError(null);
+    } catch {setActionError("Video konnte nicht erneut gestartet werden. Bitte erneut versuchen.");}
+  }, [quizId,lifecycleState.lifecycle,lifecycleState.lifecycleRevision]);
 
   const handleAuswertungOeffnen = useCallback(() => {
     setShowAuswertungIframe(true);
@@ -1107,6 +1118,7 @@ export default function ModerationClient({
                 onBlockToggle={handleBlockToggle}
                 onMediumToggle={handleMediumToggle}
                 onAudioToggle={handleAudioPlay}
+                onVideoReplay={aktuellerSlide?.typ==="frage"&&aktuellerSlide.frage.templateId==="video"?handleVideoReplay:undefined}
                 onAuswertungOeffnen={handleAuswertungOeffnen}
                 onSchaetzfrageStarten={handleSchaetzfrageStarten}
                 onSchaetzfrageLoesungZeigen={handleSchaetzfrageLoesungZeigen}

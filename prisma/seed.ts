@@ -56,6 +56,7 @@ async function createVorlage(data: {
 
 async function main() {
   for (const template of [
+    { code: "video", name: "Video", slide_typ: "video_guess" },
     { code: "wahr_falsch", name: "Wahr oder falsch", slide_typ: "boolean" },
     { code: "schaetzfrage", name: "Schätzfrage", slide_typ: "numeric" },
     { code: "reihenfolge", name: "Reihenfolge", slide_typ: "ordering" },

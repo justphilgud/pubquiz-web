@@ -234,7 +234,7 @@ function layoutContractForDefinition(
       allowedVariants: withSolution("MEDIA_FOCUS"),
     };
   }
-  if (definition.id === questionTemplateIds.artwork) {
+  if (definition.id === questionTemplateIds.artwork || definition.id === questionTemplateIds.video) {
     return {
       defaultVariant: "MEDIA_FOCUS",
       allowedVariants: withSolution("MEDIA_FOCUS"),

@@ -24,6 +24,16 @@ import {
 
 export const questionTemplateDefinitions: QuestionTemplateDefinition[] = [
   {
+    id: questionTemplateIds.video,
+    icon: "video", enabled: true, answerMode: "OPEN_TEXT", evaluationMode: "MANUAL",
+    editorKind: "STANDARD", presentationKind: "STANDARD", answerFormKind: "STANDARD",
+    selectable: true, availableForFiltering: true, requiresAnswerImages: false,
+    translationKey: "video", questionLabelKey: "question", allowsOptionalQuestionImage: false,
+    initialAnswers: [{ isCorrect: true }],
+    mediaSlots: [{ slotKey: "question_video", required: true }],
+    generators: [], contentGenerators: [],
+  },
+  {
     id: questionTemplateIds.music,
     icon: "music", enabled: true, answerMode: "OPEN_TEXT", evaluationMode: "MANUAL",
     editorKind: "STANDARD", presentationKind: "STANDARD", answerFormKind: "STANDARD",

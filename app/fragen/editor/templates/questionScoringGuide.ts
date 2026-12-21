@@ -16,6 +16,7 @@ export const questionScoringRules: Record<TemplateId, QuestionScoringRule> = {
   [ids.factsText]: { name: "Fakten → Freitext", maximum: "1 Punkt", rule: binary },
   [ids.trueFalse]: { name: "Wahr / Falsch", maximum: "1 Punkt", rule: binary },
   [ids.music]: { name: "Musik", maximum: "1 Punkt bei zwei Feldern", rule: music },
+  [ids.video]: { name: "Video", maximum: "1 Punkt", rule: binary },
   [ids.musicReverse]: { name: "Musik rückwärts", maximum: "1 Punkt bei zwei Feldern", rule: music },
   [ids.musicEightBit]: { name: "8-Bit-Musik", maximum: "1 Punkt", rule: "Richtiger Songtitel: 1 Punkt. Falsche oder fehlende Antwort: 0 Punkte. Bei älteren Vorlagen mit mehreren Antwortfeldern wird der eine Punkt gleichmäßig auf die Felder verteilt." },
   [ids.faceMorph]: { name: "FaceMorph", maximum: "1 Punkt bei zwei Personen", rule: "0,5 Punkte pro richtig erkannter Person. Beide Personen richtig: 1 Punkt." },

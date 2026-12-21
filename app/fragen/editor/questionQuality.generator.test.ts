@@ -135,3 +135,13 @@ test("artwork requires exactly the existing question image slot", () => {
     false,
   );
 });
+
+
+test("prepared imported pixel stage is reusable until its stored identity changes", () => {
+  const imported = draft([media("pixel_stage_2_image", 5), media("pixel_original_image", 3)]);
+  imported.templateId = "pixelbild";
+  imported.templateConfig.preparedBingoMedia = [{ slotKey: "pixel_stage_2_image", mediaId: 5 }];
+  assert.equal(evaluateQuestionQuality(imported).blockers.some(issue => issue.code.startsWith("GENERATOR_")), false);
+  imported.questionMedia[0].existingMediaId = 7;
+  assert.equal(evaluateQuestionQuality(imported).blockers.some(issue => issue.code.startsWith("GENERATOR_")), true);
+});

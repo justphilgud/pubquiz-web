@@ -33,6 +33,7 @@ export const enQuestionEditorMessages = {
     multipleChoice: { name: "Multiple choice", description: "Closed question with four answer choices." },
     faceMorph: { name: "FaceMorph", description: "Identify two people in one combined image.", defaultQuestion: "Which two people can you see in this image?", personA: "Person A", personB: "Person B" },
     music: { name: "Music", description: "Normally played music with one answer or artist and title.", defaultQuestion: "Which song is playing? Name the artist and title.", artist: "Artist", title: "Title", mediaLabel: "Question audio", mediaHelp: "Normal audio; reverse processing is not required.", resolutionAudioHelp: "Optional separate resolution audio. Without it, question audio is reused." },
+    video: { name: "Video", description: "Play the complete video with sound and answer the question.", defaultQuestion: "What is shown in this video?" },
     musicReverse: { name: "Music reversed", description: "Reversed music with one answer or artist and title.", defaultQuestion: "Which song is being played backwards? Name the artist and title.", artist: "Artist", title: "Title" },
     artwork: { name: "Artwork", description: "Identify the artist and title of an artwork.", defaultQuestion: "Who created this artwork and what is its title?" },
     musicEightBit: { name: "Bitcrush music", description: "Identify a song from a digitally reduced retro lo-fi version.", defaultQuestion: "Which song can you hear in this bitcrushed version?" },

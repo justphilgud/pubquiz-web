@@ -19,6 +19,7 @@ const openSpecialTemplateIds = [
   questionTemplateIds.faceMorph,
   questionTemplateIds.artwork,
   questionTemplateIds.music,
+  questionTemplateIds.video,
   questionTemplateIds.musicReverse,
   questionTemplateIds.musicEightBit,
   questionTemplateIds.pixelImage,

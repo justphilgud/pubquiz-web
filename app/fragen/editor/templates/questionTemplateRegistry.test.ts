@@ -248,3 +248,12 @@ test("meme migration declares assignment configuration and idempotent master dat
   assert.match(memeMigration, /'meme_beschriften'/);
   assert.match(seedSource, /code: "meme_beschriften"/);
 });
+
+
+test("video is a selectable open question with a required manual video upload", () => {
+  const template = findQuestionTemplate(questionTemplates, questionTemplateIds.video);
+  assert.ok(template);
+  assert.equal(template.selectable, true);
+  assert.equal(template.answerMode, "OPEN_TEXT");
+  assert.deepEqual(template.mediaSlots.map(slot => [slot.key, slot.required, slot.allowedMediaType, slot.manualUploadAllowed]), [["question_video", true, "VIDEO", true]]);
+});

@@ -269,7 +269,7 @@ export function SynchronizedMedia({
     if (!target) return;
     try {
       await target.play();
-      if (target !== mediaRef.current || playbackIntentRef.current !== "play") { target.pause(); return; }
+      if (target !== mediaRef.current || (playbackIntentRef.current !== "play" && playbackIntentRef.current !== "replay")) { target.pause(); return; }
       setPlaybackBlocked(false);
     } catch {
       if (target !== mediaRef.current) return;
@@ -297,9 +297,10 @@ export function SynchronizedMedia({
     // not overwrite the saved position; restore before issuing the real command.
     if (persistResume && Number.isFinite(media.duration) && media.duration > 0) updateProgress(media);
 
-    if (command === "play") {
+    if (command === "play" || command === "replay") {
+      if (command === "replay") media.currentTime = 0;
       const saved = readResume() as { duration?: number } | null;
-      if (persistResume && saved && typeof saved.duration === "number" &&
+      if (command !== "replay" && persistResume && saved && typeof saved.duration === "number" &&
         resumePosition(saved, saved.duration) === saved.duration) {
         media.pause();
         return;
@@ -309,7 +310,7 @@ export function SynchronizedMedia({
         .play()
         .then(() => {
           if (cancelled) {
-            if (media !== mediaRef.current || playbackIntentRef.current !== "play") media.pause();
+            if (media !== mediaRef.current || (playbackIntentRef.current !== "play" && playbackIntentRef.current !== "replay")) media.pause();
           } else setPlaybackBlocked(false);
         })
         .catch(() => {
@@ -380,7 +381,7 @@ export function SynchronizedMedia({
         </output>
       )}
       {failedSource === src && <p role="status" className="presentation-media-error">Medium konnte nicht geladen werden. Bitte Datei und Verbindung prüfen.</p>}
-      {allowPublicActivation && playbackBlocked && command === "play" && failedSource !== src && renderMode === "PRESENTATION" && (
+      {allowPublicActivation && playbackBlocked && (command === "play" || command === "replay") && failedSource !== src && renderMode === "PRESENTATION" && (
         <button
           type="button"
           onClick={() => void play()}
@@ -475,7 +476,7 @@ function isAudio(datei: string) {
 }
 
 function isVideo(datei: string) {
-  return /\.(mp4|webm|mov)$/i.test(datei);
+  return /\.(mp4|webm|mov)(?:[?#].*)?$/i.test(datei);
 }
 
 function toStorybookMedium(medium: Medium | undefined): StorybookPresentationMedium | null {
@@ -721,6 +722,21 @@ function renderFrageSlide(slide: Extract<Slide, { typ: "frage" }>) {
     ? pixelState?.effectivePixelStage ?? Math.min(pixelRevealMedia.length, Math.max(1, templateRevealCount))
     : null;
   const questionMedia = frage.templateId === "pixelbild" ? currentSlideMedia : frage.medien;
+  if (frage.templateId === questionTemplateIds.video) {
+    const video = questionMedia.find(medium => isVideo(medium.datei));
+    return <div data-presentation-layout="MEDIA_FOCUS" data-question-template={frage.templateId} className="flex h-full min-h-0 flex-col items-center gap-3">
+      <h2 className="shrink-0 text-center text-3xl font-bold leading-tight">{frage.frage}</h2>
+      <div className="relative min-h-0 w-full flex-1">
+        {video ? <div className="relative flex h-full w-full items-center justify-center">
+          <SynchronizedMedia key={frage.quiz_fragen_id + ":" + video.medien_id} kind="video" src={getMediumUrl(video.datei)}
+            className="h-full w-full object-contain" command={mediaOverlayActive ? null : playbackCommand}
+            commandId={playbackCommandId} renderMode={renderMode}
+            activationClassName="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-xl bg-black/80 px-5 py-4 text-white"/>
+        </div> : <PresentationMediaFallback kind="IMAGE" />}
+      </div>
+    </div>;
+  }
+
   if (templateData?.kind === "PAIRS") return <PairsSlide question={frage.frage} data={templateData} reveal={false} />;
   if (templateData?.kind === "FACTS") {
     return <FactsPresentation question={frage.frage} facts={templateData.facts} options={hatAntwortmoeglichkeiten

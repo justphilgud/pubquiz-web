@@ -19,7 +19,7 @@ export function specialPrompt(entry:MatchingEntry):string {
 export function specialEntryError(entry:MatchingEntry):string|null {
   if(!entry.keepNumber&&entry.presentation.kind==='SPEECH')return entry.answerType&&!['SONG','FILM'].includes(entry.answerType)?'Vorlesen: Songtitel oder Filmtitel wählen.':null;
   if(entry.keepNumber||entry.presentation.kind!=='MEDIA'||!entry.presentation.source)return 'Ein Rätselmedium und ein Kartenbegriff sind erforderlich.';
-  if(entry.presentation.source.kind==='VIDEO')return 'Sonderbingo verwendet Audioaufnahmen oder Bilder.';
+  if(entry.presentation.source.kind==='VIDEO')return entry.presentation.source.variant==='question_video'?null:'Bitte ein Video aus dem Video-Slot wählen.';
   const variant=entry.presentation.source.variant,kind=entry.presentation.source.kind;
   if(entry.answerType){
     if(['music_original_audio','music_reverse_audio'].includes(variant)&&!['ARTIST','SONG'].includes(entry.answerType))return 'Musik vorwärts/rückwärts: Künstler/Band oder Songtitel ausdrücklich auswählen.';
