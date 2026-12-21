@@ -79,6 +79,7 @@ test('actual video Quiz and Special Bingo renderers and Excel import UI',{timeou
   await until('!document.querySelector("video")&&window.oldVideo.paused');
   await evaluate('window.showBingo()');
   await until('!!document.querySelector("[aria-label=\\"Video für diese Präsentation aktivieren\\"]")');
+  assert.equal(await evaluate('document.querySelector("header strong").textContent'),'Film und Musik');
   await shot('video-bingo-aktivierung');
   await evaluate('document.querySelector("[aria-label=\\"Video für diese Präsentation aktivieren\\"]").click()');
   await until('!!document.querySelector("video")&&!document.querySelector("video").paused&&document.querySelector("video").currentTime>.15');
