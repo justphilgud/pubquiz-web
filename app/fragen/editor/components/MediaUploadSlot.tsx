@@ -92,6 +92,7 @@ export function MediaUploadSlot({
   const [isOpen, setIsOpen] = useState(Boolean(media) || !collapsedLabel);
   const [uploadState, setUploadState] = useState<UploadState>({ status: "IDLE" });
   const rule = questionMediaRules[mediaType];
+  const fileFormats = mediaType === "VIDEO" ? messages.media.videoFormats : messages.media.audioFormats;
   const visibleMedia =
     media?.operation !== "REMOVE" && media?.url && media.mediaType
       ? media
@@ -312,7 +313,7 @@ export function MediaUploadSlot({
                   <FileUpload
                     compact={compact}
                     label={visibleMedia ? messages.media.replace : messages.media.choose}
-                    description={`${messages.media.audioFormats} · ${formatMessage(messages.media.maximum, { size: rule.sizeLabel })}`}
+                    description={`${fileFormats} · ${formatMessage(messages.media.maximum, { size: rule.sizeLabel })}`}
                     accept={rule.accept}
                     disabled={uploadState.status === "UPLOADING"}
                     className={compact ? "min-w-40 flex-1" : "w-full"}

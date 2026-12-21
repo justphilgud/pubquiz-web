@@ -103,7 +103,7 @@ export const deQuestionEditorMessages = {
   mediaSlots: {
     questionImage: { label: "Bild zur Frage", help: "Optionales Bild zur allgemeinen Frage." },
     questionAudio: { label: "Audio zur Frage", help: "Optionale Audiodatei zur allgemeinen Frage." },
-    questionVideo: { label: "Video zur Frage", help: "Optionale Videodatei zur allgemeinen Frage." },
+    questionVideo: { label: "Video zur Frage", help: "Videodatei mit Ton zur Frage." },
     factsPersonSolutionImage: { label: "Lösungsbild", help: "Optional. Das Bild wird erst bei der Auflösung gezeigt." },
     answerImage: { label: "Antwortbild", help: "Optionales Bild zu dieser Antwort." },
     faceMorphResult: { label: "FaceMorph-Bild", help: "Lade das fertig erstellte FaceMorph als JPEG, PNG oder WebP hoch." },
@@ -226,7 +226,7 @@ export const deQuestionEditorMessages = {
     transferError: "Die Datei konnte nicht übertragen werden. Das bisherige Medium und deine Eingaben bleiben erhalten.",
     blockedTitle: "Medium kann hier nicht bearbeitet werden.", blockedRetained: "Beim Speichern bleiben vorhandene Medien unverändert.",
     incompatible: "Das vorhandene Medium hat nicht den erforderlichen Typ.", removalPending: "Wird beim Speichern entfernt.", undoRemove: "Entfernen rückgängig machen",
-    replace: "Medium ersetzen", choose: "Datei auswählen", chooseImage: "Bild auswählen", takePhoto: "Foto aufnehmen", imageFormats: "JPEG, PNG oder WebP", audioFormats: "MP3, WAV oder OGG", maximum: "maximal {size}", uploading: "Upload läuft …", playbackError: "Die Audiodatei konnte nicht geladen werden.",
+    replace: "Medium ersetzen", choose: "Datei auswählen", chooseImage: "Bild auswählen", takePhoto: "Foto aufnehmen", imageFormats: "JPEG, PNG oder WebP", audioFormats: "MP3, WAV oder OGG", videoFormats: "MP4 oder WebM", maximum: "maximal {size}", uploading: "Upload läuft …", playbackError: "Die Audiodatei konnte nicht geladen werden.",
     invalidExtension: "Dieses Dateiformat wird nicht unterstützt. Erlaubt: {extensions}.", invalidMime: "Der gemeldete Dateityp wird nicht unterstützt.", tooLarge: "Die Datei darf höchstens {size} groß sein.",
     blockedReasons: {
       MULTIPLE_QUESTION_MEDIA: "Diese Frage besitzt {count} Fragenmedien. Der MVP unterstützt genau ein Medium.",

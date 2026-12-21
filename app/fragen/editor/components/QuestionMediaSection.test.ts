@@ -3,6 +3,10 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
+import { loadQuestionEditorMessages } from "@/app/i18n/questionEditorMessages";
+import { localizeQuestionTemplates } from "../templates/questionTemplates";
+import { QuestionEditorMessagesProvider } from "./QuestionEditorMessagesProvider";
+import { QuestionMediaSlot } from "./QuestionMediaSlot";
 import { deQuestionEditorMessages } from "@/app/i18n/messages/de/questionEditor";
 import { AudioPlayer, MediaPreview } from "@/components/ui";
 import { getQuestionMediaSummary, hasQuestionMediaProblem } from "./QuestionMediaSection";
@@ -161,4 +165,29 @@ test("audio load failures stay local to the player and expose an alert", () => {
   assert.match(audioPlayer, /onError=\{\(\) => setHasError\(true\)\}/);
   assert.match(audioPlayer, /hasError && \([\s\S]*role="alert"/);
   assert.match(audioPlayer, /onClick=\{\(event\) => event\.stopPropagation\(\)\}/);
+});
+
+test("the required video slot displays the video formats and size in both languages", () => {
+  const TestMessageProvider = QuestionEditorMessagesProvider as React.ComponentType<
+    Omit<React.ComponentProps<typeof QuestionEditorMessagesProvider>, "children">
+  >;
+  for (const locale of ["de", "en"] as const) {
+    const messages = loadQuestionEditorMessages(locale);
+    const templates = localizeQuestionTemplates(messages);
+    const slot = templates.find(template => template.id === "video")?.mediaSlots[0];
+    assert.ok(slot?.required);
+    assert.equal(slot.allowedMediaType, "VIDEO");
+    const markup = renderToStaticMarkup(React.createElement(
+      TestMessageProvider,
+      { locale, messages },
+      React.createElement(QuestionMediaSlot, {
+        slot, media: null, questionId: null, templateId: "video", pathnamePrefix: "dev", onChange: () => {},
+      }),
+    ));
+    assert.ok(markup.includes(messages.media.videoFormats));
+    assert.ok(markup.includes("100 MB"));
+    assert.ok(markup.includes(messages.mediaSlots.questionVideo.help));
+    assert.doesNotMatch(markup, /MP3|Optionale Videodatei|Optional video/);
+    assert.match(markup, /accept="\.mp4,\.webm,video\/mp4,video\/webm"/);
+  }
 });
