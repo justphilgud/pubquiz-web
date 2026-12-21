@@ -13,7 +13,7 @@ type RegistryId = (typeof T)[keyof typeof T];
 /** Exhaustive: a new registry template must receive a deliberate planning policy. */
 export const BALANCE_TEMPLATE_GROUPS = {
   [T.standard]: "open", [T.multipleChoice]: "closed",
-  [T.music]: "audio", [T.musicReverse]: "audio", [T.musicEightBit]: "audio", [T.translationReadAloud]: "audio",
+  [T.video]: "image", [T.music]: "audio", [T.musicReverse]: "audio", [T.musicEightBit]: "audio", [T.translationReadAloud]: "audio",
   [T.factsPerson]: "facts", [T.factsYear]: "facts", [T.factsCountry]: "facts", [T.factsText]: "facts",
   [T.faceMorph]: "image", [T.pixelImage]: "image", [T.artwork]: "image",
   [T.anagram]: "creative", [T.memeCaption]: "creative", [T.googleReviews]: "creative",

@@ -54,6 +54,7 @@ export const deQuestionEditorMessages = {
       defaultQuestion: "Welche beiden Personen sind auf diesem Bild zu sehen?", personA: "Person A", personB: "Person B",
       mediaLabel: "FaceMorph-Bild", mediaHelp: "Lade das fertig erstellte FaceMorph als JPEG, PNG oder WebP hoch.",
     },
+    video: { name: "Video", description: "Videodatei mit Ton vollständig wiedergeben und die Frage beantworten.", defaultQuestion: "Was ist in diesem Video zu sehen?" },
     musicReverse: {
       name: "Musik rückwärts", description: "Rückwärts abgespielte Musik mit einer Antwort oder Interpret und Titel.",
       defaultQuestion: "Welcher Song wurde hier rückwärts abgespielt? Nennt Interpret und Titel.", artist: "Interpret", title: "Titel",

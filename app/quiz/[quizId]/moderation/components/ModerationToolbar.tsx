@@ -49,6 +49,7 @@ type Props = {
   onBlockToggle: () => void | Promise<void>;
   onMediumToggle: () => void | Promise<void>;
   onAudioToggle: () => void | Promise<void>;
+  onVideoReplay?: () => void | Promise<void>;
   onAuswertungOeffnen: () => void;
   onSchaetzfrageStarten: () => void | Promise<void>;
   onSchaetzfrageLoesungZeigen: () => void | Promise<void>;
@@ -77,6 +78,7 @@ export default function ModerationToolbar({
   onBlockToggle,
   onMediumToggle,
   onAudioToggle,
+  onVideoReplay,
   onAuswertungOeffnen,
   onSchaetzfrageStarten,
   onSchaetzfrageLoesungZeigen,
@@ -135,6 +137,7 @@ export default function ModerationToolbar({
           disabled={!hatAudio}
           onClick={onAudioToggle}
         />
+        {onVideoReplay&&<IconButton icon={ArrowPathIcon} label="Video erneut starten" disabled={navigationPending} onClick={onVideoReplay}/>}
         {hatAudio && <p id={istIntroMusikSlide ? "intro-audio-activation-help" : "audio-activation-help"} className="max-w-sm text-xs text-zinc-300">Lautsprecher: Start / Pause / Fortsetzen. Nach dem Quizstart einmal im Präsentationsfenster „Präsentation starten / fortsetzen“ aktivieren. Audio spielt ausschließlich dort.</p>}
 
         <IconButton

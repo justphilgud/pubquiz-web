@@ -37,7 +37,7 @@ export async function captureMatchingMedia(reference:string,kind:MatchingSource[
  const {sanitizeMatchingMedia}=await import('./sanitizeMedia.server');
  const clean=await sanitizeMatchingMedia(bytes,mime);
  if(!clean.length||clean.length>rule.maximumSizeInBytes)throw new MatchingError('Die bereinigte Mediendatei überschreitet die erlaubte Größe.');
- return {bytes:clean,contentType:mime,sha256:sha256(clean)};
+ return {bytes:clean,contentType:mime,sha256:sha256(clean),sourceSha256:sha256(bytes),sourceBytes:bytes.length};
 }
 /** Opaque filename and explicit range support. Cached private responses must reauthorize. */
 export function matchingMediaResponse(request:Request,media:{bytes:Uint8Array;contentType:string;byteRange?:MatchingRange;invalidRangeSize?:number}){

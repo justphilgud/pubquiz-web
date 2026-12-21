@@ -331,6 +331,7 @@ immer Navigation, Folienzeit, Vorschau und vorhandene Freigabe-/Auswertungssteue
 | `fakten_frei` | Hinweise, offene oder geschlossene Variante | Gespeicherte Textlösung, akzeptierte Varianten nur an zulässiger Stelle | Freitext oder konfigurierte Auswahl |
 | `face_morph` | Nur Morph, keine Originale/Namen | Original A, Morph, Original B nebeneinander; kanonische Namen | Strukturierte Namen; Spezialvertrag Runtime und Medienprojektion |
 | `musik` | Frage und Audio; keine Metadaten als Lösung | Interpret und Titel aus Antwortfeldern, Zusatzinformation | Bestehende Interpret-/Titelfelder |
+| `video` | Frage und vollständiges Video mit Ton, Seitenverhältnis erhalten, Play/Pause/Replay | Gespeicherte Lösung, Video wird beim Phasenwechsel beendet | Freie Antwort; zentrale Mediensteuerung in der Moderation |
 | `musik_rueckwaerts` | Verarbeitetes rückwärts abgespieltes Audio | Hinterlegte Musiklösung, vorhandenes Lösungsmedium | Wie Musik; keine Änderung der Audioverarbeitung |
 | `eight_bit` | Vorhandenes 8-Bit-Medium | Hinterlegter Songtitel; zusätzliche historische Felder bleiben erhalten | Songtitelfeld; insgesamt 1 Basispunkt, bei mehreren historischen Feldern gleichmäßig verteilt; individuelle Medien erhalten |
 | `kunstwerk` | Kunstbild im spezialisierten großen Medienbereich | Gespeicherter Künstler/Titel und Alternativen | Strukturierte Antwort; eigene Typografiegrenzen bleiben |

@@ -8,7 +8,7 @@ export function currentRoundMedia(frozen:MatchingEntry,current:MatchingEntry|nul
     current.presentation.kind==='TEXT'||current.presentation.kind==='MEDIA'&&
     (!current.presentation.source||matchingEntrySources(current).some(source=>!source.assetId))||
     special&&specialEntryError(current))return frozen;
- return {...frozen,presentation:current.presentation,answerType:current.answerType,
+ return {...frozen,presentation:current.presentation,answerType:current.answerType,hintText:current.hintText??frozen.hintText,
   pixelSources:current.pixelSources,initialPixelStage:current.initialPixelStage};
 }
 

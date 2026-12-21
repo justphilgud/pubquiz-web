@@ -1333,6 +1333,17 @@ test("translated reading keeps its TTS payload invisible and renders only the st
   assert.equal((directAudioHtml.match(/<audio/g) ?? []).length, 1);
   assert.match(directAudioHtml, /translated-reading\.mp3/);
   assert.doesNotMatch(directAudioHtml, /data-speech-position/);
+  const importedSpeech = { ...translatedQuestion, templateConfig: { ...translatedQuestion.templateConfig,
+    templateData: { ...translatedQuestion.templateConfig.templateData, speechSource: "ORIGINAL" as const },
+    preparedBingoMedia: [{ slotKey: "lyrics_tts_audio" as const, mediaId: 987_654 }],
+  } };
+  const importedSlide = { ...questionSlide, frage: importedSpeech };
+  const importedHtml = renderToStaticMarkup(createElement(PresentationSlideRenderer, {
+    quiz: runtime.quiz, slide: importedSlide, slides: [importedSlide], slideIndex: 0, slideLabel: "FRAGE", theme,
+    displayState: { ...displayState, renderMode: "PRESENTATION", playbackCommand: "play", playbackCommandId: 3, mediaOverlayActive: false },
+  }));
+  assert.match(importedHtml, /translated-reading\.mp3/);
+  assert.doesNotMatch(importedHtml, /data-speech-position/);
   const speechSlide = { ...questionSlide, frage: { ...translatedQuestion, medien: [] } };
   const speechHtml = renderToStaticMarkup(createElement(PresentationSlideRenderer, {
     quiz: runtime.quiz, slide: speechSlide, slides: [speechSlide], slideIndex: 0, slideLabel: "FRAGE", theme,

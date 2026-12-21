@@ -28,8 +28,8 @@ function signature(value: string, secret: string) {
   return createHmac("sha256", secret).update("pubquiz-excel-import:").update(value).digest();
 }
 
-export function signPlan(actorId: number, digestValue: string, secret: string) {
-  const plan: Plan = { actorId, requestId: randomUUID(), digest: digestValue, expires: Date.now() + validityMs };
+export function signPlan(actorId: number, digestValue: string, secret: string, durationMs = validityMs) {
+  const plan: Plan = { actorId, requestId: randomUUID(), digest: digestValue, expires: Date.now() + durationMs };
   const payload = Buffer.from(JSON.stringify(plan)).toString("base64url");
   return `${payload}.${signature(payload, secret).toString("base64url")}`;
 }

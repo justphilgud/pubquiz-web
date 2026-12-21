@@ -192,7 +192,7 @@ export async function commandEventRun(userId:number,input:{gameId:string;runId:s
    if(!ref||!last||last.id!==command.drawId)throw Error('MEDIA_CONTEXT_CHANGED');
    const frozen=await readMatchingEntry(tx,game.id,ref,last.number);
    const {entry}=await activeRoundMedia(tx,game.id,round.id,frozen,round.status==='OPEN',!!ref.special);
-   if(await matchingNote(tx,userId,game.eventreihe_id,entry)!==command.text)throw Error('HINT_CHANGED');
+   if((entry.hintText??await matchingNote(tx,userId,game.eventreihe_id,entry))!==command.text)throw Error('HINT_CHANGED');
   }
   if(command.kind==='playback'){
    const ref=state.frozen.find(f=>f.id===round.id)?.matching,last=round.draws.at(-1);

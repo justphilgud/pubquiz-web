@@ -1,4 +1,4 @@
-import type { QuestionEditorDraft } from "./types";
+import type { GeneratorId, QuestionEditorDraft, QuestionMediaDraft, QuestionTemplateConfig } from "./types";
 import { questionTemplateDefinitions } from "./templates/questionTemplates";
 import {
   findQuestionTemplate,
@@ -123,6 +123,25 @@ function isValidDateInput(value: string) {
   );
 }
 
+/** Imported generator outputs can be reused while their persisted media identities stay intact. */
+export function hasPreparedBingoOutput(
+  generatorId: GeneratorId,
+  config: QuestionTemplateConfig,
+  media: readonly (Pick<QuestionMediaDraft, "slotKey" | "existingMediaId" | "operation" | "url"> & { blockedReasonCode?: string })[],
+) {
+  const primarySlots: Partial<Record<GeneratorId, string>> = {
+    audio_reverse: "music_reverse_audio",
+    audio_bitcrush: "music_bitcrush_audio",
+    image_pixelate: "pixel_stage_2_image",
+  };
+  const primary = primarySlots[generatorId];
+  const prepared = config.preparedBingoMedia ?? [];
+  const inputSlots = getGeneratorDefinition(generatorId)?.inputSlots ?? [];
+  return !!primary && prepared.some(item => item.slotKey === primary) &&
+    prepared.every(item => media.some(m => m.slotKey === item.slotKey && m.existingMediaId === item.mediaId && m.operation === "UNCHANGED" && m.url && !m.blockedReasonCode)) &&
+    !media.some(m => inputSlots.includes(m.slotKey) && m.operation !== "UNCHANGED");
+}
+
 export function evaluateQuestionQuality(
   draft: QuestionEditorDraft,
 ): QuestionQualityResult {
@@ -202,6 +221,10 @@ export function evaluateQuestionQuality(
       visibleMedia.find((medium) => medium.slotKey === slotKey),
     );
     const runs = (draft.generatorRuns ?? []).filter((run) => run.generatorId === generatorId);
+    if(runs.length===0 && hasPreparedBingoOutput(generatorId,draft.templateConfig,draft.questionMedia)){
+      warnings.push({code:"GENERATOR_LEGACY_OUTPUT",field:"questionMedia"});
+      continue;
+    }
     const legacyGeneratorOutput = inputMedia.every((media) => !media) &&
       outputMedia.every(Boolean) && runs.length === 0;
     const legacyPixelOutput = generatorId === "image_pixelate" &&

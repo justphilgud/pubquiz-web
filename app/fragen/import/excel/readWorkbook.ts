@@ -99,6 +99,10 @@ function rowsOf(sheet: Xml, shared: string[]) {
 }
 
 export function readTables(bytes: Buffer) {
+  return readNamedTables(bytes, headers, { Fragen: maxQuestions, Antworten: maxDetailRows, Paare: maxDetailRows }) as { tables: Map<Sheet, Table>; errors: Issue[] };
+}
+
+export function readNamedTables<S extends string>(bytes: Buffer, columnsBySheet: Readonly<Record<S, readonly string[]>>, limits: Readonly<Record<S, number>>, rejectUnknownSheets = false) {
   const read = readWorkbookArchive(bytes);
   const contentTypes = object(xml(read("[Content_Types].xml")).Types);
   const overrides = objects(contentTypes.Override).filter(entry => entry["@_PartName"] === "/xl/workbook.xml");
@@ -114,10 +118,13 @@ export function readTables(bytes: Buffer) {
   const sharedPath = relationships.find(link => string(link["@_Type"]).endsWith("/sharedStrings"));
   const sharedXml = sharedPath ? read(workbookPart(sharedPath)) : undefined;
   const shared = sharedXml ? objects(object(xml(sharedXml).sst).si).map(richText) : [];
-  const tables = new Map<Sheet, Table>();
-  const errors: Issue[] = [];
-
-  for (const sheet of Object.keys(headers) as Sheet[]) {
+  const tables = new Map<S, Table>();
+  const errors: Array<{sheet:string;row?:number;field:string;message:string}> = [];
+  if (rejectUnknownSheets) for (const sheet of sheets) {
+    const name=string(sheet["@_name"]);
+    if (name!=="Anleitung"&&!Object.hasOwn(columnsBySheet,name)) errors.push({sheet:name,field:"Tabellenblatt",message:"Unbekannter Template-Typ."});
+  }
+  for (const sheet of Object.keys(columnsBySheet) as S[]) {
     const entries = sheets.filter(item => item["@_name"] === sheet);
     const link = entries.length === 1
       ? relationships.find(item => item["@_Id"] === entries[0]["@_id"] && string(item["@_Type"]).endsWith("/worksheet"))
@@ -133,7 +140,7 @@ export function readTables(bytes: Buffer) {
     const rows = rowsOf(document, shared);
     const header = rows[0]?.number === 1 ? rows.shift() : undefined;
     const columns = new Map<string, number>();
-    const expected: readonly string[] = headers[sheet];
+    const expected: readonly string[] = columnsBySheet[sheet];
     for (const [column, cell] of header?.cells ?? []) {
       if (cell.error || !expected.includes(cell.value.trim()) || columns.has(cell.value.trim())) {
         errors.push({ sheet, row: 1, field: cell.value.slice(0, 80) || `Spalte ${column}`,
@@ -145,8 +152,8 @@ export function readTables(bytes: Buffer) {
     for (const field of expected) {
       if (!columns.has(field)) errors.push({ sheet, row: 1, field, message: "Diese Spaltenüberschrift fehlt." });
     }
-    if (rows.length > (sheet === "Fragen" ? maxQuestions : maxDetailRows)) {
-      errors.push({ sheet, field: "Zeilen", message: `Maximal ${sheet === "Fragen" ? maxQuestions : maxDetailRows} befüllte Zeilen sind zulässig.` });
+    if (rows.length > limits[sheet]) {
+      errors.push({ sheet, field: "Zeilen", message: `Maximal ${limits[sheet]} befüllte Zeilen sind zulässig.` });
     }
     tables.set(sheet, { columns, rows });
   }

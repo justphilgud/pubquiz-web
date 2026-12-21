@@ -597,7 +597,7 @@ export async function setMediumOverlayAktiv(data: {
 export async function setAudioAktion(data: {
   quizId: number;
   lifecycleRevision?: number;
-  aktion: "play" | "pause" | "stop";
+  aktion: "play" | "pause" | "stop" | "replay";
 }) {
   await requireQuizLiveController(data.quizId);
   await mutatePresentationStatus(data.quizId, data.lifecycleRevision, {

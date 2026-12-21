@@ -3,6 +3,7 @@ import {parseSpecialBingo,type SpecialBingo} from './specialBingo';
 /** Matching is preparation content; the AP1 draw pool remains 1–75. */
 export type MatchingSource = { questionId: number; revision: string; mediaId: number; variant: string; kind: 'AUDIO' | 'IMAGE' | 'VIDEO'; assetId?: string };
 export type MatchingEntry = {
+  hintText?: string;
   initialPixelStage?:1|2|3;
   pixelSources?:MatchingSource[];
   /** Editorial reference only; never a playable source or an invented asset. */
@@ -55,7 +56,8 @@ export function parseMatchingSet(value: unknown): MatchingSet {
   if (!object(value) || !exact(value,'version,name,publication,entries'+(Object.hasOwn(value,'special')?',special':'')) || value.version !== 2 || typeof value.name !== 'string' || !value.name.trim() || value.name.trim().length > 80 || !['DIRECT','APPROVAL','HIDDEN'].includes(String(value.publication)) || !Array.isArray(value.entries) || value.entries.length !== 90) throw new MatchingError('Der Zuordnungssatz benötigt einen Namen und 90 eindeutige Kugelnummern. Gespielt werden weiterhin nur 1–75.');
   const numbers = new Set<number>();
   const entries = value.entries.map((v): MatchingEntry => {
-    if (!object(v) || !exact(v,'number,text,keepNumber,sameText,presentation,answerKey'+(Object.hasOwn(v,'initialPixelStage')?',initialPixelStage':'')+(Object.hasOwn(v,'pixelSources')?',pixelSources':'')+(Object.hasOwn(v,'answerType')?',answerType':'')+(Object.hasOwn(v,'plannedQuestion')?',plannedQuestion':'')) || v.answerType!==undefined&&!['ARTIST','SONG','PERSON','FILM'].includes(String(v.answerType)) || !Number.isInteger(v.number) || Number(v.number)<1 || Number(v.number)>90 || numbers.has(Number(v.number)) || typeof v.keepNumber !== 'boolean' || typeof v.sameText !== 'boolean' || typeof v.answerKey !== 'string' || v.answerKey.length>120 || !object(v.presentation)) throw new MatchingError('Jede Kugelnummer von 1 bis 90 muss genau einmal vorkommen.');
+    if (!object(v) || !exact(v,'number,text,keepNumber,sameText,presentation,answerKey'+(Object.hasOwn(v,'hintText')?',hintText':'')+(Object.hasOwn(v,'initialPixelStage')?',initialPixelStage':'')+(Object.hasOwn(v,'pixelSources')?',pixelSources':'')+(Object.hasOwn(v,'answerType')?',answerType':'')+(Object.hasOwn(v,'plannedQuestion')?',plannedQuestion':'')) || v.answerType!==undefined&&!['ARTIST','SONG','PERSON','FILM'].includes(String(v.answerType)) || !Number.isInteger(v.number) || Number(v.number)<1 || Number(v.number)>90 || numbers.has(Number(v.number)) || typeof v.keepNumber !== 'boolean' || typeof v.sameText !== 'boolean' || typeof v.answerKey !== 'string' || v.answerKey.length>120 || !object(v.presentation)) throw new MatchingError('Jede Kugelnummer von 1 bis 90 muss genau einmal vorkommen.');
+    if(Object.hasOwn(v,'hintText')&&(typeof v.hintText!=='string'||v.hintText.length>1000||/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(v.hintText)))throw new MatchingError('Hinweistext ist ungültig.');
     const n=Number(v.number); numbers.add(n);
     let presentation: MatchingEntry['presentation'];
     if(v.presentation.kind==='TEXT' && exact(v.presentation,'kind,text')) presentation={kind:'TEXT',text:checkedText(v.presentation.text,n,!v.keepNumber)};
@@ -71,7 +73,7 @@ export function parseMatchingSet(value: unknown): MatchingSet {
     if(Object.hasOwn(v,'initialPixelStage')&&![1,2,3].includes(Number(v.initialPixelStage))||Object.hasOwn(v,'initialPixelStage')&&typeof v.initialPixelStage!=='number')throw new MatchingError(`Kugel ${n}: Pixelstufe muss 1, 2 oder 3 sein.`);
     const pixelSources=Object.hasOwn(v,'pixelSources')?parsePixelSources(v.pixelSources,presentation):undefined;
     if(v.initialPixelStage!==undefined&&(presentation.kind!=='MEDIA'||!presentation.source?.variant.startsWith('pixel_')))throw new MatchingError(`Kugel ${n}: Pixelstufe benötigt eine Pixelaufgabe.`);
-    return {number:n,text:checkedText(v.text,n,!v.keepNumber && !v.sameText),keepNumber:v.keepNumber,sameText:v.sameText,presentation,answerKey:v.answerKey,...(pixelSources?{pixelSources}:{}),...(v.initialPixelStage!==undefined?{initialPixelStage:v.initialPixelStage as 1|2|3}:{}),...(plannedQuestion?{plannedQuestion}:{}),...(v.answerType?{answerType:v.answerType as MatchingEntry['answerType']}:{})};
+    return {number:n,...(typeof v.hintText==='string'?{hintText:v.hintText.trim()}:{}),text:checkedText(v.text,n,!v.keepNumber && !v.sameText),keepNumber:v.keepNumber,sameText:v.sameText,presentation,answerKey:v.answerKey,...(pixelSources?{pixelSources}:{}),...(v.initialPixelStage!==undefined?{initialPixelStage:v.initialPixelStage as 1|2|3}:{}),...(plannedQuestion?{plannedQuestion}:{}),...(v.answerType?{answerType:v.answerType as MatchingEntry['answerType']}:{})};
   }).sort((a,b)=>a.number-b.number);
   const errors=matchingErrors(entries); if(errors.size) { const [n,message]=errors.entries().next().value!; throw new MatchingError(`Kugel ${n}: ${message}`); }
   return {version:2,name:value.name.trim(),publication:value.publication as MatchingSet['publication'],entries,...(value.special!==undefined?{special:parseSpecialBingo(value.special)}:{})};

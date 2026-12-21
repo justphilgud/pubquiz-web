@@ -1,0 +1,105 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {execFileSync} from 'node:child_process';
+import {createHash} from 'node:crypto';
+import {readFileSync} from 'node:fs';
+import {createRequire} from 'node:module';
+import {build} from 'esbuild';
+import {Client} from 'pg';
+import * as XLSX from 'xlsx';
+import {headers} from '@/app/bingo/import/model';
+import {PrismaPg} from '@prisma/adapter-pg';
+import {PrismaClient,Prisma} from '@/app/generated/prisma/client';
+import {writeBingoWorkbook,parseBingoWorkbook} from '@/app/bingo/import/workbook';
+import type {FileDescriptor,UploadGrant} from '@/app/bingo/import/model';
+
+const base=process.env.BINGO_PREPARATION_TEST_DATABASE_URL;
+test('real PostgreSQL bingo workbook import: 75 questions, atomic assets and matching, rollback and idempotent retry',{skip:!base,timeout:180000},async()=>{
+ const url=new URL(base!);assert.ok(['127.0.0.1','localhost'].includes(url.hostname),'local test database only');
+ const name=`bingo_excel_${process.pid}_${Date.now()}`,control=new Client({connectionString:url.toString()});await control.connect();
+ await control.query(`CREATE DATABASE ${name}`);url.pathname='/'+name;
+ const sql=new Client({connectionString:url.toString()}),db=new PrismaClient({adapter:new PrismaPg({connectionString:url.toString()})});await sql.connect();
+ try{
+  const ddl=execFileSync(process.execPath,['node_modules/prisma/build/index.js','migrate','diff','--from-empty','--to-schema','prisma/schema.prisma','--script'],{encoding:'utf8',env:{...process.env,DATABASE_URL:url.toString()},maxBuffer:10_000_000});
+  await sql.query('SET search_path TO pubquiz,public;'+ddl.slice(ddl.indexOf('-- CreateSchema')));
+  await sql.query(`INSERT INTO pubquiz.users(id,name,email,password_hash,role,updated_at) VALUES(1,'QA Admin','qa-import@example.invalid','not-a-login-hash','USER',now()),(2,'Restricted','qa-no@example.invalid','not-a-login-hash','USER',now());
+    INSERT INTO pubquiz.benutzer_rollenzuweisungen(benutzer_id,rolle,scope_typ,eventreihe_id) VALUES(1,'ADMIN','GLOBAL',NULL);
+    INSERT INTO pubquiz.eventreihen(eventreihe_id,name,slug) VALUES(10,'Import QA','import-qa');
+    INSERT INTO pubquiz.eventarten(kennung,name) VALUES('BINGO','Bingo'),('QUIZ','Quiz');
+    INSERT INTO pubquiz.eventreihe_eventarten(eventreihe_id,eventart,ist_freigeschaltet) VALUES(10,'BINGO',true),(10,'QUIZ',true);
+    INSERT INTO pubquiz.antworttyp(antworttyp) VALUES('Standard');
+    INSERT INTO pubquiz.medientyp(medientyp) VALUES('Audio'),('Bild'),('Video');
+    INSERT INTO pubquiz.frage_vorlagen(code,name,slide_typ) SELECT t,t,'test' FROM unnest(ARRAY['musik','musik_rueckwaerts','eight_bit','pixelbild','uebersetzt_vorgelesen']) t;`);
+  const seed=readFileSync('prisma/migrations/20261221100000_add_video_question_template/migration.sql','utf8');await sql.query(seed);await sql.query(seed);
+  assert.equal(await db.frage_vorlagen.count({where:{code:'video'}}),1);
+  const game=await db.game_drafts.create({data:{eventart:'BINGO',eventreihe_id:10,titel:'Import QA'}});
+  await db.bingo_preparations.create({data:{game_id:game.id}});
+  const round=await db.bingo_rounds.create({data:{game_id:game.id,position:1,label:'Themenbingo QA'}});
+  const baselineQuestion=await db.fragen.create({data:{frage:'Vorhandene Frage'}});
+  const target={gameId:game.id,roundId:round.id,global:true};
+  const items=Array.from({length:75},(_,i)=>{const n=i+1,kind=n<=45?'AUDIO':n<=60?'IMAGE':'VIDEO',type=n<=45?'audio/mpeg':n<=60?'image/png':'video/mp4',bytes=Buffer.from('synthetic-content-'+n);return {file:{id:String(n),name:String(n).padStart(3,'0')+(n<=45?'.mp3':n<=60?'.png':'.mp4'),size:bytes.length,type,sha256:createHash('sha256').update(bytes).digest('hex')} satisfies FileDescriptor,bytes,kind};});
+  const fixtureFiles=new Map<string,typeof items[number]>();
+  const mocks:Record<string,string>={'server-only':'','@/app/lib/prisma':'export const prisma=globalThis.fixture;',
+   '@/app/generated/prisma/client':'export const Prisma=globalThis.prismaValue;',
+   '@/app/fragen/editor/mediaUploadEnvironment':'export const getMediaVerificationServerConfig=()=>({environmentPrefix:"dev",blobAuthentication:{}});export const getMediaUploadEnvironmentPrefix=()=>"dev";',
+   '@vercel/blob':'export const head=(url)=>globalThis.fixtureHead(url);',
+   '../matching/media.server':'export const captureMatchingMedia=(url,kind)=>globalThis.fixtureCapture(url,kind);'};
+  const bundle=await build({stdin:{contents:'export {previewBingoImport,confirmBingoImport} from "./app/bingo/import/service.server";',resolveDir:process.cwd()},bundle:true,platform:'node',format:'cjs',write:false,packages:'external',plugins:[{name:'isolated-boundaries',setup(b){b.onResolve({filter:/.*/},({path})=>Object.hasOwn(mocks,path)?{path,namespace:'fixture'}:undefined);b.onLoad({filter:/.*/,namespace:'fixture'},({path})=>({contents:mocks[path]}));}}]});
+  const runtime={exports:{}};
+  const sandboxGlobal={fixture:db,prismaValue:Prisma,fixtureHead:(url:string)=>{const item=fixtureFiles.get(url)!;const pathname=new URL(url).pathname.slice(1);return {pathname,url,size:item.bytes.length,contentType:item.file.type};},fixtureCapture:(url:string,kind:string)=>{const item=fixtureFiles.get(url)!;assert.equal(kind,item.kind);return {bytes:item.bytes,contentType:item.file.type,sha256:item.file.sha256,sourceSha256:item.file.sha256,sourceBytes:item.bytes.length};}};
+  const fixtureProcess={...process,env:{...process.env,AUTH_SECRET:'isolated-bingo-test-secret'}};
+  const {runInNewContext}=await import('node:vm');
+  runInNewContext(bundle.outputFiles[0].text,{module:runtime,exports:runtime.exports,require:createRequire(import.meta.url),process:fixtureProcess,Buffer,URL,URLSearchParams,structuredClone,TextEncoder,TextDecoder,console,setTimeout,clearTimeout,...sandboxGlobal});
+  const api=runtime.exports as typeof import('@/app/bingo/import/service.server');
+  const bytes=writeBingoWorkbook(true),files=items.map(x=>x.file);
+  const denied=await api.previewBingoImport(2,target,bytes,files).catch(()=>null);assert.ok(!denied?.token);
+  const preview=await api.previewBingoImport(1,target,bytes,files);assert.ok(preview.token,JSON.stringify(preview.errors));assert.equal(preview.rows.length,75);
+  const uploads=preview.grants!.map((grant:UploadGrant)=>{const url='https://test.public.blob.vercel-storage.com/'+grant.pathname;fixtureFiles.set(url,items.find(i=>i.file.id===grant.id)!);return {id:grant.id,url};});
+  const confirm=()=>api.confirmBingoImport(1,target,bytes,files,preview.token!,uploads);
+  assert.equal((await api.confirmBingoImport(1,target,bytes,files,preview.token!,uploads.slice(1))).ok,false);
+  assert.equal(await db.fragen.count(),1);
+  await sql.query(`CREATE FUNCTION pubquiz.reject_bingo_test() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN IF NEW.antwort='Beispiel 075' THEN RAISE EXCEPTION 'fixture failure'; END IF; RETURN NEW; END $$; CREATE TRIGGER reject_bingo_test BEFORE INSERT ON pubquiz.antworten FOR EACH ROW EXECUTE FUNCTION pubquiz.reject_bingo_test()`);
+  assert.equal((await confirm()).ok,false);
+  assert.equal(await db.fragen.count(),1);assert.equal(await db.medien.count(),0);assert.equal(await db.bingo_matching_assets.count(),0);assert.equal(await db.bingo_term_sets.count(),0);
+  await sql.query('DROP TRIGGER reject_bingo_test ON pubquiz.antworten');
+  const [first,second]=await Promise.all([confirm(),confirm()]);assert.ok(first.ok,JSON.stringify(first));assert.deepEqual(JSON.parse(JSON.stringify(second)),JSON.parse(JSON.stringify(first)));assert.deepEqual(JSON.parse(JSON.stringify(await confirm())),JSON.parse(JSON.stringify(first)));
+  assert.equal(await db.fragen.count(),76);assert.equal(await db.medien.count(),75);assert.equal(await db.bingo_matching_assets.count(),75);assert.equal(await db.bingo_term_sets.count(),1);
+  const saved=await db.bingo_rounds.findUniqueOrThrow({where:{id:round.id}}),config=saved.term_snapshot as {entries:{number:number;text:string;presentation:{source?:{assetId:string}}}[]};
+  assert.equal(config.entries.filter(e=>e.number<=75&&e.presentation.source?.assetId).length,75);
+  assert.equal(config.entries.find(e=>e.number===61)?.text,'Beispiel 061');
+  assert.equal((await db.fragen.findUniqueOrThrow({where:{fragen_id:baselineQuestion.fragen_id}})).frage,'Vorhandene Frage');
+  assert.equal(await db.bingo_live_runs.count(),0);assert.equal(await db.bingo_cards.count(),0);
+  assert.ok(!(await api.previewBingoImport(1,target,bytes,files)).token);
+  // The next round may mix all templates, include prepared auxiliary media and use series scope.
+  const next=await db.bingo_rounds.create({data:{game_id:game.id,position:2,label:'Mixed QA'}});
+  const nextTarget={gameId:game.id,roundId:next.id,global:false};
+  const mixedBook=XLSX.read(bytes,{type:'buffer'});
+  const replaceRows=(name:string,rows:unknown[][])=>{mixedBook.Sheets[name]=XLSX.utils.aoa_to_sheet(rows);};
+  const forward=XLSX.utils.sheet_to_json<unknown[]>(mixedBook.Sheets['Musik vorwärts'],{header:1,blankrows:false});
+  const pixel=XLSX.utils.sheet_to_json<unknown[]>(mixedBook.Sheets['Pixelgrafik'],{header:1,blankrows:false});
+  replaceRows('Musik vorwärts',[forward[0],...forward.slice(4)]);
+  replaceRows('Pixelgrafik',[pixel[0],...pixel.slice(2)]);
+  const category=await db.fragenkategorie.create({data:{kategorie:'QA Kategorie',status:'ACTIVE'}});
+  replaceRows('Erklärung',[[...headers],['1','Beispiel 001','Ein Filmrätsel','Beispiel 001','Filmtitel','QA Kategorie','Ein Hinweis','Nur Moderation'],['2','Beispiel 002','Ein Liedrätsel','Beispiel 002','Songtitel','','','']]);
+  replaceRows('Audio',[[...headers],['3','Beispiel 003','','Beispiel 003','Interpret','','','']]);
+  replaceRows('Bild',[[...headers],['46','Beispiel 046','','Beispiel 046','Person oder Figur','','','']]);
+  const extra={...items[46],file:{...items[46].file,id:'76',name:'047-stufe1.png'}};
+  const mixedItems=[...items.slice(1),extra];
+  const mixedBytes=XLSX.write(mixedBook,{type:'buffer',bookType:'xlsx'}),mixedFiles=mixedItems.map(item=>item.file);
+  const outerParsed=parseBingoWorkbook(mixedBytes,mixedFiles);assert.deepEqual(outerParsed.errors,[],JSON.stringify(outerParsed.rows.slice(0,5)));
+  const mixed=await api.previewBingoImport(1,nextTarget,mixedBytes,mixedFiles);assert.ok(mixed.token,JSON.stringify(mixed.errors));
+  const mixedUploads=mixed.grants!.map(grant=>{const url='https://test.public.blob.vercel-storage.com/'+grant.pathname;fixtureFiles.set(url,mixedItems.find(i=>i.file.id===grant.id)!);return {id:grant.id,url};});
+  const mixedResult=await api.confirmBingoImport(1,nextTarget,mixedBytes,mixedFiles,mixed.token!,mixedUploads);assert.ok(mixedResult.ok,JSON.stringify(mixedResult));
+  const storedMixed=await db.bingo_rounds.findUniqueOrThrow({where:{id:next.id}}),mixedConfig=storedMixed.term_snapshot as {entries:{number:number;hintText:string;presentation:{kind:string};pixelSources?:unknown[]}[]};
+  assert.equal(mixedConfig.entries[0].presentation.kind,'SPEECH');assert.equal(mixedConfig.entries[0].hintText,'Ein Hinweis');
+  assert.equal(mixedConfig.entries[1].presentation.kind,'MEDIA');assert.equal(mixedConfig.entries[46].pixelSources?.length,2);
+  const q=await db.fragen.findUniqueOrThrow({where:{fragen_id:mixedResult.questions[0].id},include:{eventreihen:true,fragen_kategorien:true}});
+  const preparedSpeech=await db.fragen.findUniqueOrThrow({where:{fragen_id:mixedResult.questions[1].id}});
+  const recordingConfig=preparedSpeech.template_config_json as {templateData:{speechSource:string};preparedBingoMedia:{slotKey:string;mediaId:number}[]};
+  assert.equal(recordingConfig.templateData.speechSource,'ORIGINAL');
+  assert.equal(recordingConfig.preparedBingoMedia[0].slotKey,'lyrics_tts_audio');
+  assert.equal((q.template_config_json as {templateData:{speechSource:string}}).templateData.speechSource,'ORIGINAL');
+  assert.equal(q.geltungsbereich,'EVENT_SERIES');assert.equal(q.eventreihen[0].eventreihe_id,10);assert.equal(q.fragen_kategorien[0].fragenkategorie_id,category.fragenkategorie_id);assert.equal(q.moderationsnotizen,'Nur Moderation');
+  assert.equal(await db.fragen.count(),151);assert.equal(await db.bingo_live_runs.count(),0);
+ }finally{await db.$disconnect();await sql.end();await control.query(`DROP DATABASE ${name}`);await control.end();}
+});

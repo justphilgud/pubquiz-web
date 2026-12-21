@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "kind": "NO_DELTA",
-  "baselineSha": "813451bc318c88a683405205de0a184085e644a3",
-  "migrationCount": 89,
-  "lastMigration": "20261220120000_bingo_reusable_card_sets",
-  "manifestSha256": "271328a9a70e4b9397d5523f549590e5ce6862ba4bb209c5e11a9f756445083b",
+  "kind": "BINGO_VIDEO_TEMPLATE",
+  "baselineSha": "2d8e0747c5c918c8c2cf766f2a8ff271df795662",
+  "migrationCount": 90,
+  "lastMigration": "20261221100000_add_video_question_template",
+  "manifestSha256": "18956132302cd78a13a8f9ca4ac8f4c90f67c91f7d71b8c0688bd4830b3fd6f8",
   "schemaSha256": "306b0ed6f14da62e6a5cee68ea88af640a4b26ac86506925c3a6d8ee0aa9ea6d"
 }

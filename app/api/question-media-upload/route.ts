@@ -1,4 +1,7 @@
 import {isGameId} from '@/app/games/gameDraft';
+import {importSlots} from '@/app/bingo/import/model';
+import {grantDigest} from '@/app/bingo/import/grant';
+import {verifyPlan} from '@/app/fragen/import/excel/importPlan';
 import {preparationContext} from '@/app/bingo/preparation/access.server';
 import {isAllowedBingoSlideMediaPath} from '@/app/bingo/slideMediaUpload';
 import { isAllowedQuizEventImagePath } from "@/app/quiz/quizEventImage";
@@ -43,6 +46,7 @@ import {
 } from "@/app/quiz/slideMediaUpload";
 
 type UploadContext =
+  | {target:"BINGO_IMPORT";gameId:string;roundId:string;slotKey:MediaSlotKey;mediaType:QuestionMediaType;token:string}
   | {target:"BINGO_SLIDE";gameId:string;slot:SlideMediaUploadSlot}
   | { target: "QUIZ_EVENT_IMAGE"; quizId: number }
   | { target: "EVENT_SERIES_LOGO"; eventSeriesId: number }
@@ -143,6 +147,11 @@ function parseUploadContext(clientPayload: string | null): UploadContext {
     return { target, templateId, assetRole };
   }
 
+  if(target==="BINGO_IMPORT"){
+    const gameId=Reflect.get(value,"gameId"),roundId=Reflect.get(value,"roundId"),slotKey=Reflect.get(value,"slotKey"),mediaType=Reflect.get(value,"mediaType"),token=Reflect.get(value,"token");
+    if(!isGameId(gameId)||!isGameId(roundId)||!isMediaSlotKey(slotKey)||!importSlots.has(slotKey)||getMediaSlotDefinition(slotKey).mediaType!==mediaType||typeof token!=="string")throw new Error("Bingo-Importkontext ungültig.");
+    return {target,gameId,roundId,slotKey,mediaType,token};
+  }
   if(target==="BINGO_SLIDE"){
     const gameId=Reflect.get(value,"gameId"),slot=Reflect.get(value,"slot");
     if(typeof gameId!=="string"||!isGameId(gameId)||!isSlideMediaUploadSlot(slot)||Object.keys(value).sort().join()!=="gameId,slot,target")throw new Error("Bingo-Slide-Medienkontext ist ungültig.");
@@ -263,6 +272,22 @@ export async function POST(request: Request) {
       getSignedToken: async (pathname, clientPayload) => {
         phase = "context-authorization";
         const context = parseUploadContext(clientPayload);
+        if (context.target === "BINGO_IMPORT") {
+          const userId=Number(session.user.id),secret=process.env.AUTH_SECRET||process.env.NEXTAUTH_SECRET;
+          const plan=secret?verifyPlan(context.token,userId,secret):null,definition=getMediaSlotDefinition(context.slotKey);
+          if(!plan||plan.expires<Date.now()||plan.digest!==grantDigest(context.gameId,context.roundId,pathname,context.slotKey,context.mediaType)||
+            !isAllowedQuestionMediaPathname(pathname,context.mediaType,"QUESTION",uploadConfig.environmentPrefix,context.slotKey)){
+            throw new Error("Bingo-Importupload ist nicht freigegeben.");
+          }
+          await prisma.$transaction(async tx=>{
+            await preparationContext(tx,userId,context.gameId);
+            const round=await tx.bingo_rounds.findFirst({where:{id:context.roundId,game_id:context.gameId},select:{id:true}});
+            if(!round)throw new Error("Zielrunde fehlt.");
+          });
+          const validUntil=Date.now()+10*60*1000;
+          const token=await issueSignedToken({...uploadConfig.blobAuthentication,pathname,operations:["put"],allowedContentTypes:[...definition.allowedMimeTypes],maximumSizeInBytes:definition.maxFileSizeBytes,validUntil});
+          return {token,urlOptions:{allowedContentTypes:[...definition.allowedMimeTypes],maximumSizeInBytes:definition.maxFileSizeBytes,addRandomSuffix:true,validUntil}};
+        }
         if (context.target === "QUIZ_EVENT_IMAGE") {
           await requireQuizEditor(context.quizId);
           if (!isAllowedQuizEventImagePath(pathname, uploadConfig.environmentPrefix, context.quizId)) {

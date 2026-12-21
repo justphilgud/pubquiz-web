@@ -1,6 +1,6 @@
 import { resolveQuizLifecycle, type QuizLifecycle } from "@/app/quiz/quizLifecycle";
 
-export type PresentationPlaybackCommand = "play" | "pause" | "stop" | null;
+export type PresentationPlaybackCommand = "play" | "pause" | "stop" | "replay" | null;
 
 export type PresentationLiveState = {
   serverNow?: number;
@@ -102,7 +102,7 @@ function serializeDate(value: DateValue) {
 function normalizePlaybackCommand(
   value: string | null | undefined,
 ): PresentationPlaybackCommand {
-  return value === "play" || value === "pause" || value === "stop"
+  return value === "play" || value === "pause" || value === "stop" || value === "replay"
     ? value
     : null;
 }

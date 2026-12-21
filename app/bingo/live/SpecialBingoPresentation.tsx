@@ -4,6 +4,7 @@ import {useCallback,useEffect,useRef,useState} from 'react';
 import {BingoSpeech} from './BingoSpeech';
 import {usePresentationReceipt} from './mediaReceipt';
 import DirectedAudio from './DirectedAudio';
+import {SynchronizedMedia} from '@/app/rendering/presentation/PresentationSlideRenderer';
 import {AudioTaskVisual} from './AudioTaskVisual';
 import type {AudienceView} from './repository.server';
 import type {SpecialAudience} from './specialAudience';
@@ -37,14 +38,22 @@ export default function SpecialBingoPresentation({data,connected}:{data:Audience
  },[id,active,delaySeconds,special.imageSeconds,persistentImage]);
  const showing=played==='PLAY'&&cue?.action!=='STOP';
  const command=!enabled||!showing?null:active?'play':'pause';
- return <div ref={root} className={styles.stage} data-audio-task={Boolean(audioKind)} aria-label="Sonderbingo-Rätsel">
+ return <div ref={root} className={styles.stage} data-audio-task={Boolean(audioKind)} data-video-task={media?.kind==='VIDEO'} aria-label="Sonderbingo-Rätsel">
   {media&&<div className={styles.taskMeta}>{special.column&&<strong>Spalte {special.column}</strong>}<h2>{media.prompt}</h2></div>}
   {!connected?<p role="status">Verbindung unterbrochen · Wiedergabe angehalten</p>:failure===id?<p role="alert">Rätselmedium konnte nicht geladen werden. Bitte die Moderation informieren.</p>:!media&&special.count>0?<p role="alert">Rätselmedium nicht verfügbar. Bitte die Moderation informieren.</p>:null}
   {audioKind&&<AudioTaskVisual kind={audioKind} root={root} active={active&&enabled&&showing}/>}
   {showing&&connected&&data.status!=='ENDED'&&data.phase!=='BETWEEN'&&media?.kind==='SPEECH'&&<BingoSpeech key={id} speech={media.speech} command={command} commandId={cue?.sequence??0} onEnd={finish}/>}
   {showing&&media?.kind==='AUDIO'&&<DirectedAudio key={id} src={media.url} reverse={media.reverse??false} onEnd={finish} command={command} commandId={cue?.sequence??0} context={id}/>}
   {showing&&media?.kind==='IMAGE'&&connected&&<img key={id} src={media.url} alt="Rätselbild" onError={e=>{e.currentTarget.hidden=true;setFailure(id);setPhase({id,value:'DONE'});}}/>}
-  {!audioKind&&(!media||!showing)&&failure!==id&&<p className={styles.neutral}>Bereit für das nächste Rätsel</p>}
-  {!enabled&&<button type="button" onClick={()=>setEnabled(true)}>Audio für diese Präsentation aktivieren</button>}
+  {media?.kind==='VIDEO'&&<div className={styles.videoFrame}>
+    {showing&&<div className={styles.videoPlayer} onEndedCapture={finish}>
+      <SynchronizedMedia key={id} kind="video" src={media.url} command={command} commandId={cue?.sequence??0}
+        renderMode="PRESENTATION" resumePolicy="observed" resumeContext={id} className={styles.video}
+        activationClassName={styles.videoActivation}/>
+    </div>}
+    {!enabled&&<button type="button" className={styles.videoActivation} onClick={()=>setEnabled(true)} aria-label="Video für diese Präsentation aktivieren">▶</button>}
+  </div>}
+  {!audioKind&&media?.kind!=='VIDEO'&&(!media||!showing)&&failure!==id&&<p className={styles.neutral}>Bereit für das nächste Rätsel</p>}
+  {!enabled&&media?.kind!=='VIDEO'&&<button type="button" onClick={()=>setEnabled(true)}>Audio für diese Präsentation aktivieren</button>}
  </div>;
 }

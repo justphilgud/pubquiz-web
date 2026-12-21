@@ -9,6 +9,7 @@ export const questionTemplateIds = {
   faceMorph: "face_morph",
   musicReverse: "musik_rueckwaerts",
   music: "musik",
+  video: "video",
   artwork: "kunstwerk",
   musicEightBit: "eight_bit",
   pixelImage: "pixelbild",

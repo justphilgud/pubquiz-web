@@ -349,7 +349,7 @@ export default function QuizPraesentationPlayer({
               // Invoke play synchronously in this window's user gesture. Individual
               // media retain their existing blocked-playback fallback for later slides.
               setMediaActivationBlocked(false);
-              if (liveState.playbackCommand === "play") {
+              if (liveState.playbackCommand === "play" || liveState.playbackCommand === "replay") {
                 presentationRoot.current?.querySelectorAll<HTMLMediaElement>("audio, video").forEach((media) => { void media.play().catch(handleMediaPlaybackBlocked); });
               }
               setActivatedContext(activationContext);

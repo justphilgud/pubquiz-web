@@ -217,6 +217,7 @@ export type FaceMorphPixelQuestionOptions = Record<
 
 export type QuestionTemplateConfig = {
   musicAnswerScope?: "SINGLE" | "ARTIST_TITLE";
+  preparedBingoMedia?: { slotKey: MediaSlotKey; mediaId: number }[];
   sponsor?: import("@/app/rendering/presentation/questionSponsor").QuestionSponsor;
   memeCaptionLayout?: import("@/app/quiz/memeCaptionZones").MemeCaptionLayoutConfig;
   pixelMode?: "CHALLENGE" | "STAGED";
@@ -368,6 +369,7 @@ export type QuestionTemplateDefinition = {
     | "faceMorph"
     | "musicReverse"
     | "music"
+    | "video"
     | "artwork"
     | "musicEightBit"
     | "pixelImage"

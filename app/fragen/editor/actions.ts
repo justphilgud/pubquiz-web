@@ -50,7 +50,7 @@ import {
 } from "./generators/parameters";
 import { classicAnswerContent, findStandardAnswerType, newQuestionContent, questionCategoryConnections } from "./questionCreationPersistence";
 import { DraftValidationError, validateQuestion, type NormalizedAnswer, type NormalizedDraft, type NormalizedMediaDraft } from "./questionValidation";
-import { evaluateQuestionQuality, hasRequiredTemplateAnswerImages } from "./questionQuality";
+import { evaluateQuestionQuality, hasPreparedBingoOutput, hasRequiredTemplateAnswerImages } from "./questionQuality";
 import { isMusicAnswerStructure, supportsMusicAnswerScope } from "./templates/musicAnswerScope";
 import { ensureFactsPersonPixelChild, findFactsPersonPixelChild, readFactsPersonCreationIdentity } from "./factsPersonPixelQuestion.server";
 import { runFaceMorphPixelQuestionGenerators } from "./faceMorphPixelQuestionPlan";
@@ -460,6 +460,8 @@ export async function saveQuestion(
 
   try {
     draft = validateQuestion(payload);
+    // Prepared import provenance is a persisted server fact, never accepted from an editor payload.
+    delete draft.templateConfig.preparedBingoMedia;
     dynamicTemplateSnapshot = await resolveDynamicTemplateSnapshot(
       draft.sourceTemplateId,
       draft.templateId,
@@ -1278,6 +1280,11 @@ export async function saveQuestion(
           ? existingQuestion.vorlage
           : persistedTemplate;
 
+      const importedConfig = (existingQuestion.template_config_json as {preparedBingoMedia?:import("./types").QuestionTemplateConfig["preparedBingoMedia"]} | null);
+      if (representsSameQuestionTemplate(existingQuestion.vorlage?.code??null,draft.templateId)&&importedConfig?.preparedBingoMedia) {
+        const prepared=importedConfig.preparedBingoMedia.filter(item=>draft.questionMedia.some(media=>media.slotKey===item.slotKey&&media.existingMediaId===item.mediaId&&media.operation==="UNCHANGED"));
+        if(prepared.length)draft.templateConfig.preparedBingoMedia=prepared;
+      }
       const persistedContext = mapQuestionAccessContext(existingQuestion);
       const currentActor = await getQuestionActor(session);
       if (!canSaveScopedQuestion(currentActor, payload.intent, persistedContext, {
@@ -1358,6 +1365,7 @@ export async function saveQuestion(
         const legacyPixelRun = generatorId === "image_pixelate" &&
           visibleQuestionMedia.some((media) => media.slotKey === "pixel_result_image") &&
           !runs.some((run) => run.generator_version >= 2);
+        if(runs.length === 0 && hasPreparedBingoOutput(generatorId,draft.templateConfig,draft.questionMedia)) return true;
         return legacyPixelRun || Boolean(definition && runs.length === 0 &&
           definition.inputSlots.every((slotKey) => !visibleQuestionMedia.some((media) => media.slotKey === slotKey)) &&
           definition.outputSlots.every((slotKey) => visibleQuestionMedia.some((media) => media.slotKey === slotKey)));
