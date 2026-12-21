@@ -4,6 +4,7 @@ import {LightBulbIcon} from '@heroicons/react/24/outline';
 import {formatMediaRemaining} from '@/app/rendering/presentation/mediaCountdown';
 import {roundColor} from '../roundColors';
 import type {AudienceView} from './repository.server';
+import type {BingoNotice} from './liveNotices';
 import styles from './LiveOverlays.module.css';
 
 export function HintOverlay({text}:{text:string}){
@@ -20,11 +21,12 @@ export function useBingoServerTime(serverAt?:number){
 }
 export function RoundBreak({data}:{data:AudienceView}){
  const now=useBingoServerTime(data.serverAt),timer=data.breakTimer;
- const seconds=timer?.endsAt==null?null:Math.max(0,Math.ceil((timer.endsAt-now)/1000));
+ const seconds=timer?.pausedSeconds??(timer?.endsAt==null?null:Math.max(0,Math.ceil((timer.endsAt-now)/1000)));
  const colors=roundColor(data.roundNumber??1,data.roundColor);
  return <section className={styles.breakSlide} style={{background:colors.background,color:colors.foreground}} aria-label="Kurze Pause">
   <h1>Kurze Pause</h1><p>Zeit zum Quatschen und Nachbestellen</p>
   {timer?.ended||seconds===0?<h2>Bereit für die nächste Runde?</h2>:seconds===null?<h2>Gleich geht’s weiter</h2>:<strong className={styles.timer} aria-label="Verbleibende Pausenzeit">{formatMediaRemaining(seconds)}</strong>}
+  {timer?.pausedSeconds!==undefined&&<p>Countdown pausiert</p>}
   {data.nextRound&&<p>Als Nächstes: Runde {data.nextRound.number} · {data.nextRound.label}</p>}
  </section>;
 }
@@ -35,10 +37,8 @@ const celebrationVariants={
  TRIPLE:{headline:'MAKE SOME FUCKING NOISE!',label:'TRIPLE BINGO',pieces:80},
 } as const;
 
-export function CelebrationOverlay({data}:{data:AudienceView}){
- const now=useBingoServerTime(data.serverAt),notice=data.notices?.find(n=>n.startsAt<=now&&now<n.endsAt);
- if(!notice)return null;
- if(!notice.stage)return <div key={notice.id} className={styles.overlay} aria-label="Bingo-Rückmeldung"><section className={styles.celebration} data-stage="NONE" role="status">{notice.name&&<p>{notice.name} hat</p>}<h2>Noch kein Bingo!</h2></section></div>;
+export function CelebrationOverlay({notice}:{notice:BingoNotice}){
+ if(!notice.stage)return <div key={notice.id} className={styles.winnerOverlay} data-stage="NONE" aria-label="Bingo-Rückmeldung"><section className={styles.winnerCard} role="status"><h2>NOT A BINGO!</h2></section></div>;
  const {headline,label,pieces}=celebrationVariants[notice.stage];
  const name=notice.name?.toLocaleUpperCase('de-DE');
  return <div key={notice.id} className={styles.winnerOverlay} data-stage={notice.stage} aria-label="Bingo-Rückmeldung">

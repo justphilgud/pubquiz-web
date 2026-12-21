@@ -8,12 +8,7 @@
 .breakSlide h2,.breakSlide p{font-size:clamp(24px,3vw,50px);margin:0;overflow-wrap:anywhere}
 .timer{font-size:clamp(72px,12vw,180px);line-height:1;font-family:Arial,sans-serif;font-variant-numeric:tabular-nums}
 
-.celebration{max-width:90%;width:min(90vw,1320px);padding:clamp(24px,5vh,80px);background:#faf8f2;color:#171717;text-align:center;border-radius:20px;border:6px solid #f0fc16;animation:notice-in .35s ease-out;overflow-wrap:anywhere;box-shadow:0 12px 0 #0005}
-.celebration[data-stage=BINGO]{border-color:#79d985}.celebration[data-stage=DOUBLE]{border-color:#65b8ff}.celebration[data-stage=NONE]{border-color:#f6c4dc}
-.celebration h2{font-family:"Bingo Audience Display",sans-serif;font-size:clamp(46px,8vw,130px);line-height:1.04;margin:0}
-.celebration p{font-size:clamp(24px,5vh,50px);margin:0 0 16px}
 @keyframes notice-in{from{transform:scale(.92);opacity:0}to{transform:scale(1);opacity:1}}
-@media(prefers-reduced-motion:reduce){.celebration{animation:none}}
 
 .winnerOverlay{
  --winner-accent:#79d985;
@@ -22,6 +17,9 @@
  padding:clamp(16px,5vw,88px);overflow:hidden;isolation:isolate;
  background:#171717de;pointer-events:none;
 }
+.winnerOverlay[data-stage=NONE]{--winner-accent:#f6c4dc;--winner-secondary:#faf8f2}
+.winnerOverlay[data-stage=NONE] .winnerCard{animation:notice-wobble .85s ease-out}
+@keyframes notice-wobble{0%{transform:scale(.6) rotate(-6deg);opacity:0}40%{transform:scale(1.05) rotate(4deg);opacity:1}68%{transform:rotate(-2deg)}100%{transform:none}}
 .winnerOverlay[data-stage=DOUBLE]{--winner-accent:#65b8ff;--winner-secondary:#b4dfff}
 .winnerOverlay[data-stage=TRIPLE]{--winner-accent:#ffd15c;--winner-secondary:#f6c4dc}
 .winnerCard{

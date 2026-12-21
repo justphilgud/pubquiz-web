@@ -9,12 +9,12 @@ import {AudioTaskVisual} from './AudioTaskVisual';
 import type {AudienceView} from './repository.server';
 import styles from './board.module.css';
 /** Existing Quiz media player; Bingo only supplies its own persisted command/context. */
-export default function MatchingPresentation({data,connected}:{data:AudienceView;connected:boolean}){
+export default function MatchingPresentation({data,connected,suspendMedia=false}:{data:AudienceView;connected:boolean;suspendMedia?:boolean}){
  const [activation,setActivation]=useState<{enabled:boolean;beforeCue:string|null}>({enabled:false,beforeCue:null}),content=data.content,draw=data.draws.at(-1),cue=data.playback,root=useRef<HTMLDivElement>(null);
  const enabled=activation.enabled;
- usePresentationReceipt(root,data.id,cue?.id,enabled,connected,data.status==='PAUSED'||cue?.action==='PAUSE',cue?.action==='STOP',content?.kind==='AUDIO');
+ usePresentationReceipt(root,data.id,cue?.id,enabled,connected,suspendMedia||data.status==='PAUSED'||cue?.action==='PAUSE',cue?.action==='STOP',content?.kind==='AUDIO');
  if(!content||content.kind==='TEXT')return null;
- const playable=content.kind!=='IMAGE',current=!!cue&&cue.drawId===draw?.id,command=!enabled||cue?.id===activation.beforeCue||!connected||!current||data.status==='ENDED'||data.phase==='BETWEEN'?null:data.status==='PAUSED'||cue?.action==='PAUSE'||cue?.action==='STOP'?'pause':'play';
+ const playable=content.kind!=='IMAGE',current=!!cue&&cue.drawId===draw?.id,command=!enabled||cue?.id===activation.beforeCue||!connected||!current||data.status==='ENDED'||data.phase==='BETWEEN'?null:suspendMedia||data.status==='PAUSED'||cue?.action==='PAUSE'||cue?.action==='STOP'?'pause':'play';
  return <div ref={root} className={styles.matchingMedia} data-video-task={content.kind==='VIDEO'} aria-label="Zugeordneter Präsentationsinhalt">
   {content.column&&<p>Spalte {content.column} · {content.prompt}</p>}
   {content.audioKind&&<AudioTaskVisual compact kind={content.audioKind} root={root} active={command==='play'}/>}
