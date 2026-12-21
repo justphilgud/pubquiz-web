@@ -102,8 +102,9 @@ export const enQuestionEditorMessages = {
 
   },
   answers: { title: "Answers", answer: "Answer", answers: "Answers", correctShort: "correct", inputPlaceholder: "Enter answer", correct: "This answer is correct", add: "+ Add answer", removeConfirm: "This answer already contains data. Do you really want to remove it?", imageRequired: "An image is required for this FaceMorph answer.", createPixelQuestionLater: "Also create a pixel question from this image later" },
-  media: { existingLabel: "Question media", replace: "Replace media", choose: "Choose file", chooseImage: "Choose image", takePhoto: "Take photo", uploading: "Uploading …", playbackError: "The audio file could not be loaded." },
+  media: { existingLabel: "Question media", replace: "Replace media", choose: "Choose file", chooseImage: "Choose image", takePhoto: "Take photo", videoFormats: "MP4 or WebM", uploading: "Uploading …", playbackError: "The audio file could not be loaded." },
   mediaSlots: {
+    questionVideo: { label: "Question video", help: "Video file with sound for the question." },
     factsPersonSolutionImage: { label: "Solution image", help: "Optional. The image appears with the reveal." },
     musicOriginalAudio: { label: "Original audio", help: "A reversed version is generated from this audio." },
     musicBitcrushAudio: { label: "Bitcrushed audio", help: "The original is digitally reduced to create a rougher sound." },
