@@ -94,6 +94,11 @@ test('real PostgreSQL bingo workbook import: 75 questions, atomic assets and mat
   assert.equal(mixedConfig.entries[0].presentation.kind,'SPEECH');assert.equal(mixedConfig.entries[0].hintText,'Ein Hinweis');
   assert.equal(mixedConfig.entries[1].presentation.kind,'MEDIA');assert.equal(mixedConfig.entries[46].pixelSources?.length,2);
   const q=await db.fragen.findUniqueOrThrow({where:{fragen_id:mixedResult.questions[0].id},include:{eventreihen:true,fragen_kategorien:true}});
+  const preparedSpeech=await db.fragen.findUniqueOrThrow({where:{fragen_id:mixedResult.questions[1].id}});
+  const recordingConfig=preparedSpeech.template_config_json as {templateData:{speechSource:string};preparedBingoMedia:{slotKey:string;mediaId:number}[]};
+  assert.equal(recordingConfig.templateData.speechSource,'ORIGINAL');
+  assert.equal(recordingConfig.preparedBingoMedia[0].slotKey,'lyrics_tts_audio');
+  assert.equal((q.template_config_json as {templateData:{speechSource:string}}).templateData.speechSource,'ORIGINAL');
   assert.equal(q.geltungsbereich,'EVENT_SERIES');assert.equal(q.eventreihen[0].eventreihe_id,10);assert.equal(q.fragen_kategorien[0].fragenkategorie_id,category.fragenkategorie_id);assert.equal(q.moderationsnotizen,'Nur Moderation');
   assert.equal(await db.fragen.count(),151);assert.equal(await db.bingo_live_runs.count(),0);
  }finally{await db.$disconnect();await sql.end();await control.query(`DROP DATABASE ${name}`);await control.end();}

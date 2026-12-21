@@ -48,7 +48,7 @@ export function parseQuestionTemplateConfigDraft(
   if (config.musicAnswerScope !== undefined && config.musicAnswerScope !== "SINGLE" && config.musicAnswerScope !== "ARTIST_TITLE") return null;
   const musicAnswerScope = config.musicAnswerScope as QuestionTemplateConfig["musicAnswerScope"];
   const prepared = config.preparedBingoMedia;
-  const validPreparedSlots = ["music_reverse_audio","music_bitcrush_audio","pixel_stage_1_image","pixel_stage_2_image","pixel_stage_3_image"];
+  const validPreparedSlots = ["music_reverse_audio","music_bitcrush_audio","pixel_stage_1_image","pixel_stage_2_image","pixel_stage_3_image","lyrics_tts_audio"];
   if (prepared!==undefined && (!Array.isArray(prepared)||prepared.length>3||prepared.some(item=>!item||typeof item!=="object"||!validPreparedSlots.includes(item.slotKey)||!Number.isSafeInteger(item.mediaId)||item.mediaId<=0)||new Set(prepared.map(item=>item.slotKey)).size!==prepared.length)) return null;
   const preparedBingoMedia=prepared as QuestionTemplateConfig["preparedBingoMedia"];
   const sponsor = parseQuestionSponsor(config.sponsor);

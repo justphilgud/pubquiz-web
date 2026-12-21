@@ -157,7 +157,7 @@ export async function confirmBingoImport(userId:number,target:Target,bytes:Buffe
     const created=await tx.fragen.create({data:{...newQuestionContent(draft,current.scope,userId,draft.templateId?templateMap.get(draft.templateId)!:null),review_status:'APPROVED',freigegeben:true,ist_unfertig:false,approved_by_user_id:userId,approved_at:new Date(),fragen_kategorien:{create:questionCategoryConnections(draft.categoryIds)}},select:{fragen_id:true}});
     await tx.antworten.createMany({data:draft.answers.map(answer=>classicAnswerContent(created.fragen_id,answer,standard.antworttyp_id))});
     if(row.media.length)await tx.medien.createMany({data:row.media.map((m,index)=>{const mediaTypeId=typeMap.get(m.kind);if(!mediaTypeId)importError('Medientyp fehlt.');return {fragen_id:created.fragen_id,medientyp_id:mediaTypeId,datei:uploads.get(m.file.id)!,slot_key:m.slot,sortierung:index+1};})});
-    const prepared=await tx.medien.findMany({where:{fragen_id:created.fragen_id,slot_key:{in:['music_reverse_audio','music_bitcrush_audio','pixel_stage_1_image','pixel_stage_2_image','pixel_stage_3_image']}},select:{medien_id:true,slot_key:true}});
+    const prepared=await tx.medien.findMany({where:{fragen_id:created.fragen_id,slot_key:{in:['music_reverse_audio','music_bitcrush_audio','pixel_stage_1_image','pixel_stage_2_image','pixel_stage_3_image','lyrics_tts_audio']}},select:{medien_id:true,slot_key:true}});
     if(prepared.length)await tx.fragen.update({where:{fragen_id:created.fragen_id},data:{template_config_json:{...draft.templateConfig,preparedBingoMedia:prepared.map(m=>({slotKey:m.slot_key!,mediaId:m.medien_id}))}}});
     result.push({number:row.number,id:created.fragen_id,term:row.term});byNumber.set(row.number,created.fragen_id);
    }
