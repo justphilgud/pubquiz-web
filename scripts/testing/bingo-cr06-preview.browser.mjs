@@ -111,7 +111,7 @@ export async function exerciseCr06({assert,call,evaluate,until,click,navigate,se
   await stageCard(s,first.cards[0]);await submitCard(s);
   await until(async()=>((await live()).state.checks?.length??0)===1,'negative check saved');
   await until(()=>evaluate(s,`document.querySelector('[role=dialog]')?.innerText.includes('Kein Bingo')`),'negative check visible');
-  assert.equal((await live()).raffle.count,0);if(newUx){await until(()=>evaluate(audience,`document.querySelector('[aria-label="Bingo-Rückmeldung"]')?.innerText.includes('Noch kein Bingo!')`),'anonymous negative overlay');await until(()=>evaluate(audience,`getComputedStyle(document.querySelector('[aria-label="Bingo-Rückmeldung"] section')).opacity==='1'`),'negative animation settled');await shot('new-ux-negative',audience);}await shot('v3-negative-card');await closeCard(s);
+  assert.equal((await live()).raffle.count,0);if(newUx){await until(()=>evaluate(audience,`document.querySelector('[aria-label="Bingo-Rückmeldung"]')?.innerText.includes('NOT A BINGO!')`),'anonymous negative overlay');await until(()=>evaluate(audience,`getComputedStyle(document.querySelector('[aria-label="Bingo-Rückmeldung"] section')).opacity==='1'`),'negative animation settled');await shot('new-ux-negative',audience);}await shot('v3-negative-card');await closeCard(s);
   priorChecks=1;
   await evaluate(s,`[...document.querySelectorAll('button')].find(b=>b.textContent==='Bingo prüfen').focus()`);
   await key('+','NumpadAdd',107);

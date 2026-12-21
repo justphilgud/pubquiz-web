@@ -217,6 +217,7 @@ export function SynchronizedMedia({
 }) {
   const mediaRef = useRef<HTMLMediaElement | null>(null);
   const handledCommandIdRef = useRef<number | null>(null);
+  const handledCommandRef = useRef<PresentationPlaybackCommand>(null);
   const handledSourceRef = useRef<string | null>(null);
   const [playbackBlocked, setPlaybackBlocked] = useState(false);
   const [failedSource, setFailedSource] = useState<string | null>(null);
@@ -289,7 +290,8 @@ export function SynchronizedMedia({
       handledCommandIdRef.current = null;
       return;
     }
-    if (handledCommandIdRef.current === commandId && handledSourceRef.current === src) return;
+    if (handledCommandIdRef.current === commandId && handledSourceRef.current === src && handledCommandRef.current === command) return;
+    handledCommandRef.current = command;
     handledCommandIdRef.current = commandId;
     handledSourceRef.current = src;
 
@@ -299,6 +301,7 @@ export function SynchronizedMedia({
 
     if (command === "play" || command === "replay") {
       if (command === "replay") media.currentTime = 0;
+      if (observed && command === "play" && media.ended) return;
       const saved = readResume() as { duration?: number } | null;
       if (command !== "replay" && persistResume && saved && typeof saved.duration === "number" &&
         resumePosition(saved, saved.duration) === saved.duration) {
@@ -328,7 +331,7 @@ export function SynchronizedMedia({
       media.currentTime = 0;
       setMediaProgress({ src, remaining: mediaRemainingSeconds(media.duration, 0) });
     }
-  }, [command, commandId, renderMode, src, persistResume, readResume, resumePosition, resumeSource, updateProgress, allowPublicActivation, onPlaybackBlocked]);
+  }, [command, commandId, renderMode, src, persistResume, observed, readResume, resumePosition, resumeSource, updateProgress, allowPublicActivation, onPlaybackBlocked]);
 
   useEffect(() => {
     const media = mediaRef.current;
@@ -344,7 +347,7 @@ export function SynchronizedMedia({
         }}
         src={src}
         loop={loop}
-        preload="metadata"
+        preload={observed ? "auto" : "metadata"}
         onError={() => { setFailedSource(src); setMediaProgress({ src, remaining: null }); }}
         onLoadedMetadata={(event) => { setFailedSource(null); updateProgress(event.currentTarget); }}
         onDurationChange={(event) => updateProgress(event.currentTarget)}

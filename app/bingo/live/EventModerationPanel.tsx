@@ -1,5 +1,6 @@
 "use client";
 import BreakControls from './BreakControls';
+import CelebrationSoundControls from './CelebrationSoundControls';
 import WinnerRoundControls from './WinnerRoundControls';
 import {journalDateTime} from './journalTime';
 import {ChevronRightIcon} from '@heroicons/react/24/outline';
@@ -158,6 +159,7 @@ export default function EventModerationPanel({initial}:{initial:EventModerationV
     {live&&!ended&&<details className={styles.more}><summary aria-label="Weitere Aktionen"><span>Weitere Aktionen</span></summary><button className={styles.danger} disabled={disabled||busy.size>0||live.blocked||prepDirty.size>0||prepBusy.size>0} onClick={()=>confirm('Event abschließen? Dieser Durchlauf wird endgültig beendet. Ungespeicherte Rundeneingaben werden verworfen.',{kind:'end'})}>Event abschließen</button></details>}
    </nav></header>
   {live&&!ended&&!winnerActive&&<div className={styles.toolbar} aria-label="Hauptaktionen"><button className={styles.call} disabled={!checkAvailable} title="Bingo prüfen (Nummernblock −)" onClick={openCheck}>Bingo prüfen</button><button className={styles.pause} disabled={disabled||busy.size>0||live.between||live.state.presentation==='INTRO'||live.state.presentation==='ROUND_TITLE'} onClick={()=>confirm(active?'Runde pausieren?':'Runde fortsetzen?',{kind:active?'pause':'resume'})}>{active?'Pausieren':'Fortsetzen'}</button><button disabled={disabled||busy.size>0||live.between||live.blocked} onClick={()=>confirm('Aktuelle Runde abschließen? Abgeschlossene Runden sind nicht korrigierbar. Ungespeicherte Rundeneingaben werden verworfen.',{kind:'closeRound'})}>Runde abschließen</button><button disabled={disabled} onClick={()=>{if(extraOpen&&prepDirty.size&&!window.confirm("Ungespeicherte Rundeneingaben verwerfen?"))return;setExtraOpen(v=>!v);}}>Zusatzrunde vorbereiten</button></div>}
+  <CelebrationSoundControls enabled={live?.state.celebrationSoundEnabled!==false} canChange={Boolean(live&&!ended&&!disabled&&!busy.size)} onChange={enabled=>send({kind:'celebrationSound',enabled})}/>
   {data.archived&&<p role="status">Archivierte Eventreihe · nur Lesen.</p>}
   {live?.raffle.overCapacity&&<p role="alert" className={styles.error}>Abschlussverlosung: Der benötigte Kugelbereich überschreitet 90. Eine alternative Ziehungsmethode muss fachlich abgestimmt werden; die Abschlussziehung ist gesperrt.</p>}
   <div className={styles.operationFeedback}>

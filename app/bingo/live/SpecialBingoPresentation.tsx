@@ -10,7 +10,7 @@ import type {AudienceView} from './repository.server';
 import type {SpecialAudience} from './specialAudience';
 import styles from './SpecialBingoPresentation.module.css';
 
-export default function SpecialBingoPresentation({data,connected}:{data:AudienceView&{special:SpecialAudience};connected:boolean}) {
+export default function SpecialBingoPresentation({data,connected,suspendMedia=false}:{data:AudienceView&{special:SpecialAudience};connected:boolean;suspendMedia?:boolean}) {
  const special=data.special,cue=special.cue,media=special.media;
  const delaySeconds=cue?.direction||cue?.pixelStage?0:special.delaySeconds;
  const persistentImage=media?.kind==='IMAGE'&&media.persistUntilNextDraw===true;
@@ -22,7 +22,7 @@ export default function SpecialBingoPresentation({data,connected}:{data:Audience
  const active=connected&&data.status==='RUNNING'&&data.phase!=='BETWEEN'&&cue?.action!=='PAUSE'&&cue?.action!=='STOP';
  const audioKind=special.audioKind??(media?.kind==='SPEECH'?'SPEECH':media?.kind==='AUDIO'?'AUDIO':undefined);
  const played=phase?.id===id?phase.value:null;
- usePresentationReceipt(root,data.id,cue?.id,enabled,connected,data.status==='PAUSED'||cue?.action==='PAUSE',cue?.action==='STOP',media?.kind==='AUDIO');
+ usePresentationReceipt(root,data.id,cue?.id,enabled,connected,suspendMedia||data.status==='PAUSED'||cue?.action==='PAUSE',cue?.action==='STOP',media?.kind==='AUDIO');
  useEffect(()=>{
   if(!cue||!media||!active||played==='DONE'||played==='PLAY'&&media.kind!=='IMAGE')return;
   const offset=Math.max(0,(data.serverAt??cue.at)-cue.at),delay=delaySeconds*1000;
@@ -37,13 +37,13 @@ export default function SpecialBingoPresentation({data,connected}:{data:Audience
  // eslint-disable-next-line react-hooks/exhaustive-deps
  },[id,active,delaySeconds,special.imageSeconds,persistentImage]);
  const showing=played==='PLAY'&&cue?.action!=='STOP';
- const command=!enabled||!showing?null:active?'play':'pause';
+ const command=!enabled||!showing?null:active&&!suspendMedia?'play':'pause';
  return <div ref={root} className={styles.stage} data-audio-task={Boolean(audioKind)} data-video-task={media?.kind==='VIDEO'} aria-label="Sonderbingo-Rätsel">
   {media&&<div className={styles.taskMeta}>{special.column&&<strong>Spalte {special.column}</strong>}<h2>{media.prompt}</h2></div>}
   {!connected?<p role="status">Verbindung unterbrochen · Wiedergabe angehalten</p>:failure===id?<p role="alert">Rätselmedium konnte nicht geladen werden. Bitte die Moderation informieren.</p>:!media&&special.count>0?<p role="alert">Rätselmedium nicht verfügbar. Bitte die Moderation informieren.</p>:null}
-  {audioKind&&<AudioTaskVisual kind={audioKind} root={root} active={active&&enabled&&showing}/>}
+  {audioKind&&<AudioTaskVisual kind={audioKind} root={root} active={active&&enabled&&showing&&!suspendMedia}/>}
   {showing&&connected&&data.status!=='ENDED'&&data.phase!=='BETWEEN'&&media?.kind==='SPEECH'&&<BingoSpeech key={id} speech={media.speech} command={command} commandId={cue?.sequence??0} onEnd={finish}/>}
-  {showing&&media?.kind==='AUDIO'&&<DirectedAudio key={id} src={media.url} reverse={media.reverse??false} onEnd={finish} command={command} commandId={cue?.sequence??0} context={id}/>}
+  {played!=='DONE'&&cue&&cue.action!=='STOP'&&media?.kind==='AUDIO'&&<DirectedAudio key={id} src={media.url} reverse={media.reverse??false} onEnd={finish} command={command} commandId={cue?.sequence??0} context={id}/>}
   {showing&&media?.kind==='IMAGE'&&connected&&<img key={id} src={media.url} alt="Rätselbild" onError={e=>{e.currentTarget.hidden=true;setFailure(id);setPhase({id,value:'DONE'});}}/>}
   {media?.kind==='VIDEO'&&<div className={styles.videoFrame}>
     {showing&&<div className={styles.videoPlayer} onEndedCapture={finish}>

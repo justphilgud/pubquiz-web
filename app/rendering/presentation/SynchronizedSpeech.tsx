@@ -18,6 +18,7 @@ export function SynchronizedSpeech({ text, language, voiceId, speed, command, co
   onPlaybackBlocked?: () => void;
 }) {
   const utteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
+  const completedCommandRef = useRef<number | null>(null);
   const [status, setStatus] = useState("Bereit zum Vorlesen");
   const [error, setError] = useState<string | null>(null);
   const [position, setPosition] = useState(0);
@@ -42,6 +43,7 @@ export function SynchronizedSpeech({ text, language, voiceId, speed, command, co
       }
     };
     cancel();
+    completedCommandRef.current = null;
     return () => { active = false; cancel(); };
   }, [text, language, voiceId, speed]);
 
@@ -54,6 +56,7 @@ export function SynchronizedSpeech({ text, language, voiceId, speed, command, co
       return;
     }
     if (command !== "play") {
+      if(command===null)completedCommandRef.current=null;
       if (utteranceRef.current) {
         utteranceRef.current.onerror = null;
         utteranceRef.current.onend = null;
@@ -70,6 +73,7 @@ export function SynchronizedSpeech({ text, language, voiceId, speed, command, co
       setStatus("Text wird vorgelesen");
       return;
     }
+    if (completedCommandRef.current===commandId) return;
     if (!text.trim()) {
       setError("Für diese Frage ist kein übersetzter Text zum Vorlesen hinterlegt.");
       return;
@@ -91,6 +95,7 @@ export function SynchronizedSpeech({ text, language, voiceId, speed, command, co
     utterance.onend = () => {
       if (utteranceRef.current !== utterance) return;
       utteranceRef.current = null;
+      completedCommandRef.current=commandId;
       setStatus("Vorlesen beendet");
       onEnd?.();
     };

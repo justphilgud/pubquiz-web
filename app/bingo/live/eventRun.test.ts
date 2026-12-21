@@ -117,3 +117,26 @@ test('break countdown is journaled, can change or end, and never starts a round'
  f.send({kind:'startRound',roundId:id(5),preparationRevision:0},7000,{...frozen,id:id(5)});
  assert.equal(f.state.breakTimer,undefined);assert.equal(currentEventRound(f.state).draws.length,0);
 });
+
+test('live sound setting persists without changing checks, context or playback',()=>{
+ const f=fixture();f.send({kind:'draw',number:15});
+ const before=f.state;
+ f.send({kind:'celebrationSound',enabled:false});
+ assert.equal(f.state.celebrationSoundEnabled,false);assert.equal(f.state.run,before.run);
+ assert.deepEqual(callContextData(f.state),callContextData(before));assert.equal(f.state.playback,before.playback);
+ f.send({kind:'celebrationSound',enabled:true});
+ assert.equal(f.state.celebrationSoundEnabled,true);
+ assert.throws(()=>parseEventCommand({kind:'celebrationSound',enabled:'false'}),/INVALID_COMMAND/);
+});
+test('break pause freezes remaining seconds using event time, resume and reset remain explicit',()=>{
+ const f=fixture();f.send({kind:'closeRound'},3000);
+ f.send({kind:'breakTimer',roundId:frozen.id,seconds:120},4000);
+ f.send({kind:'breakTimerControl',roundId:frozen.id,action:'PAUSE'},15500);
+ assert.deepEqual(f.state.breakTimer,{roundId:frozen.id,endsAt:null,ended:false,pausedSeconds:109});
+ f.send({kind:'breakTimerControl',roundId:frozen.id,action:'RESUME'},40000);
+ assert.equal(f.state.breakTimer?.endsAt,149000);
+ f.send({kind:'breakTimer',roundId:frozen.id,seconds:180,paused:true},50000);
+ assert.equal(f.state.breakTimer?.pausedSeconds,180);assert.equal(f.state.breakTimer?.endsAt,null);
+ assert.equal(currentEventRound(f.state).status,'CLOSED');
+ assert.throws(()=>parseEventCommand({kind:'breakTimer',roundId:frozen.id,seconds:null,paused:true}),/INVALID_COMMAND/);
+});

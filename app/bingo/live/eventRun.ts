@@ -11,8 +11,8 @@ import { applyLiveEvent, assertUuid, initialState, parseLiveCommand, type Call, 
 export type EventCall = Call & { roundId: string; recordedAt: number };
 export type AudioDirection = 'FORWARD'|'REVERSE';
 export type BingoPlayback = {id:string;drawId:string;action:'PLAY'|'PAUSE'|'REPLAY'|'STOP';direction?:AudioDirection;pixelStage?:1|2|3|'ORIGINAL';at:number;sequence:number;restartId:string|null;position:number};
-export type EventRunState = { roundNames?:Record<string,string>;pendingCelebrations?:Record<string,PendingCelebration>;notices?:BingoNotice[];feedbackChecks?:string[]; hint?:{drawId:string;text:string}; breakTimer?:{roundId:string;endsAt:number|null;ended:boolean}; wasReset?:boolean; presentation?: 'INTRO'|'ROUND_TITLE'|'PLAY'; selectedRoundId?:string; acknowledgedTargets?:readonly string[]; tickets?:readonly RaffleTicket[]; pendingTickets?:readonly PendingTicket[]; stageChecks?:readonly string[]; checks?: readonly CardCheck[]; playback?:BingoPlayback; revealed?:readonly string[]; version: 2; contextRevision:number; run: BingoRun; calls: readonly EventCall[]; frozen: readonly FrozenRound[] };
-export type EventCommand = {kind:'saveNickname';cardId:string;name:string}|{kind:'hint';drawId:string;text:string|null}|{kind:'breakTimer';roundId:string;seconds:number|null;ended?:true}|{kind:'reset'} | {kind:'beginIntro'} | {kind:'showRoundTitle'} | {kind:'beginRound'} | {kind:'acknowledgeTarget';roundId:string} | {kind:'checkAndRecord';cardId:string;context:string;raffleVersion?:2|3;feedback?:true} | {kind:'undoCheck';checkId:string} | Exclude<LiveCommand, { kind: "call" } | { kind: "correct" }> |
+export type EventRunState = { roundNames?:Record<string,string>;pendingCelebrations?:Record<string,PendingCelebration>;notices?:BingoNotice[];celebrationSoundEnabled?:boolean;feedbackChecks?:string[]; hint?:{drawId:string;text:string}; breakTimer?:{roundId:string;endsAt:number|null;ended:boolean;pausedSeconds?:number}; wasReset?:boolean; presentation?: 'INTRO'|'ROUND_TITLE'|'PLAY'; selectedRoundId?:string; acknowledgedTargets?:readonly string[]; tickets?:readonly RaffleTicket[]; pendingTickets?:readonly PendingTicket[]; stageChecks?:readonly string[]; checks?: readonly CardCheck[]; playback?:BingoPlayback; revealed?:readonly string[]; version: 2; contextRevision:number; run: BingoRun; calls: readonly EventCall[]; frozen: readonly FrozenRound[] };
+export type EventCommand = {kind:'saveNickname';cardId:string;name:string}|{kind:'hint';drawId:string;text:string|null}|{kind:'celebrationSound';enabled:boolean}|{kind:'breakTimerControl';roundId:string;action:'PAUSE'|'RESUME'}|{kind:'breakTimer';roundId:string;seconds:number|null;ended?:true;paused?:true}|{kind:'reset'} | {kind:'beginIntro'} | {kind:'showRoundTitle'} | {kind:'beginRound'} | {kind:'acknowledgeTarget';roundId:string} | {kind:'checkAndRecord';cardId:string;context:string;raffleVersion?:2|3;feedback?:true} | {kind:'undoCheck';checkId:string} | Exclude<LiveCommand, { kind: "call" } | { kind: "correct" }> |
   { kind: "call"; stage: Stage; context: string } | {kind:"check";cardId:string;context:string} | {kind:"decideCheck";checkId:string;action:"CONFIRM"|"REJECT"|"REVOKE";reason:string;manualStage?:Stage} | {kind:"reveal";drawId:string} |
   {kind:'playback';drawId:string;action:'PLAY'|'PAUSE'|'REPLAY'|'STOP';direction?:AudioDirection;pixelStage?:1|2|3|'ORIGINAL'} |
   { kind: "correct"; drawId: string; number: number; reason: string } |
@@ -28,8 +28,14 @@ export function parseEventCommand(value: unknown): EventCommand {
   if(r.kind==='hint'){
     assertUuid(r.drawId);if(Object.keys(r).sort().join()!=='drawId,kind,text'||r.text!==null&&(typeof r.text!=='string'||!r.text.trim()||r.text.length>1000))throw Error('INVALID_COMMAND');return r as EventCommand;
   }
+  if(r.kind==='celebrationSound'){
+    if(Object.keys(r).sort().join()!=='enabled,kind'||typeof r.enabled!=='boolean')throw Error('INVALID_COMMAND');return r as EventCommand;
+  }
+  if(r.kind==='breakTimerControl'){
+    assertUuid(r.roundId);if(Object.keys(r).sort().join()!=='action,kind,roundId'||!['PAUSE','RESUME'].includes(String(r.action)))throw Error('INVALID_COMMAND');return r as EventCommand;
+  }
   if(r.kind==='breakTimer'){
-    assertUuid(r.roundId);if(Object.keys(r).sort().join()!==(Object.hasOwn(r,'ended')?'ended,kind,roundId,seconds':'kind,roundId,seconds')||r.seconds!==null&&(!Number.isInteger(r.seconds)||Number(r.seconds)<1||Number(r.seconds)>3600)||Object.hasOwn(r,'ended')&&(r.ended!==true||r.seconds!==null))throw Error('INVALID_COMMAND');return r as EventCommand;
+    assertUuid(r.roundId);if(Object.keys(r).sort().join()!==(Object.hasOwn(r,'ended')?'ended,kind,roundId,seconds':Object.hasOwn(r,'paused')?'kind,paused,roundId,seconds':'kind,roundId,seconds')||Object.hasOwn(r,'paused')&&(r.paused!==true||r.seconds===null)||r.seconds!==null&&(!Number.isInteger(r.seconds)||Number(r.seconds)<1||Number(r.seconds)>3600)||Object.hasOwn(r,'ended')&&(r.ended!==true||r.seconds!==null))throw Error('INVALID_COMMAND');return r as EventCommand;
   }
   if(r.kind==='acknowledgeTarget'){assertUuid(r.roundId);if(Object.keys(r).sort().join()!=='kind,roundId')throw Error('INVALID_COMMAND');return r as EventCommand;}
   if(r.kind==='undoCheck'){assertUuid(r.checkId);if(Object.keys(r).sort().join()!=='checkId,kind')throw Error('INVALID_COMMAND');return r as EventCommand;}
@@ -97,9 +103,20 @@ function applyEventRunEventInner(state: EventRunState, event: EventRunEvent, car
     if(round.status!=='OPEN'||round.draws.at(-1)?.id!==c.drawId||!state.frozen.find(f=>f.id===round.id)?.matching)throw Error('MEDIA_CONTEXT_CHANGED');
     return {...state,hint:c.text===null?undefined:{drawId:c.drawId,text:c.text}};
   }
-  if(c.kind==='breakTimer'){
+  if(c.kind==='celebrationSound')return {...state,celebrationSoundEnabled:c.enabled};
+  if(c.kind==='breakTimer'||c.kind==='breakTimerControl'){
     if(round.status!=='CLOSED'||round.id!==c.roundId)throw Error('ROUND_NOT_OPEN');
-    return {...state,breakTimer:{roundId:round.id,endsAt:c.seconds===null?null:event.at+c.seconds*1000,ended:c.ended===true}};
+    if(c.kind==='breakTimer'){
+      return {...state,breakTimer:{roundId:round.id,endsAt:c.seconds===null||c.paused?null:event.at+c.seconds*1000,ended:c.ended===true,...(c.paused&&c.seconds!==null?{pausedSeconds:c.seconds}:{})}};
+    }
+    const timer=state.breakTimer;
+    if(!timer||timer.ended)throw Error('INVALID_COMMAND');
+    if(c.action==='PAUSE'){
+      if(timer.endsAt===null||timer.endsAt<=event.at)throw Error('INVALID_COMMAND');
+      return {...state,breakTimer:{roundId:round.id,endsAt:null,ended:false,pausedSeconds:Math.ceil((timer.endsAt-event.at)/1000)}};
+    }
+    if(timer.pausedSeconds===undefined)throw Error('INVALID_COMMAND');
+    return {...state,breakTimer:{roundId:round.id,endsAt:event.at+timer.pausedSeconds*1000,ended:false}};
   }
   if(c.kind==='acknowledgeTarget'){
     if(c.roundId!==round.id||round.status!=='OPEN'||round.draws.length<round.plannedDraws)throw Error('TARGET_NOT_REACHED');
@@ -255,5 +272,5 @@ export function applyEventRunEvent(state:EventRunState,event:EventRunEvent,cards
   const special=next.frozen.find(f=>f.id===currentEventRound(next).id)?.matching?.special;
  const automatic=special&&event.command.kind==='draw'?{playback:{id:event.id,drawId:event.id,action:'PLAY' as const,at:event.at,sequence:(state.playback?.sequence??0)+1,restartId:event.id,position:0}}:{};
  const paused=event.command.kind==='pause'&&state.playback?{playback:{...state.playback,id:event.id,action:'PAUSE' as const,at:event.at,sequence:state.playback.sequence+1,position:state.playback.position+(state.playback.action==='PAUSE'?0:Math.max(0,event.at-state.playback.at)/1000)}}:{};
- return {...next,...(clear?{hint:undefined}:{}),...(['closeRound','startRound','navigateRound','showRound','end'].includes(command.kind)?{notices:[]}:notices?{notices}:{}),...(pendingCelebrations?{pendingCelebrations}:{}),...(feedbackChecks?{feedbackChecks}:{}),...(['startRound','navigateRound','showRound','beginRound','end'].includes(event.command.kind)?{breakTimer:undefined}:{}),...(stageChecks?{stageChecks}:{}),...(tickets?{tickets}:{}),...(pendingTickets?{pendingTickets}:{}),...(clear?{playback:undefined}:paused),...automatic,contextRevision:["call","check","checkAndRecord","undoCheck","decideCheck","identify","decide","reveal","playback","acknowledgeTarget","hint","breakTimer","saveNickname"].includes(event.command.kind)?state.contextRevision:state.contextRevision+1};
+ return {...next,...(clear?{hint:undefined}:{}),...(['closeRound','startRound','navigateRound','showRound','end'].includes(command.kind)?{notices:[]}:notices?{notices}:{}),...(pendingCelebrations?{pendingCelebrations}:{}),...(feedbackChecks?{feedbackChecks}:{}),...(['startRound','navigateRound','showRound','beginRound','end'].includes(event.command.kind)?{breakTimer:undefined}:{}),...(stageChecks?{stageChecks}:{}),...(tickets?{tickets}:{}),...(pendingTickets?{pendingTickets}:{}),...(clear?{playback:undefined}:paused),...automatic,contextRevision:["call","check","checkAndRecord","undoCheck","decideCheck","identify","decide","reveal","playback","acknowledgeTarget","hint","breakTimer","breakTimerControl","celebrationSound","saveNickname"].includes(event.command.kind)?state.contextRevision:state.contextRevision+1};
 }
