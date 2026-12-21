@@ -1,5 +1,5 @@
 "use client";
-import {useEffect,useState} from 'react';
+import {useEffect,useState,type CSSProperties} from 'react';
 import {LightBulbIcon} from '@heroicons/react/24/outline';
 import {formatMediaRemaining} from '@/app/rendering/presentation/mediaCountdown';
 import {roundColor} from '../roundColors';
@@ -29,9 +29,34 @@ export function RoundBreak({data}:{data:AudienceView}){
  </section>;
 }
 
+const celebrationVariants={
+ BINGO:{headline:'MAKE SOME NOISE!',label:'BINGO',pieces:28},
+ DOUBLE:{headline:'MAKE SOME MORE NOISE!',label:'DOUBLE BINGO',pieces:48},
+ TRIPLE:{headline:'MAKE SOME FUCKING NOISE!',label:'TRIPLE BINGO',pieces:80},
+} as const;
+
 export function CelebrationOverlay({data}:{data:AudienceView}){
  const now=useBingoServerTime(data.serverAt),notice=data.notices?.find(n=>n.startsAt<=now&&now<n.endsAt);
  if(!notice)return null;
- const label=notice.stage?{BINGO:'Bingo',DOUBLE:'Double Bingo',TRIPLE:'Triple Bingo'}[notice.stage]:'Noch kein Bingo!';
- return <div key={notice.id} className={styles.overlay} aria-label="Bingo-Rückmeldung"><section className={styles.celebration} data-stage={notice.stage??'NONE'} role="status">{notice.name&&<p>{notice.name} hat</p>}<h2>{label}{notice.stage?'!':''}</h2></section></div>;
+ if(!notice.stage)return <div key={notice.id} className={styles.overlay} aria-label="Bingo-Rückmeldung"><section className={styles.celebration} data-stage="NONE" role="status">{notice.name&&<p>{notice.name} hat</p>}<h2>Noch kein Bingo!</h2></section></div>;
+ const {headline,label,pieces}=celebrationVariants[notice.stage];
+ const name=notice.name?.toLocaleUpperCase('de-DE');
+ return <div key={notice.id} className={styles.winnerOverlay} data-stage={notice.stage} aria-label="Bingo-Rückmeldung">
+  {notice.stage==='TRIPLE'&&<div className={styles.rays} aria-hidden="true"/>}
+  <div className={styles.confetti} aria-hidden="true">
+   {Array.from({length:pieces},(_,index)=><span key={index} style={{
+    '--piece-x': ((index*67)%101)+'%',
+    '--piece-burst-x': (((index*67)%101)-50)+'vw',
+    '--piece-delay': ((index*137)%1000)+'ms',
+    '--piece-duration': (2450+(index*83)%1250)+'ms',
+    '--piece-drift': (((index*43)%31)-15)+'vw',
+    '--piece-spin': (index%2===0?540:-540)+'deg',
+    '--piece-color': ['var(--winner-accent)','#faf8f2','var(--winner-secondary)'][index%3],
+   } as CSSProperties}/>)}
+  </div>
+  <section className={styles.winnerCard} role="status">
+   <p>{headline}</p>
+   <h2>{name&&<span>{name} HAT EIN </span>}{name?'':'EIN '}{label}!</h2>
+  </section>
+ </div>;
 }

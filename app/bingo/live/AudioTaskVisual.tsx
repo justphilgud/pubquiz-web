@@ -21,6 +21,5 @@ export function AudioTaskVisual({kind,root,active,compact=false}:{compact?:boole
  },[root,active,kind]);
  return <div className={styles.visual} data-compact={compact} data-audio-kind={kind} data-playing={active&&playing} aria-label={labels[kind]}>
   <div className={styles.mark} aria-hidden="true">{kind==='SPEECH'?<span className={styles.orb}/>:kind==='EIGHT_BIT'?<div className={styles.pixels}>{Array.from({length:35},(_,i)=><span key={i}/>)}</div>:<><span className={styles.direction}>{kind==='REVERSE'?'◀':'▶'}</span><PresentationAudioWaveform/></>}</div>
-  <strong>{labels[kind]}</strong><span aria-live="polite">{active&&playing?'Wiedergabe läuft':'Wiedergabe bereit / angehalten'}</span>
  </div>;
 }

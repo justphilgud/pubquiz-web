@@ -37,15 +37,14 @@ export default function SpecialBingoPresentation({data,connected}:{data:Audience
  },[id,active,delaySeconds,special.imageSeconds,persistentImage]);
  const showing=played==='PLAY'&&cue?.action!=='STOP';
  const command=!enabled||!showing?null:active?'play':'pause';
- return <div ref={root} className={styles.stage} aria-label="Sonderbingo-Rätsel">
+ return <div ref={root} className={styles.stage} data-audio-task={Boolean(audioKind)} aria-label="Sonderbingo-Rätsel">
   {media&&<div className={styles.taskMeta}>{special.column&&<strong>Spalte {special.column}</strong>}<h2>{media.prompt}</h2></div>}
   {!connected?<p role="status">Verbindung unterbrochen · Wiedergabe angehalten</p>:failure===id?<p role="alert">Rätselmedium konnte nicht geladen werden. Bitte die Moderation informieren.</p>:!media&&special.count>0?<p role="alert">Rätselmedium nicht verfügbar. Bitte die Moderation informieren.</p>:null}
   {audioKind&&<AudioTaskVisual kind={audioKind} root={root} active={active&&enabled&&showing}/>}
   {showing&&connected&&data.status!=='ENDED'&&data.phase!=='BETWEEN'&&media?.kind==='SPEECH'&&<BingoSpeech key={id} speech={media.speech} command={command} commandId={cue?.sequence??0} onEnd={finish}/>}
   {showing&&media?.kind==='AUDIO'&&<DirectedAudio key={id} src={media.url} reverse={media.reverse??false} onEnd={finish} command={command} commandId={cue?.sequence??0} context={id}/>}
   {showing&&media?.kind==='IMAGE'&&connected&&<img key={id} src={media.url} alt="Rätselbild" onError={e=>{e.currentTarget.hidden=true;setFailure(id);setPhase({id,value:'DONE'});}}/>}
-  {(!media||!showing)&&failure!==id&&<p className={styles.neutral}>Bereit für das nächste Rätsel</p>}
-  {audioKind&&played==='DONE'&&<p role="status">Ausschnitt beendet</p>}
+  {!audioKind&&(!media||!showing)&&failure!==id&&<p className={styles.neutral}>Bereit für das nächste Rätsel</p>}
   {!enabled&&<button type="button" onClick={()=>setEnabled(true)}>Audio für diese Präsentation aktivieren</button>}
  </div>;
 }
