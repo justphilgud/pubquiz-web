@@ -16,7 +16,7 @@ export default function AudienceClient({ initial, audienceKey, gameId }: { initi
   const { data, connected } = useLivePolling(gameId ? `/api/bingo/presentation-game/${gameId}` : `/api/bingo/presentation/${audienceKey}`, initial);
   const now=useBingoServerTime(data.serverAt);
   const notice=data.status!=='ENDED'&&data.phase!=='BETWEEN'?data.notices?.find(n=>n.startsAt<=now&&now<n.endsAt):undefined;
-  const soundEnabled=data.celebrationSoundEnabled!==false;
+  const soundEnabled=data.status!=='ENDED'&&data.celebrationSoundEnabled!==false;
   const sound=useCelebrationSound(notice,soundEnabled,data.id,notice?notice.endsAt-now:undefined);
   const showTitle = data.presentation === 'ROUND_TITLE' && data.status !== 'ENDED' && data.phase !== 'BETWEEN';
   return <main className={styles.stage} data-bingo-presentation data-bingo-sound-status={sound.status} onClickCapture={sound.activate} data-shared-fixed-slide={Boolean(!data.grandFinale&&!data.winnerRound&&!showTitle&&data.ceremony?.slide&&data.ceremony.slide!=='raffle')} style={{ position: "fixed", inset: 0, background: "#fff" }}>
