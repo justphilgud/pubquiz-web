@@ -138,3 +138,10 @@
 .dialog .nicknameForm input{min-width:12rem}
 .workspace:has(>[aria-label="Gewinnerrunde"]){display:flex;overflow:auto}
 .workspace:has(>[aria-label="Gewinnerrunde"])>.panel{flex:none}
+
+/* The local preview controls are a compact, explicitly available part of the moderation desk. */
+.root > .celebrationSettings{display:block;margin:0 12px;padding:0 12px;border:1px solid #52525b;border-radius:8px;background:#18181b}
+.root > .celebrationSettings[open]{max-height:none;overflow:visible;padding-bottom:10px}
+.root .celebrationSettings label{display:flex;align-items:center;gap:8px}
+.root .celebrationSettings input[type=checkbox]{width:18px;height:18px;min-height:18px;padding:0;flex-shrink:0;accent-color:var(--bingo-pink)}
+.root .celebrationSettings p{margin:6px 0}
