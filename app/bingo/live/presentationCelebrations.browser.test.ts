@@ -16,6 +16,7 @@ test('music layout, live celebration sounds, media isolation and moderation prev
  import React from 'react';import{createRoot}from'react-dom/client';
  import AudienceClient from './app/bingo/live/AudienceClient';
  import CelebrationSoundControls from './app/bingo/live/CelebrationSoundControls';
+ import moderationStyles from './app/bingo/live/EventModerationPanel.module.css';
  import BreakControls from './app/bingo/live/BreakControls';
  import {initialEventRun,applyEventRunEvent} from './app/bingo/live/eventRun';
  import{getPresentationTemplate}from'./app/rendering/templateRegistry';
@@ -33,7 +34,7 @@ test('music layout, live celebration sounds, media isolation and moderation prev
   return {centered:Math.abs((a.left+a.right-w.left-w.right)/2)<3,wide:w.width>s.width*.50,space:w.top-a.bottom,metaRight:Math.abs(m.right-s.right)<3,metaBelow:m.top>=w.bottom,visible:document.body.innerText,activation:!![...document.querySelectorAll('button')].find(b=>b.textContent.includes('Audio für diese')),fits:m.bottom<=s.bottom+1&&a.top>=s.top-1};
  };
  const root=createRoot(document.getElementById('app'));root.render(<AudienceClient initial={data} audienceKey="synthetic"/>);
- window.previewMode=()=>root.render(<CelebrationSoundControls enabled={true} canChange={true} onChange={(enabled)=>{window.changed=enabled}}/>);
+ window.previewMode=()=>root.render(<main className={moderationStyles.root} style={{'--bingo-paper':'#faf8f2','--bingo-pink':'#f6c4dc','--bingo-yellow':'#f0fc16','--bingo-ink':'#171717'}}><CelebrationSoundControls enabled={true} canChange={true} onChange={(enabled)=>{window.changed=enabled}}/><div style={{flex:1}}>Abschlussübersicht</div></main>);
  const roundId='00000000-0000-4000-8000-000000000003';
  const initialBreak=()=>applyEventRunEvent(initialEventRun('00000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000002',{id:roundId,label:'Runde 6',target:30,issued:null,seriesIds:[]},Date.now()),{id:crypto.randomUUID(),actorId:1,at:Date.now(),command:{kind:'closeRound'}},[]);
  function BreakHarness(){const [state,setState]=React.useState(initialBreak);return <BreakControls roundId={roundId} timer={state.breakTimer} serverAt={Date.now()} disabled={false} onCommand={command=>{const next=applyEventRunEvent(state,{id:crypto.randomUUID(),actorId:1,at:Date.now(),command},[]);window.breakState=next;setState(next);}}/>;}
@@ -148,12 +149,21 @@ test('music layout, live celebration sounds, media isolation and moderation prev
   await call('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'no-preference'}]},sessionId);
   await evaluate('window.previewMode()');await until('!!document.querySelector("details summary")');
   await evaluate('document.querySelector("details summary").click()');
+  for(const [width,height] of [[1092,614],[390,844]]){
+   await size(width,height);
+   const layout=await evaluate('(()=>{const details=document.querySelector("details"),box=details.getBoundingClientRect(),checkbox=details.querySelector("input").getBoundingClientRect(),buttons=[...details.querySelectorAll("button")];return {visible:box.height>0,checkboxWidth:checkbox.width,checkboxHeight:checkbox.height,buttonsVisible:buttons.every(button=>{const r=button.getBoundingClientRect();return r.top>=box.top&&r.bottom<=box.bottom+1&&r.right<=innerWidth&&r.left>=0;}),noScroll:details.scrollHeight<=details.clientHeight+1}})()') as {visible:boolean;checkboxWidth:number;checkboxHeight:number;buttonsVisible:boolean;noScroll:boolean};
+   assert.equal(layout.visible,true);assert.ok(layout.checkboxWidth<=24&&layout.checkboxHeight<=24);assert.equal(layout.buttonsVisible,true);assert.equal(layout.noScroll,true);
+  }
+  await size(1092,614);await screenshot('moderation-controls');
   await evaluate('document.querySelector("input[type=checkbox]").click()');assert.equal(await evaluate('window.changed'),false);
   for(const label of ['Bingo','Double Bingo','Triple Bingo','Ungültiges Bingo']){
    const count=await evaluate('window.soundStarts.length') as number;
    await clickButton(label+' testen');
    await until('!!document.querySelector("[role=dialog]")');await until('window.soundStarts.length==='+String(count+1));
-   await sleep(900);await screenshot('moderation-'+label.toLowerCase().replaceAll(' ','-'));
+   await sleep(900);
+   const typography=await evaluate('(()=>{const dialogue=document.querySelector("[role=dialog]"),h=dialogue.querySelector("h2"),c=getComputedStyle(h);return {family:c.fontFamily,size:parseFloat(c.fontSize),portal:dialogue.parentElement===document.body};})()') as {family:string;size:number;portal:boolean};
+   assert.match(typography.family,/Bingo Audience Display/);assert.ok(typography.size>=32,label+' preview title was overridden by moderation CSS');assert.equal(typography.portal,true);
+   await screenshot('moderation-'+label.toLowerCase().replaceAll(' ','-'));
    await evaluate('[...document.querySelectorAll("button")].find(b=>b.textContent==="Vorschau schließen").click()');await until('!document.querySelector("[role=dialog]")');
   }
 
