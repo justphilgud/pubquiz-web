@@ -12,10 +12,10 @@ import {termFor,usesCardText} from './termSet';
 import {fitTerm} from './pdfModern.server';
 type Face=ReturnType<typeof regularFace>;
 const ink=(hex:string)=>rgb(...[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255) as [number,number,number]);
-/** V4 only: full words, up to three lines, actual glyph metrics, never below 10 pt. */
-export function fitReferenceTerm(value:string,face:Face,width:number,height:number,extended=false){
+/** Standard V4 cards preserve whole words and use up to three lines at 10 pt or larger. */
+export function fitReferenceTerm(value:string,face:Face,width:number,height:number,extended=false,minimum=10){
  if(extended){
-  const fit=fitTerm(value,face,width,height,14,10,true);
+  const fit=fitTerm(value,face,width,height,14,minimum,true);
   const ascent=Math.max(0,...fit.lines.flatMap(l=>face.layout(l).glyphs.map(g=>g.bbox.maxY)))*fit.size/face.unitsPerEm;
   const descent=Math.min(0,...fit.lines.flatMap(l=>face.layout(l).glyphs.map(g=>g.bbox.minY)))*fit.size/face.unitsPerEm;
   return {...fit,ascent,descent};
@@ -38,13 +38,22 @@ export function fitReferenceTerm(value:string,face:Face,width:number,height:numb
  }
  throw new BingoPreparationError(`„${value}“ passt bei mindestens 10 pt und höchstens drei Wortzeilen nicht in das gewählte Kartenformat. Bitte Begriff, Schrift oder Format ändern. Es wurde nichts gekürzt.`);
 }
+function referenceTermOptions(snapshot:Extract<PrintSnapshot,{version:4}>):[boolean, number]{
+ const compact=snapshot.settings.layout?.compactTerms===true;
+ return [compact||Boolean(snapshot.terms?.version===2&&snapshot.terms.special),compact?8.5:10];
+}
+function referenceGrid(width:number,height:number,compact:boolean){
+ const margin=compact?10:14, gap=8, headerHeight=compact?26:34;
+ return {margin,gap,headerHeight,w:(width-2*margin)/5,h:(height-2*margin-gap-headerHeight)/5};
+}
 export function validateReferenceTerms(input:PrintSnapshot){
  const snap=parsePrintSnapshot(input);if(snap.version!==4||!snap.terms)return;
  const g=geometry(snap.settings.layout!.format,snap.settings.layout!.cardProfile),face=regularFace(Buffer.from(snap.text.bytes,'base64'));
- for(const entry of snap.terms.entries.filter(e=>e.number<=75))try{if(usesCardText(snap.terms,entry.number))fitReferenceTerm(termFor(snap.terms,entry.number),face,(g.side-28)/5-4,(g.side-70)/5-4,Boolean(snap.terms.version===2&&snap.terms.special));}catch(e){throw new BingoPreparationError(`Kugel ${entry.number}: ${e instanceof Error?e.message:'Begriff passt nicht.'}`);}
+ const {w,h}=referenceGrid(g.side,g.side,!!snap.settings.layout?.compactTerms);
+ for(const entry of snap.terms.entries.filter(e=>e.number<=75))try{if(usesCardText(snap.terms,entry.number))fitReferenceTerm(termFor(snap.terms,entry.number),face,w-4,h-4,...referenceTermOptions(snap));}catch(e){throw new BingoPreparationError(`Kugel ${entry.number}: ${e instanceof Error?e.message:'Begriff passt nicht.'}`);}
 }
 /** Separate versioned renderer. V1/V2/V3 exports never enter this implementation. */
-export async function createReferenceCardsPdf(input:PrintSnapshot,cards:readonly StoredCard[],mode:PrintMode='front',singleCard=false){
+export async function createReferenceCardsPdf(input:PrintSnapshot,cards:readonly StoredCard[],mode:PrintMode='front',singleCard=false,singleCardWidth?:number){
  const snap=parsePrintSnapshot(input);if(snap.version!==4||!snap.settings.layout)throw new BingoPreparationError('Ungültiger V4-Druckstand.');
  if(!cards.length||cards.length>MAX_EXPORT||new Set(cards.map(c=>c.id)).size!==cards.length)throw new BingoPreparationError('Ungültige Kartenmenge für den PDF-Export.');
  for(const card of cards){decodeCard(card.cells);if(!card.shortCode)throw new BingoPreparationError('Die dauerhafte Kartenkennung fehlt.');}
@@ -53,23 +62,26 @@ export async function createReferenceCardsPdf(input:PrintSnapshot,cards:readonly
  async function font(asset:EmbeddedAsset):Promise<{face:Face;font:PDFFont}>{const bytes=Buffer.from(asset.bytes,'base64'),face=regularFace(bytes);pdf.registerFontkit({create:()=>face});return {face,font:await pdf.embedFont(bytes,{subset:true,customName:`${randomBytes(6).toString('hex')}Bingo`})};}
  const heading=await font(snap.display),numbers=await font(snap.body),words=await font(snap.text),code=await font(snap.codeFont),front=await pdf.embedPng(Buffer.from(snap.logo.bytes,'base64')),backs=await Promise.all(snap.backLogos.map(a=>pdf.embedPng(Buffer.from(a.bytes,'base64')))),c=snap.settings.colors;
  const fits=new Map<number,ReturnType<typeof fitReferenceTerm>>();
+ const compact=!!snap.settings.layout.compactTerms;
+ const faceWidth=singleCard&&mode==='front'?singleCardWidth??g.side:g.side;
+ const {margin,gap,headerHeight,w,h}=referenceGrid(faceWidth,g.side,compact);
  // Validate every printed term once, including terms absent from the selected cards.
  if(snap.terms)for(const entry of snap.terms.entries.filter(e=>e.number<=75))if(usesCardText(snap.terms,entry.number)){
-  try{fits.set(entry.number,fitReferenceTerm(termFor(snap.terms,entry.number),words.face,(g.side-28)/5-4,(g.side-70)/5-4,Boolean(snap.terms.version===2&&snap.terms.special)));}
+  try{fits.set(entry.number,fitReferenceTerm(termFor(snap.terms,entry.number),words.face,w-4,h-4,...referenceTermOptions(snap)));}
   catch(e){throw new BingoPreparationError(`Kugel ${entry.number}: ${e instanceof Error?e.message:'Begriff passt nicht.'}`);}
  }
  for(let offset=0;offset<cards.length;offset+=capacity)for(const back of mode==='duplex'?[false,true]:[mode==='back']){
-  const page=pdf.addPage(singleCard?[g.side,g.side]:[g.width,g.height]);
+  const page=pdf.addPage(singleCard?[faceWidth,g.side]:[g.width,g.height]);
   for(let slot=0;slot<capacity&&offset+slot<cards.length;slot++){
    const card=cards[offset+slot],{x,y,side}=singleCard?{x:0,y:0,side:g.side}:position(snap.settings.layout.format,slot,back,snap.settings.layout.cardProfile);
-   page.drawRectangle({x,y,width:side,height:side,color:ink(back?c.back:c.background)});
+   page.drawRectangle({x,y,width:singleCard?faceWidth:side,height:side,color:ink(back?c.back:c.background)});
    if(back){
     drawPartnerBack(page,{x,y,side},backs,code,card.shortCode!,c.back,snap.settings.partnerBack===1);
    }else{
-    const gx=x+14,gy=y+14,w=(side-28)/5,h=(side-70)/5,hy=gy+5*h+8,hh=34;
-    page.drawRectangle({x:gx,y:hy,width:5*w,height:hh,color:ink(c.header)});
+    const gx=x+margin,gy=y+margin,hy=gy+5*h+gap;
+    page.drawRectangle({x:gx,y:hy,width:5*w,height:headerHeight,color:ink(c.header)});
     page.drawLine({start:{x:gx,y:hy-2},end:{x:gx+5*w,y:hy-2},thickness:1,color:ink('#F6C4DC')});
-    for(let col=0;col<5;col++)draw(page,'BINGO'[col],heading,26,gx+col*w+2,hy+8,w-4,ink(c.heading));
+    for(let col=0;col<5;col++)draw(page,'BINGO'[col],heading,compact?21:26,gx+col*w+2,hy+(compact?6:8),w-4,ink(c.heading));
     for(let row=0;row<5;row++)for(let col=0;col<5;col++){
      const cx=gx+col*w,cy=gy+(4-row)*h,free=row===2&&col===2;
      page.drawRectangle({x:cx,y:cy,width:w,height:h,color:ink(free?c.header:c.background),borderColor:ink(c.grid),borderWidth:.4});

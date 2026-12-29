@@ -226,7 +226,7 @@ export async function generationSnapshot(tx:Prisma.TransactionClient,game:Prisma
         if(terms?.version===2&&terms.special){const missing=terms.entries.find(e=>e.number<=75&&e.keepNumber);if(missing)throw new BingoPreparationError(`Kugel ${missing.number}: Kartenbegriff fehlt. Alle 75 Kartenbegriffe vor dem Druck festlegen; Medien können später ergänzt werden.`);}
         const design = (await resolveSharedDesign(tx, game.shared_design_template_id, series)).design;
         const settings=await resolveSelectedPrint(tx,design,series.bingo_print_config,game.bingo_print_config);
-        if(printLayout)settings.layout={version:settings.layout?.version??3,textFont:settings.layout?.textFont??'ARIMO',...printLayout};
+        if(printLayout)settings.layout={version:settings.layout?.version??3,textFont:settings.layout?.textFont??'ARIMO',...(settings.layout?.compactTerms?{compactTerms:true}:{}),...printLayout};
         const roundNumber=await tx.bingo_rounds.count({where:{game_id:game.id,position:{lte:round.position}}});
         const theme=roundColor(roundNumber,wildcard?WILDCARD_COLOR:round.presentation_color);
         settings.colors={...settings.colors,back:theme.background};

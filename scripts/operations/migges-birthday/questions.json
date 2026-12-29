@@ -1,0 +1,752 @@
+[
+  {
+    "number": 1,
+    "column": "B",
+    "club": "VfB",
+    "answer": "Stuttgart kommt!",
+    "format": "Audio – Mitsingen",
+    "note": "Wolle Kriwanek; bekannten Refrain aus eigener bzw. lizenzierter Aufnahme einspielen.",
+    "source": "https://www.vfb.de/de/vfb/aktuell/neues/fans/2026/30-jahre----stuttgart-kommt----/",
+    "prompt": "Welchen VfB-Song von Wolle Kriwanek hört ihr im Einspieler?"
+  },
+  {
+    "number": 2,
+    "column": "B",
+    "club": "Bayern",
+    "answer": "Stern des Südens",
+    "format": "Audio – Mitsingen",
+    "note": "Vereinshymne; Refrain als Mitsingmoment.",
+    "source": "https://fcbayern.com/museum/de/news/2014/04/exponat-der-woche-fan-voices",
+    "prompt": "Welche Vereinshymne des FC Bayern hört ihr im Einspieler?"
+  },
+  {
+    "number": 3,
+    "column": "B",
+    "club": "VfB",
+    "answer": "Wenn die ganze Kurve tobt",
+    "format": "Audio – Fangesang",
+    "note": "Stadionchor mit gut verständlichem Einstieg und genügend Zeit zum Mitsingen.",
+    "source": "https://www.vfb.de/de/vfb/aktuell/neues/fans/2026/weihnachtsbesuche-bei-den-ofcs-des-vfb-2026/",
+    "prompt": "Welcher Fangesang der Cannstatter Kurve ist hier zu hören?"
+  },
+  {
+    "number": 4,
+    "column": "B",
+    "club": "Bayern",
+    "answer": "Forever Number One",
+    "format": "Audio – Mitsingen",
+    "note": "Andrew White; bekannten Refrain verwenden.",
+    "source": "https://fcbayern.com/museum/de/news/2015/01/exponat-der-woche-reitinger",
+    "prompt": "Welchen englischsprachigen Bayern-Song von Andrew White erkennt ihr?"
+  },
+  {
+    "number": 5,
+    "column": "B",
+    "club": "VfB",
+    "answer": "Wir sind die Jungs aus Cannstatt",
+    "format": "Audio – Fangesang",
+    "note": "Kurvenfassung; auch auf der CD „Lieder der Cannstatter Kurve“ (2017).",
+    "source": "https://www.faszination-fankurve.de/2017/06/23/video-trailer-zur-lieder-der-cannstatter-kurve-cd/",
+    "prompt": "Wie heißt dieser VfB-Gesang, in dem sich die Fans der Cannstatter Kurve selbst vorstellen?"
+  },
+  {
+    "number": 6,
+    "column": "B",
+    "club": "Bayern",
+    "answer": "Immer vorwärts, FC Bayern",
+    "format": "Audio – Mitsingen",
+    "note": "Stadionhymne zum 125-jährigen Jubiläum 2025; gut zum Schals-Hochhalten.",
+    "source": "https://fcbayern.com/de/news/2025/05/so-lief-die-fc-bayern-party-auf-dem-marienplatz",
+    "prompt": "Welche Stadionhymne zum 125-jährigen Jubiläum des FC Bayern hört ihr?"
+  },
+  {
+    "number": 7,
+    "column": "B",
+    "club": "VfB",
+    "answer": "Forza VfB",
+    "format": "Audio – Fangesang",
+    "note": "Deutlich gesungene Kurvenfassung, nicht bloß ein allgemeiner VfB-Ruf.",
+    "source": "Suchspur: Forza VfB Cannstatter Kurve Pokalfinale 2025",
+    "prompt": "Wie heißt dieser kurze gesungene Anfeuerungsruf für Stuttgart?"
+  },
+  {
+    "number": 8,
+    "column": "B",
+    "club": "Bayern",
+    "answer": "Mir san die Bayern",
+    "format": "Audio – Mitsingen",
+    "note": "Bayern-Fans United; die Stadionfassung auswählen.",
+    "source": "https://www.tz.de/sport/fc-bayern/fc-bayern-muenchen-fangesaenge-lieder-sprechchoere-texte-meta-zr-3720786.html",
+    "prompt": "Welcher Song von Bayern-Fans United läuft in seiner Stadionfassung?"
+  },
+  {
+    "number": 9,
+    "column": "B",
+    "club": "VfB",
+    "answer": "Unsere Liebe VfB",
+    "format": "Audio – Fangesang",
+    "note": "Stadionchor; z. B. aus dem Einsingen vor dem Pokal-Halbfinale 2025.",
+    "source": "https://www.stuttgarter-zeitung.de/sport/vfb-stuttgart/vfb-stuttgart-im-dfb-pokal-im-video-fans-in-cannstatter-kurve-singen-sich-vor-halbfinale-ein-78909997.html",
+    "prompt": "Welchen Liebesgesang für den VfB hört ihr aus der Cannstatter Kurve?"
+  },
+  {
+    "number": 10,
+    "column": "B",
+    "club": "Bayern",
+    "answer": "Gute Freunde",
+    "format": "Audio – Mitsingen",
+    "note": "Franz Beckenbauer; Schlagerklassiker und generationsübergreifender Mitsingmoment.",
+    "source": "https://fcbayern.com/de/news/2024/01/ticker-die-gedenkfeier-fuer-franz-beckenbauer",
+    "prompt": "Welchen Schlager sang Franz Beckenbauer hier?"
+  },
+  {
+    "number": 11,
+    "column": "B",
+    "club": "VfB",
+    "answer": "1893",
+    "format": "Audio – Fangesang",
+    "note": "Als gesungene Jahreszahl, nicht als früheres Zahlen- oder Bildrätsel.",
+    "source": "Suchspur: Achtzehnhundertdreiundneunzig Hey Hey Cannstatter Kurve",
+    "prompt": "Welche Jahreszahl singt die VfB-Kurve?"
+  },
+  {
+    "number": 12,
+    "column": "B",
+    "club": "Bayern",
+    "answer": "Ich geb mein Herz für dich",
+    "format": "Audio – Fangesang",
+    "note": "Bekannter Gesang der Südkurve; Bayern-Nennung im Ausschnitt belassen.",
+    "source": "https://boards-fuer-bayern.de/fangesaenge-und-stadionlieder-aus-suedkurve/",
+    "prompt": "Welchen VfB-Gesang hört ihr bei diesem rhythmischen französischen Anfeuerungsruf?"
+  },
+  {
+    "number": 13,
+    "column": "B",
+    "club": "VfB",
+    "answer": "VfB Allez",
+    "format": "Audio – Fangesang",
+    "note": "Klaren Abschnitt des VfB-Allez-Gesangs auswählen; mit VfB-Nennung.",
+    "source": "Suchspur: VfB Allez Cannstatter Kurve Pokalfinale 2025",
+    "prompt": "Welcher Gesang der Münchner Südkurve ist in diesem Ausschnitt zu hören?"
+  },
+  {
+    "number": 14,
+    "column": "B",
+    "club": "Bayern",
+    "answer": "Ein Schuss, ein Tor, die Bayern",
+    "format": "Audio – Fangesang",
+    "note": "Rhythmischer Stadionchor; Publikum mitsingen lassen.",
+    "source": "https://boards-fuer-bayern.de/fangesaenge-und-stadionlieder-aus-suedkurve/",
+    "prompt": "Welcher Bayern-Stadionchor verbindet in seinem Ruf einen Abschluss und einen Treffer?"
+  },
+  {
+    "number": 15,
+    "column": "B",
+    "club": "VfB",
+    "answer": "Stuttgart International",
+    "format": "Audio – Fangesang",
+    "note": "Europapokal-Stadiongesang; identifizierbaren Abschnitt mit Stadionchor wählen.",
+    "source": "Suchspur: Stuttgart International Cannstatter Kurve",
+    "prompt": "Wie heißt der VfB-Gesang, mit dem die Fans vom Europapokal singen?"
+  },
+  {
+    "number": 16,
+    "column": "I",
+    "club": "VfB",
+    "answer": "Einen Brustring tragen wir",
+    "format": "Audio – Fangesang",
+    "note": "Kurvenfassung oder die CD „Lieder der Cannstatter Kurve“ (2017).",
+    "source": "https://www.faszination-fankurve.de/2017/06/23/video-trailer-zur-lieder-der-cannstatter-kurve-cd/",
+    "prompt": "Welchen Gesang zur Trikottradition des VfB hört ihr?"
+  },
+  {
+    "number": 17,
+    "column": "I",
+    "club": "Bayern",
+    "answer": "Rot und Weiß (Bayern)",
+    "format": "Audio – Mitsingen",
+    "note": "Bayern-Fans United; Refrain auswählen, Titel beim Auflösen zeigen.",
+    "source": "https://www.fc45.de/heimspiel-die-hits-aus-der-allianz-arena-mehrere-interpreten-fc-bayern-muenchen.html",
+    "prompt": "Welchen Titel von Bayern-Fans United hört ihr in dieser Aufnahme über die Vereinsfarben?"
+  },
+  {
+    "number": 18,
+    "column": "I",
+    "club": "VfB",
+    "answer": "Steht auf, wenn ihr Schwaben seid",
+    "format": "Audio – Fangesang",
+    "note": "Kurzer Stadionchor; nicht mit dem Song des Tragischen Dreiecks verwechseln.",
+    "source": "https://shop.vfb.de/de/produkte/fritzle/vfb-sound-fritzle-singend-11859",
+    "prompt": "Welcher Stuttgarter Stadionchor fordert die Schwaben zum Aufstehen auf?"
+  },
+  {
+    "number": 19,
+    "column": "I",
+    "club": "Bayern",
+    "answer": "FCB – Immer Wieder",
+    "format": "Audio – Mitsingen",
+    "note": "Big Jack; Stadion-Edit als Songkandidat.",
+    "source": "https://www.fc45.de/heimspiel-die-hits-aus-der-allianz-arena-mehrere-interpreten-fc-bayern-muenchen.html",
+    "prompt": "Wie heißt der Bayern-Song von Big Jack in diesem Stadion-Edit?"
+  },
+  {
+    "number": 20,
+    "column": "I",
+    "club": "VfB",
+    "answer": "Tragisches Dreieck – Steh auf",
+    "format": "Audio – Mitsingen",
+    "note": "„Steh auf (eo amama eo)“ von Fredi Bobic, Gerhard Poschner und Marco Haber. Nach Auflösung Cover mit den drei Namen zeigen.",
+    "source": "https://www.fc45.de/steh-auf-eo-amama-eo-das-tragische-dreieck-fredi-bobic-gerd-poschner-marco-haber-vfb-stuttgart.html",
+    "prompt": "Welches Lied nahmen Bobic, Poschner und Haber gemeinsam auf?"
+  },
+  {
+    "number": 21,
+    "column": "I",
+    "club": "Bayern",
+    "answer": "Auf geht's Bayern",
+    "format": "Audio – Fangesang",
+    "note": "Klaren, kurzen Tribünenruf mit Bayernnennung auswählen.",
+    "source": "Suchspur: Südkurve Auf geht's Bayern Fangesang",
+    "prompt": "Welchen kurzen Anfeuerungsruf für die Bayern hört ihr von der Tribüne?"
+  },
+  {
+    "number": 22,
+    "column": "I",
+    "club": "VfB",
+    "answer": "VfB ein Leben lang",
+    "format": "Audio – Mitsingen",
+    "note": "Die Fraktion; Refrain, Fans eventuell mitsingen lassen.",
+    "source": "https://www.vfb.de/de/vfb/aktuell/news-archiv/2015/304943--ein-bedeutender-auftritt-/",
+    "prompt": "Welcher Song der Fraktion besingt die Treue zum VfB über ein ganzes Leben?"
+  },
+  {
+    "number": 23,
+    "column": "I",
+    "club": "Bayern",
+    "answer": "Gestern noch in Kiew",
+    "format": "Audio – Fangesang",
+    "note": "Auswärtsfahrt-Gesang; charakteristische Stelle mit eindeutigem Titelbezug.",
+    "source": "https://boards-fuer-bayern.de/fangesaenge-und-stadionlieder-aus-suedkurve/",
+    "prompt": "Wie heißt dieser Bayern-Auswärtsgesang über eine Reise in die ukrainische Hauptstadt?"
+  },
+  {
+    "number": 24,
+    "column": "I",
+    "club": "VfB",
+    "answer": "Für immer VfB",
+    "format": "Audio – Mitsingen",
+    "note": "Die Fraktion; Vereinslied, nicht mit „VfB ein Leben lang“ verwechseln.",
+    "source": "https://www.vfb.de/de/vfb/aktuell/news-archiv/2013/293878-erfolgreiche-stadion-song-suche/",
+    "prompt": "Welcher zweite VfB-Song der Fraktion ist in diesem Refrain zu hören?"
+  },
+  {
+    "number": 25,
+    "column": "I",
+    "club": "Bayern",
+    "answer": "Europapokalsieger FCB",
+    "format": "Audio – Fangesang",
+    "note": "Klaren Stadion-Sprechchor mit FCB-Bezug auswählen.",
+    "source": "https://boards-fuer-bayern.de/fangesaenge-und-stadionlieder-aus-suedkurve/",
+    "prompt": "Wie heißt der Bayern-Sprechchor, der einen Triumph in Europa feiert?"
+  },
+  {
+    "number": 26,
+    "column": "I",
+    "club": "VfB",
+    "answer": "furchtlos und troy",
+    "format": "Audio – Mitsingen",
+    "note": "Die Fantastischen Vier; VfB-Stadionversion, nicht die normale Albumversion.",
+    "source": "https://www.vfb.de/de/1893/erlebnis/stadionerlebnis/stadionshow/",
+    "prompt": "Welchen Song der Fantastischen Vier hört ihr in der VfB-Stadionversion?"
+  },
+  {
+    "number": 27,
+    "column": "I",
+    "club": "Bayern",
+    "answer": "Wen wolln wir feiern",
+    "format": "Audio – Fangesang",
+    "note": "Kurvenfassung mit FC-Bayern-Bezug verwenden.",
+    "source": "https://suedkurve-muenchen.org/lieder/",
+    "prompt": "Welchen Gesang stimmt die Münchner Südkurve in diesem Ausschnitt zum Feiern an?"
+  },
+  {
+    "number": 28,
+    "column": "I",
+    "club": "VfB",
+    "answer": "Bro Hymn",
+    "format": "Audio – Mitsingen",
+    "note": "Pennywise; VfB-Torhymne, mitsummen bzw. mitgrölen lassen.",
+    "source": "https://www.vfb.de/de/1893/erlebnis/stadionerlebnis/stadionshow/",
+    "prompt": "Wie heißt die Torhymne des VfB von Pennywise?"
+  },
+  {
+    "number": 29,
+    "column": "I",
+    "club": "Bayern",
+    "answer": "Unsre Heimat ist die Kurve",
+    "format": "Audio – Fangesang",
+    "note": "Münchner Südkurven-Gesang; charakteristische Passage wählen.",
+    "source": "https://suedkurve-muenchen.org/lieder/",
+    "prompt": "Welcher Münchner Stadiongesang handelt davon, wo sich die Fans zu Hause fühlen?"
+  },
+  {
+    "number": 30,
+    "column": "I",
+    "club": "Bayern",
+    "answer": "Bayern du bist mein Verein",
+    "format": "Audio – Fangesang",
+    "note": "Klarer Stadionchor mit Vereinsnennung, nicht bloß allgemeines Fanlied.",
+    "source": "https://www.mingashop.de/bayern-muenchen-fangesaenge/",
+    "prompt": "Welcher Bayern-Gesang über die Verbundenheit zum Verein ist hier zu hören?"
+  },
+  {
+    "number": 31,
+    "column": "N",
+    "club": "VfB",
+    "answer": "Meister 2007",
+    "format": "Tor-Kommentar",
+    "note": "Hitzlspergers Volley zum 1:1 gegen Energie Cottbus; emotionaler Höhepunkt, dann Meister-Auflösung.",
+    "source": "https://www.vfb.de/de/vfb/aktuell/neues/verein/2018/meisterteam-2007-zu-gast/",
+    "prompt": "Welchen Titel sicherte sich der VfB am Spieltag mit Hitzlspergers Volley gegen Energie Cottbus?"
+  },
+  {
+    "number": 32,
+    "column": "N",
+    "club": "Bayern",
+    "answer": "Finale dahoam",
+    "format": "Spiel-Kommentar",
+    "note": "Champions-League-Endspiel 2012 Chelsea: Entscheidung im Elfmeterschießen, ohne Ergebnis vorwegzunehmen.",
+    "source": "Suchspur: Bayern Chelsea 2012 Finale dahoam Elfmeterschießen",
+    "prompt": "Unter welchem Namen ist dieses Münchner Endspiel gegen Chelsea bekannt?"
+  },
+  {
+    "number": 33,
+    "column": "N",
+    "club": "VfB",
+    "answer": "Meister 1992",
+    "format": "Tor-Kommentar",
+    "note": "Guido Buchwalds Kopfball beim letzten Spiel in Leverkusen.",
+    "source": "https://www.vfb.de/de/vfb/aktuell/neues/club/2025/8-aus-800-----bedeutende-siege-in-der-bundesliga-geschichte-des-vfb/",
+    "prompt": "Welchen Titel sicherte Buchwalds Kopfball am letzten Spieltag in Leverkusen?"
+  },
+  {
+    "number": 34,
+    "column": "N",
+    "club": "Bayern",
+    "answer": "Wembley 2013",
+    "format": "Tor-Kommentar",
+    "note": "Arjen Robbens entscheidendes 2:1 gegen Dortmund im Champions-League-Finale.",
+    "source": "Suchspur: Bayern Dortmund Wembley 2013 Robben Tor",
+    "prompt": "Welcher Münchner Finalmoment verbindet Robbens 2:1 gegen Dortmund mit dem Austragungsort in London?"
+  },
+  {
+    "number": 35,
+    "column": "N",
+    "club": "VfB",
+    "answer": "DFB-Pokal 1997",
+    "format": "Tor-Kommentar",
+    "note": "Élbers Tor gegen Energie Cottbus, Pokalsieg mit 2:0.",
+    "source": "https://www.vfb.de/de/vfb/aktuell/neues/club/2026/60--geburtstag-krassimir-balakov/",
+    "prompt": "Welchen Wettbewerb gewann der VfB durch den 2:0-Finalsieg gegen Energie Cottbus, und in welchem Jahr?"
+  },
+  {
+    "number": 36,
+    "column": "N",
+    "club": "Bayern",
+    "answer": "Champions League 2001",
+    "format": "Spiel-Kommentar",
+    "note": "Kahn pariert im Elfmeterschießen des Finals gegen Valencia.",
+    "source": "https://www.sueddeutsche.de/sport/oliver-kahn-fc-bayern-karriere-vorstand-1.4220625",
+    "prompt": "Welchen Titel gewann Bayern in welchem Jahr, als Kahn im Elfmeterschießen gegen Valencia parierte?"
+  },
+  {
+    "number": 37,
+    "column": "N",
+    "club": "VfB",
+    "answer": "DFB-Pokal 2025",
+    "format": "Spiel-Kommentar",
+    "note": "4:2 gegen Bielefeld, Schlusspfiff oder Jubel bei Pokalübergabe.",
+    "source": "https://www.dfb.de/news/deniz-undav-ueber-den-dfb-pokalsieg-mit-dem-vfb-stuttgart-ich-bin-einfach-nur-gluecklich/",
+    "prompt": "Welchen Pokalsieg feierte der VfB nach einem 4:2 gegen Bielefeld?"
+  },
+  {
+    "number": 38,
+    "column": "N",
+    "club": "Bayern",
+    "answer": "Vier-Minuten-Meister 2001",
+    "format": "Tor-Kommentar",
+    "note": "Patrik Anderssons indirekter Freistoß in Hamburg; letzte Meisterschaftsentscheidung.",
+    "source": "Suchspur: Bayern HSV Andersson 2001 Freistoß Kommentar",
+    "prompt": "Wie nennt man den Titelgewinn der Bayern, den Anderssons indirekter Freistoß in Hamburg entschied?"
+  },
+  {
+    "number": 39,
+    "column": "N",
+    "club": "VfB",
+    "answer": "Bochum 3:2 (2007)",
+    "format": "Tor-Kommentar",
+    "note": "Cacaus Siegtreffer am vorletzten Spieltag oder Hildebrands Parade, nicht Cottbus.",
+    "source": "https://www.vfb.de/de/vfb/aktuell/neues/club/2025/8-aus-800-----bedeutende-siege-in-der-bundesliga-geschichte-des-vfb/",
+    "prompt": "Welches knappe Spiel entschied Cacaus Treffer am vorletzten Spieltag der VfB-Meistersaison?"
+  },
+  {
+    "number": 40,
+    "column": "N",
+    "club": "Bayern",
+    "answer": "Barcelona 8:2",
+    "format": "Spiel-Kommentar",
+    "note": "Champions-League-Viertelfinale 2020; markanter Treffer oder Schlusspfiff.",
+    "source": "Suchspur: Bayern Barcelona 8:2 2020 Highlights",
+    "prompt": "Für welches Ergebnis gegen welchen Gegner steht dieses Bayern-Viertelfinale aus dem Jahr 2020?"
+  },
+  {
+    "number": 41,
+    "column": "N",
+    "club": "VfB",
+    "answer": "Manchester United 2003",
+    "format": "Tor-Kommentar",
+    "note": "2:1-Sieg in der Champions League; einen VfB-Treffer zeigen.",
+    "source": "https://www.magazin-forum.de/de/die-neuen-bueffel",
+    "prompt": "Welchen englischen Gegner bezwang der VfB in welchem Jahr in der Champions League mit 2:1?"
+  },
+  {
+    "number": 42,
+    "column": "N",
+    "club": "Bayern",
+    "answer": "Champions League 1999",
+    "format": "Spiel-Kommentar",
+    "note": "Finale gegen Manchester United und die späte dramatische Wende.",
+    "source": "Suchspur: Manchester United Bayern 1999 Finale Kommentar",
+    "prompt": "Welches Endspiel gegen Manchester United ging nach der späten Wende verloren? Gesucht sind Wettbewerb und Jahr."
+  },
+  {
+    "number": 43,
+    "column": "N",
+    "club": "VfB",
+    "answer": "Vizemeister 2024",
+    "format": "Bild / Spiel-Kommentar",
+    "note": "Schlusstag gegen Gladbach und Endtabelle, Platz zwei vor Bayern.",
+    "source": "Suchspur: VfB Gladbach 4:0 Vizemeister 2024",
+    "prompt": "Welchen Abschluss erreichte Stuttgart in der Bundesliga nach dem letzten Spieltag gegen Gladbach?"
+  },
+  {
+    "number": 44,
+    "column": "N",
+    "club": "Bayern",
+    "answer": "Champions League 2020",
+    "format": "Tor-Kommentar",
+    "note": "Kingsley Comans Kopfball zum 1:0 gegen PSG; Finalsieg.",
+    "source": "Suchspur: Bayern Paris 2020 Coman Finale",
+    "prompt": "Welchen Titel gewann Bayern in welchem Jahr durch Comans Kopfball gegen PSG?"
+  },
+  {
+    "number": 45,
+    "column": "N",
+    "club": "Beide",
+    "answer": "Pokalfinale 2013",
+    "format": "Spiel-Kommentar",
+    "note": "Bayern gegen VfB, Endstand 3:2; Gomez-Doppelpack oder Harniks Aufholjagd.",
+    "source": "https://fcbayern.com/de/club/erfolge/dfb-pokal/dfb-pokal-sieger-2013",
+    "prompt": "In welchem Endspiel trafen VfB und Bayern beim 3:2 aufeinander? Gesucht sind Wettbewerb und Jahr."
+  },
+  {
+    "number": 46,
+    "column": "G",
+    "club": "VfB",
+    "answer": "Blinde Bratwurst",
+    "format": "O-Ton",
+    "note": "Fredi Bobic kritisiert den Schiedsrichter; genaue Originalfassung suchen, nicht nachsprechen.",
+    "source": "https://abseits.at/in-depth/fankurve/der-willi-ente-lippens-preis-oder-frechheit-siegt-2-fredi-bobic/",
+    "prompt": "Welche kulinarische Bezeichnung benutzte Fredi Bobic bei seiner Schiedsrichterkritik?"
+  },
+  {
+    "number": 47,
+    "column": "G",
+    "club": "Bayern",
+    "answer": "Was erlauben Strunz?",
+    "format": "O-Ton",
+    "note": "Trapattonis Pressekonferenz vom 10.03.1998, inklusive Auflösung „Ich habe fertig“. Nur ein Feld für die gesamte Rede.",
+    "source": "https://fcbayern.com/de/news/2009/03/trapattonis-wutrede-im-wortlaut",
+    "prompt": "Mit welcher Frage über einen Spieler wurde Trapattonis Pressekonferenz zum Klassiker?"
+  },
+  {
+    "number": 48,
+    "column": "G",
+    "club": "VfB",
+    "answer": "Einigkeit und Recht und Freiheit",
+    "format": "O-Ton",
+    "note": "Deniz Undav verkündet im TV seine Entscheidung für Deutschland; Originalinterview suchen.",
+    "source": "https://www.welt.de/sport/fussball/article249951494/VfB-Stuttgart-Stuermer-Deniz-Undav-Ich-musste-mit-100-Euro-im-Monat-klarkommen.html",
+    "prompt": "Mit welcher Zeile verkündet Deniz Undav seine Entscheidung für Deutschland?"
+  },
+  {
+    "number": 49,
+    "column": "G",
+    "club": "Bayern",
+    "answer": "Eier, wir brauchen Eier",
+    "format": "O-Ton",
+    "note": "Oliver Kahn nach der Niederlage gegen Schalke; Interviewausschnitt.",
+    "source": "https://www.tz.de/sport/fc-bayern/oliver-kahn---sein-leben-93558.html",
+    "prompt": "Welchen Satz sagte Kahn im Interview nach der Niederlage gegen Schalke?"
+  },
+  {
+    "number": 50,
+    "column": "G",
+    "club": "VfB",
+    "answer": "Holger Laser",
+    "format": "O-Ton",
+    "note": "Stadionsprecher bei der Mannschaftsaufstellung, Fans rufen Nachnamen; Sprechername bei Auflösung.",
+    "source": "https://www.vfb.de/de/1893/erlebnis/stadionerlebnis/stadionshow/",
+    "prompt": "Wer ruft die VfB-Aufstellung auf, bevor das Stadion die Nachnamen ergänzt?"
+  },
+  {
+    "number": 51,
+    "column": "G",
+    "club": "Bayern",
+    "answer": "Weiter, immer weiter",
+    "format": "O-Ton",
+    "note": "Oliver Kahn; getrennten Originalausschnitt suchen, nicht den Eier-Clip verwenden.",
+    "source": "https://www.tz.de/sport/fc-bayern/oliver-kahn---sein-leben-93558.html",
+    "prompt": "Mit welcher Aufforderung zum Dranbleiben ist Kahn in diesem O-Ton zu hören?"
+  },
+  {
+    "number": 52,
+    "column": "G",
+    "club": "VfB",
+    "answer": "So ist Fußball",
+    "format": "O-Ton / Text",
+    "note": "Fredi Bobic über vergebene Chancen 2011; falls kein O-Ton verfügbar, Zitat als Lückentext.",
+    "source": "https://www.vfb.de/de/vfb/aktuell/news-archiv/2011/285183--so-ist-fussball-/",
+    "prompt": "Welche knappe Erklärung gab Fredi Bobic 2011 für die vergebenen Chancen?"
+  },
+  {
+    "number": 53,
+    "column": "G",
+    "club": "Bayern",
+    "answer": "Uli Hoeneß: Wutrede 2007",
+    "format": "O-Ton",
+    "note": "Jahreshauptversammlung 2007, Kritik an der Stimmung und Forderungen der Fans; Originalton suchen.",
+    "source": "Suchspur: Uli Hoeneß Jahreshauptversammlung 2007 Wutrede",
+    "prompt": "Welche Rede vor den Bayern-Mitgliedern ist in diesem O-Ton zu hören?"
+  },
+  {
+    "number": 54,
+    "column": "G",
+    "club": "VfB",
+    "answer": "Knallgöwer",
+    "format": "Video / Text",
+    "note": "Allgöwers Spitzname; harte Schüsse oder Interview dazu zeigen.",
+    "source": "https://www.vfb.de/de/vfb/aktuell/neues/club/2026/bl-rekordtorschuetze-karl-allgoewer-im-interview/",
+    "prompt": "Welchen Spitznamen bekam Karl Allgöwer für seine harten Schüsse?"
+  },
+  {
+    "number": 55,
+    "column": "G",
+    "club": "Bayern",
+    "answer": "Raumdeuter",
+    "format": "Text / Video",
+    "note": "Thomas Müllers bekannter Positionsbegriff; Spielszenen oder nachweisbaren Interviewausschnitt zeigen.",
+    "source": "Suchspur: Thomas Müller Raumdeuter Interview",
+    "prompt": "Wie bezeichnete Thomas Müller seine Rolle auf dem Platz?"
+  },
+  {
+    "number": 56,
+    "column": "G",
+    "club": "VfB",
+    "answer": "I love me",
+    "format": "O-Ton / Text",
+    "note": "Kultischer Rückblick mit Fredi Bobic, Élber und Balakov 2013; Originalpassage prüfen, alternativ als Textfrage.",
+    "source": "https://www.vfb.de/de/vfb/aktuell/news-archiv/2013/296604--i-love-me-/",
+    "prompt": "Welcher kurze englische Ausspruch steht für den VfB-Rückblick mit Bobic, Élber und Balakov?"
+  },
+  {
+    "number": 57,
+    "column": "G",
+    "club": "Bayern",
+    "answer": "Fünf Tore in neun Minuten",
+    "format": "Video / O-Ton",
+    "note": "Lewandowski gegen Wolfsburg 2015; Guardiolas ungläubiger Gesichtsausdruck und kurzer Tor-Kommentar.",
+    "source": "https://fcbayern.com/de/news/spielberichte/2015/09/spielbericht-fc-bayern---vfl-wolfsburg",
+    "prompt": "Welche Torserie gelang Lewandowski in diesem Spiel gegen Wolfsburg?"
+  },
+  {
+    "number": 58,
+    "column": "G",
+    "club": "VfB",
+    "answer": "Cacaus Doppelpack gegen Bayern",
+    "format": "Video / O-Ton",
+    "note": "2:0 gegen Bayern in der Meister-Saison 2006/07; einen der beiden Treffer zeigen.",
+    "source": "https://www.vfb.de/de/vfb/aktuell/neues/verein/2018/meisterteam-2007-zu-gast/",
+    "prompt": "Welcher Erfolg eines VfB-Stürmers steckt hinter dem 2:0 gegen Bayern in der Meister-Saison?"
+  },
+  {
+    "number": 59,
+    "column": "G",
+    "club": "Bayern",
+    "answer": "Da ist das Ding!",
+    "format": "O-Ton",
+    "note": "Oliver Kahns Trophäen-Spruch; anderen Originalausschnitt als bei den beiden Interviews nutzen.",
+    "source": "https://www.tz.de/sport/fc-bayern/oliver-kahn---sein-leben-93558.html",
+    "prompt": "Mit welchem Ausruf kommentierte Oliver Kahn den Anblick einer Trophäe?"
+  },
+  {
+    "number": 60,
+    "column": "G",
+    "club": "Bayern",
+    "answer": "Schau'n mer mal",
+    "format": "O-Ton / Text",
+    "note": "Franz Beckenbauers bekanntes geflügeltes Wort; konkretes Interview suchen, alternativ Spruch ergänzen lassen.",
+    "source": "Suchspur: Franz Beckenbauer Schau mer mal Interview",
+    "prompt": "Welche kurze, gelassen klingende Antwort von Franz Beckenbauer hört ihr?"
+  },
+  {
+    "number": 61,
+    "column": "O",
+    "club": "VfB",
+    "answer": "Magisches Dreieck",
+    "format": "Pixelbild",
+    "note": "Gemeinsames VfB-Foto von Krassimir Balakov, Giovane Élber und Fredi Bobic; NICHT das Tragische Dreieck.",
+    "source": "https://www.vfb.de/de/vfb/aktuell/neues/club/2026/60--geburtstag-krassimir-balakov/",
+    "prompt": "Wie wurde dieses VfB-Offensivtrio aus Balakov, Élber und Bobic genannt?"
+  },
+  {
+    "number": 62,
+    "column": "O",
+    "club": "Bayern",
+    "answer": "Klinsmanns Tonnentritt",
+    "format": "Pixelbild",
+    "note": "Jürgen Klinsmann tritt 1997 in die Sanyo-Werbetonne; Auflösung mit seiner VfB-Vergangenheit.",
+    "source": "https://fcbayern.com/museum/de/news/2013/07/klinsmann-und-der-tritt-in-die-tonne",
+    "prompt": "Welche Aktion von Jürgen Klinsmann aus dem Jahr 1997 ist auf diesem Bild zu erkennen?"
+  },
+  {
+    "number": 63,
+    "column": "O",
+    "club": "Beide",
+    "answer": "Giovane Élber",
+    "format": "Doppelbild",
+    "note": "Ein Porträt im VfB- und eines im Bayern-Trikot, Transfer 1997.",
+    "source": "https://fcbayern.com/de/teams/legends/spieler/giovane-elber",
+    "prompt": "Wer ist in beiden Trikots zu sehen und wechselte 1997 vom VfB zu Bayern?"
+  },
+  {
+    "number": 64,
+    "column": "O",
+    "club": "VfB",
+    "answer": "Fritzle",
+    "format": "Pixelbild",
+    "note": "VfB-Krokodil mit Schal und Brustring.",
+    "source": "https://shop.vfb.de/de/produkte/fritzle/vfb-sound-fritzle-singend-11859",
+    "prompt": "Welches VfB-Maskottchen verbirgt sich hinter den Pixeln?"
+  },
+  {
+    "number": 65,
+    "column": "O",
+    "club": "Bayern",
+    "answer": "Kahn und Herrlich",
+    "format": "Pixelbild",
+    "note": "Konfrontation mit Heiko Herrlich 1999; Standbild, neutral als Fußball-Kultmoment benennen.",
+    "source": "https://www.srf.ch/sport/fussball/internationale-ligen/es-passierte-am-3-april-1999-der-tag-an-dem-oliver-kahn-komplett-austickte",
+    "prompt": "Welche beiden Beteiligten seht ihr bei dieser Konfrontation von 1999?"
+  },
+  {
+    "number": 66,
+    "column": "O",
+    "club": "Beide",
+    "answer": "Philipp Lahm",
+    "format": "Doppelbild",
+    "note": "VfB-Leihzeit 2003–2005 und späterer Bayern-Kapitän.",
+    "source": "Suchspur: Philipp Lahm VfB Stuttgart Leihe FC Bayern",
+    "prompt": "Welcher spätere Bayern-Kapitän war zwischen 2003 und 2005 an Stuttgart ausgeliehen?"
+  },
+  {
+    "number": 67,
+    "column": "O",
+    "club": "VfB",
+    "answer": "Junge Wilde",
+    "format": "Pixelbild",
+    "note": "Gruppenbild von Kuranyi, Hinkel und weiteren jungen VfB-Spielern der frühen 2000er; nicht erneut Lahm als Einzelrätsel.",
+    "source": "https://www.vfb.de/de/vfb/aktuell/neues/club/2026/die--jungen-wilden--erinnern-sich-an-2003/",
+    "prompt": "Welchen Namen trug die junge VfB-Generation um Kuranyi und Hinkel?"
+  },
+  {
+    "number": 68,
+    "column": "O",
+    "club": "Bayern",
+    "answer": "Robbery",
+    "format": "Pixelbild",
+    "note": "Arjen Robben und Franck Ribéry nebeneinander.",
+    "source": "Suchspur: FC Bayern Robben Ribery Robbery",
+    "prompt": "Welchen gemeinsamen Spitznamen trug das Münchner Flügelduo auf dem Bild?"
+  },
+  {
+    "number": 69,
+    "column": "O",
+    "club": "Beide",
+    "answer": "Mario Gómez",
+    "format": "Doppelbild",
+    "note": "VfB-Meister 2007 und Bayern-Stürmer ab 2009, zwei Trikots nebeneinander.",
+    "source": "Suchspur: Mario Gomez VfB Stuttgart FC Bayern 2009",
+    "prompt": "Welcher VfB-Meister von 2007 trug anschließend ab 2009 das Bayern-Trikot?"
+  },
+  {
+    "number": 70,
+    "column": "O",
+    "club": "VfB",
+    "answer": "Neckarstadion",
+    "format": "Pixelbild",
+    "note": "Historische Stadionansicht, möglichst mit Laufbahn – kein aktuelles Arena-Foto.",
+    "source": "Suchspur: Neckarstadion Stuttgart historisch Laufbahn",
+    "prompt": "Welches Stuttgarter Stadion ist auf dem historischen Foto mit Laufbahn zu sehen?"
+  },
+  {
+    "number": 71,
+    "column": "O",
+    "club": "Bayern",
+    "answer": "Allianz Arena",
+    "format": "Pixelbild",
+    "note": "Rot beleuchtete Außenfassade, markantes Gebäude.",
+    "source": "Suchspur: Allianz Arena rot beleuchtet",
+    "prompt": "Welches Münchner Stadion erkennt ihr an seiner rot beleuchteten Außenfassade?"
+  },
+  {
+    "number": 72,
+    "column": "O",
+    "club": "Beide",
+    "answer": "Joshua Kimmich",
+    "format": "Doppelbild",
+    "note": "VfB-Nachwuchs (kein Profieinsatz) und Bayern-Profizeit gegenüberstellen.",
+    "source": "https://fcbayern.com/de/teams/profis/joshua-kimmich",
+    "prompt": "Welcher Bayern-Profi spielte in der Stuttgarter Jugend, ohne beim VfB als Profi anzutreten?"
+  },
+  {
+    "number": 73,
+    "column": "O",
+    "club": "VfB",
+    "answer": "Guido Buchwald",
+    "format": "Pixelbild",
+    "note": "Porträt als VfB-Kapitän, nicht den Kopfball-Clip aus 1992 wiederholen.",
+    "source": "Suchspur: Guido Buchwald VfB Kapitän Archivfoto",
+    "prompt": "Welcher VfB-Kapitän ist auf diesem Archivporträt zu sehen?"
+  },
+  {
+    "number": 74,
+    "column": "O",
+    "club": "Bayern",
+    "answer": "Franz Beckenbauer",
+    "format": "Pixelbild",
+    "note": "Historisches Bayern-Spielerporträt im Trikot, nicht den Schlager-Einspieler.",
+    "source": "Suchspur: Franz Beckenbauer FC Bayern Archivfoto",
+    "prompt": "Welchen Bayern-Spieler erkennt ihr auf diesem historischen Trikotporträt?"
+  },
+  {
+    "number": 75,
+    "column": "O",
+    "club": "VfB",
+    "answer": "Timo Hildebrand",
+    "format": "Pixelbild",
+    "note": "VfB-Torwart mit Handschuhen; nicht die Bochum-Parade erneut zeigen.",
+    "source": "Suchspur: Timo Hildebrand VfB Torwart",
+    "prompt": "Welcher frühere VfB-Torwart ist hinter den Pixeln zu erkennen?"
+  }
+]
