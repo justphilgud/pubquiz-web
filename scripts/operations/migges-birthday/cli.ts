@@ -78,7 +78,11 @@ async function main() {
     );
     const api = runtime.exports as typeof import('./provision');
     const receipt = await api.provisionMiggesBirthday(userId, seriesId, values.output);
-    console.info(`Bingo-Abend ${receipt.gameId}, Kartensatz ${receipt.setId}, ${receipt.questions.length} Fragen, ${receipt.pdf}`);
+    if (values.production) {
+      console.info(`Migges Birthday vorbereitet. ${receipt.questions.length} Fragen zugeordnet. Produktionsdruck steht in der angemeldeten Bingo-Verwaltung bereit.`);
+    } else {
+      console.info(`Bingo-Abend ${receipt.gameId}, Kartensatz ${receipt.setId}, ${receipt.questions.length} Fragen, ${receipt.pdf}`);
+    }
   } finally {
     await Promise.all([prisma.$disconnect(), lock.end()]);
   }
