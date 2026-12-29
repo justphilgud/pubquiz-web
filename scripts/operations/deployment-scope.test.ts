@@ -23,6 +23,17 @@ test("production deployment is explicit, evidence-gated and retains environment 
   assert.match(workflow, /environment: production/); assert.match(workflow, /release_candidate_sha:/);
 });
 
+
+test("Migge data setup uses the protected deployment after the smoke test and verifies the live revision first", () => {
+  const workflow = readFileSync(new URL("../../.github/workflows/deploy-production.yml", import.meta.url), "utf8");
+  const smoke = workflow.indexOf("- name: Smoke-test Production");
+  const setup = workflow.indexOf("- name: Verify live release and prepare Migges Birthday");
+  assert.ok(smoke >= 0 && setup > smoke);
+  const step = workflow.slice(setup, workflow.indexOf("- name: Publish Migges Birthday", setup));
+  assert.match(step, /if: inputs.migges_birthday_series_id != ''/);
+  assert.match(step, /release-guard\.cjs deployed[\s\S]*migges-birthday\/cli\.ts --production/);
+});
+
 test('complete PR97 integration skips the combined migration/deployment job',()=>{
   const paths=['.github/workflows/production-preflight-ci.yml','.github/workflows/production-read-only-preflight.yml',
     'docs/operations/production-read-only-preflight.md','scripts/operations/deployment-scope.test.ts','scripts/operations/deployment-scope.ts',

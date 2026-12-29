@@ -22,7 +22,7 @@ test('PR180 immutable candidate: earlier music/media correction, publication, ch
  assert.match(adapter,/<SynchronizedMedia\b[^>]*kind="audio"[^>]*command=\{command\} commandId=\{commandId\} renderMode="PRESENTATION" resumeContext=\{context\} resumePolicy="observed" showCountdown=\{showCountdown\}/);
  assert.match(currentRenderer,/<SynchronizedMedia\b[^>]*kind="video"[^>]*command=\{command\} commandId=\{cue\?\.sequence\?\?0\} renderMode="PRESENTATION"/);
  assert.match(currentRenderer,/<img key=\{`\$\{content.url\}:\$\{cue\?\.id\?\?''\}`\} src=\{content.url\}/);
- assert.match(currentRenderer,/command=!enabled\|\|cue\?\.id===activation.beforeCue\|\|!connected\|\|!current\|\|data.status==='ENDED'\|\|data.phase==='BETWEEN'\?null:data.status==='PAUSED'\|\|cue\?\.action==='PAUSE'\|\|cue\?\.action==='STOP'\?'pause':'play'/);
+ assert.match(currentRenderer,/command=!enabled\|\|cue\?\.id===activation.beforeCue\|\|!connected\|\|!current\|\|data.status==='ENDED'\|\|data.phase==='BETWEEN'\?null:suspendMedia\|\|data.status==='PAUSED'\|\|cue\?\.action==='PAUSE'\|\|cue\?\.action==='STOP'\?'pause':'play'/);
  const bootstrapFix='c7dd372b00cfc22438f41e344b238e408e7b2018';
  const repaired=execFileSync('git',['show',`${bootstrapFix}:${browser}`],{encoding:'utf8'});
  // AP3 changes only pause/resume expectations: the measured playback position,

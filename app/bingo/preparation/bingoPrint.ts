@@ -25,7 +25,7 @@ export type BingoPrint = {
   backLogos: string[];
   headerFont: PrintFont;
   numberFont: PrintFont;
-  layout?: PrintLayout & { version: 3 | 4; textFont: PrintFont };
+  layout?: PrintLayout & { version: 3 | 4; textFont: PrintFont; compactTerms?: true };
   colors: { background: string; header: string; grid: string; heading: string; numbers: string; back: string };
 };
 const object = (v:unknown):v is Record<string,unknown> => !!v && typeof v==='object' && !Array.isArray(v);
@@ -35,7 +35,11 @@ export function parseBingoPrint(value:unknown):BingoPrint|null {
   if (Object.hasOwn(value,'partnerBack')&&(value.partnerBack!==1||!value.layout))return null;
   if (value.layout !== undefined) {
     const layout=value.layout;
-    if (!object(layout) || !exact(layout,layout.format==='SRA3_TWELVE'?'version,format,cardProfile,textFont':'version,format,textFont') || ![3,4].includes(Number(layout.version)) || !printFonts.some(f=>f.id===layout.textFont)) return null;
+    if (!object(layout)) return null;
+    const keys=layout.format==='SRA3_TWELVE'?'version,format,cardProfile,textFont':'version,format,textFont';
+    const compact=Object.hasOwn(layout,'compactTerms');
+    if (!exact(layout,keys+(compact?',compactTerms':'')) || ![3,4].includes(Number(layout.version)) ||
+        !printFonts.some(f=>f.id===layout.textFont) || (compact&&(layout.version!==4||layout.compactTerms!==true))) return null;
     try { parsePrintLayout({format:layout.format,...(layout.cardProfile!==undefined?{cardProfile:layout.cardProfile}:{})}); } catch { return null; }
   }
   return structuredClone(value) as BingoPrint;

@@ -23,4 +23,16 @@ export function cardSetFilename(manifest:CardSetManifest,setId:string){
  return `bingo-${slug}${rounds.length?`-runden-${rounds.join('-')}`:''}${wildcardCards?`-plus-${wildcardCards}-wildcards`:''}-${cards}-karten-${format.toLowerCase()}-${setId.slice(0,8).toLowerCase()}.pdf`;
 }
 
+
+/** A single frozen themed side and a numeric side, with complete pairs of cards. */
+export function cardSetDuplexSections(sections: CardSetManifest['sections']) {
+ const [first, second] = sections;
+ if (sections.length !== 2 || first.roundId === second.roundId ||
+     first.cardIds.length !== second.cardIds.length || first.cardIds.length < 2 || first.cardIds.length % 2 ||
+     sections.some(s => s.wildcard || (s.snapshot.version !== 3 && s.snapshot.version !== 4))) return null;
+ const front = sections.findIndex(s => 'terms' in s.snapshot && s.snapshot.terms != null);
+ const back = sections.findIndex(s => 'terms' in s.snapshot && s.snapshot.terms == null);
+ return front < 0 || back < 0 ? null : {front, back};
+}
+
 export const wildcardSheets=(config:PrintPlan)=>wildcardCount(config)/sheetCapacity(planFormat(config));
