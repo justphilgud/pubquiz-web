@@ -29,9 +29,12 @@ test("Migge data setup uses the protected deployment after the smoke test and ve
   const smoke = workflow.indexOf("- name: Smoke-test Production");
   const setup = workflow.indexOf("- name: Verify live release and prepare Migges Birthday");
   assert.ok(smoke >= 0 && setup > smoke);
-  const step = workflow.slice(setup, workflow.indexOf("- name: Publish Migges Birthday", setup));
+  const publish = workflow.indexOf("- name: Publish Migges Birthday", setup);
+  assert.ok(publish > setup);
+  const step = workflow.slice(setup, publish);
   assert.match(step, /if: inputs.migges_birthday_series_id != ''/);
   assert.match(step, /release-guard\.cjs deployed[\s\S]*migges-birthday\/cli\.ts --production/);
+  assert.match(workflow.slice(publish), /github\.event\.repository\.private == true[\s\S]*actions\/upload-artifact/);
 });
 
 test('complete PR97 integration skips the combined migration/deployment job',()=>{

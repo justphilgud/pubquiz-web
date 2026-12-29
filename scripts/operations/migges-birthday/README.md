@@ -4,7 +4,7 @@ Der Bingo-Abend hat zwei Runden. Das Kult-Bingo verwendet die 75 festen Kartenan
 
 ## Datenanlage und erneuter Export
 
-In Produktion `migges_birthday_series_id` und `migges_birthday_actor_id` beim geschützten Deployment angeben. Die vorhandene interne Reihe „Migge“ mit aktiviertem Bingo und LOVD-Design wird erst nach dem Smoke-Test befüllt. Der Lauf stellt das Duplex-PDF und den Nachweis als Artefakt bereit. Bei einer Wiederaufnahme nach bereits erfolgter Promotion darf nur die Datenanlage über den freigegebenen Anlageweg wiederholt werden.
+In Produktion `migges_birthday_series_id` und `migges_birthday_actor_id` beim geschützten Deployment angeben. Die vorhandene interne Reihe „Migge“ mit aktiviertem Bingo und LOVD-Design wird erst nach dem Smoke-Test befüllt. In einem privaten Repository stellt der Lauf das Duplex-PDF und den Nachweis als Artefakt bereit. In einem öffentlichen Repository erfolgt der Download ausschließlich über die angemeldete Bingo-Verwaltung. Bei einer Wiederaufnahme nach bereits erfolgter Promotion darf nur die Datenanlage über den freigegebenen Anlageweg wiederholt werden.
 
 Den Anlageweg mit dem Data-Owner und der vorgesehenen Eventreihe für die jeweilige Zielumgebung freigeben. `DATABASE_URL` aus dem freigegebenen direkten Datenbankzugang setzen. Der verwendete App-Account benötigt Schreibrechte für die Bingo-Reihe und globale redaktionelle Fragenrechte. „Sport“ muss als aktive Fragenkategorie existieren.
 

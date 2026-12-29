@@ -191,8 +191,8 @@ jobs:
           npm run db:generate
           node --import tsx scripts/operations/migges-birthday/cli.ts --production --actor "$MIGGES_ACTOR_ID" --series "$MIGGES_SERIES_ID" --output .artifacts/migges-birthday
 
-      - name: Publish Migges Birthday print and evidence
-        if: inputs.migges_birthday_series_id != ''
+      - name: Publish Migges Birthday print and evidence to a private repository
+        if: inputs.migges_birthday_series_id != '' && github.event.repository.private == true
         uses: actions/upload-artifact@v4
         with:
           name: migges-birthday-production-duplex
