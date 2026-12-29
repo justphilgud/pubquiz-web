@@ -33,13 +33,19 @@ async function main(){
   writeFileSync(join(root,'validated.json'),JSON.stringify(proof,null,2));
   console.log('All mandatory Preflight artifacts match the exact release candidate');return;
  }
- if(mode==='fresh'){
+ if(mode==='fresh'||mode==='deployed'){
   const proof=JSON.parse(readFileSync(join(root,'validated.json'),'utf8')) as {candidateSha:string;baselineSha:string;preflightRunId:number;preflightRunAttempt:number};
   if(proof.candidateSha!==candidate||proof.preflightRunId!==id)throw Error('RELEASE_ARTIFACT_MISMATCH');
   await releaseCi(candidate);
   const run=await githubRead(`/repos/${REPOSITORY}/actions/runs/${id}`) as PreflightRun;verifyPreflightRun(run,id);
   if(run.run_attempt!==proof.preflightRunAttempt)throw Error('PREFLIGHT_ATTEMPT_CHANGED');
-  const result=await readProductionDeployment({token:process.env.VERCEL_TOKEN??'',project:process.env.VERCEL_PROJECT_ID??'',team:process.env.VERCEL_ORG_ID??'',alias:process.env.PRODUCTION_ALIAS??'',expectedSha:proof.baselineSha});
+  const expectedSha=mode==='deployed'?candidate:proof.baselineSha;
+  const result=await readProductionDeployment({token:process.env.VERCEL_TOKEN??'',project:process.env.VERCEL_PROJECT_ID??'',team:process.env.VERCEL_ORG_ID??'',alias:process.env.PRODUCTION_ALIAS??'',expectedSha});
+  if(mode==='deployed'){
+   if(result.gate.status!=='PASS')throw Error('PRODUCTION_RELEASE_NOT_LIVE');
+   if(process.env.GITHUB_STEP_SUMMARY)appendFileSync(process.env.GITHUB_STEP_SUMMARY,`Current Production release: ${candidate} · READY\n`);
+   console.log('Production alias and active release confirmed using GET only');return;
+  }
   if(result.gate.status!=='PASS')throw Error('PRODUCTION_BASE_CHANGED');
   if(process.env.GITHUB_STEP_SUMMARY)appendFileSync(process.env.GITHUB_STEP_SUMMARY,`Exact candidate: ${candidate}\nPreflight run: ${id}\nFresh Production alias/base: PASS\n`);
   console.log('Fresh Production alias and expected baseline confirmed using GET only');return;

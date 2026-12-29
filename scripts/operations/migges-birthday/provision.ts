@@ -18,7 +18,6 @@ import { readCardSet, stock } from '@/app/bingo/preparation/cardSetRead.server';
 import { writeCardSet } from '@/app/bingo/preparation/cardSetRepository.server';
 import { createCardSetDownload, readCardSetPrint } from '@/app/bingo/preparation/cardSetPdf.server';
 import { resolveEveningCard } from '@/app/bingo/live/eventRepository.server';
-import { PHIL_PRINT_LOGO } from '@/app/bingo/preparation/bingoPrint';
 import { cardsPerRound, eventDate, eventTitle, labels, questions, templateFor } from './content';
 
 const eventRequest = '0b22f0bb-4a05-4d01-a8e6-58f8ae9564ed';
@@ -89,7 +88,7 @@ async function prepareQuestions(userId: number, seriesId: number) {
       assert.ok(source && answer, `Kugel ${row.number}: Kartenantwort fehlt in der Quizfrage.`);
       return { answerKey: answer.key, questionId: source.id, revision: source.revision };
     });
-  }, { timeout: 60_000 });
+  }, { timeout: 120_000 });
 }
 
 export async function provisionMiggesBirthday(userId: number, seriesId: number, output: string) {
@@ -144,7 +143,6 @@ export async function provisionMiggesBirthday(userId: number, seriesId: number, 
       target, expectedStateHash: design.stateHash,
       config: {
         ...design.settings,
-        frontLogo: PHIL_PRINT_LOGO,
         layout: { version: 4, format: 'SRA3_TWELVE', cardProfile: 'A4_FOUR', textFont: 'OSWALD', compactTerms: true },
       },
     });

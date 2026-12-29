@@ -14,6 +14,15 @@ on:
         type: string
         required: true
 
+      migges_birthday_series_id:
+        description: Optional existing Migge event series ID for the Silvester data setup
+        type: string
+        required: false
+      migges_birthday_actor_id:
+        description: Authorized app user ID for the optional Migge data setup
+        type: string
+        required: false
+
 permissions:
   contents: read
   actions: read
@@ -37,6 +46,14 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - name: Validate optional Migge setup inputs
+        env:
+          MIGGES_SERIES_ID: ${{ inputs.migges_birthday_series_id }}
+          MIGGES_ACTOR_ID: ${{ inputs.migges_birthday_actor_id }}
+        shell: bash
+        run: |
+          if [[ -z "$MIGGES_SERIES_ID" && -z "$MIGGES_ACTOR_ID" ]]; then exit 0; fi
+          [[ "$MIGGES_SERIES_ID" =~ ^[1-9][0-9]{0,8}$ && "$MIGGES_ACTOR_ID" =~ ^[1-9][0-9]{0,8}$ ]]
       - name: Verify exact merged main candidate CI and successful trusted Preflight run
         run: node --import tsx scripts/operations/verify-production-release.ts metadata
       - uses: actions/download-artifact@v4
@@ -157,3 +174,28 @@ jobs:
             echo "- URL: $DEPLOYMENT_URL"
             echo "- Commit: $DEPLOYMENT_SHA"
           } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Verify live release and prepare Migges Birthday
+        if: inputs.migges_birthday_series_id != ''
+        env:
+          RELEASE_EVIDENCE_DIR: .artifacts/release-guard
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_CANDIDATE_SHA: ${{ inputs.release_candidate_sha }}
+          PREFLIGHT_RUN_ID: ${{ inputs.preflight_run_id }}
+          PRODUCTION_ALIAS: ${{ vars.PRODUCTION_ALIAS }}
+          MIGGES_SERIES_ID: ${{ inputs.migges_birthday_series_id }}
+          MIGGES_ACTOR_ID: ${{ inputs.migges_birthday_actor_id }}
+        shell: bash
+        run: |
+          node .artifacts/release-guard/release-guard.cjs deployed
+          npm run db:generate
+          node --import tsx scripts/operations/migges-birthday/cli.ts --production --actor "$MIGGES_ACTOR_ID" --series "$MIGGES_SERIES_ID" --output .artifacts/migges-birthday
+
+      - name: Publish Migges Birthday print and evidence
+        if: inputs.migges_birthday_series_id != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: migges-birthday-production-duplex
+          path: .artifacts/migges-birthday/
+          if-no-files-found: error
+          retention-days: 14
