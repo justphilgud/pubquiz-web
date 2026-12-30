@@ -1,0 +1,12 @@
+name: Runner diagnostic
+on:
+  push:
+    branches: [codex/runner-diagnostic-20261230]
+    paths: ['.github/workflows/runner-diagnostic.yml']
+permissions: {}
+jobs:
+  hello:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - run: echo 'Hello World'
