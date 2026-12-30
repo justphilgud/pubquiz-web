@@ -139,7 +139,7 @@ DIRECT/APPROVAL/HIDDEN behalten ihren bisherigen Veröffentlichungsvertrag für
 Text. Bei Medien wird die ausgewählte Aufnahme/das Bild nach bewusster
 Zahlenveröffentlichung präsentiert; die Kartenlösung wird nicht als Dateiname,
 Fragentitel oder Medienlabel eingeblendet. HIDDEN bietet die ausdrückliche
-Auflösung. Numerisches Board und Historie bleiben nummernbasiert.
+Auflösung. Bei gemischten Karten mit mindestens einer gedruckten Zahl bleiben Board und Historie nummernbasiert. Wenn alle 75 Kartenfelder Begriffe statt Kugelnummern tragen (`keepNumber: false`), zeigt die reguläre Matching-Präsentation stattdessen nur Fortschritt, Spalte, Fragehinweis und den aktuellen Medien-/Textinhalt (einschließlich bewusst ausgelöster Auflösung). Die eingefrorene Zuordnung bestimmt den Modus bereits vor Ziehung 1; Verwaltungsalternativen 76–90 sind unerheblich. Im Publikumszustand werden keine Kugelnummern oder Zahlenhistorie ausgegeben, nur Anzahl und opake aktuelle Ziehungs-ID zur Zuordnung der bestehenden manuellen Medienbefehle. Moderationssteuerung, automatische Sonderbingo-Cues, eingefrorene Karten, Medien und numerische Gewinnprüfung bleiben unverändert. Browser- und PostgreSQL-Abnahme prüfen Audio, Bild, Video, leeren Zustand und Wechsel zurück zum Zahlenboard.
 
 ## Quellrechte und Erhalt
 

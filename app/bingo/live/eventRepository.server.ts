@@ -32,7 +32,7 @@ import {readPreparation} from "../preparation/readPreparation.server";
 import {audioPresentationKind} from './audioPresentation';
 import {bingoLetter} from './numberDisplay';
 import {specialPrompt} from '../preparation/specialBingo';
-import {frozenMatching,readMatchingEntry,readModerationMatching,audienceMatching} from '../matching/repository.server';
+import {frozenMatching,readMatchingEntry,readModerationMatching,audienceMatching,matchingUsesOnlyCardTerms} from '../matching/repository.server';
 type Tx=Prisma.TransactionClient;
 type Row={id:string;game_id:string;round_id:string;eventreihe_id:number;status:string;revision:number;started_at:Date;round_snapshot:unknown;design_snapshot:SharedDesign;audience_key:string;start_request_hash:string};
 
@@ -320,11 +320,12 @@ export async function readEventAudience(userId:number,key:string){
   const resolved=frozenEntry?await activeRoundMedia(tx,row.game_id,round.id,frozenEntry,round.status==='OPEN'&&state.run.status!=='ENDED',!!matching?.special):null;
   const entry=resolved?.entry??null,mediaGameId=resolved?.mediaGameId??row.game_id;
   const special=matching?.special?specialAudience(matching.special,round.draws.length,entry,mediaGameId,state.playback):undefined;
+  const matchingTerms=matching&&!special&&await matchingUsesOnlyCardTerms(tx,row.game_id,matching)?{count:round.draws.length,drawId:last?.id}:undefined;
   const content=!special&&entry?{column:bingoLetter(entry.number),prompt:specialPrompt(entry),audioKind:audioPresentationKind(entry,state.playback?.direction),...audienceMatching(entry,state.revealed?.includes(last!.id)??false,matching!.publication,mediaGameId,state.playback?.pixelStage),reverse:entry.presentation.kind==='MEDIA'&&!!entry.presentation.source&&needsAudioReversal(entry.presentation.source.variant,state.playback?.direction)}:undefined;
   const now=Math.max(await clock(tx),loaded.previousAt);const notices=state.notices?.filter(n=>n.roundId===round.id&&n.endsAt>now)??[];
   return {presentation:state.presentation,celebrationSoundEnabled:state.celebrationSoundEnabled,...(!between&&state.run.status!=='ENDED'&&notices.length?{notices}:{}),...(!between&&state.run.status!=='ENDED'&&state.hint&&state.hint.drawId===last?.id?{hint:state.hint.text}:{}),...(between&&state.breakTimer?.roundId===round.id?{breakTimer:state.breakTimer}:{}),themed:Boolean(frozen.terms||frozen.matching),eventTitle,grandFinale,winnerRound:publicWinnerRound(ceremony,row.id),ceremony:audienceCeremony({...ceremonyAt(ceremony),raffleNumber:ceremony.revealCount>=2?ceremony.raffleNumber:null}),winner,roundColor:frozen.color,id:row.id,revision:row.revision,startedAt:row.started_at.getTime(),status:state.wasReset?'PREPARED' as const:state.run.status,roundNumber:position,label:state.frozen.find(f=>f.id===round.id)!.label,
-   ...(special?{special}:{}),termMode:Boolean(state.frozen.find(f=>f.id===round.id)?.terms),labels:Object.fromEntries(round.draws.map(draw=>{const terms=state.frozen.find(f=>f.id===round.id)?.terms;return [draw.number,terms?publishedTerm(terms,draw.number,true,state.revealed?.includes(draw.id)??false):null];}).filter(([,text])=>text!==null)),
-   ...(content?{content}:{}),serverAt:Math.max(await clock(tx),state.playback?.at??0),playback:special?undefined:state.playback,target:round.plannedDraws,draws:special?[]:round.draws,design:row.design_snapshot,assetBase:`/api/bingo/presentation/${row.audience_key}/assets`,
+   ...(special?{special}:{}),...(matchingTerms?{matchingTerms}:{}),termMode:Boolean(state.frozen.find(f=>f.id===round.id)?.terms),labels:matchingTerms?{}:Object.fromEntries(round.draws.map(draw=>{const terms=state.frozen.find(f=>f.id===round.id)?.terms;return [draw.number,terms?publishedTerm(terms,draw.number,true,state.revealed?.includes(draw.id)??false):null];}).filter(([,text])=>text!==null)),
+   ...(content?{content}:{}),serverAt:Math.max(await clock(tx),state.playback?.at??0),playback:special?undefined:state.playback,target:round.plannedDraws,draws:special||matchingTerms?[]:round.draws,design:row.design_snapshot,assetBase:`/api/bingo/presentation/${row.audience_key}/assets`,
    phase:between?"BETWEEN" as const:undefined,
    ...(following?{nextRound:{number:position+1,label:following.label}}:{}),
    claims:round.claims.filter(c=>state.checks?.some(check=>check.id===c.id)).map(c=>({id:c.id,stage:c.stage,action:c.decisions.at(-1)?.action??null,needsReview:c.needsReview}))};

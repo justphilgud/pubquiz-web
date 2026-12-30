@@ -99,6 +99,16 @@ export async function frozenMatching(tx:Tx,gameId:string,config:MatchingSet):Pro
  if(!set)throw new MatchingError('Die unveränderliche Zuordnungsfassung fehlt.');
  return {matching:{id:set.id,hash,publication:config.publication,...(config.special?{special:config.special}:{})}};
 }
+/** Cards without printed numbers need a media-only audience stage, even without automatic Sonderbingo cues. */
+export async function matchingUsesOnlyCardTerms(tx:Tx,gameId:string,ref:FrozenMatching):Promise<boolean>{
+ const [row]=await tx.$queryRaw<{termsOnly:boolean}[]>`
+  SELECT (SELECT count(*)=75 AND bool_and(value->'keepNumber' IS NOT DISTINCT FROM 'false'::jsonb)
+   FROM jsonb_array_elements(config->'entries') AS entries(value)
+   WHERE (value->>'number')::int BETWEEN 1 AND 75) AS "termsOnly"
+  FROM pubquiz.bingo_term_sets WHERE id=${ref.id}::uuid AND game_id=${gameId}::uuid AND config_hash=${ref.hash}`;
+ if(!row)throw new MatchingError('Die eingefrorene Zuordnung fehlt.');
+ return row.termsOnly===true;
+}
 export async function readMatchingEntry(tx:Tx,gameId:string,ref:FrozenMatching,number:number):Promise<MatchingEntry>{
  if(!Number.isInteger(number)||number<1||number>75)throw new MatchingError('Im 75er-Spiel sind nur Kugeln von 1 bis 75 erlaubt.');
  const [row]=await tx.$queryRaw<{entry:MatchingEntry}[]>`SELECT config->'entries'->(${number-1}::int) AS entry FROM pubquiz.bingo_term_sets WHERE id=${ref.id}::uuid AND game_id=${gameId}::uuid AND config_hash=${ref.hash}`;
