@@ -199,3 +199,26 @@ Die positive Gewinnanzeige für Bingo, Double Bingo und Triple Bingo verwendet e
 Solange eine aktive Rückmeldung mit freigegebenem Sound zu sehen ist, pausiert der Publikumsrenderer das aktuelle Bingo-Rätselmedium am beobachteten Abspielstand. Nach dem Ende gilt der inzwischen aktuelle Moderationsbefehl, einschließlich eines Stopp- oder Pause-Befehls. Bei ausgeschaltetem Sound läuft das Medium weiter. Bingo-Audio wird während der Rätselverzögerung vorgeladen und beim ersten Start bei Position null wiedergegeben. Der bestehende Quiz-Medienspieler behält seine eigenen Preload-Regeln.
 
 Die Rundenpause kann über `breakTimerControl` auf Basis der Journalzeit eingefroren und fortgesetzt werden. Zurücksetzen speichert die eingestellte Dauer als pausierten Countdown. Alte Journalbefehle behalten ihre bisherige Bedeutung. Visuelle Abnahme und Browserregression siehe [Bingo-Optimierungen und Soundeffekte](../acceptance/bingo-sound-effects-2026-12-21.md).
+
+### Automatischer Medienstart im regulären Themenbingo
+
+Eine veröffentlichte Ziehung erzeugt beim Lesen des bestehenden Journals einen
+Wiedergabebefehl für genau diese Ziehung. Die Präsentation lädt das aktuelle
+Medium und startet am lokalen Abspielkopf bei null. Pause und Fortsetzen nutzen
+die beobachtete Medienposition. Wiederholen erstellt eine neue
+Wiedergabeidentität. Eine neu geöffnete Präsentation übernimmt den aktuellen
+Bildstand. Für die Wiedergabe des dort bereits aktuellen Mediums ist ein
+neuer Moderationsbefehl nötig. Bei einer Verbindungsunterbrechung pausiert ein
+bereits laufendes Medium und setzt bei derselben Ziehung lokal fort.
+
+Vor der ersten Ziehung kann das Publikumsfenster einmalig für Medien aktiviert
+werden. Falls der Browser später einen Start blockiert, bietet der Player die
+Aktivierung an. Das Journalschema bleibt für einen Rollback lesbar.
+
+`604482b7` führte die explizite Medienfreigabe zusammen mit dem Matching ein.
+Der damalige Player positionierte bei geladener Metadatei auf die seit dem
+Serverbefehl verstrichene Zeit. Damit konnten verzögerte Medien ab einer
+späteren Stelle starten. `0c757a27` entfernte diesen Sprung und behielt die
+manuelle Freigabe. `0bffad1c` übernahm diese für die verdeckte Ziehungs-ID.
+Die Historie belegt keinen Zusammenhang zwischen der Einführung der Freigabe
+und dem später behobenen Sprung.
