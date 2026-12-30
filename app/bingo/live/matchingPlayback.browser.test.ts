@@ -11,7 +11,7 @@ test('Bingo actual browser media activation, stable polling, pause/replay, reloa
  const chrome=[process.env.CHROME_BIN,'C:/Program Files/Google/Chrome/Application/chrome.exe','/usr/bin/google-chrome','/usr/bin/chromium'].find(p=>p&&existsSync(p));assert.ok(chrome);
  const source=String.raw`
  import React from 'react';import{createRoot}from'react-dom/client';import{flushSync}from'react-dom';
- import Matching from './app/bingo/live/MatchingPresentation';
+ import Matching from './app/bingo/live/MatchingPresentation';import {specialPrompt} from './app/bingo/preparation/specialBingo';
  const root=createRoot(document.getElementById('app'));let data={id:'run',status:'RUNNING',draws:[{id:'draw-1',number:1}],content:{kind:'AUDIO',url:'/sample.wav'},playback:undefined,serverAt:1000};
  let playCount=0;const nativePlay=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=function(){playCount++;return nativePlay.call(this)};
  const show=(change={},connected=true)=>{data={...data,...change};flushSync(()=>root.render(<Matching key={connected?'online':'offline'} data={data} connected={connected}/>));};
@@ -35,6 +35,8 @@ test('Bingo actual browser media activation, stable polling, pause/replay, reloa
   show({playback:cue('fresh','PLAY',9,.7,'replay')});await wait(()=>!document.querySelector('audio').paused);const old=document.querySelector('audio');
   show({draws:[...data.draws,{id:'draw-2',number:2}],content:{kind:'AUDIO',url:'/other.wav'},playback:undefined});await wait(()=>document.querySelector('audio')!==old);check(old.paused,'number/source change kept old sound');check(document.querySelector('audio').paused,'new number autoplays');
   show({content:{kind:'AUDIO',url:'/missing.wav'}});await wait(()=>document.querySelector('[role=status]')?.textContent.includes('konnte nicht geladen'));check(document.querySelectorAll('audio').length===1,'duplicate audio elements');
+  const videoEntry={presentation:{kind:'MEDIA',source:{kind:'VIDEO',variant:'question_video'}}};
+  show({content:{kind:'VIDEO',url:'/missing.wav',column:'N',prompt:specialPrompt(videoEntry)},playback:undefined});await wait(()=>document.querySelector('video'));check(document.body.innerText.includes('Spalte N · Gesucht: passender Begriff auf eurer Karte'),'generic video prompt missing');check(!document.body.innerText.includes('Filmtitel'),'video mislabeled as film');
   document.getElementById('result').textContent='PASS';
  }
  run().catch(e=>document.getElementById('result').textContent='ERROR '+e.message);
