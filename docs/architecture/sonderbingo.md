@@ -111,12 +111,12 @@ Bestehende Links öffnen im eigenen Tab; Fremdrundenkarten bleiben gesperrt.
 
 - `specialBingo.test.ts`: sieben reale Slots, Prompts, keine Lösungsmetadaten,
   strikte Optionen, automatische Cues, Replay ohne Draw-/Prüfänderung, Korrektur.
-- `matchingPlayback.browser.test.ts`: generischer Videohinweis in der regulären Präsentation, kein falscher Filmtitel.
 - `specialBingo.render.test.tsx`: Begriffe statt Zahlen, vollständige Beschriftung,
   gezogene Felder und Gewinnlinien bei identischer numerischer Auswertung.
 - `specialBingo.browser.test.ts`: tatsächlicher Board-/Quizplayer in Chromium,
   dreisekündige Verzögerung, Bilddauer, Audioende, neutraler Screen, Replay,
   Pollstabilität, Trennung bei Runde/Verbindung, fehlende Medien, keine Zahlenliste.
+  Ein allgemeines Video zeigt in der Themenrunde den Spaltenhinweis und den Kartenbegriff-Hinweis.
 - Erweiterter echter PostgreSQL-Ablauf: sechs Slots → Quellprüfung → eingefrorene
   Zuordnung → zwölf numerische Karten/duplex PDF → Start/Cues → Replay → Bingo.
   Bestehende Rechte-/CAS-/Quellenlösch-/Snapshot-/Dump-/Restoreprüfungen bleiben.
