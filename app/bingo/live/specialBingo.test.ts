@@ -7,7 +7,7 @@ import {initialEventRun,applyEventRunEvent,currentEventRound,callContextData,typ
 import {parseRoundSnapshot} from './roundSnapshot';
 const id=(n:number)=>`00000000-0000-4000-8000-${String(n).padStart(12,'0')}`;
 const settings={motto:'Film & Musik',delaySeconds:3,imageSeconds:20};
-export const specialEntry=(variant:string,kind:'AUDIO'|'IMAGE'='AUDIO'):MatchingEntry=>({number:1,text:'Geheime Lösung',keepNumber:false,sameText:false,answerKey:'custom',presentation:{kind:'MEDIA',source:{questionId:123,revision:'a'.repeat(64),mediaId:321,assetId:id(99),variant,kind}}});
+export const specialEntry=(variant:string,kind:'AUDIO'|'IMAGE'|'VIDEO'='AUDIO'):MatchingEntry=>({number:1,text:'Geheime Lösung',keepNumber:false,sameText:false,answerKey:'custom',presentation:{kind:'MEDIA',source:{questionId:123,revision:'a'.repeat(64),mediaId:321,assetId:id(99),variant,kind}}});
 
 test('special settings are opt-in, strictly validated and frozen without rewriting old sets',()=>{
  const entries=initialMatchingEntries(),old={version:2,name:'Alt',publication:'HIDDEN',entries};
@@ -19,12 +19,13 @@ test('special settings are opt-in, strictly validated and frozen without rewriti
  assert.throws(()=>parseRoundSnapshot({...frozen,matching:{...frozen.matching,special:{...settings,imageSeconds:0}}}));
 });
 
-test('six real media slots have safe prompts, no number, answer, filename or source metadata in audience data',()=>{
- for(const [variant,kind,prompt] of [['music_original_audio','AUDIO','Künstler'],['music_reverse_audio','AUDIO','Künstler'],['music_bitcrush_audio','AUDIO','Songtitel'],['lyrics_tts_audio','AUDIO','Songtitel'],['pixel_result_image','IMAGE','Person'],['question_audio','AUDIO','Filmtitel']] as const){
+test('seven real media slots have safe prompts, no number, answer, filename or source metadata in audience data',()=>{
+ for(const [variant,kind,prompt] of [['music_original_audio','AUDIO','Künstler'],['music_reverse_audio','AUDIO','Künstler'],['music_bitcrush_audio','AUDIO','Songtitel'],['lyrics_tts_audio','AUDIO','Songtitel'],['pixel_result_image','IMAGE','Person'],['question_audio','AUDIO','Filmtitel'],['question_video','VIDEO','passender Begriff auf eurer Karte']] as const){
   const entry=specialEntry(variant,kind);assert.equal(specialEntryError(entry),null);assert.match(specialPrompt(entry),new RegExp(prompt));
   const projected=specialAudience(settings,1,entry,id(5));assert.equal(projected.media?.kind,kind);
   assert.doesNotMatch(JSON.stringify(projected),/Geheime|questionId|mediaId|answerKey|number|revision/);
  }
+ assert.equal(specialPrompt({...specialEntry('question_video','VIDEO'),answerType:'FILM'}),'Gesucht: Filmtitel'); // Explicit film-video target remains supported.
  assert.ok(specialEntryError({...specialEntry('question_audio'),keepNumber:true}));
  assert.ok(specialEntryError(specialEntry('music_reverse_audio','IMAGE')));
  for(const variant of ['pixel_stage_3_image','pixel_stage_2_image','pixel_stage_1_image'])assert.equal(specialEntryError(specialEntry(variant,'IMAGE')),null);

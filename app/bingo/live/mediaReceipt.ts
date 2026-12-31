@@ -1,6 +1,6 @@
 'use client';
 import {useEffect,useState,type RefObject} from 'react';
-const labels={PLAYING:'Wiedergabe läuft',PAUSED:'Pausiert',ENDED:'Ausschnitt beendet',ERROR:'Medienfehler',PREPARING:'Audio wird vorbereitet',ACTIVATION_REQUIRED:'Audio im Präsentationsfenster aktivieren',STOPPED:'Gestoppt',DISCONNECTED:'Präsentation ohne Verbindung'} as const;
+const labels={PLAYING:'Wiedergabe läuft',PAUSED:'Pausiert',ENDED:'Ausschnitt beendet',ERROR:'Medienfehler',PREPARING:'Medium wird vorbereitet',ACTIVATION_REQUIRED:'Medien im Präsentationsfenster aktivieren',STOPPED:'Gestoppt',DISCONNECTED:'Präsentation ohne Verbindung'} as const;
 type Status=keyof typeof labels;
 type Receipt={cueId:string;status:Status};
 export function validMediaReceipt(value:unknown,cueId:string):value is Receipt {
@@ -20,19 +20,28 @@ export function useMediaReceipt(runId:string,cueId?:string){
  },[runId,cueId]);
  return receipt&&receipt.cueId===cueId?labels[receipt.status]:null;
 }
-export function usePresentationReceipt(root:RefObject<HTMLDivElement|null>,runId:string,cueId:string|undefined,enabled:boolean,connected:boolean,paused:boolean,stopped:boolean,audio:boolean){
+export function usePresentationReceipt(root:RefObject<HTMLDivElement|null>,runId:string,cueId:string|undefined,enabled:boolean,connected:boolean,paused:boolean,stopped:boolean,hasMedia:boolean){
  useEffect(()=>{
-  if(!audio||!cueId||typeof BroadcastChannel==='undefined')return;
-  const channel=new BroadcastChannel(`bingo-media:${runId}`);let element:HTMLAudioElement|null=null,last:Status='PREPARING';
-  const events=['playing','pause','ended','error','loadeddata'] as const;
-  const report=()=>{
-   const next=root.current?.querySelector('audio')??null;
-   if(next!==element){for(const event of events)element?.removeEventListener(event,report);element=next;for(const event of events)element?.addEventListener(event,report);}
-   const status:Status=!connected?'DISCONNECTED':stopped?'STOPPED':paused?'PAUSED':!enabled?'ACTIVATION_REQUIRED':element?.error||root.current?.querySelector('[data-bingo-audio-error]')?'ERROR':element?.ended?'ENDED':element&&!element.paused?'PLAYING':element?'PAUSED':['ENDED','ERROR'].includes(last)?last:'PREPARING';
+  if(!hasMedia||!cueId||typeof BroadcastChannel==='undefined')return;
+  const channel=new BroadcastChannel(`bingo-media:${runId}`);let element:HTMLMediaElement|null=null,last:Status='PREPARING',playing=false;
+  const events=['playing','waiting','pause','ended','error','loadeddata','timeupdate'] as const;
+  const report=(event?:Event)=>{
+   const next=root.current?.querySelector<HTMLMediaElement>('audio,video')??null;
+   if(next!==element){
+    for(const name of events)element?.removeEventListener(name,report);
+    element=next;
+    playing=Boolean(element&&!element.paused&&!element.seeking&&element.currentTime>0&&element.readyState>=3);
+    for(const name of events)element?.addEventListener(name,report);
+   }
+   if(event?.target===element&&element){
+    if(event.type==='playing'||event.type==='timeupdate'&&!element.paused&&element.readyState>=3&&element.currentTime>0)playing=true;
+    else if(event.type==='waiting'||event.type==='pause')playing=false;
+   }
+   const status:Status=!connected?'DISCONNECTED':stopped?'STOPPED':paused?'PAUSED':!enabled||root.current?.querySelector('[data-media-activation-required]')?'ACTIVATION_REQUIRED':element?.error||root.current?.querySelector('[data-bingo-audio-error]')?'ERROR':element?.ended?'ENDED':playing&&element&&!element.paused?'PLAYING':!element&&['ENDED','ERROR'].includes(last)?last:'PREPARING';
+   if(status!==last||!event)channel.postMessage({cueId,status} satisfies Receipt);
    last=status;
-   channel.postMessage({cueId,status} satisfies Receipt);
   };
   report();const timer=setInterval(report,2000);
   return()=>{clearInterval(timer);for(const event of events)element?.removeEventListener(event,report);channel.close();};
- },[root,runId,cueId,enabled,connected,paused,stopped,audio]);
+ },[root,runId,cueId,enabled,connected,paused,stopped,hasMedia]);
 }

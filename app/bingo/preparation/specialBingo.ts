@@ -11,6 +11,7 @@ export function specialPrompt(entry:MatchingEntry):string {
   if(entry.answerType)return {ARTIST:'Gesucht: Künstler oder Band',SONG:'Gesucht: Songtitel',PERSON:'Gesucht: Person oder Figur',FILM:'Gesucht: Filmtitel'}[entry.answerType];
   if(entry.presentation.kind!=='MEDIA')return 'Gesucht: passender Begriff auf eurer Karte';
   const variant=entry.presentation.source?.variant;
+  if(entry.presentation.source?.kind==='VIDEO')return 'Gesucht: passender Begriff auf eurer Karte';
   if(variant==='music_original_audio'||variant==='music_reverse_audio')return 'Gesucht: Künstler oder Band';
   if(variant==='music_bitcrush_audio'||variant==='lyrics_tts_audio')return 'Gesucht: Songtitel';
   if(entry.presentation.source?.kind==='IMAGE')return 'Gesucht: Person oder Figur';
