@@ -2,8 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {initialEventRun,applyEventRunEvent,currentEventRound,parseEventCommand} from './eventRun';
 import {generateCard,type BingoCard} from '../core/cards';
-import {raffleEntries,registerStageTicket,registerTickets,raffleSummary,type RaffleTicket} from './raffle';
-import {parseTicketWithdrawals,withoutWithdrawnTickets,chooseWinnerPlace,publishWinner,parseWinnerRound,cleanWinnerName,winnerPlaces} from './winnerRound';
+import {raffleEntries,registerStageTicket,registerTickets,raffleSummary,winnerRoundTickets,includeStageLots,type RaffleTicket} from './raffle';
+import {parseTicketWithdrawals,withoutWithdrawnTickets,chooseWinnerPlace,publishWinner,publishAllocatedWinner,allocationMatchesPool,parseWinnerRound,cleanWinnerName,winnerPlaces,type WinnerRound} from './winnerRound';
+import {allocateRaffleBalls,removeRaffleLot,RAFFLE_BALL_COUNTS,type RaffleAllocation} from './raffleAllocation';
 import {defaultCeremony,parseCeremony,parseCeremonyConfig,winnerRoundEnabled,audienceCeremony} from '@/app/rendering/ceremony/ceremony';
 import {parseTermSet} from '../preparation/termSet';
 import {bingoStatistics} from './statistics';
@@ -110,4 +111,144 @@ test('draw target acknowledgement is round-scoped and does not prevent continuin
  f.send({kind:'draw',number:1});
  f.send({kind:'acknowledgeTarget',roundId:next.id});
  assert.deepEqual(f.state.acknowledgedTargets,[id(3),id(5)]);
+});
+
+const prizeNames=['Gold','Silver','Bronze'];
+const keepOrder=(bound:number)=>bound-1;
+function confirmedLots(roundSizes:readonly number[]){
+ let number=0;
+ return roundSizes.flatMap((size,roundIndex)=>Array.from({length:size},()=>{
+  number++;
+  return {number,roundId:id(roundIndex+1),cardId:card.id,cardCode:card.shortCode,nickname:'Agatha',line:null,claimIds:[id(100+number)],valid:true,needsReview:false};
+ }));
+}
+function assertPool(allocation:RaffleAllocation,spent:readonly number[]=[]){
+ const available=Array.from({length:allocation.ballCount},(_,index)=>index+1).filter(ball=>!spent.includes(ball));
+ const assigned=allocation.lots.flatMap(lot=>lot.balls);
+ assert.deepEqual([...assigned].sort((a,b)=>a-b),available,'Each remaining physical ball has exactly one owner');
+ assert.equal(new Set(assigned).size,assigned.length);
+ const sizes=allocation.lots.map(lot=>lot.balls.length);
+ assert.ok(sizes.every(size=>size>0));
+ assert.ok(Math.max(...sizes)-Math.min(...sizes)<=1);
+}
+
+test('75 and 90 balls are randomly assigned with the expected quotas and alternating round precedence',()=>{
+ const entries=confirmedLots([5,5]),order=[id(1),id(2)];
+ for(const count of RAFFLE_BALL_COUNTS){
+  const allocation=allocateRaffleBalls(count,[...entries].reverse(),order,()=>0);
+  assertPool(allocation);
+  assert.deepEqual(allocation.lots.map(lot=>lot.ticketNumber),[1,6,2,7,3,8,4,9,5,10]);
+  assert.deepEqual(allocation.lots.map(lot=>lot.balls.length),count===75?[8,8,8,8,8,7,7,7,7,7]:Array(10).fill(9));
+  assert.notDeepEqual(allocation.lots,allocateRaffleBalls(count,entries,order,keepOrder).lots);
+ }
+});
+
+test('priorities skip empty rounds, exhaust short rounds and use confirmation order even for historic lots',()=>{
+ const entries=confirmedLots([3,0,1,6]);
+ const late=entries[0],early=entries[1];
+ const ordered=entries.map(ticket=>({...ticket,confirmedOrder:ticket===early?1:ticket===late?2:ticket.number}));
+ const allocation=allocateRaffleBalls(75,ordered,[id(1),id(2),id(3),id(4)],keepOrder);
+ assert.deepEqual(allocation.lots.map(lot=>lot.ticketNumber),[2,4,5,1,6,3,7,8,9,10]);
+ assertPool(allocation);
+ for(const sizes of [[7],[0,2],[1,1,0,1,5],[2,5,1,7,3,0,8,5]]){
+  const lots=confirmedLots(sizes);
+  assertPool(allocateRaffleBalls(75,lots,sizes.map((_,index)=>id(index+1)),keepOrder));
+ }
+});
+
+test('first and second prize reassign only the winning lot’s spare balls, even for the same card',()=>{
+ const entries=confirmedLots([5,5]);
+ let round:WinnerRound={...chooseWinnerPlace(undefined,id(20),3,prizeNames),allocation:allocateRaffleBalls(75,entries,[id(1),id(2)],keepOrder)};
+ const spent:number[]=[];
+ for(const [index,ticketNumber] of [5,10].entries()){
+  const before=structuredClone(round.allocation!);
+  const winningLot=before.lots.find(lot=>lot.ticketNumber===ticketNumber)!;
+  assert.equal(winningLot.balls.length,index===0?7:8);
+  const ball=winningLot.balls[0];
+  spent.push(ball);
+  round=publishAllocatedWinner(round,entries,ball,prizeNames,index+1);
+  assertPool(round.allocation!,spent);
+  assert.ok(round.allocation!.lots.every(lot=>before.lots.find(old=>old.ticketNumber===lot.ticketNumber)!.balls.every(oldBall=>lot.balls.includes(oldBall))));
+  assert.ok(!round.allocation!.lots.some(lot=>lot.ticketNumber===ticketNumber));
+  assert.deepEqual(parseWinnerRound(JSON.parse(JSON.stringify(round))),round);
+  assert.equal(round.history.at(-1)?.ticketNumber,ticketNumber);
+  round=chooseWinnerPlace(round,id(20),index===0?2:1,prizeNames);
+  assert.throws(()=>publishAllocatedWinner(round,entries,ball,prizeNames,8),/WINNER_NUMBER_USED/);
+ }
+ assert.equal(round.results.length,2);
+ assert.equal(new Set(round.results.map(result=>result.cardId)).size,1);
+ assert.equal(round.allocation!.lots.length,8);
+ assert.equal(round.allocation!.lots.flatMap(lot=>lot.balls).length,73);
+});
+
+test('double and triple Bingo line lots stay independent and the raffle runs out before a fourth draw',()=>{
+ for(const size of [1,2,3]){
+  const f=fixture();
+  for(const row of card.cells.slice(0,size))for(const number of row)if(number!==null)f.send({kind:'draw',number});
+  f.send({kind:'checkAndRecord',cardId:card.id,context,raffleVersion:3});
+  const eligible=raffleEntries(f.state.tickets!,f.state.run.rounds,[card]).filter(entry=>entry.valid);
+  assert.equal(eligible.length,size);
+  const entries=eligible.map(ticket=>({...ticket,cardCode:card.shortCode,nickname:'Agatha'}));
+  const allocation=allocateRaffleBalls(75,entries,f.state.run.rounds.map(round=>round.id),keepOrder);
+  let round:WinnerRound={...chooseWinnerPlace(undefined,id(20),3,prizeNames),allocation};
+  for(let index=0;index<size;index++){
+   const chosen=round.allocation!.lots[0].balls[0];
+   round=publishAllocatedWinner(round,entries,chosen,prizeNames,index+1);
+   if(index+1<size)round=chooseWinnerPlace(round,id(20),index===0?2:1,prizeNames);
+  }
+  assert.equal(round.results.length,size);
+  assert.equal(round.allocation?.lots.length,0);
+  assert.equal(parseWinnerRound(round).history.length,size);
+  assert.throws(()=>publishAllocatedWinner(round,entries,75,prizeNames,5),/INVALID_RAFFLE_NUMBER|WINNER_NUMBER_USED/);
+ }
+});
+
+test('a manually recognized Double or Triple still supplies two or three distinct lots',()=>{
+ for(const [stage,count] of [['DOUBLE',2],['TRIPLE',3]] as const){
+  const f=fixture();
+  f.send({kind:'check',cardId:card.id,context});
+  f.send({kind:'decideCheck',checkId:f.state.checks![0].id,action:'CONFIRM',reason:'Explizit anerkannt',manualStage:stage});
+  const journalLots=raffleEntries(f.state.tickets!,f.state.run.rounds,[card]);
+  const eligible=includeStageLots(journalLots,f.state.run.rounds);
+  assert.equal(eligible.length,count);
+  assert.ok(eligible.every(ticket=>ticket.valid&&ticket.cardId===card.id));
+  assert.equal(new Set(eligible.map(ticket=>ticket.number)).size,count);
+  assert.equal(journalLots.length,1);
+ }
+});
+
+test('a direct Triple in a historical stage-only journal also supplies three lots',()=>{
+ const f=fixture();
+ for(const row of card.cells.slice(0,3))for(const number of row)if(number!==null)f.send({kind:'draw',number});
+ f.send({kind:'checkAndRecord',cardId:card.id,context,raffleVersion:2});
+ const journalLots=raffleEntries(f.state.tickets!,f.state.run.rounds,[card]);
+ assert.equal(journalLots.length,1);
+ assert.deepEqual(includeStageLots(journalLots,f.state.run.rounds).map(ticket=>ticket.stage),['TRIPLE','TRIPLE','TRIPLE']);
+});
+
+test('overflow fails before assignment, and an eligible historic pending lot keeps its identity',()=>{
+ const seventySix=confirmedLots([76]),ninetyOne=confirmedLots([91]);
+ assert.throws(()=>allocateRaffleBalls(75,seventySix,[id(1)],keepOrder),/RAFFLE_OVER_CAPACITY/);
+ assert.throws(()=>allocateRaffleBalls(90,ninetyOne,[id(1)],keepOrder),/RAFFLE_OVER_CAPACITY/);
+ assertPool(allocateRaffleBalls(90,seventySix,[id(1)],keepOrder));
+ const pending=[{roundId:id(1),cardId:card.id,stage:'BINGO' as const,claimIds:[id(30)]}];
+ const last=winnerRoundTickets(seventySix,pending).at(-1)!;
+ assert.equal(last.number,winnerRoundTickets(ninetyOne,pending).at(-1)?.number);
+ assert.ok(allocateRaffleBalls(75,[last],[id(1)],keepOrder).lots[0].balls.includes(75));
+});
+
+test('withdrawal redistributes balls and malformed or public projections cannot expose the allocation',()=>{
+ const entries=confirmedLots([3,4]);
+ const allocation=allocateRaffleBalls(75,entries,[id(1),id(2)],keepOrder);
+ const round={...chooseWinnerPlace(undefined,id(20),3,prizeNames),allocation};
+ const missing=entries.map(ticket=>ticket.number===1?{...ticket,valid:false}:ticket);
+ assert.equal(allocationMatchesPool(round,missing),false);
+ const reduced={...round,allocation:removeRaffleLot(allocation,1)};
+ assert.equal(allocationMatchesPool(reduced,missing),true);
+ assertPool(reduced.allocation);
+ const corrupt=structuredClone(round);corrupt.allocation.lots[0].balls[0]=corrupt.allocation.lots[1].balls[0];
+ assert.throws(()=>parseWinnerRound(corrupt),/INVALID_WINNER_ROUND/);
+ const state={...defaultCeremony(),winnerRound:reduced};
+ assert.deepEqual(parseCeremony(JSON.parse(JSON.stringify(state))),state);
+ assert.equal(Object.hasOwn(audienceCeremony(state),'winnerRound'),false);
 });

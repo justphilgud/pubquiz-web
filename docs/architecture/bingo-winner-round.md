@@ -2,11 +2,52 @@
 
 Stand: 01.12.2026. Dieser Vertrag erweitert die Bingo-Live-Moderation; historische Journale und Quiz-Siegerehrungen bleiben unverändert.
 
+## Kugelverteilung für neue Hauptpreisverlosungen
+
+Vor dem ersten Preisplatz wählt die Moderation den im Blower befindlichen
+Kugelsatz mit 75 oder 90 Kugeln. Beim Öffnen des Platzes prüft der Server die
+gültigen Lose und mischt die Nummern mit Fisher–Yates und dem Zufallsgenerator
+von Node.js. Die erste Runde der Zuteilung berücksichtigt je das früheste
+bestätigte Los jeder gespielten Runde in der Reihenfolge des Rundenplans.
+Danach folgen die zweiten Lose und so weiter. Jede nächste Kugel geht an
+das Los mit den wenigsten Kugeln. Bei Gleichstand entscheidet diese
+rundenübergreifende Reihenfolge. Leere und bereits ausgeschöpfte Runden
+werden übersprungen.
+
+Die Ziehung selbst erfolgt weiterhin physisch. Der Server speichert die
+Kugelnummer und die vom Kugelsatz unabhängige Los-ID. Die gezogene Kugel und
+das Gewinnerlos scheiden aus. Nur dessen übrige Kugeln werden verteilt.
+Bestehende Zuordnungen anderer Lose bleiben erhalten. Bereits separat
+bestätigte Einzellinien behalten ihre Lose. Bei historischen oder manuellen
+Stufenbestätigungen ergänzt die Verlosung fehlende Lose bis zur bestätigten
+Stufe. Dieselbe Karte kann mit verschiedenen Losen mehrere Preise gewinnen.
+
+`raffleAllocation.ts` enthält den Verteilungsalgorithmus. `winnerRound.ts`
+validiert Zuordnung, Gewinner und Verlauf. Die Zuordnung wird mit der bestehenden
+Ceremony-Revision atomar in `game_ceremonies.state` gespeichert. Nach einem
+Reload gilt derselbe Stand. Die Moderation sieht Zuordnung, verfügbare Kugeln,
+verbleibende Lose und Preisverlauf. Die Publikumsprojektion gibt nur den
+veröffentlichten Gewinner und den Preis weiter. Es gibt keine Schemaänderung.
+
+Bei weniger Losen als Preisen bleiben die letzten Plätze offen. Bei mehr
+gültigen Losen als Kugeln bleibt die physische Ziehung in der App gesperrt.
+Eine faire Alternative ist ein eigener, gleichartiger Loszettel je gültigem Los
+und eine separate physische Ziehung. Vor einer Veröffentlichung zeigt die
+Eingabe das gefundene Los. Nach einer Veröffentlichung erfordert eine
+Korrektur ausdrücklich eine neue Ersatzkugel. Beide Ziehungen bleiben im
+Verlauf, die bereits gezogenen Kugeln und Lose bleiben ausgeschieden.
+
+Bereits geöffnete Gewinnerrunden aus älteren Versionen behalten ihre bisherige
+Zuordnung. Sobald eine neue Zuordnung gespeichert wurde, können ältere Versionen
+mit strikt validiertem Ceremony-JSON diesen Stand nicht mehr lesen. Ein
+Anwendungsrollback nach der ersten Benutzung braucht deshalb eine kompatible
+Version, die das optionale Zuordnungsfeld kennt.
+
 ## Verantwortung und Persistenz
 
 `eventRun.ts` bleibt der deterministische Journal-Replay, `raffle.ts` projiziert die Lose. Neue atomare Kartenprüfungen tragen `raffleVersion: 2`; alte Ereignisse behalten ihre ursprüngliche Linien-Losvergabe. `winnerRound.ts` enthält die reine Platzierungslogik. Die vorhandene `game_ceremonies.state` speichert optionale Spitznamen und Gewinnerrunde; keine neue SQL-Tabelle oder Migration. Der bestehende Repository-Schreibpfad prüft frische Berechtigung und Archivstatus, sperrt Spiel und Durchlauf und verwendet den Ceremony-Revisionsvergleich. UI-Komponenten besitzen nur Eingabeentwürfe, keinen zweiten Ergebnisstand.
 
-## Lose und Namen
+## Historische Losvergabe und Namen
 
 Jede neu bestätigte Gewinnstufe BINGO, DOUBLE oder TRIPLE erhält genau ein zusätzliches Los. Wiederholte Prüfung erzeugt keines. Wird direkt eine höhere Stufe bestätigt, entsteht ausschließlich deren Los; nicht bestätigte niedrigere Stufen werden nicht erfunden. Identität ist Durchlauf, Runde und tatsächliche Karten-ID, einschließlich Wildcards und Themenkarten. Nummern bleiben chronologisch stabil und werden bei Widerruf nicht wiederverwendet. Ungültige Kugeln müssen vor der physischen Ziehung entfernt werden.
 
@@ -14,7 +55,7 @@ Die Trommel umfasst 1–90. Weitere bestätigte Stufen bleiben als unnummerierte
 
 Spitznamen sind optional, maximal 80 Zeichen, ohne Steuerzeichen oder HTML-Begrenzer. Sie gehören zum Karten-/Durchlaufpaar, gelten über die Runden hinweg und blockieren die Kartenprüfung nicht. Bereits veröffentlichte Gewinner verwenden einen eingefrorenen Namen und Kartencode. Spätere Änderungen schreiben diesen Stand nicht still um.
 
-## Preise und manuelle Auslosung
+## Preise und bisherige manuelle Auslosung
 
 Preise werden ausschließlich im Intro gepflegt (Index 1/2/3). Die Outro-Option ist bei vorhandenen Preisen standardmäßig aktiv und ausdrücklich abschaltbar. Ohne Preise findet keine Gewinnerrunde statt. Fehlende Preisplätze werden übersprungen; Reihenfolge vorhandener Plätze ist 3, 2, 1. Vor dem Abschluss sämtlicher Runden ist kein Start möglich.
 

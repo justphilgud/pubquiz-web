@@ -18,7 +18,8 @@ test('Bingo workstation, editable history, seven Full-HD colour schemes and ten 
  import{applyEventRunEvent,initialEventRun,currentEventRound,blockingCalls}from'./app/bingo/live/eventRun';import{defaultCeremony}from'./app/rendering/ceremony/ceremony';
  import MatchingModeration from './app/bingo/live/MatchingModeration';import moderationStyles from './app/bingo/live/EventModerationPanel.module.css';import{PHIL_GUD}from'./app/branding/philGud';
  import UserMenu from './app/components/UserMenu';
- import {chooseWinnerPlace,publishWinner} from './app/bingo/live/winnerRound';
+ import {chooseWinnerPlace,publishAllocatedWinner} from './app/bingo/live/winnerRound';
+ import {allocateRaffleBalls} from './app/bingo/live/raffleAllocation';
  const root=createRoot(document.getElementById('app')),id=n=>'00000000-0000-4000-8000-'+String(n).padStart(12,'0');
  const t=getPresentationTemplate('lovd-ungegoogelt'),design={version:1,templateId:'lovd-ungegoogelt',name:'LOVD',config:{version:1,tokens:t.tokens,design:t.design,surfaces:{presentation:t.variant,answerForm:'BRANDED',moderation:'BRANDED'}}};
  const card={...generateCard(id(900),()=>0),code:'BG-SYNTHETIC-001',shortCode:'A-001',ordinal:1};let mount=0,seq=100,ceremony=defaultCeremony(),state,blockedTheme=false,fixtureTickets=[];
@@ -40,7 +41,23 @@ test('Bingo workstation, editable history, seven Full-HD colour schemes and ten 
   if(input.operation==='command')command(input.command,input.requestId);
   return{success:true};
  };
- window.fakeCeremony=async(_g,_r,c)=>{window.lastCeremonyCommand=c;window.ceremonyCommands=(window.ceremonyCommands??[]).concat(c);if(c.kind==='winnerPlace'){ceremony={...ceremony,revision:ceremony.revision+1,slide:'raffle',placement:'outro',winnerRound:chooseWinnerPlace(ceremony.winnerRound,c.runId,c.place,ceremony.config.prizes)};return{success:true};}if(c.kind==='winnerDraw'){ceremony={...ceremony,revision:ceremony.revision+1,winnerRound:publishWinner(ceremony.winnerRound,fixtureTickets,c.number,ceremony.config.prizes,'',ceremony.revision+1)};return{success:true};}if(c.kind==='nickname'){ceremony={...ceremony,revision:ceremony.revision+1,nicknames:{...ceremony.nicknames,[c.runId+':'+c.cardId]:c.name}};return{success:true};}ceremony={...ceremony,...(c.kind==='configure'?{config:c.config}:{}),revision:ceremony.revision+1,slide:c.slide??ceremony.slide,revealCount:c.kind==='reveal'?ceremony.revealCount+1:0};return{success:true,state:ceremony};};
+ window.fakeCeremony=async(_g,_r,c)=>{
+  window.lastCeremonyCommand=c;
+  window.ceremonyCommands=(window.ceremonyCommands??[]).concat(c);
+  if(c.kind==='winnerPlace'){
+   const winnerRound=chooseWinnerPlace(ceremony.winnerRound,c.runId,c.place,ceremony.config.prizes);
+   if(!ceremony.winnerRound)winnerRound.allocation=allocateRaffleBalls(c.ballCount,fixtureTickets,[round.id],bound=>bound-1);
+   ceremony={...ceremony,revision:ceremony.revision+1,slide:'raffle',placement:'outro',winnerRound};
+   return{success:true};
+  }
+  if(c.kind==='winnerDraw'){
+   ceremony={...ceremony,revision:ceremony.revision+1,winnerRound:publishAllocatedWinner(ceremony.winnerRound,fixtureTickets,c.number,ceremony.config.prizes,ceremony.revision+1)};
+   return{success:true};
+  }
+  if(c.kind==='nickname'){ceremony={...ceremony,revision:ceremony.revision+1,nicknames:{...ceremony.nicknames,[c.runId+':'+c.cardId]:c.name}};return{success:true};}
+  ceremony={...ceremony,...(c.kind==='configure'?{config:c.config}:{}),revision:ceremony.revision+1,slide:c.slide??ceremony.slide,revealCount:c.kind==='reveal'?ceremony.revealCount+1:0};
+  return{success:true,state:ceremony};
+ };
  window.fetch=async()=>({ok:true,status:200,json:async()=>view(),headers:new Headers()});
  window.showModeration=(blockTheme=false,fullHistory=false)=>{fixtureTickets=[];blockedTheme=blockTheme;seq=100;state=initialEventRun(id(1),id(2),round,1000);for(const number of [1,16,31,46,61,2,17,32,47,62])command({kind:'draw',number});if(fullHistory)for(const number of [3,4,5,6,7,8,9,10,11,12,13,14,15,18,19])command({kind:'draw',number});flushSync(()=>root.render(<Panel key={++mount} initial={view()}/>));};
  window.showDrawStability=(themed=false)=>{seq=100;state=initialEventRun(id(1),id(2),round,1000);for(const number of [4,71])command({kind:'draw',number});if(themed)state={...state,frozen:[{...state.frozen[0],terms:{version:1,name:'Theme',publication:'DIRECT',entries:Array.from({length:75},(_,i)=>({number:i+1,text:'Begriff '+(i+1)}))}}]};flushSync(()=>root.render(<Panel key={++mount} initial={view()}/>));};
@@ -57,7 +74,17 @@ test('Bingo workstation, editable history, seven Full-HD colour schemes and ten 
  window.setSelect=(select,value)=>flushSync(()=>{select.value=value;select.dispatchEvent(new Event('change',{bubbles:true}));});
  window.showLongWinner=shown=>flushSync(()=>root.render(<div style={{height:'100dvh'}}><WinnerRoundSlide data={{place:3,prize:('QA Bronze Weihnachtsüberraschung mit Veranstaltungsgutschein ').repeat(6).slice(0,300),...(shown?{result:{cardCode:'A-001',nickname:('Synthetische Gewinnerin mit einem langen Namen ').repeat(3).slice(0,80),revealKey:3}}:{})}}/></div>));
  window.showWinner=(place,shown=false,remount=false)=>flushSync(()=>root.render(<div key={remount?'reload'+place:place} style={{height:'100dvh'}}><WinnerRoundSlide data={{place,prize:['Reisegutschein','Abendessen','Überraschung'][place-1],...(shown?{result:{cardCode:'A-001',nickname:'Agatha',revealKey:place}}:{})}}/></div>));
- window.errors=[];window.onerror=m=>window.errors.push(m);window.showModeration();
+ window.persistWinnerFixture=()=>sessionStorage.setItem('test-winner-reload',JSON.stringify({ceremony,state,seq,fixtureTickets,commands:window.ceremonyCommands}));
+ window.errors=[];window.onerror=m=>window.errors.push(m);
+ const savedWinner=sessionStorage.getItem('test-winner-reload');
+ if(savedWinner){
+  sessionStorage.removeItem('test-winner-reload');
+  const saved=JSON.parse(savedWinner);
+  ({ceremony,state,seq,fixtureTickets}=saved);
+  window.ceremonyCommands=saved.commands;
+  flushSync(()=>root.render(<Panel key={++mount} initial={view()}/>));
+  window.refreshedWinnerScene=true;
+ }else window.showModeration();
  window.showProfile=dark=>flushSync(()=>root.render(<div {...(dark?{'data-admin-ui':'phil-gud'}:{})}><header className={dark?'admin-brand-header':undefined} style={{background:dark?'black':'white',minHeight:120,padding:20,display:'flex',justifyContent:'flex-end'}}><UserMenu email="synthetic@example.invalid" name="Test Person" roleLabel="Admin" isAdmin={true} logoutAction={async()=>{}}/></header></div>));
  window.showPixelControls=(stage=2,disabled=false)=>{const sources=['pixel_stage_1_image','pixel_stage_2_image','pixel_stage_3_image','pixel_original_image'].map((variant,i)=>({questionId:99,revision:'a'.repeat(64),mediaId:i+1,variant,kind:'IMAGE',assetId:id(80+i)})),entry={number:1,text:'Private answer',keepNumber:false,sameText:false,answerKey:'custom',presentation:{kind:'MEDIA',source:sources[1]},pixelSources:sources};flushSync(()=>root.render(<div className={moderationStyles.root} style={{'--bingo-pink':PHIL_GUD.colors.pink,'--bingo-ink':PHIL_GUD.colors.ink,'--bingo-paper':PHIL_GUD.colors.paper,'--bingo-yellow':PHIL_GUD.colors.yellow}}><MatchingModeration gameId={id(2)} runId={id(1)} number={null} entry={entry} drawId={id(100)} publication="HIDDEN" revealed={false} disabled={disabled} special={true} playback={{id:id(101),drawId:id(100),action:'REPLAY',pixelStage:stage}} onCommand={command=>{window.lastPixelCommand=command;window.showPixelControls(command.pixelStage);}}/></div>));};
  `;
@@ -274,9 +301,22 @@ test('Bingo workstation, editable history, seven Full-HD colour schemes and ten 
    const start=`[...document.querySelectorAll('button')].find(b=>b.textContent==='Platz ${place} auslosen')`;
    assert.equal(await evaluate(`!!${start}.closest('[aria-label="Gewinnerrunde"]')&&!${start}.closest('aside')&&${start}.getBoundingClientRect().top<240`),true);await shot('v3-outro-place-'+place);
    await evaluate(`{const b=${start};b.click();b.click();}`);await new Promise(r=>setTimeout(r,120));assert.equal(await evaluate(`window.ceremonyCommands.filter(c=>c.kind==='winnerPlace'&&c.place===${place}).length`),1);
-   await evaluate(`window.setInput(document.querySelector('[aria-label="Gewinnerrunde"] input'),String(${place===3?90:1}));document.querySelector('[aria-label="Gewinnerrunde"] form').requestSubmit()`);assert.equal(await evaluate(`window.ceremonyCommands.filter(c=>c.kind==='winnerDraw').length`),3-place);assert.equal(await evaluate(`!!document.querySelector('[aria-label="Gewinnerrunde"] [role=alert]')`),true);
-   await evaluate(`window.setInput(document.querySelector('[aria-label="Gewinnerrunde"] input'),String(${ticket}));document.querySelector('[aria-label="Gewinnerrunde"] form').requestSubmit()`);await new Promise(r=>setTimeout(r,120));
+   const invalidBall=place===3?90:await evaluate('window.fixtureView().ceremony.winnerRound.history[0].number');
+   await evaluate(`window.setInput(document.querySelector('[aria-label="Gewinnerrunde"] input'),String(${invalidBall}));document.querySelector('[aria-label="Gewinnerrunde"] form').requestSubmit()`);assert.equal(await evaluate(`window.ceremonyCommands.filter(c=>c.kind==='winnerDraw').length`),3-place);assert.equal(await evaluate(`!!document.querySelector('[aria-label="Gewinnerrunde"] [role=alert]')`),true);
+   const ball=await evaluate(`window.fixtureView().ceremony.winnerRound.allocation.lots.find(lot=>lot.ticketNumber===${ticket}).balls[0]`);
+   await evaluate(`window.setInput(document.querySelector('[aria-label="Gewinnerrunde"] input'),String(${ball}));document.querySelector('[aria-label="Gewinnerrunde"] form').requestSubmit()`);await new Promise(r=>setTimeout(r,120));
    assert.equal(await evaluate(`window.fixtureView().ceremony.winnerRound.results.length`),4-place);
+   if(place===3){
+    const saved=await evaluate('window.fixtureView().ceremony.winnerRound');
+    await evaluate('window.persistWinnerFixture()');
+    await call('Page.reload',{},sessionId);
+    for(let i=0;i<200;i++){
+     if(await evaluate('window.refreshedWinnerScene===true').catch(()=>false))break;
+     await new Promise(resolve=>setTimeout(resolve,35));
+    }
+    assert.deepEqual(await evaluate('window.fixtureView().ceremony.winnerRound'),saved);
+    assert.equal(await evaluate(`document.querySelector('[aria-label="Gewinnerrunde"]').innerText.includes('74 verfügbare Kugeln')`),true);
+   }
   }
   assert.equal(await evaluate(`document.body.innerText.includes('Alle vorgesehenen Platzierungen veröffentlicht')`),true);await shot('v3-outro-complete');await evaluate('window.showModeration()');
   await evaluate('window.showPreparation()');
