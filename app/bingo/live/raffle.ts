@@ -46,6 +46,45 @@ export function selectRaffleWinner(entries:readonly RaffleEntry[],number:number)
 
 /** New journal writes allocate once per confirmed stage; legacy line tickets replay unchanged. */
 export type PendingTicket={roundId:string;cardId:string;stage:Stage;claimIds:string[]};
+
+/** Historic stages above the old ball limit still have a stable identity in the new raffle. */
+export function winnerRoundTickets(tickets:readonly RaffleTicket[],pending:readonly PendingTicket[]):RaffleTicket[]{
+ // A separate numeric ID range keeps these IDs stable if a newer journal entry adds a line ticket.
+ const historicStageOffset=1_000_000_000;
+ return [...tickets,...pending.map((ticket,index)=>({...ticket,line:null,number:historicStageOffset+index+1}))];
+}
+
+/** Some older journals and manual confirmations record one stage instead of its individual lots. */
+export function includeStageLots(tickets:readonly RaffleEntry[],rounds:readonly BingoRound[]):RaffleEntry[]{
+ const confirmations=new Map(rounds.flatMap(round=>round.claims
+  .filter(claim=>!claim.needsReview&&isConfirmed(claim)&&claim.decisions.at(-1)?.method==='MANUAL')
+  .map(claim=>[claim.id,claim.stage] as const)));
+ if(confirmations.size===0&&!tickets.some(ticket=>ticket.stage))return [...tickets];
+
+ const byCard=new Map<string,RaffleEntry[]>();
+ for(const ticket of tickets.filter(ticket=>ticket.valid)){
+  const key=`${ticket.roundId}:${ticket.cardId}`;
+  const group=byCard.get(key)??[];
+  group.push(ticket);
+  byCard.set(key,group);
+ }
+ const supplemental:RaffleEntry[]=[];
+ const manualStageOffset=2_000_000_000;
+ for(const group of byCard.values()){
+  let strongest:{ticket:RaffleEntry;stage:Stage;claimId:string}|undefined;
+  for(const ticket of group)for(const claimId of ticket.claimIds){
+   const stage=confirmations.get(claimId)??ticket.stage;
+   if(stage&&(!strongest||stageSize[stage]>stageSize[strongest.stage]))strongest={ticket,stage,claimId};
+  }
+  if(!strongest)continue;
+  const {ticket,stage,claimId}=strongest;
+  for(let index=0;index<stageSize[stage]-group.length;index++){
+   supplemental.push({...ticket,stage,line:null,claimIds:[claimId,...ticket.claimIds.filter(id=>id!==claimId)],number:manualStageOffset+ticket.number*3+index});
+  }
+ }
+ return [...tickets,...supplemental];
+}
+
 export function registerStageTicket(tickets:readonly RaffleTicket[],pending:readonly PendingTicket[],round:BingoRound,claimId:string,card:BingoCard){
  const claim=round.claims.find(c=>c.id===claimId);
  const next=tickets.map(t=>({...t,claimIds:[...t.claimIds]})),waiting=pending.map(t=>({...t,claimIds:[...t.claimIds]}));

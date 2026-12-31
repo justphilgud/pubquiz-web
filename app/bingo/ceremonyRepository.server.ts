@@ -1,4 +1,6 @@
-import {chooseWinnerPlace,publishWinner,cleanWinnerName,type WinnerPlace} from './live/winnerRound';
+import {randomInt} from 'node:crypto';
+import {chooseWinnerPlace,publishWinner,publishAllocatedWinner,invalidWinnerResults,allocationMatchesPool,cleanWinnerName,type WinnerPlace} from './live/winnerRound';
+import {allocateRaffleBalls,isRaffleBallCount,removeRaffleLot,type RaffleBallCount} from './live/raffleAllocation';
 import 'server-only';
 import type {Prisma} from '@/app/generated/prisma/client';
 import {prisma} from '@/app/lib/prisma';
@@ -13,7 +15,7 @@ export async function readCeremony(tx:Prisma.TransactionClient,gameId:string):Pr
   const [row]=await tx.$queryRaw<{state:unknown}[]>`SELECT state FROM pubquiz.game_ceremonies WHERE game_id=${gameId}::uuid`;
   return parseCeremony(row?.state);
 }
-export type CeremonyCommand={kind:'withdrawTicket';runId:string;number:number}|{kind:'winnerPlace';place:WinnerPlace;runId:string}|{kind:'winnerDraw';number:number;runId:string}|{kind:'nickname';cardId:string;runId:string;name:string}|{kind:'configure';config:unknown}|{kind:'show';slide:CeremonySlideId|null;placement?:string}|{kind:'reveal'}|{kind:'draw';number:number;runId:string}|{kind:'media';action:'play'|'pause'|'stop'};
+export type CeremonyCommand={kind:'withdrawTicket';runId:string;number:number}|{kind:'winnerPlace';place:WinnerPlace;runId:string;ballCount?:RaffleBallCount}|{kind:'winnerDraw';number:number;runId:string;correction?:true}|{kind:'nickname';cardId:string;runId:string;name:string}|{kind:'configure';config:unknown}|{kind:'show';slide:CeremonySlideId|null;placement?:string}|{kind:'reveal'}|{kind:'draw';number:number;runId:string}|{kind:'media';action:'play'|'pause'|'stop'};
 export async function writeCeremony(userId:number,gameId:string,revision:number,command:CeremonyCommand){
   if(!Number.isSafeInteger(revision)||revision<0)throw Error('INVALID_REVISION');
   return prisma.$transaction(async tx=>{
@@ -24,9 +26,11 @@ export async function writeCeremony(userId:number,gameId:string,revision:number,
     let next={...previous,revision:revision+1};
     if(command.kind==='withdrawTicket'){
       const pool=await winnerRoundPool(tx,gameId,command.runId,false);
-      if(!Number.isInteger(command.number)||command.number<1||command.number>90||!pool.entries.some(t=>t.number===command.number))throw Error('INVALID_RAFFLE_NUMBER');
+      if(!Number.isSafeInteger(command.number)||command.number<1||!pool.entries.some(t=>t.number===command.number))throw Error('INVALID_RAFFLE_NUMBER');
       const old=previous.ticketWithdrawals??[];
       next={...next,ticketWithdrawals:old.some(w=>w.runId===command.runId&&w.number===command.number)?old:[...old,{runId:command.runId,number:command.number,revision:next.revision}]};
+      const round=previous.winnerRound;
+      if(round?.runId===command.runId&&round.allocation)next.winnerRound={...round,allocation:removeRaffleLot(round.allocation,command.number)};
     }else if(command.kind==='nickname'){
       const pool=await winnerRoundPool(tx,gameId,command.runId,false);
       if(!pool.entries.some(t=>t.cardId===command.cardId&&t.valid))throw Error('INVALID_RAFFLE_NUMBER');
@@ -34,17 +38,32 @@ export async function writeCeremony(userId:number,gameId:string,revision:number,
     }else if(command.kind==='winnerPlace'||command.kind==='winnerDraw'){
       if(!winnerRoundEnabled(previous.config))throw Error('WINNER_DISABLED');
       const pool=await winnerRoundPool(tx,gameId,command.runId);
-      if(pool.pending)throw Error('RAFFLE_OVER_CAPACITY');
-      if(!pool.entries.some(t=>t.valid))throw Error('INVALID_RAFFLE_NUMBER');
-      const invalid=previous.winnerRound?.runId===command.runId?previous.winnerRound.results.filter(r=>!pool.entries.some(t=>t.valid&&t.number===r.number&&t.cardId===r.cardId)):[];
-      const target=command.kind==='winnerPlace'?command.place:previous.winnerRound?.place;
+      const round=previous.winnerRound?.runId===command.runId?previous.winnerRound:undefined;
+      const entries=round&&!round.allocation?pool.legacyEntries:pool.entries;
+      const valid=entries.filter(ticket=>ticket.valid);
+      if(!round&&valid.length===0)throw Error('INVALID_RAFFLE_NUMBER');
+      if(round&&!round.allocation&&pool.pending)throw Error('RAFFLE_OVER_CAPACITY');
+      if(entries.some(ticket=>ticket.needsReview&&ticket.blocksDraw!==false))throw Error('RAFFLE_REVIEW_REQUIRED');
+      if(round&&!allocationMatchesPool(round,entries))throw Error('RAFFLE_POOL_CHANGED');
+      const invalid=invalidWinnerResults(round,entries);
+      const target=command.kind==='winnerPlace'?command.place:round?.place;
       if(invalid.length&&!invalid.some(r=>r.place===target))throw Error('WINNER_REVIEW_REQUIRED');
       if(command.kind==='winnerPlace'){
-       next={...next,placement:'outro',slide:'raffle',raffleNumber:null,runId:command.runId,winnerRound:chooseWinnerPlace(previous.winnerRound,command.runId,command.place,previous.config.prizes),media:{action:'stop',commandId:next.revision}};
+       const chosen=chooseWinnerPlace(round,command.runId,command.place,previous.config.prizes);
+       if(!round){
+        if(!isRaffleBallCount(command.ballCount))throw Error('INVALID_RAFFLE_BALL_COUNT');
+        chosen.allocation=allocateRaffleBalls(command.ballCount,valid,pool.roundOrder,randomInt);
+       }
+       if(!chosen.results.some(result=>result.place===chosen.place)&&chosen.allocation?.lots.length===0)throw Error('RAFFLE_EMPTY');
+       next={...next,placement:'outro',slide:'raffle',raffleNumber:null,runId:command.runId,winnerRound:chosen,media:{action:'stop',commandId:next.revision}};
       }else{
-       if(previous.slide!=='raffle'||previous.winnerRound?.runId!==command.runId)throw Error('RAFFLE_NOT_READY');
-       const selected=pool.entries.find(t=>t.number===command.number);
-       next={...next,winnerRound:publishWinner(previous.winnerRound,pool.entries,command.number,previous.config.prizes,selected?.nickname??'',next.revision)};
+       if(previous.slide!=='raffle'||!round)throw Error('RAFFLE_NOT_READY');
+       const published=round.results.some(result=>result.place===round.place);
+       if(round.allocation&&published!==(command.correction===true))throw Error(published?'WINNER_ALREADY_PUBLISHED':'RAFFLE_NOT_READY');
+       const selected=entries.find(t=>t.number===command.number);
+       next={...next,winnerRound:round.allocation
+        ?publishAllocatedWinner(round,entries,command.number,previous.config.prizes,next.revision)
+        :publishWinner(round,entries,command.number,previous.config.prizes,selected?.nickname??'',next.revision)};
       }
     }else if(command.kind==='configure'){
       next={...next,placement:undefined,config:parseCeremonyConfig(command.config),slide:null,revealCount:0,media:{action:'stop',commandId:next.revision}};

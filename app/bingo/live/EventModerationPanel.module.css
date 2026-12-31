@@ -138,6 +138,8 @@
 .dialog .nicknameForm input{min-width:12rem}
 .workspace:has(>[aria-label="Gewinnerrunde"]){display:flex;overflow:auto}
 .workspace:has(>[aria-label="Gewinnerrunde"])>.panel{flex:none}
+.raffleBallSet{display:inline-flex;align-items:center;gap:8px}
+.raffleBallSet select{min-height:44px;padding:4px 8px;border:1px solid #a1a1aa;border-radius:6px;background:#27272a;color:#faf8f2}
 
 /* The local preview controls are a compact, explicitly available part of the moderation desk. */
 .root > .celebrationSettings{display:block;margin:0 12px;padding:0 12px;border:1px solid #52525b;border-radius:8px;background:#18181b}

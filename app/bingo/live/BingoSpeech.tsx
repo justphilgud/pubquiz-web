@@ -1,12 +1,17 @@
 'use client';
-import {useState} from 'react';
+import {useCallback,useState} from 'react';
 import {Button} from '@/components/ui';
 import {SynchronizedSpeech} from '@/app/rendering/presentation/SynchronizedSpeech';
 import type {BingoSpeech as Speech} from '../preparation/speech';
 
 /** Local output only: never prints the spoken text or writes game state. */
-export function BingoSpeech({speech,command,commandId,onEnd}:{speech:Speech;command:'play'|'pause'|null;commandId:number;onEnd?:()=>void}){
- return <SynchronizedSpeech {...speech} text={speech.text} language={speech.language} command={command} commandId={commandId} requireVoiceMatch onEnd={onEnd}/>;
+export function BingoSpeech({speech,command,commandId,onEnd,retryActivation=false}:{speech:Speech;command:'play'|'pause'|null;commandId:number;onEnd?:()=>void;retryActivation?:boolean}){
+ const [blocked,setBlocked]=useState(false),[retry,setRetry]=useState(0);
+ const markBlocked=useCallback(()=>setBlocked(true),[]);
+ return <>
+  <SynchronizedSpeech key={retry} {...speech} text={speech.text} language={speech.language} command={command} commandId={commandId} requireVoiceMatch onEnd={onEnd} onPlaybackBlocked={retryActivation?markBlocked:undefined}/>
+  {retryActivation&&blocked&&command==='play'&&<Button type="button" onClick={()=>{setBlocked(false);setRetry(value=>value+1);}}>Medienwiedergabe einmalig aktivieren</Button>}
+ </>;
 }
 export function SpeechPreview({speech}:{speech:Speech}){
  const [command,setCommand]=useState<'play'|'pause'|null>(null),[sequence,setSequence]=useState(0);

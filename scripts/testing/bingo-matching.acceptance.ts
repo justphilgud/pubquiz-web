@@ -119,7 +119,7 @@ export async function exerciseMatching(db:Client,api:Api,queries:string[],prisma
   await db.query("UPDATE pubquiz.fragen SET freigegeben=false WHERE fragen_id=910310");
   await assert.rejects(resolveSource(910003,910310),/nicht.*berechtigt/);
   assert.equal((await api.sources.searchMatchingSources(910003,game.id,{search:'Matching Pagination',template:'',kind:'AUDIO',page:1})).items[0].id,910311,'fresh approval revocation affects subsequent reads');
-  const otherEntries=initialMatchingEntries();
+  const otherEntries=initialMatchingEntries().map(e=>e.number<=75?{...e,keepNumber:false,sameText:true,presentation:{kind:'TEXT' as const,text:`Thema ${e.number}`}}:e);
   for(const [number,search,variant] of [[1,'Synthetische Flagge','question_image'],[2,'Synthetischer Länderumriss','question_image'],[3,'Gespeicherte Songtextaufnahme','lyrics_tts_audio'],[4,'Synthetische Musikquelle','music_bitcrush_audio'],[5,'Allgemeines Film-/Serienintro','question_video']] as const){const summary=(await api.sources.searchMatchingSources(910003,game.id,{search,template:'',kind:'',page:1})).items[0],q=await resolveSource(910003,summary.id),m=q.media.find(m=>m.variant===variant)!;assert.ok(m);assert.equal(q.browserSpeechOnly,false,'stored image/video/audio is not browser-only speech');const answer=q.answers[0];otherEntries[number-1]={...otherEntries[number-1],keepNumber:false,sameText:false,text:number===4?'8-Bit':answer.text,answerKey:number===4?'custom':answer.key,presentation:{kind:'MEDIA',source:{questionId:q.id,revision:q.revision,mediaId:m.id,variant:m.variant,kind:m.kind}}};}
   prep=await api.readPreparation(1,game.id);const second=prep.rounds[1];await api.matching.writeMatching(910003,{gameId:game.id,roundId:second.id,revision:prep.revision,config:{version:2,name:'Gemischte Medien',publication:'HIDDEN',entries:otherEntries}});
   prep=await api.readPreparation(1,game.id);await api.writePreparation(1,{gameId:game.id,expectedSeriesId:10,revision:prep.revision,operation:'generate',roundId:second.id,count:7,requestId:randomUUID()});
@@ -139,7 +139,7 @@ export async function exerciseMatching(db:Client,api:Api,queries:string[],prisma
   const view=()=>api.eventRun.readEventModeration(910003,game.id,runId),send=async(command:Parameters<Api['eventRun']['commandEventRun']>[1]['command'])=>{const v=await view();return api.eventRun.commandEventRun(910003,{gameId:game.id,runId,requestId:randomUUID(),revision:v.live!.revision,command});};
   const started=(await view()).live!;assert.ok(started.round.matching);assert.equal(started.round.terms,undefined);assert.equal(JSON.stringify(started.state.frozen).includes('entries'),false);
   await send({kind:'draw',number:1});let live=(await view()).live!;assert.equal(live.matchingEntry?.number,1);assert.deepEqual(live.matchingDrawTerms,{1:live.matchingEntry!.text});const key=live.audienceKey;
-  const audience=await api.eventRun.readEventAudience(910003,key);assert.ok(audience.content&&audience.content.kind==='AUDIO');assert.equal(JSON.stringify(audience).includes('Bob Dylan'),false);assert.equal(JSON.stringify(audience).includes('Blowin'),false);assert.equal(JSON.stringify(audience).includes('source_question'),false);
+  const audience=await api.eventRun.readEventAudience(910003,key);assert.ok(audience.content&&audience.content.kind==='AUDIO');assert.equal(audience.matchingTerms,undefined,'mixed number/term cards retain the existing board');assert.equal(audience.draws[0].number,1);assert.equal(JSON.stringify(audience).includes('Bob Dylan'),false);assert.equal(JSON.stringify(audience).includes('Blowin'),false);assert.equal(JSON.stringify(audience).includes('source_question'),false);
   const drawId=live.state.run.rounds[0].draws[0].id;
   for(const action of ['PLAY','PAUSE','REPLAY'] as const){await send({kind:'playback',drawId,action});live=(await view()).live!;assert.equal(live.state.playback?.action,action);assert.equal(live.state.run.rounds[0].draws.length,1);}
   await send({kind:'reveal',drawId});assert.equal((await api.eventRun.readEventAudience(910003,key)).content?.kind,'AUDIO');
@@ -147,8 +147,25 @@ export async function exerciseMatching(db:Client,api:Api,queries:string[],prisma
   await send({kind:'correct',drawId,number:2,reason:'Synthetische Korrektur'});await assert.rejects(send({kind:'playback',drawId,action:'PLAY'}),/MEDIA_NOT_PLAYABLE/);assert.equal((await view()).live!.state.playback,undefined);
   queries.length=0;const corrected=(await view()).live!;assert.deepEqual(corrected.matchingDrawTerms,{2:corrected.matchingEntry!.text});const matchingReads=queries.filter(q=>/FROM pubquiz\.bingo_term_sets/.test(q));assert.equal(matchingReads.length,1,'one current-entry and draw-history projection');assert.match(matchingReads[0],/SELECT config->'entries'->\(.+::int\) AS entry,[\s\S]+AS terms\s+FROM pubquiz\.bingo_term_sets/);assert.ok(queries.every(q=>!/bingo_matching_assets/.test(q)),'full status refresh never loads frozen media');
   queries.length=0;await api.polling.readPollVersion(910003,{mode:'moderation',gameId:game.id,runId});assert.ok(queries.every(q=>!/bingo_matching_assets|bingo_term_sets|term_snapshot|round_snapshot/.test(q)));
-  await send({kind:'closeRound'});await send({kind:'startRound',roundId:second.id,preparationRevision:(await view()).preparationRevision});assert.equal((await view()).live!.state.run.rounds[1].draws.length,0);
-  for(const [number,kind] of [[1,'IMAGE'],[2,'IMAGE'],[3,'AUDIO'],[4,'AUDIO'],[5,'VIDEO']] as const){await send({kind:'draw',number});const current=await api.eventRun.readEventAudience(910003,key);assert.equal(current.content?.kind,kind);assert.equal(current.playback,undefined);}
+  await send({kind:'closeRound'});await send({kind:'startRound',roundId:second.id,preparationRevision:(await view()).preparationRevision});assert.equal((await view()).live!.state.run.rounds[1].draws.length,0);const emptyTheme=await api.eventRun.readEventAudience(910003,key);assert.equal(emptyTheme.matchingTerms?.count,0);assert.deepEqual(emptyTheme.draws,[]);
+  assert.equal(emptyTheme.playback,undefined);
+  for(const [number,kind] of [[1,'IMAGE'],[2,'IMAGE'],[3,'AUDIO'],[4,'AUDIO'],[5,'VIDEO']] as const){
+   await send({kind:'draw',number});
+   const current=await api.eventRun.readEventAudience(910003,key);
+   const internal=(await view()).live!.state.run.rounds[1].draws.at(-1)!;
+   assert.equal(current.content?.kind,kind);
+   assert.equal(internal.number,number);
+   assert.ok(current.playback);
+   assert.equal(current.playback.drawId,internal.id);
+   assert.equal(current.playback.restartId,internal.id);
+   assert.equal(current.playback.action,'PLAY');
+   assert.equal(current.playback.autoplay,true);
+   assert.equal(current.playback.position,0);
+   assert.equal(current.matchingTerms?.count,number);
+   assert.equal(current.matchingTerms?.drawId,internal.id);
+   assert.deepEqual(current.draws,[]);
+   assert.deepEqual(current.labels,{});
+  }
   live=(await view()).live!;const videoEntry=live.matchingEntry!;assert.equal(videoEntry.presentation.kind,'MEDIA');if(videoEntry.presentation.kind==='MEDIA'){const asset=await api.matching.readMatchingAsset(910003,game.id,videoEntry.presentation.source!.assetId!);assert.equal(asset.contentType,'video/mp4');assert.equal(Buffer.from(asset.bytes).includes(Buffer.from('Film A')),false,'solution metadata removed');}
   const card=live.cards[0];for(const number of card.cells[0])if(!(await view()).live!.state.run.rounds[1].draws.some(d=>d.number===number))await send({kind:'draw',number:number!});
   live=(await view()).live!;const callId=randomUUID();await api.eventRun.commandEventRun(910003,{gameId:game.id,runId,requestId:callId,revision:live.revision,command:{kind:'check',cardId:card.id,context:live.callContext}});await send({kind:'decideCheck',checkId:callId,action:'CONFIRM',reason:'Synthetische vollständige Linie'});

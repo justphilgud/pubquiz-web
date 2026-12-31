@@ -23,7 +23,10 @@ koordiniert lokale Timer und Medienende; Audio spielt der vorhandene Quizbaustei
 | 8-Bit-Musik (`eight_bit`, vorhandene Varianten) | `music_bitcrush_audio` | Songtitel |
 | Übersetzt vorgelesen (`uebersetzt_vorgelesen`) | `lyrics_tts_audio` | Songtitel |
 | Pixelbilder | `pixel_stage_3_image` / `_2_` / `_1_`, Legacy `pixel_result_image` bzw. ausdrücklich gewähltes `question_image` | Person/Figur |
+| Allgemeine Videofrage | `question_video` | Passender Begriff auf eurer Karte (Standard); ausdrücklicher Antworttyp bleibt möglich |
 | Filmbeschreibung | vorhandene Aufnahme `question_audio`; bei Vorleseaufnahme ausdrücklich Antworttyp Film wählen | Filmtitel |
+
+Allgemeine Videos übernehmen ohne expliziten Antworttyp keinen Filmtitel-Hinweis. Das gilt auch im normalen Matching und für bereits gespeicherte Zuordnungen, ohne Kartenbegriffe, Quellen, Spielstände oder gespeicherte Fassungen zu ändern. Im Sonderbingo-Editor ist der allgemeine Kartenbegriff für Videos auswählbar; ausdrücklich gewählte Antworttypen bleiben erhalten.
 
 Die Registry enthält keine eigene Film-Beschreibungsengine. Vorhandene Standard-
 oder dynamische Quellen mit Aufnahme werden verwendet. Pixel-Originalbilder sind im Sondermodus ausdrücklich gesperrt; es gibt keinen Original-Fallback. Browser-TTS ohne Datei ist
@@ -106,13 +109,14 @@ Bestehende Links öffnen im eigenen Tab; Fremdrundenkarten bleiben gesperrt.
 
 ## Tests und Grenzen
 
-- `specialBingo.test.ts`: sechs reale Slots, Prompts, keine Lösungsmetadaten,
+- `specialBingo.test.ts`: sieben reale Slots, Prompts, keine Lösungsmetadaten,
   strikte Optionen, automatische Cues, Replay ohne Draw-/Prüfänderung, Korrektur.
 - `specialBingo.render.test.tsx`: Begriffe statt Zahlen, vollständige Beschriftung,
   gezogene Felder und Gewinnlinien bei identischer numerischer Auswertung.
 - `specialBingo.browser.test.ts`: tatsächlicher Board-/Quizplayer in Chromium,
   dreisekündige Verzögerung, Bilddauer, Audioende, neutraler Screen, Replay,
   Pollstabilität, Trennung bei Runde/Verbindung, fehlende Medien, keine Zahlenliste.
+  Ein allgemeines Video zeigt in der Themenrunde den Spaltenhinweis und den Kartenbegriff-Hinweis.
 - Erweiterter echter PostgreSQL-Ablauf: sechs Slots → Quellprüfung → eingefrorene
   Zuordnung → zwölf numerische Karten/duplex PDF → Start/Cues → Replay → Bingo.
   Bestehende Rechte-/CAS-/Quellenlösch-/Snapshot-/Dump-/Restoreprüfungen bleiben.

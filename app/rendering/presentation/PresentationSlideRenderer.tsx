@@ -369,9 +369,16 @@ export function SynchronizedMedia({
         muted={renderMode !== "PRESENTATION"}
         playsInline
         className={className}
-        preload="metadata"
+        preload={observed ? "auto" : "metadata"}
         onError={() => setFailedSource(src)}
-        onLoadedMetadata={() => setFailedSource(null)}
+        onLoadedMetadata={(event) => {
+          setFailedSource(null);
+          if (observed) updateProgress(event.currentTarget);
+        }}
+        onTimeUpdate={observed ? (event) => updateProgress(event.currentTarget) : undefined}
+        onPause={observed ? (event) => updateProgress(event.currentTarget) : undefined}
+        onSeeked={observed ? (event) => updateProgress(event.currentTarget) : undefined}
+        onEnded={observed ? (event) => updateProgress(event.currentTarget) : undefined}
       />
     );
 
@@ -387,6 +394,7 @@ export function SynchronizedMedia({
       {allowPublicActivation && playbackBlocked && (command === "play" || command === "replay") && failedSource !== src && renderMode === "PRESENTATION" && (
         <button
           type="button"
+          data-media-activation-required=""
           onClick={() => void play()}
           className={activationClassName ?? "rounded-xl border border-white/40 bg-black/80 px-4 py-3 text-sm font-bold text-white"}
         >

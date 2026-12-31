@@ -10,7 +10,8 @@ import {needsAudioReversal} from './audioDirection';
 import {outroConfig,CEREMONY_SLIDES,ceremonyAt,audienceCeremony,winnerRoundEnabled} from '@/app/rendering/ceremony/ceremony';
 import {authorizedSource} from '../matching/source.server';
 import {readCeremony} from "../ceremonyRepository.server";
-import {raffleEntries,raffleSummary,type RaffleTicket} from "./raffle";
+import {raffleEntries,raffleSummary,winnerRoundTickets,includeStageLots,type RaffleTicket} from "./raffle";
+import type {BingoCard} from '../core/cards';
 import {MAX_BINGO_ROUNDS,roundColor} from "../roundColors";
 import { parseTermSet, publishedTerm } from '../preparation/termSet';
 import "server-only";
@@ -32,7 +33,7 @@ import {readPreparation} from "../preparation/readPreparation.server";
 import {audioPresentationKind} from './audioPresentation';
 import {bingoLetter} from './numberDisplay';
 import {specialPrompt} from '../preparation/specialBingo';
-import {frozenMatching,readMatchingEntry,readModerationMatching,audienceMatching} from '../matching/repository.server';
+import {frozenMatching,readMatchingEntry,readModerationMatching,audienceMatching,matchingUsesOnlyCardTerms} from '../matching/repository.server';
 type Tx=Prisma.TransactionClient;
 type Row={id:string;game_id:string;round_id:string;eventreihe_id:number;status:string;revision:number;started_at:Date;round_snapshot:unknown;design_snapshot:SharedDesign;audience_key:string;start_request_hash:string};
 
@@ -272,15 +273,21 @@ export async function readEventModeration(userId:number,gameId:string,runId?:str
   const matchingNotes=await matchingNote(tx,userId,game.eventreihe_id,matchingEntry);
   const pageRound=rounds.find(r=>r.id===next?.round_id)??rounds.find(r=>!loaded?.state.frozen.some(f=>f.id===r.id));
   const ceremony=await readCeremony(tx,gameId);
-  const raffle=loaded?withoutWithdrawnTickets(raffleEntries(loaded.state.tickets??[],loaded.state.run.rounds,[...[...loaded.cardsByRound.values()].flat(),...loaded.checkCards],loaded.state.checks?.map(c=>c.id)??[]),ceremony.ticketWithdrawals,row!.id):[];
   const raffleCards=[...[...loaded?.cardsByRound.values()??[]].flat(),...loaded?.checkCards??[]];
+  const raffle=loaded&&row?winnerEntries(loaded.state,raffleCards,ceremony,row.id).map(ticket=>({
+   ...ticket,roundLabel:loaded.state.frozen.find(round=>round.id===ticket.roundId)?.label??ticket.roundId,
+  })):[];
+  const journalLots=loaded?.state.tickets?.length??0;
+  const legacyRaffle=raffle.slice(0,journalLots);
+  const additionalPrizeEntries=raffle.slice(journalLots);
+  const legacyPending=additionalPrizeEntries.slice(0,loaded?.state.pendingTickets?.length??0).filter(ticket=>ticket.valid).length;
   const codeScopes=await tx.$queryRaw<{year:number;month:number;evening:number;round_id:string;round_number:number}[]>`SELECT e.year,e.month,e.evening,r.round_id,r.round_number FROM pubquiz.bingo_code_evenings e JOIN pubquiz.bingo_code_rounds r USING(game_id) WHERE e.game_id=${game.id}::uuid`;
   return {ceremony,protocol:2 as const,prepareNew,gameId,title:game.titel,seriesId:game.eventreihe_id,archived:series.ist_archiviert,...(reset?{resetRunId:row!.id,resetRevision:row!.revision,resetStartedAt:row!.started_at.getTime()}:{}),
    preparationRevision:(await tx.bingo_preparations.findUnique({where:{game_id:gameId}}))?.revision??0,
    rounds,plan,frozenDecks,runs:rows.map(r=>({id:r.id,status:r.status,startedAt:r.started_at.toISOString()})),
    preparationPage:pageRound?Math.floor((pageRound.position-1)/25)+1:1,
    live:!reset&&row&&loaded&&round?{events:loaded.events.map(e=>({id:e.request_id,at:e.occurred_at.getTime(),actorId:e.actor_id,command:parseEventEnvelope(e.command).input.command})),id:row.id,revision:row.revision,startedAt:row.started_at.getTime(),round:loaded.state.frozen.find(f=>f.id===round.id)!,state:loaded.state,
-    codeContext:frozenCodeContext(round.id,loaded.cardsByRound.get(round.id)??[])??codeScopes.find(s=>s.round_id===round.id&&s.round_number>0)??(codeScopes[0]?{...codeScopes[0],round_number:rounds.findIndex(r=>r.id===round.id)+1}:null),raffle:{...raffleSummary(raffle),pending:loaded.state.pendingTickets?.filter(t=>t.claimIds.some(id=>loaded.state.run.rounds.find(r=>r.id===t.roundId)?.claims.some(c=>c.id===id&&c.decisions.at(-1)?.action==='CONFIRM'&&!c.needsReview))).length??0,entries:raffle.map(e=>({...e,nickname:ticketNickname(loaded.state,e,ceremony.nicknames,row.id),cardCode:raffleCards.find(c=>c.id===e.cardId)?.shortCode??e.cardId,roundLabel:loaded.state.frozen.find(r=>r.id===e.roundId)?.label??e.roundId}))},matchingEntry,matchingNotes,matchingDrawTerms,checkCards:loaded.checkCards,cards:loaded.cardsByRound.get(round.id)??[],design:row.design_snapshot,audienceKey:row.audience_key,serverAt:at,elapsedMs:activeElapsedMs(loaded.state.run,at),
+    codeContext:frozenCodeContext(round.id,loaded.cardsByRound.get(round.id)??[])??codeScopes.find(s=>s.round_id===round.id&&s.round_number>0)??(codeScopes[0]?{...codeScopes[0],round_number:rounds.findIndex(r=>r.id===round.id)+1}:null),raffle:{...raffleSummary(legacyRaffle),entries:legacyRaffle,pending:legacyPending,...(additionalPrizeEntries.length?{additionalPrizeEntries}:{})},matchingEntry,matchingNotes,matchingDrawTerms,checkCards:loaded.checkCards,cards:loaded.cardsByRound.get(round.id)??[],design:row.design_snapshot,audienceKey:row.audience_key,serverAt:at,elapsedMs:activeElapsedMs(loaded.state.run,at),
     roundElapsedMs:(loaded.durations.get(round.id)??0)+(round.status==="OPEN"?activeElapsedMs(loaded.state.run,at)-(loaded.starts.get(round.id)??0):0),
     blocked:blockingCalls(loaded.state),callContext:sha256(canonical(callContextData(loaded.state))),between:round.status==="CLOSED"&&loaded.state.run.status!=="ENDED",
     summary:loaded.state.run.rounds.map(r=>({id:r.id,label:loaded.state.frozen.find(f=>f.id===r.id)!.label,draws:r.draws.length,confirmed:r.claims.filter(c=>c.decisions.at(-1)?.action==="CONFIRM").length,activeMs:(loaded.durations.get(r.id)??0)+(r.id===round.id&&r.status==="OPEN"?activeElapsedMs(loaded.state.run,at)-(loaded.starts.get(r.id)??0):0)}))}:null};
@@ -320,11 +327,12 @@ export async function readEventAudience(userId:number,key:string){
   const resolved=frozenEntry?await activeRoundMedia(tx,row.game_id,round.id,frozenEntry,round.status==='OPEN'&&state.run.status!=='ENDED',!!matching?.special):null;
   const entry=resolved?.entry??null,mediaGameId=resolved?.mediaGameId??row.game_id;
   const special=matching?.special?specialAudience(matching.special,round.draws.length,entry,mediaGameId,state.playback):undefined;
+  const matchingTerms=matching&&!special&&await matchingUsesOnlyCardTerms(tx,row.game_id,matching)?{count:round.draws.length,drawId:last?.id}:undefined;
   const content=!special&&entry?{column:bingoLetter(entry.number),prompt:specialPrompt(entry),audioKind:audioPresentationKind(entry,state.playback?.direction),...audienceMatching(entry,state.revealed?.includes(last!.id)??false,matching!.publication,mediaGameId,state.playback?.pixelStage),reverse:entry.presentation.kind==='MEDIA'&&!!entry.presentation.source&&needsAudioReversal(entry.presentation.source.variant,state.playback?.direction)}:undefined;
   const now=Math.max(await clock(tx),loaded.previousAt);const notices=state.notices?.filter(n=>n.roundId===round.id&&n.endsAt>now)??[];
   return {presentation:state.presentation,celebrationSoundEnabled:state.celebrationSoundEnabled,...(!between&&state.run.status!=='ENDED'&&notices.length?{notices}:{}),...(!between&&state.run.status!=='ENDED'&&state.hint&&state.hint.drawId===last?.id?{hint:state.hint.text}:{}),...(between&&state.breakTimer?.roundId===round.id?{breakTimer:state.breakTimer}:{}),themed:Boolean(frozen.terms||frozen.matching),eventTitle,grandFinale,winnerRound:publicWinnerRound(ceremony,row.id),ceremony:audienceCeremony({...ceremonyAt(ceremony),raffleNumber:ceremony.revealCount>=2?ceremony.raffleNumber:null}),winner,roundColor:frozen.color,id:row.id,revision:row.revision,startedAt:row.started_at.getTime(),status:state.wasReset?'PREPARED' as const:state.run.status,roundNumber:position,label:state.frozen.find(f=>f.id===round.id)!.label,
-   ...(special?{special}:{}),termMode:Boolean(state.frozen.find(f=>f.id===round.id)?.terms),labels:Object.fromEntries(round.draws.map(draw=>{const terms=state.frozen.find(f=>f.id===round.id)?.terms;return [draw.number,terms?publishedTerm(terms,draw.number,true,state.revealed?.includes(draw.id)??false):null];}).filter(([,text])=>text!==null)),
-   ...(content?{content}:{}),serverAt:Math.max(await clock(tx),state.playback?.at??0),playback:special?undefined:state.playback,target:round.plannedDraws,draws:special?[]:round.draws,design:row.design_snapshot,assetBase:`/api/bingo/presentation/${row.audience_key}/assets`,
+   ...(special?{special}:{}),...(matchingTerms?{matchingTerms}:{}),termMode:Boolean(state.frozen.find(f=>f.id===round.id)?.terms),labels:matchingTerms?{}:Object.fromEntries(round.draws.map(draw=>{const terms=state.frozen.find(f=>f.id===round.id)?.terms;return [draw.number,terms?publishedTerm(terms,draw.number,true,state.revealed?.includes(draw.id)??false):null];}).filter(([,text])=>text!==null)),
+   ...(content?{content}:{}),serverAt:Math.max(await clock(tx),state.playback?.at??0),playback:special?undefined:state.playback,target:round.plannedDraws,draws:special||matchingTerms?[]:round.draws,design:row.design_snapshot,assetBase:`/api/bingo/presentation/${row.audience_key}/assets`,
    phase:between?"BETWEEN" as const:undefined,
    ...(following?{nextRound:{number:position+1,label:following.label}}:{}),
    claims:round.claims.filter(c=>state.checks?.some(check=>check.id===c.id)).map(c=>({id:c.id,stage:c.stage,action:c.decisions.at(-1)?.action??null,needsReview:c.needsReview}))};
@@ -396,12 +404,29 @@ function ticketNickname(state:EventRunState,ticket:RaffleTicket,legacy:Record<st
 export async function winnerRoundPool(tx:Tx,gameId:string,runId:string,requireClosed=true){
  assertUuid(runId);
  const [row]=await tx.$queryRaw<Row[]>`SELECT r.* FROM pubquiz.bingo_live_runs r JOIN pubquiz.bingo_event_runs e ON e.run_id=r.id WHERE r.id=${runId}::uuid AND r.game_id=${gameId}::uuid AND r.id=(SELECT id FROM pubquiz.bingo_live_runs WHERE game_id=${gameId}::uuid ORDER BY started_at DESC,id DESC LIMIT 1) FOR UPDATE OF r`;
- if(!row||requireClosed&&!await allEventRoundsClosed(tx,gameId))throw Error('RAFFLE_NOT_READY');
+ if(!row)throw Error('RAFFLE_NOT_READY');
  const loaded=await load(tx,row),cards=[...[...loaded.cardsByRound.values()].flat(),...loaded.checkCards];
- const pending=loaded.state.pendingTickets?.filter(t=>t.claimIds.some(id=>loaded.state.run.rounds.find(r=>r.id===t.roundId)?.claims.some(c=>c.id===id&&c.decisions.at(-1)?.action==='CONFIRM'&&!c.needsReview))).length??0;
+ const plan=requireClosed?await tx.$queryRaw<{round_id:string}[]>`SELECT round_id FROM pubquiz.bingo_event_round_plan WHERE run_id=${row.id}::uuid ORDER BY position`:[];
+ if(requireClosed&&row.status!=='ENDED'&&(!plan.length||plan.some(item=>!loaded.state.run.rounds.some(round=>round.id===item.round_id&&round.status==='CLOSED'))))throw Error('RAFFLE_NOT_READY');
  const framing=await readCeremony(tx,gameId);
- const entries=withoutWithdrawnTickets(raffleEntries(loaded.state.tickets??[],loaded.state.run.rounds,cards,loaded.state.checks?.map(c=>c.id)??[]),framing.ticketWithdrawals,runId).map(t=>({...t,nickname:ticketNickname(loaded.state,t,framing.nicknames,runId),cardCode:cards.find(c=>c.id===t.cardId)?.shortCode??t.cardId}));
- return {entries,pending};
+ const revisions=new Map(loaded.events.map(event=>[event.request_id,event.revision]));
+ const confirmations=new Map(loaded.state.run.rounds.flatMap(round=>round.claims.map(claim=>[
+  claim.id,revisions.get(claim.decisions.find(decision=>decision.action==='CONFIRM')?.id??claim.id),
+ ] as const)));
+ const entries=winnerEntries(loaded.state,cards,framing,runId).map(ticket=>({
+  ...ticket,confirmedOrder:confirmations.get(ticket.claimIds[0]),
+ }));
+ const numbered=loaded.state.tickets?.length??0;
+ const pending=entries.slice(numbered,numbered+(loaded.state.pendingTickets?.length??0)).some(ticket=>ticket.valid);
+ return {entries,legacyEntries:entries.slice(0,numbered),pending,roundOrder:plan.map(item=>item.round_id)};
+}
+
+function winnerEntries(state:EventRunState,cards:readonly (BingoCard&{shortCode?:string})[],framing:import('@/app/rendering/ceremony/ceremony').CeremonyState,runId:string){
+ const tickets=winnerRoundTickets(state.tickets??[],state.pendingTickets??[]);
+ const entries=includeStageLots(raffleEntries(tickets,state.run.rounds,cards,state.checks?.map(check=>check.id)??[]),state.run.rounds);
+ return withoutWithdrawnTickets(entries,framing.ticketWithdrawals,runId).map(ticket=>({
+  ...ticket,nickname:ticketNickname(state,ticket,framing.nicknames,runId),cardCode:cards.find(card=>card.id===ticket.cardId)?.shortCode??ticket.cardId,
+ }));
 }
 function publicWinnerRound(state:import('@/app/rendering/ceremony/ceremony').CeremonyState,runId:string){
  const round=state.winnerRound;if(state.slide!=='raffle'||!round||round.runId!==runId)return undefined;
