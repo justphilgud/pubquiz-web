@@ -148,7 +148,24 @@ export async function exerciseMatching(db:Client,api:Api,queries:string[],prisma
   queries.length=0;const corrected=(await view()).live!;assert.deepEqual(corrected.matchingDrawTerms,{2:corrected.matchingEntry!.text});const matchingReads=queries.filter(q=>/FROM pubquiz\.bingo_term_sets/.test(q));assert.equal(matchingReads.length,1,'one current-entry and draw-history projection');assert.match(matchingReads[0],/SELECT config->'entries'->\(.+::int\) AS entry,[\s\S]+AS terms\s+FROM pubquiz\.bingo_term_sets/);assert.ok(queries.every(q=>!/bingo_matching_assets/.test(q)),'full status refresh never loads frozen media');
   queries.length=0;await api.polling.readPollVersion(910003,{mode:'moderation',gameId:game.id,runId});assert.ok(queries.every(q=>!/bingo_matching_assets|bingo_term_sets|term_snapshot|round_snapshot/.test(q)));
   await send({kind:'closeRound'});await send({kind:'startRound',roundId:second.id,preparationRevision:(await view()).preparationRevision});assert.equal((await view()).live!.state.run.rounds[1].draws.length,0);const emptyTheme=await api.eventRun.readEventAudience(910003,key);assert.equal(emptyTheme.matchingTerms?.count,0);assert.deepEqual(emptyTheme.draws,[]);
-  for(const [number,kind] of [[1,'IMAGE'],[2,'IMAGE'],[3,'AUDIO'],[4,'AUDIO'],[5,'VIDEO']] as const){await send({kind:'draw',number});const current=await api.eventRun.readEventAudience(910003,key);assert.equal(current.content?.kind,kind);assert.equal(current.playback,undefined);const internal=(await view()).live!.state.run.rounds[1].draws.at(-1)!;assert.equal(internal.number,number);assert.equal(current.matchingTerms?.count,number);assert.equal(current.matchingTerms?.drawId,internal.id);assert.deepEqual(current.draws,[]);assert.deepEqual(current.labels,{});}
+  assert.equal(emptyTheme.playback,undefined);
+  for(const [number,kind] of [[1,'IMAGE'],[2,'IMAGE'],[3,'AUDIO'],[4,'AUDIO'],[5,'VIDEO']] as const){
+   await send({kind:'draw',number});
+   const current=await api.eventRun.readEventAudience(910003,key);
+   const internal=(await view()).live!.state.run.rounds[1].draws.at(-1)!;
+   assert.equal(current.content?.kind,kind);
+   assert.equal(internal.number,number);
+   assert.ok(current.playback);
+   assert.equal(current.playback.drawId,internal.id);
+   assert.equal(current.playback.restartId,internal.id);
+   assert.equal(current.playback.action,'PLAY');
+   assert.equal(current.playback.autoplay,true);
+   assert.equal(current.playback.position,0);
+   assert.equal(current.matchingTerms?.count,number);
+   assert.equal(current.matchingTerms?.drawId,internal.id);
+   assert.deepEqual(current.draws,[]);
+   assert.deepEqual(current.labels,{});
+  }
   live=(await view()).live!;const videoEntry=live.matchingEntry!;assert.equal(videoEntry.presentation.kind,'MEDIA');if(videoEntry.presentation.kind==='MEDIA'){const asset=await api.matching.readMatchingAsset(910003,game.id,videoEntry.presentation.source!.assetId!);assert.equal(asset.contentType,'video/mp4');assert.equal(Buffer.from(asset.bytes).includes(Buffer.from('Film A')),false,'solution metadata removed');}
   const card=live.cards[0];for(const number of card.cells[0])if(!(await view()).live!.state.run.rounds[1].draws.some(d=>d.number===number))await send({kind:'draw',number:number!});
   live=(await view()).live!;const callId=randomUUID();await api.eventRun.commandEventRun(910003,{gameId:game.id,runId,requestId:callId,revision:live.revision,command:{kind:'check',cardId:card.id,context:live.callContext}});await send({kind:'decideCheck',checkId:callId,action:'CONFIRM',reason:'Synthetische vollständige Linie'});
