@@ -11,15 +11,22 @@ export const backupFailureCodes = {
   ANONYMOUS_READBACK: "PRIVATE_ACCESS_CHECK_FAILED", CLEANUP: "BACKUP_CLEANUP_FAILED",
 } as const;
 export type BackupPhase = keyof typeof backupFailureCodes;
+const dumpIntegrityReasons = ["PG_RESTORE_FAILED_DETAILS_WITHHELD", "AUTH_TABLE_DATA_IN_DUMP",
+  "SEQUENCE_EVIDENCE_INCOMPLETE", "DUMP_DATA_INCOMPLETE"] as const;
+type BackupDiagnosticReason = "SCHEMA_SECURITY_REVIEW_REQUIRED" | typeof dumpIntegrityReasons[number];
 export class BackupDiagnosticError extends OperationsError {
-  constructor(readonly phase: BackupPhase, readonly reason?: "SCHEMA_SECURITY_REVIEW_REQUIRED") { super(backupFailureCodes[phase]); }
+  constructor(readonly phase: BackupPhase, readonly reason?: BackupDiagnosticReason) { super(backupFailureCodes[phase]); }
 }
 export function backupPhaseError(error: unknown, phase: BackupPhase): BackupDiagnosticError {
   if (!Object.hasOwn(backupFailureCodes, phase)) throw new OperationsError("BACKUP_DIAGNOSTIC_PHASE_INVALID");
   // Preserve the precise nested readback/integrity phase; never retain raw errors/causes.
-  return error instanceof BackupDiagnosticError ? error : new BackupDiagnosticError(phase,
-    phase === "SOURCE_CAPTURE" && error instanceof OperationsError && error.code === "SCHEMA_SECURITY_REVIEW_REQUIRED"
-      ? "SCHEMA_SECURITY_REVIEW_REQUIRED" : undefined);
+  if (error instanceof BackupDiagnosticError) return error;
+  const code = error instanceof OperationsError ? error.code : undefined;
+  if (phase === "SOURCE_CAPTURE" && code === "SCHEMA_SECURITY_REVIEW_REQUIRED") {
+    return new BackupDiagnosticError(phase, code);
+  }
+  const reason = phase === "DUMP_INTEGRITY" ? dumpIntegrityReasons.find(item => item === code) : undefined;
+  return new BackupDiagnosticError(phase, reason);
 }
 export async function backupPhase<T>(phase: BackupPhase, operation: () => Promise<T>): Promise<T> {
   try { return await operation(); } catch (error) { throw backupPhaseError(error, phase); }

@@ -9,7 +9,7 @@ import {createCipheriv, createDecipheriv, randomBytes} from "node:crypto";
 import sharp from "sharp";
 import {collectSnapshot, compareSnapshots, sha256} from "./snapshot";
 import {pgTool, type PgSession} from "./pg-session";
-import {restoreSql} from "./acceptance-restore";
+import {prepareRestoreInput} from "./acceptance-restore";
 import {captureMedia, verifyMediaFiles} from "./private-artifacts";
 import {RESTORE_TARGET} from "./acceptance-policy";
 import {temporaryDatabaseMarker} from "./temporary-restore-target";
@@ -83,11 +83,11 @@ test("real PostgreSQL17: archive dump/guarded restore retains encrypted PNG, key
     assert.equal((await verifyMediaFiles(records, directory)).restoredOriginals, 1);
     const dump = join(directory, "database.dump");
     pgTool("pg_dump", ["--format=custom", "--no-owner", "--no-acl", "--no-comments", "--schema=public", "--schema=pubquiz", "--exclude-table-data=pubquiz.users", "--exclude-table-data=pubquiz.teams", "--file", dump], environment(sourceName));
-    const sql = restoreSql(directory, expected.authRows, {expected}, environment(targetName), {database: targetName, marker});
+    const restoreInput = await prepareRestoreInput(directory, expected.authRows, {expected}, environment(targetName), {database: targetName, marker});
     // The real restore boundary is a single transaction; a failure leaves no archive.
-    assert.throws(() => pgTool("psql", ["-X", "-q", "-v", "ON_ERROR_STOP=1", "--single-transaction", "--file=-"], environment(targetName, "neondb_owner"), sql + "\nSELECT 1/0;"));
+    assert.throws(() => pgTool("psql", ["-X", "-q", "-v", "ON_ERROR_STOP=1", "--single-transaction", ...restoreInput, "-c", "SELECT 1/0;"], environment(targetName, "neondb_owner")));
     assert.equal((await target.query("SELECT to_regclass('pubquiz.meme_archive_entries') AS relation")).rows[0].relation, null);
-    pgTool("psql", ["-X", "-q", "-v", "ON_ERROR_STOP=1", "--single-transaction", "--file=-"], environment(targetName, "neondb_owner"), sql);
+    pgTool("psql", ["-X", "-q", "-v", "ON_ERROR_STOP=1", "--single-transaction", ...restoreInput], environment(targetName, "neondb_owner"));
     compareSnapshots(expected, await snapshot(target));
     await assert.rejects(target.query("INSERT INTO pubquiz.benutzer_eventartrollen DEFAULT VALUES"), {code:"42501"}, "restored role guard remains active");
     assert.equal((await target.query("SELECT count(*) FROM pubquiz.meme_archive_entries")).rows[0].count, "1", "post-data trigger does not backfill during restore");

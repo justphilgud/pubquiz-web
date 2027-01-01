@@ -11,6 +11,7 @@ import { collectSnapshot, sha256, type Snapshot } from "./snapshot";
 import { captureMedia, PrivateArtifacts, type Artifact } from "./private-artifacts";
 import { backupMetadataFromEnvironment, type BackupMetadata } from "./backup-metadata";
 import { splitDatabaseArchive, validateDatabaseArchive, type DatabaseArchive } from "./database-archive";
+import { readDumpSequences } from "./dump-data";
 
 export type AcceptanceManifest = {
   version: 2 | 3; mode: "ap94-manual" | "production-backup"; key: string; snapshotAt: string; completedAt: string;
@@ -78,9 +79,7 @@ export async function acceptanceBackup(env: Environment) {
       phase = "DUMP_INTEGRITY";
       const toolEnv = { PATH: env.PATH, SystemRoot: env.SystemRoot };
       pgTool("pg_restore", ["--list", path], toolEnv);
-      const dataSql = pgTool("pg_restore", ["--section=data", "--no-owner", "--no-acl", "--file=-", path], toolEnv);
-      requireCondition(!/COPY "?pubquiz"?\."?(users|teams)"?\s*\(/.test(dataSql), "AUTH_TABLE_DATA_IN_DUMP");
-      const sequenceSql = dataSql.split(/\r?\n/).filter(line => line.startsWith("SELECT pg_catalog.setval("));
+      const sequenceSql = await readDumpSequences(path, toolEnv);
       requireCondition(sequenceSql.length === (state.catalog as { sequences: unknown[] }).sequences.length, "SEQUENCE_EVIDENCE_INCOMPLETE");
       phase = "SOURCE_COMMIT";
       await session.sql("COMMIT"); session.close();
