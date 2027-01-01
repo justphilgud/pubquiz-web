@@ -9,7 +9,7 @@ import { libpqEnvironment } from "./libpq";
 import { PgSession, pgTool } from "./pg-session";
 import { collectSnapshot, compareSnapshots } from "./snapshot";
 import { dumpArguments } from "./acceptance-backup";
-import { restoreSql } from "./acceptance-restore";
+import { prepareRestoreInput } from "./acceptance-restore";
 const base = "postgresql://neondb_owner:ap94-synthetic-local-only@127.0.0.1/";
 const url = (db: string) => `${base}${db}?sslmode=require&channel_binding=require`;
 const toolEnv = { PATH: process.env.PATH, SystemRoot: process.env.SystemRoot };
@@ -44,11 +44,11 @@ try {
   await source.sql("COMMIT");
   const dumped = pgTool("pg_restore", ["--file=-", join(directory, "database.dump")], toolEnv);
   assert.ok(!dumped.includes("SYNTHETIC_ORIGINAL")); assert.ok(!JSON.stringify(expected).includes("SYNTHETIC_ORIGINAL"));
-  const sql = restoreSql(directory, expected.authRows, { expected }, toolEnv);
-  pgTool("psql", ["-X", "-w", "-q", "-v", "ON_ERROR_STOP=1", "--single-transaction", "--file=-"], writeEnv("neondb"), sql);
+  const restoreInput = await prepareRestoreInput(directory, expected.authRows, { expected }, toolEnv);
+  pgTool("psql", ["-X", "-w", "-q", "-v", "ON_ERROR_STOP=1", "--single-transaction", ...restoreInput], writeEnv("neondb"));
   await target.sql("BEGIN READ ONLY; SET LOCAL search_path=pg_catalog; SET LOCAL TIME ZONE 'UTC'; SET LOCAL DateStyle='ISO, YMD'");
   compareSnapshots(expected, await collectSnapshot(target)); await target.sql("COMMIT");
-  assert.throws(() => pgTool("psql", ["-X", "-w", "-q", "-v", "ON_ERROR_STOP=1", "--single-transaction", "--file=-"], writeEnv("neondb"), sql));
+  assert.throws(() => pgTool("psql", ["-X", "-w", "-q", "-v", "ON_ERROR_STOP=1", "--single-transaction", ...restoreInput], writeEnv("neondb")));
   assert.ok((await readFile(join(directory, "database.dump"))).length > 0);
   console.log("PASS: native TLS/channel binding; consistent concurrent snapshot; auth exclusion; standard dump/restore; Unicode/quotes/decimals/FKs/migrations/counts/hashes/results; nonempty target rejected.");
 } finally { source.close(); target.close(); await rm(directory, { recursive: true, force: true }); }

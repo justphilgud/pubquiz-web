@@ -7,7 +7,7 @@ import { tmpdir } from "node:os";
 import { collectSnapshot,compareSnapshots,sha256 } from "./snapshot";
 import type { PgSession } from "./pg-session";
 import { pgTool } from "./pg-session";
-import { restoreSql,TARGET_PREFLIGHT_SQL,assertTargetPreflight } from "./acceptance-restore";
+import { prepareRestoreInput,TARGET_PREFLIGHT_SQL,assertTargetPreflight } from "./acceptance-restore";
 import { temporaryDatabaseMarker, temporaryCleanupPlan, assertTemporaryDatabaseMarker, TEMPORARY_DATABASE_ACCESS_SQL, assertTemporaryDatabaseAccess } from "./temporary-restore-target";
 import { RESTORE_TARGET } from "./acceptance-policy";
 import { verifyMediaFiles } from "./private-artifacts";
@@ -34,7 +34,7 @@ test("actual PostgreSQL dump/restore: empty guard, rollback, permissions, comple
  INSERT INTO pubquiz.quiz_team_sessions(quiz_id,team_id) VALUES(93,1);INSERT INTO pubquiz.team_antworten(quiz_team_session_id,vergebene_punkte) VALUES(1,2);`);
   const expected=await snapshot(source);
   const path=join(directory,"database.dump");pgTool("pg_dump",["--format=custom","--no-owner","--no-acl","--no-comments","--schema=public","--schema=pubquiz","--exclude-table-data=pubquiz.users","--exclude-table-data=pubquiz.teams","--file",path],envFor("restore_source"));
-  const sql=restoreSql(directory,expected.authRows,{expected},envFor("neondb"));
+  const restoreInput=await prepareRestoreInput(directory,expected.authRows,{expected},envFor("neondb"));
   await prove(target);
   const ownerAdmin=await connect("neondb");
   try {
@@ -44,13 +44,13 @@ test("actual PostgreSQL dump/restore: empty guard, rollback, permissions, comple
   } finally {await ownerAdmin.end();}
   await prove(target);
   // Single transaction includes guard and every DDL/data write: interruption rolls back.
-  assert.throws(()=>pgTool("psql",["-X","-q","-v","ON_ERROR_STOP=1","--single-transaction","--file=-"],envFor("neondb","neondb_owner"),sql+"\nSELECT 1/0;"));
+  assert.throws(()=>pgTool("psql",["-X","-q","-v","ON_ERROR_STOP=1","--single-transaction",...restoreInput,"-c","SELECT 1/0;"],envFor("neondb","neondb_owner")));
   await prove(target);assert.equal((await target.query("SELECT to_regclass('pubquiz.users') AS r")).rows[0].r,null);
   const denied=await connect("neondb","restore_denied");try{await assert.rejects(prove(denied));}finally{await denied.end();}
   await target.query("CREATE TABLE public.unexpected(id int); INSERT INTO public.unexpected VALUES(42)");await assert.rejects(prove(target));
-  assert.throws(()=>pgTool("psql",["-X","-q","-v","ON_ERROR_STOP=1","--single-transaction","--file=-"],envFor("neondb","neondb_owner"),sql));
+  assert.throws(()=>pgTool("psql",["-X","-q","-v","ON_ERROR_STOP=1","--single-transaction",...restoreInput],envFor("neondb","neondb_owner")));
   assert.equal((await target.query("SELECT id FROM public.unexpected")).rows[0].id,42);await target.query("DROP TABLE public.unexpected");
-  pgTool("psql",["-X","-q","-v","ON_ERROR_STOP=1","--single-transaction","--file=-"],envFor("neondb","neondb_owner"),sql);
+  pgTool("psql",["-X","-q","-v","ON_ERROR_STOP=1","--single-transaction",...restoreInput],envFor("neondb","neondb_owner"));
   compareSnapshots(expected,await snapshot(target));
   for(const name of ["users_id_seq","teams_team_id_seq","quiz_team_sessions_quiz_team_session_id_seq","team_antworten_team_antwort_id_seq"]){
     assert.deepEqual((await target.query(`SELECT last_value::text,is_called FROM pubquiz.${name}`)).rows,
@@ -78,21 +78,21 @@ test("actual PostgreSQL dump/restore: empty guard, rollback, permissions, comple
     await admin.query(`REVOKE CONNECT, TEMPORARY ON DATABASE ${lease.database} FROM PUBLIC`);
     await freshProbe();
     const expiredMarker=`ap94:restore-test:${lease.id}:2000-01-01T00:00:00.000Z`;
-    const expiredSql=restoreSql(directory,expected.authRows,{expected},envFor(lease.database),{database:lease.database,marker:expiredMarker});
-    assert.throws(()=>pgTool("psql",["-X","-q","-v","ON_ERROR_STOP=1","--single-transaction","--file=-"],envFor(lease.database,"neondb_owner"),expiredSql));
+    const expiredInput=await prepareRestoreInput(directory,expected.authRows,{expected},envFor(lease.database),{database:lease.database,marker:expiredMarker});
+    assert.throws(()=>pgTool("psql",["-X","-q","-v","ON_ERROR_STOP=1","--single-transaction",...expiredInput],envFor(lease.database,"neondb_owner")));
     await freshProbe();
-    const temporarySql=restoreSql(directory,expected.authRows,{expected},envFor(lease.database),{database:lease.database,marker});
+    const temporaryInput=await prepareRestoreInput(directory,expected.authRows,{expected},envFor(lease.database),{database:lease.database,marker});
     await fresh.query("CREATE TABLE public.keep(id int); INSERT INTO public.keep VALUES(42)");
     await assert.rejects(freshProbe(),/RESTORE_TARGET_NOT_EMPTY/);
-    assert.throws(()=>pgTool("psql",["-X","-q","-v","ON_ERROR_STOP=1","--single-transaction","--file=-"],envFor(lease.database,"neondb_owner"),temporarySql));
+    assert.throws(()=>pgTool("psql",["-X","-q","-v","ON_ERROR_STOP=1","--single-transaction",...temporaryInput],envFor(lease.database,"neondb_owner")));
     assert.equal((await fresh.query("SELECT id FROM public.keep")).rows[0].id,42);await fresh.query("DROP TABLE public.keep");
     await admin.query(`COMMENT ON DATABASE ${lease.database} IS 'wrong'`);await assert.rejects(freshProbe(),/MARKER/);
-    assert.throws(()=>pgTool("psql",["-X","-q","-v","ON_ERROR_STOP=1","--single-transaction","--file=-"],envFor(lease.database,"neondb_owner"),temporarySql));
+    assert.throws(()=>pgTool("psql",["-X","-q","-v","ON_ERROR_STOP=1","--single-transaction",...temporaryInput],envFor(lease.database,"neondb_owner")));
     await admin.query(`COMMENT ON DATABASE ${lease.database} IS '${marker}'`);
     await assert.rejects(connect(lease.database,"restore_denied"));
-    assert.throws(()=>pgTool("psql",["-X","-q","-v","ON_ERROR_STOP=1","--single-transaction","--file=-"],envFor(lease.database,"neondb_owner"),temporarySql+"\nSELECT 1/0;"));
+    assert.throws(()=>pgTool("psql",["-X","-q","-v","ON_ERROR_STOP=1","--single-transaction",...temporaryInput,"-c","SELECT 1/0;"],envFor(lease.database,"neondb_owner")));
     await freshProbe();
-    pgTool("psql",["-X","-q","-v","ON_ERROR_STOP=1","--single-transaction","--file=-"],envFor(lease.database,"neondb_owner"),temporarySql);
+    pgTool("psql",["-X","-q","-v","ON_ERROR_STOP=1","--single-transaction",...temporaryInput],envFor(lease.database,"neondb_owner"));
     compareSnapshots(expected,await snapshot(fresh));
     compareSnapshots(persistent,await snapshot(target));compareSnapshots(expected,await snapshot(source));
   } finally {await fresh.end();}

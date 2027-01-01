@@ -1,3 +1,4 @@
+import { createReadStream } from "node:fs";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -10,6 +11,7 @@ import { artifactName, backupKey, PrivateArtifacts, verifyMediaFiles } from "./p
 import type { AcceptanceManifest } from "./acceptance-backup";
 import { validateBackupMetadata } from "./backup-metadata";
 import { reassembleDatabaseArchive, validateDatabaseArchive } from "./database-archive";
+import { inspectDumpData } from "./dump-data";
 import { temporaryRestoreTarget, temporaryRestoreConnection, temporaryDatabaseMarker, assertTemporaryDatabaseMarker, TEMPORARY_DATABASE_ACCESS_SQL, assertTemporaryDatabaseAccess } from "./temporary-restore-target";
 import { formatQuizPoints } from "../../app/quiz/formatQuizPoints";
 import { rankScores } from "../../app/rendering/presentation/presentationRankingPolicy";
@@ -71,14 +73,23 @@ DO $ap94$ DECLARE access_proof json; BEGIN
 END $ap94$;
 DROP SCHEMA public;`;
 }
-export function restoreSql(directory: string, auth: Record<string, string>, manifest: Pick<AcceptanceManifest, "expected">, env: Environment, target?: { database: string; marker: string }) {
-  const args = ["--no-owner", "--no-acl", "--file=-", join(directory, "database.dump")];
+export async function prepareRestoreInput(directory: string, auth: Record<string, string>, manifest: Pick<AcceptanceManifest, "expected">, env: Environment, target?: { database: string; marker: string }) {
+  const archive = join(directory, "database.dump");
   const toolEnv = { PATH: env.PATH, SystemRoot: env.SystemRoot };
-  const pre = pgTool("pg_restore", ["--section=pre-data", ...args], toolEnv);
-  const data = pgTool("pg_restore", ["--section=data", ...args], toolEnv);
-  const post = pgTool("pg_restore", ["--section=post-data", ...args], toolEnv);
-  requireCondition(!/COPY "?pubquiz"?\."?(users|teams)"?\s*\(/.test(data), "AUTH_TABLE_DATA_IN_DUMP");
-  return `${target ? temporaryEmptyTargetSql(target.database, target.marker) : EMPTY_TARGET_SQL}\n${pre}\n${data}\nSET standard_conforming_strings=on;\n${authInsertSql(auth, manifest.expected.columns)}\n${post}`;
+  const staging = await mkdtemp(join(directory, "restore-sql-"));
+  const preFile = join(staging, "pre.sql");
+  const dataFile = join(staging, "data.sql");
+  const postFile = join(staging, "post.sql");
+  const privateFile = { flag: "wx", mode: 0o600 } as const;
+  await writeFile(dataFile, "", privateFile);
+  pgTool("pg_restore", ["--section=data", "--no-owner", "--no-acl", "--file", dataFile, archive], toolEnv);
+  await inspectDumpData(createReadStream(dataFile, { encoding: "utf8" }));
+  const pre = pgTool("pg_restore", ["--section=pre-data", "--no-owner", "--no-acl", "--file=-", archive], toolEnv);
+  const post = pgTool("pg_restore", ["--section=post-data", "--no-owner", "--no-acl", "--file=-", archive], toolEnv);
+  const emptyGuard = target ? temporaryEmptyTargetSql(target.database, target.marker) : EMPTY_TARGET_SQL;
+  await writeFile(preFile, `${emptyGuard}\n${pre}\n`, privateFile);
+  await writeFile(postFile, `SET standard_conforming_strings=on;\n${authInsertSql(auth, manifest.expected.columns)}\n${post}\n`, privateFile);
+  return ["--file", preFile, "--file", dataFile, "--file", postFile];
 }
 export async function acceptanceRestore(env: Environment) {
   assertRestoreAcceptance(env);
@@ -94,7 +105,7 @@ export async function acceptanceRestore(env: Environment) {
     const media = await verifyMediaFiles(manifest.media, directory);
     const auth = JSON.parse(await readFile(join(directory, "auth-redacted.json"), "utf8")) as Record<string, string>;
     const marker = temporaryDatabaseMarker(target);
-    const sql = restoreSql(directory, auth, manifest, env, { database: target.database, marker });
+    const restoreInput = await prepareRestoreInput(directory, auth, manifest, env, { database: target.database, marker });
     temporaryRestoreTarget(env);
     const probe = new PgSession(connection, env);
     try {
@@ -115,7 +126,7 @@ export async function acceptanceRestore(env: Environment) {
     // arbitrary target env or SQL path; psql owns one transaction including the empty guard.
     const writeEnv = libpqEnvironment(temporaryRestoreConnection(pinnedRestoreConnection(env), temporaryRestoreTarget(env)), env);
     writeEnv.PGOPTIONS = "-c default_transaction_read_only=off -c statement_timeout=600000";
-    pgTool("psql", ["-X", "-w", "-q", "-v", "ON_ERROR_STOP=1", "--single-transaction", "--file=-"], writeEnv, sql);
+    pgTool("psql", ["-X", "-w", "-q", "-v", "ON_ERROR_STOP=1", "--single-transaction", ...restoreInput], writeEnv);
     const restoreMs = Date.now() - started; const validateStart = Date.now();
     const session = new PgSession(connection, env);
     let smoke: { quizResults: number; formattedResults: number };

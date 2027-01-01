@@ -16,12 +16,37 @@ import { backupPhaseError, backupUploadPlan, dumpArguments, uploadBackupData } f
 import { backupFailureCodes, backupFailureEvidence, backupPhase } from "./backup-diagnostics";
 import { DATABASE_PART_BYTES, databasePartName } from "./bridge/lib/contract";
 import { reassembleDatabaseArchive, splitDatabaseArchive, validateDatabaseArchive } from "./database-archive";
+import { inspectDumpData } from "./dump-data";
 import { PgSession, sessionFailureCategory } from "./pg-session";
 import { OperationsError, safeError } from "./guards";
 import { BlobAccessError, BlobFileTooLargeError, BlobError, BlobServiceRateLimited } from "@vercel/blob";
 import { privateBlobOperation } from "./blob-diagnostics";
 const env = { GITHUB_REPOSITORY: "justphilgud/pubquiz-web", GITHUB_REF: "refs/heads/main", GITHUB_EVENT_NAME: "workflow_dispatch", AP94_MANUAL_ACCEPTANCE: "true", BACKUP_AUTOMATION_ENABLED: "false", BACKUP_RETENTION_VERIFIED: "false" };
 const columns = Object.keys(AUTH_COLUMNS).map(key => { const [schema, table, column] = key.split("."); return { schema, table, column, type: "text", generated: "", identity: "", nullable: true, default: null } satisfies Column; });
+test("dump inspection accepts a COPY row exceeding the previous 256 MiB output buffer", async () => {
+  const sequence = "SELECT pg_catalog.setval('\"pubquiz\".\"asset_id_seq\"', 42, true);";
+  async function* data() {
+    yield 'COPY "pubquiz"."asset" ("binary") FROM stdin;\r\n';
+    const chunk = "a".repeat(64 * 1024);
+    for (let index = 0; index < 4097; index++) yield chunk;
+    yield "\r\n" + sequence + "\r\n\\";
+    yield ".\r";
+    yield "\n" + sequence.slice(0, 9);
+    yield sequence.slice(9);
+  }
+  assert.deepEqual(await inspectDumpData(data()), [sequence]);
+});
+
+test("dump inspection fails closed on auth COPY, unfinished COPY and truncated sequence SQL", async () => {
+  async function* chunks(...parts: string[]) { yield* parts; }
+  await assert.rejects(inspectDumpData(chunks('COPY "pub', 'quiz"."users" ("id") FROM stdin;\n')), /AUTH_TABLE_DATA_IN_DUMP/);
+  await assert.rejects(inspectDumpData(chunks("COPY pubquiz.teams (id) FROM stdin;\n")), /AUTH_TABLE_DATA_IN_DUMP/);
+  await assert.rejects(inspectDumpData(chunks("COPY pubquiz.asset (id) FROM stdin;\n1\n")), /DUMP_DATA_INCOMPLETE/);
+  await assert.rejects(inspectDumpData(chunks("SELECT pg_catalog.setval(" + "a".repeat(1024))), /SEQUENCE_EVIDENCE_INCOMPLETE/);
+  const proof = backupFailureEvidence(backupPhaseError(new OperationsError("SEQUENCE_EVIDENCE_INCOMPLETE"), "DUMP_INTEGRITY"));
+  assert.deepEqual(proof, { version: 1, status: "FAIL", phase: "DUMP_INTEGRITY", code: "INTEGRITY_CHECK_FAILED", reason: "SEQUENCE_EVIDENCE_INCOMPLETE" });
+});
+
 test("backup upload plan is sequential and publishes the manifest last", () => {
   const media = [`media-${"a".repeat(64)}.bin`, `media-${"b".repeat(64)}.bin`];
   const plan = backupUploadPlan(media);
